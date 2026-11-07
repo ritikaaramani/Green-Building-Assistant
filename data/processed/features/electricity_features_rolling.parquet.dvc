@@ -1,0 +1,5 @@
+outs:
+- md5: 5488367744da4466e4b99ae978a2bf16
+  size: 558875084
+  hash: md5
+  path: electricity_features_rolling.parquet
