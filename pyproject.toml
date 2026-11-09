@@ -1,0 +1,37 @@
+[project]
+name = "green-building-assistant"
+version = "1.0.0"
+description = "AI-Based Green Building Assistant on the Building Data Genome Project 2 (BDG2)"
+requires-python = ">=3.9,<3.13"
+# Single environment for the whole project (Phase 1). Versions are the ones verified in .venv.
+dependencies = [
+    "pandas==2.3.3",
+    "numpy==2.0.2",
+    "pyarrow==21.0.0",
+    "scikit-learn==1.6.1",
+    "scipy==1.13.1",
+    "xgboost==2.1.4",
+    "joblib==1.5.3",
+    "PyYAML==6.0.3",
+    "matplotlib==3.9.4",
+    "fastapi==0.128.8",
+    "uvicorn==0.39.0",
+    "wandb==0.26.1",
+    "dvc==3.67.1",
+
+]
+
+[project.optional-dependencies]
+dev = ["pytest==8.3.5", "httpx==0.28.1"]
+# Legacy tracking kept only to read historical MLflow runs; not used by the Phase 1 pipeline.
+legacy = ["mlflow-skinny>=2.10,<4"]
+
+[tool.pytest.ini_options]
+# Tests import both `src.green_building...` and `green_building...`; expose both roots.
+pythonpath = [".", "src"]
+testpaths = ["tests"]
+markers = [
+    "data: needs the real DVC-tracked BDG2 data (skipped automatically when it is absent)",
+    "slow: end-to-end synthetic pipeline (about a few minutes)",
+]
+addopts = "-p no:cacheprovider"

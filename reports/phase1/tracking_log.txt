@@ -1,0 +1,263 @@
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from C:\Users\Ritika\_netrc.
+wandb: Currently logged in as: ritika-aramani06 (ritika-aramani06-r-v-c-e) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run a5h67tmi
+wandb: Tracking run with wandb version 0.26.1
+wandb: Run data is saved locally in C:\Ritika\ai green building\wandb\run-20261110_003845-a5h67tmi
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run backfill-model1-cbecs
+wandb:  View project at https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant
+wandb:  View run at https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/a5h67tmi
+wandb: uploading artifact efficiency-backfill-cbecs-reports; updating run metadata
+wandb: uploading artifact efficiency-backfill-cbecs-reports
+wandb: uploading config.yaml
+wandb: uploading summary
+wandb: 
+wandb: Run summary:
+wandb:    clear_test_buildings_marked_uncertain 0.22359
+wandb:                     confidence_threshold 0.65
+wandb:                   cv_train/accuracy_mean 0.80787
+wandb:                    cv_train/accuracy_std 0.0095
+wandb:          cv_train/balanced_accuracy_mean 0.80303
+wandb:                   cv_train/macro_f1_mean 0.79644
+wandb:                    cv_train/macro_f1_std 0.00942
+wandb:                                    label Option C: weighted E...
+wandb:                                    model soft-vote LogisticRe...
+wandb: moderate_test_buildings_marked_uncertain 0.34174
+wandb:                                      +22 ...
+wandb: 
+wandb:  View run backfill-model1-cbecs at: https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/a5h67tmi
+wandb:  View project at: https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant
+wandb: Synced 4 W&B file(s), 0 media file(s), 11 artifact file(s) and 0 other file(s)
+wandb: Find logs at: .\wandb\run-20261110_003845-a5h67tmi\logs
+wandb: setting up run jo4by29p
+wandb: Tracking run with wandb version 0.26.1
+wandb: Run data is saved locally in C:\Ritika\ai green building\wandb\run-20261110_003906-jo4by29p
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run backfill-model2-original-1M-rows
+wandb:  View project at https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant
+wandb:  View run at https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/jo4by29p
+wandb: uploading artifact prediction-backfill-original-reports; updating run metadata
+wandb: uploading artifact prediction-backfill-original-reports
+wandb: uploading wandb-summary.json; uploading config.yaml
+wandb: uploading config.yaml
+wandb: uploading summary
+wandb: 
+wandb: Run summary:
+wandb:        dummy/test/mae 149.41969
+wandb:         dummy/test/r2 -0.00181
+wandb:       dummy/test/rmse 276.99033
+wandb:       dummy/test/rows 6457408
+wandb:  dummy/validation/mae 148.66336
+wandb:   dummy/validation/r2 -0.00234
+wandb: dummy/validation/rmse 258.75002
+wandb: dummy/validation/rows 6327178
+wandb:      xgboost/test/mae 23.78853
+wandb:       xgboost/test/r2 0.69463
+wandb:                    +6 ...
+wandb: 
+wandb:  View run backfill-model2-original-1M-rows at: https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/jo4by29p
+wandb:  View project at: https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant
+wandb: Synced 4 W&B file(s), 0 media file(s), 5 artifact file(s) and 0 other file(s)
+wandb: Find logs at: .\wandb\run-20261110_003906-jo4by29p\logs
+wandb: setting up run krintimk
+wandb: Tracking run with wandb version 0.26.1
+wandb: Run data is saved locally in C:\Ritika\ai green building\wandb\run-20261110_003921-krintimk
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run phase1-efficiency
+wandb:  View project at https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant
+wandb:  View run at https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/krintimk
+wandb: Adding directory to artifact (C:\Ritika\ai green building\artifacts\models\phase1\efficiency)... Done. 0.0s
+wandb: updating run metadata
+wandb: uploading output.log; uploading wandb-summary.json; uploading config.yaml
+wandb: uploading wandb-summary.json; uploading config.yaml
+wandb: uploading data
+wandb: 
+wandb: Run summary:
+wandb:            external_validity_electricity/energystar_score_hog/expected_sign positive
+wandb:                        external_validity_electricity/energystar_score_hog/n 48
+wandb: external_validity_electricity/energystar_score_hog/spearman_global_baseline 0.34439
+wandb: external_validity_electricity/energystar_score_hog/spearman_peer_percentile 0.51406
+wandb:             external_validity_electricity/rating_letter_uk_ie/expected_sign negative
+wandb:                         external_validity_electricity/rating_letter_uk_ie/n 178
+wandb:  external_validity_electricity/rating_letter_uk_ie/spearman_global_baseline -0.5354
+wandb:  external_validity_electricity/rating_letter_uk_ie/spearman_peer_percentile -0.50144
+wandb:                                                                   generated 2026-11-09T16:33:02....
+wandb:                                                meters/chilledwater/assessed 506
+wandb:                                                                         +83 ...
+wandb: 
+wandb:  View run phase1-efficiency at: https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/krintimk
+wandb:  View project at: https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant
+wandb: Synced 5 W&B file(s), 1 media file(s), 8 artifact file(s) and 0 other file(s)
+wandb: Find logs at: .\wandb\run-20261110_003921-krintimk\logs
+wandb: setting up run 6wmyo776
+wandb: Tracking run with wandb version 0.26.1
+wandb: Run data is saved locally in C:\Ritika\ai green building\wandb\run-20261110_003941-6wmyo776
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run phase1-prediction
+wandb:  View project at https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant
+wandb:  View run at https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/6wmyo776
+wandb: Adding directory to artifact (C:\Ritika\ai green building\artifacts\models\phase1\prediction)... Done. 0.0s
+wandb: updating run metadata
+wandb: uploading wandb-summary.json; uploading config.yaml; uploading output.log
+wandb: uploading config.yaml; uploading output.log
+wandb: 
+wandb: Run summary:
+wandb:  buildings_with_electricity 1578
+wandb:                   generated 2026-11-09T17:53:25....
+wandb:   horizons/1/best_iteration 424
+wandb:  horizons/1/crossfit_H1/mae 5.80007
+wandb:   horizons/1/crossfit_H1/r2 0.98842
+wandb: horizons/1/crossfit_H1/rmse 27.95738
+wandb: horizons/1/crossfit_H1/rows 5648261
+wandb:  horizons/1/crossfit_H2/mae 6.03673
+wandb:   horizons/1/crossfit_H2/r2 0.99319
+wandb: horizons/1/crossfit_H2/rmse 22.6002
+wandb:                        +143 ...
+wandb: 
+wandb:  View run phase1-prediction at: https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/6wmyo776
+wandb:  View project at: https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant
+wandb: Synced 5 W&B file(s), 1 media file(s), 13 artifact file(s) and 0 other file(s)
+wandb: Find logs at: .\wandb\run-20261110_003941-6wmyo776\logs
+wandb: setting up run vnlnaz5s
+wandb: Tracking run with wandb version 0.26.1
+wandb: Run data is saved locally in C:\Ritika\ai green building\wandb\run-20261110_004004-vnlnaz5s
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run phase1-anomaly
+wandb:  View project at https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant
+wandb:  View run at https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/vnlnaz5s
+wandb: Adding directory to artifact (C:\Ritika\ai green building\artifacts\models\phase1\anomaly)... Done. 7.4s
+wandb: updating run metadata
+wandb: uploading wandb-summary.json; uploading config.yaml
+wandb: uploading summary
+wandb: 
+wandb: Run summary:
+wandb:                                     buildings_with_crossfit_residuals 1528
+wandb:                                                             detectors 1514
+wandb:                                                             generated 2026-11-09T19:07:51....
+wandb:                                                   injection/buildings 150
+wandb:                    injection/hour_level/iforest_residual (Model 3)/f1 0.29376
+wandb: injection/hour_level/iforest_residual (Model 3)/flag_rate_clean_hours 0.0319
+wandb:                    injection/hour_level/iforest_residual (Model 3)/fn 9233
+wandb:                    injection/hour_level/iforest_residual (Model 3)/fp 19386
+wandb:             injection/hour_level/iforest_residual (Model 3)/precision 0.2349
+wandb:                injection/hour_level/iforest_residual (Model 3)/recall 0.39197
+wandb:                                                                   +94 ...
+wandb: 
+wandb:  View run phase1-anomaly at: https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/vnlnaz5s
+wandb:  View project at: https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant
+wandb: Synced 5 W&B file(s), 0 media file(s), 1520 artifact file(s) and 0 other file(s)
+wandb: Find logs at: .\wandb\run-20261110_004004-vnlnaz5s\logs
+wandb: setting up run d3cajdbb
+wandb: Tracking run with wandb version 0.26.1
+wandb: Run data is saved locally in C:\Ritika\ai green building\wandb\run-20261110_004212-d3cajdbb
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run phase1-performance
+wandb:  View project at https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant
+wandb:  View run at https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/d3cajdbb
+wandb: Adding directory to artifact (C:\Ritika\ai green building\artifacts\models\phase1\performance)... Done. 0.2s
+wandb: updating run metadata
+wandb: uploading output.log; uploading wandb-summary.json; uploading config.yaml
+wandb: uploading summary
+wandb: 
+wandb: Run summary:
+wandb:                        changepoint/chilledwater/cards 514
+wandb:  changepoint/chilledwater/flags/flag_high_after_hours 124
+wandb:     changepoint/chilledwater/flags/flag_high_baseload 126
+wandb: changepoint/chilledwater/flags/flag_weather_sensitive 141
+wandb: changepoint/chilledwater/flags/flag_weekend_operation 123
+wandb:                     changepoint/chilledwater/forms/1P 21
+wandb:                    changepoint/chilledwater/forms/3PC 483
+wandb:                    changepoint/chilledwater/forms/3PH 6
+wandb:                     changepoint/chilledwater/forms/5P 4
+wandb:  changepoint/chilledwater/median_test_baseline_cvrmse 0.67018
+wandb:                                                  +128 ...
+wandb: 
+wandb:  View run phase1-performance at: https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/d3cajdbb
+wandb:  View project at: https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant
+wandb: Synced 5 W&B file(s), 0 media file(s), 7 artifact file(s) and 0 other file(s)
+wandb: Find logs at: .\wandb\run-20261110_004212-d3cajdbb\logs
+wandb: setting up run wnfhcp35
+wandb: Tracking run with wandb version 0.26.1
+wandb: Run data is saved locally in C:\Ritika\ai green building\wandb\run-20261110_004235-wnfhcp35
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run phase1-recommendations
+wandb:  View project at https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant
+wandb:  View run at https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/wnfhcp35
+wandb: uploading artifact recommendations-recommend-reports; updating run metadata
+wandb: uploading artifact recommendations-recommend-reports
+wandb: uploading wandb-summary.json; uploading config.yaml
+wandb: uploading summary
+wandb: 
+wandb: Run summary:
+wandb:                                        buildings 1636
+wandb:          buildings_with_evidence_from_n_models/0 222
+wandb:          buildings_with_evidence_from_n_models/1 544
+wandb:          buildings_with_evidence_from_n_models/2 585
+wandb:          buildings_with_evidence_from_n_models/3 279
+wandb:          buildings_with_evidence_from_n_models/4 6
+wandb:                   buildings_with_recommendations 1414
+wandb:      by_action/Align weekend operating schedules 758
+wandb: by_action/Audit always-on equipment and baseload 544
+wandb:             by_action/Inspect building equipment 977
+wandb:                                              +27 ...
+wandb: 
+wandb:  View run phase1-recommendations at: https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/wnfhcp35
+wandb:  View project at: https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant
+wandb: Synced 4 W&B file(s), 0 media file(s), 4 artifact file(s) and 0 other file(s)
+wandb: Find logs at: .\wandb\run-20261110_004235-wnfhcp35\logs
+{
+  "runs": {
+    "efficiency": {
+      "status": "logged",
+      "run_id": "krintimk",
+      "url": "https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/krintimk",
+      "registry": "wandb-registry-model/gba-efficiency:production",
+      "model_artifact": "efficiency-model:v0"
+    },
+    "prediction": {
+      "status": "logged",
+      "run_id": "6wmyo776",
+      "url": "https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/6wmyo776",
+      "registry": "wandb-registry-model/gba-prediction:production",
+      "model_artifact": "prediction-model:v0"
+    },
+    "anomaly": {
+      "status": "logged",
+      "run_id": "vnlnaz5s",
+      "url": "https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/vnlnaz5s",
+      "registry": "wandb-registry-model/gba-anomaly:production",
+      "model_artifact": "anomaly-model:v0"
+    },
+    "performance": {
+      "status": "logged",
+      "run_id": "d3cajdbb",
+      "url": "https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/d3cajdbb",
+      "registry": "wandb-registry-model/gba-performance:production",
+      "model_artifact": "performance-model:v0"
+    },
+    "recommendations": {
+      "status": "logged",
+      "run_id": "wnfhcp35",
+      "url": "https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/wnfhcp35"
+    }
+  },
+  "backfill": {
+    "efficiency": {
+      "status": "logged",
+      "run_id": "a5h67tmi",
+      "url": "https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/a5h67tmi",
+      "legacy_model_dir_present": false
+    },
+    "prediction": {
+      "status": "logged",
+      "run_id": "jo4by29p",
+      "url": "https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/jo4by29p",
+      "legacy_model_dir_present": true
+    }
+  },
+  "project": "green-building-assistant",
+  "git_sha": "eab08f9bf043ee2e5bcb87ecfe47f9e7d296ce2f",
+  "logged_at": "2026-11-09T19:08:43+00:00",
+  "note": "W&B is the only active tracker; MLflow mlruns/ and dvclive/ are preserved read-only history."
+}

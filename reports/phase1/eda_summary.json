@@ -1,0 +1,315 @@
+{
+  "generated": "2026-11-09T16:29:42.580436+00:00",
+  "installed_series_by_meter": {
+    "electricity": 1578,
+    "chilledwater": 555,
+    "steam": 370,
+    "hotwater": 185,
+    "gas": 177,
+    "water": 146,
+    "irrigation": 37,
+    "solar": 5
+  },
+  "sites_by_meter": {
+    "electricity": 19,
+    "chilledwater": 11,
+    "steam": 6,
+    "hotwater": 8,
+    "gas": 5,
+    "water": 3,
+    "irrigation": 1,
+    "solar": 1
+  },
+  "buildings_by_meter_count": {
+    "1": 759,
+    "2": 383,
+    "3": 452,
+    "4": 39,
+    "5": 2,
+    "6": 1
+  },
+  "observed_pct_by_meter": {
+    "electricity": 91.07,
+    "chilledwater": 92.22,
+    "steam": 87.82,
+    "hotwater": 92.58,
+    "gas": 95.22,
+    "water": 93.05,
+    "irrigation": 88.1,
+    "solar": 78.28
+  },
+  "removed_by_bdg2_cleaning_pct": {
+    "electricity": 4.19,
+    "chilledwater": 0.82,
+    "steam": 0.92,
+    "hotwater": 1.22,
+    "gas": 1.43,
+    "water": 1.16,
+    "irrigation": 1.19,
+    "solar": 1.59
+  },
+  "daily_total_distribution": {
+    "electricity": {
+      "days": 1045550,
+      "zero_days_pct": 0.0,
+      "median": 1481.5729999999999,
+      "p95": 13530.046839999995,
+      "max": 176935.0
+    },
+    "chilledwater": {
+      "days": 369714,
+      "zero_days_pct": 13.26,
+      "median": 9744.5599,
+      "p95": 5379246.363149988,
+      "max": 212220884.2642
+    },
+    "steam": {
+      "days": 235059,
+      "zero_days_pct": 7.61,
+      "median": 1965.603,
+      "p95": 43615.47664999989,
+      "max": 119319447.72
+    },
+    "hotwater": {
+      "days": 123882,
+      "zero_days_pct": 24.14,
+      "median": 30920.6024,
+      "p95": 5286763.137284996,
+      "max": 44986409.3729
+    },
+    "gas": {
+      "days": 122497,
+      "zero_days_pct": 20.81,
+      "median": 320.095,
+      "p95": 91954.75213999991,
+      "max": 592466.5544
+    },
+    "water": {
+      "days": 98811,
+      "zero_days_pct": 20.47,
+      "median": 1514.164,
+      "p95": 45387.0659,
+      "max": 940236.4521
+    },
+    "irrigation": {
+      "days": 23487,
+      "zero_days_pct": 60.13,
+      "median": 0.0,
+      "p95": 35464.18118,
+      "max": 192298.828
+    },
+    "solar": {
+      "days": 2883,
+      "zero_days_pct": 19.15,
+      "median": 93.68,
+      "p95": 3532.383090000006,
+      "max": 6094.849999999999
+    }
+  },
+  "electricity_intensity_kwh_m2_yr_by_usage": {
+    "Education": {
+      "count": 596,
+      "median": 109.3
+    },
+    "Entertainment/public assembly": {
+      "count": 195,
+      "median": 121.9
+    },
+    "Food sales and service": {
+      "count": 6,
+      "median": 230.2
+    },
+    "Healthcare": {
+      "count": 27,
+      "median": 175.1
+    },
+    "Lodging/residential": {
+      "count": 148,
+      "median": 89.0
+    },
+    "Manufacturing/industrial": {
+      "count": 11,
+      "median": 136.3
+    },
+    "Office": {
+      "count": 288,
+      "median": 123.8
+    },
+    "Other": {
+      "count": 26,
+      "median": 146.0
+    },
+    "Parking": {
+      "count": 22,
+      "median": 14.1
+    },
+    "Public services": {
+      "count": 164,
+      "median": 159.8
+    },
+    "Religious worship": {
+      "count": 3,
+      "median": 52.5
+    },
+    "Retail": {
+      "count": 11,
+      "median": 148.4
+    },
+    "Services": {
+      "count": 9,
+      "median": 31.0
+    },
+    "Technology/science": {
+      "count": 7,
+      "median": 179.5
+    },
+    "Utility": {
+      "count": 4,
+      "median": 1058.1
+    },
+    "Warehouse/storage": {
+      "count": 13,
+      "median": 113.2
+    }
+  },
+  "electricity_intensity_median_by_site": {
+    "Lamb": 39.9,
+    "Bear": 86.1,
+    "Wolf": 89.3,
+    "Bobcat": 93.6,
+    "Bull": 94.0,
+    "Peacock": 101.5,
+    "Cockatoo": 103.4,
+    "Hog": 109.1,
+    "Fox": 118.3,
+    "Moose": 121.1,
+    "Shrew": 143.2,
+    "Robin": 143.8,
+    "Eagle": 148.4,
+    "Rat": 152.7,
+    "Panther": 154.6,
+    "Gator": 182.6,
+    "Mouse": 196.7,
+    "Crow": 254.7
+  },
+  "temperature_correlation": {
+    "electricity": {
+      "median_building_corr": 0.007,
+      "buildings": 1563
+    },
+    "chilledwater": {
+      "median_building_corr": 0.807,
+      "buildings": 544
+    },
+    "steam": {
+      "median_building_corr": -0.825,
+      "buildings": 343
+    },
+    "hotwater": {
+      "median_building_corr": -0.615,
+      "buildings": 182
+    },
+    "gas": {
+      "median_building_corr": -0.445,
+      "buildings": 172
+    },
+    "water": {
+      "median_building_corr": -0.02,
+      "buildings": 129
+    },
+    "irrigation": {
+      "median_building_corr": 0.017,
+      "buildings": 24
+    }
+  },
+  "seasonality": {
+    "electricity": {
+      "peak_month": 2,
+      "trough_month": 5,
+      "weekend_to_weekday": 0.83
+    },
+    "chilledwater": {
+      "peak_month": 7,
+      "trough_month": 1,
+      "weekend_to_weekday": 0.824
+    },
+    "steam": {
+      "peak_month": 1,
+      "trough_month": 7,
+      "weekend_to_weekday": 0.955
+    },
+    "hotwater": {
+      "peak_month": 1,
+      "trough_month": 7,
+      "weekend_to_weekday": 0.956
+    },
+    "gas": {
+      "peak_month": 2,
+      "trough_month": 8,
+      "weekend_to_weekday": 0.501
+    },
+    "water": {
+      "peak_month": 10,
+      "trough_month": 5,
+      "weekend_to_weekday": 0.518
+    },
+    "irrigation": {
+      "peak_month": 11,
+      "trough_month": 9,
+      "weekend_to_weekday": 0.798
+    },
+    "solar": {
+      "peak_month": 6,
+      "trough_month": 1,
+      "weekend_to_weekday": 1.03
+    }
+  },
+  "weather_missing_pct": {
+    "airTemperature": 0.69,
+    "dewTemperature": 0.75,
+    "cloudCoverage": 51.95,
+    "precipDepth1HR": 44.3,
+    "seaLvlPressure": 7.14,
+    "windSpeed": 0.82
+  },
+  "usage_categories": {
+    "Education": 617,
+    "Office": 307,
+    "Entertainment/public assembly": 204,
+    "Lodging/residential": 168,
+    "Public services": 166,
+    "Other": 29,
+    "Healthcare": 29,
+    "Parking": 24,
+    "Missing": 21,
+    "Warehouse/storage": 15,
+    "Manufacturing/industrial": 13,
+    "Retail": 12,
+    "Services": 11,
+    "Technology/science": 7,
+    "Food sales and service": 6,
+    "Utility": 4,
+    "Religious worship": 3
+  },
+  "buildings_per_site": {
+    "Bear": 92,
+    "Bobcat": 36,
+    "Bull": 124,
+    "Cockatoo": 124,
+    "Crow": 5,
+    "Eagle": 106,
+    "Fox": 137,
+    "Gator": 74,
+    "Hog": 163,
+    "Lamb": 147,
+    "Moose": 15,
+    "Mouse": 7,
+    "Panther": 136,
+    "Peacock": 47,
+    "Rat": 305,
+    "Robin": 52,
+    "Shrew": 9,
+    "Swan": 21,
+    "Wolf": 36
+  }
+}

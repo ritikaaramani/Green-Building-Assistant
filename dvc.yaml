@@ -1,7 +1,151 @@
-params:
-- dvclive/params.yaml
-metrics:
-- dvclive/metrics.json
-plots:
-- dvclive/plots/metrics:
-    x: step
+# Phase 1 integrated pipeline.  Reproduce everything:  .venv\Scripts\dvc.exe repro
+# Inputs are the DVC-tracked BDG2 raw data (data/raw/bdg2.dvc) and metadata/weather inside it.
+# Params come from configs/phase1.yaml; splits are fixed: train 2016 / val 2017 H1 / test 2017 H2.
+stages:
+  ingest:
+    cmd: python -m src.green_building.data.unified --stage ingest
+    deps:
+      - src/green_building/data/unified.py
+      - src/green_building/config.py
+      - data/raw/bdg2
+    params:
+      - configs/phase1.yaml:
+          - meters
+          - units
+    outs:
+      - data/processed/unified/buildings.parquet
+      - data/processed/unified/meter_readings
+      - data/processed/unified/weather_hourly.parquet
+      - data/processed/unified/meter_availability.parquet
+  panel:
+    cmd: python -m src.green_building.data.unified --stage panel
+    deps:
+      - src/green_building/data/unified.py
+      - data/processed/unified/meter_readings
+      - data/processed/unified/weather_hourly.parquet
+      - data/processed/unified/buildings.parquet
+    outs:
+      - data/processed/unified/panel_hourly
+  daily:
+    cmd: python -m src.green_building.data.unified --stage daily
+    deps:
+      - src/green_building/data/unified.py
+      - data/processed/unified/panel_hourly
+    params:
+      - configs/phase1.yaml:
+          - data
+    outs:
+      - data/processed/unified/building_daily.parquet
+  validate:
+    cmd: python -m src.green_building.data.unified --stage validate
+    deps:
+      - src/green_building/data/contracts.py
+      - data/processed/unified/meter_readings
+      - data/processed/unified/panel_hourly
+      - data/processed/unified/building_daily.parquet
+      - data/processed/bdg2_integrated.parquet
+    metrics:
+      - reports/phase1/data/validation.json:
+          cache: false
+  eda:
+    cmd: python -m src.green_building.analysis.eda_unified
+    deps:
+      - src/green_building/analysis/eda_unified.py
+      - data/processed/unified/building_daily.parquet
+      - data/processed/unified/meter_availability.parquet
+    outs:
+      - reports/phase1/figures:
+          cache: false
+      - reports/phase1/eda_report.md:
+          cache: false
+    metrics:
+      - reports/phase1/eda_summary.json:
+          cache: false
+  efficiency:
+    cmd: python -m src.green_building.models.efficiency.benchmark
+    deps:
+      - src/green_building/models/efficiency/benchmark.py
+      - data/processed/unified/building_daily.parquet
+      - data/processed/unified/buildings.parquet
+    params:
+      - configs/phase1.yaml:
+          - efficiency
+    outs:
+      - data/outputs/efficiency
+      - artifacts/models/phase1/efficiency
+    metrics:
+      - reports/phase1/efficiency/metrics.json:
+          cache: false
+  prediction:
+    cmd: python -m src.green_building.models.prediction.train
+    deps:
+      - src/green_building/models/prediction/train.py
+      - src/green_building/features/timeseries.py
+      - data/processed/unified/panel_hourly
+      - data/processed/unified/buildings.parquet
+    params:
+      - configs/phase1.yaml:
+          - prediction
+    outs:
+      - data/outputs/prediction
+      - artifacts/models/phase1/prediction
+    metrics:
+      - reports/phase1/prediction/metrics.json:
+          cache: false
+  anomaly:
+    cmd: python -m src.green_building.models.anomaly.train
+    deps:
+      - src/green_building/models/anomaly/detector.py
+      - src/green_building/models/anomaly/train.py
+      - data/outputs/prediction
+    params:
+      - configs/phase1.yaml:
+          - anomaly
+    outs:
+      - data/outputs/anomaly
+      - artifacts/models/phase1/anomaly
+    metrics:
+      - reports/phase1/anomaly/metrics.json:
+          cache: false
+  performance:
+    cmd: python -m src.green_building.models.performance.analysis
+    deps:
+      - src/green_building/models/performance/analysis.py
+      - src/green_building/features/timeseries.py
+      - data/processed/unified/building_daily.parquet
+      - data/processed/unified/panel_hourly
+    params:
+      - configs/phase1.yaml:
+          - performance
+    outs:
+      - data/outputs/performance
+      - artifacts/models/phase1/performance
+    metrics:
+      - reports/phase1/performance/metrics.json:
+          cache: false
+  recommendations:
+    cmd: python -m src.green_building.recommendations.integrated
+    deps:
+      - src/green_building/recommendations
+      - data/outputs/efficiency
+      - data/outputs/prediction
+      - data/outputs/anomaly
+      - data/outputs/performance
+    outs:
+      - data/outputs/recommendations
+    metrics:
+      - reports/phase1/recommendations/summary.json:
+          cache: false
+  track:
+    cmd: python -m src.green_building.tracking.track_phase1
+    deps:
+      - src/green_building/tracking
+      - reports/phase1/efficiency/metrics.json
+      - reports/phase1/prediction/metrics.json
+      - reports/phase1/anomaly/metrics.json
+      - reports/phase1/performance/metrics.json
+      - reports/phase1/recommendations/summary.json
+    outs:
+      - reports/phase1/tracking.json:
+          cache: false
+    always_changed: true

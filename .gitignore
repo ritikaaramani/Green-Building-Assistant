@@ -29,3 +29,10 @@ reports/figures/model3/
 data/raw/bdg2/
 dataset-sai/*.csv
 dataset-sai/*.txt
+
+# Phase 1 generated outputs (tracked as DVC stage outputs, not in git)
+data/processed/unified/
+data/outputs/
+artifacts/models/phase1/
+# Weights & Biases local run cache
+wandb/

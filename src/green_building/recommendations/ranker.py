@@ -5,6 +5,17 @@ from numbers import Real
 
 from .catalog import INTERVENTIONS
 
+# Conditions passed straight through when the building state sets them to True.
+BOOLEAN_CONDITIONS = (
+    "spike_events",
+    "level_shift",
+    "weekend_operation",
+    "high_after_hours",
+    "high_baseload",
+    "weather_sensitive_heating",
+    "weather_sensitive_cooling",
+)
+
 WEIGHTS = {
     "impact": 0.35,
     "urgency": 0.25,
@@ -72,11 +83,18 @@ def get_conditions(building_state):
 
     category = building_state.get("efficiency_category")
 
+    # "inefficient" is the Model 1 (BDG2 peer benchmark) band; the two older labels are kept
+    # for backward compatibility.
     if category in {
         "moderately_inefficient",
         "highly_inefficient",
+        "inefficient",
     }:
         conditions.add("inefficient_building")
+
+    for flag in BOOLEAN_CONDITIONS:
+        if building_state.get(flag) is True:
+            conditions.add(flag)
 
     return conditions
 

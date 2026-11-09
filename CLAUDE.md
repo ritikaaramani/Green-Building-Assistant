@@ -1,0 +1,146 @@
+# AI-Based Green Building Assistant — project context
+
+> **Maintenance rule:** Whenever Claude changes code, data, configs, DVC/W&B setup, branches or plans
+> in this repo, it updates the relevant section of this file in the same change and adds a line
+> to the Change log at the bottom (date, what, why). Keep it factual; numbers must be measured,
+> not estimated.
+
+Full audit + target architecture (team doc):
+https://claude.ai/artifact/RDHLq9PSZMPSiDz6Emnhvv (2026-11-09)
+
+## Goal
+
+One integrated assistant on the **Building Data Genome Project 2 (BDG2)** dataset with four
+components feeding a recommendation engine and a dashboard:
+
+1. Energy efficiency assessment
+2. Energy anomaly detection
+3. Energy consumption prediction (XGBoost)
+4. Building performance analysis
+
+## Hard rules (from the project owner)
+
+- Do not delete existing files (move superseded code to `legacy/` instead).
+- Do not retrain models, modify datasets or overwrite evaluation reports unless explicitly asked.
+- Do not invent dataset statistics, model results or efficiency labels.
+- Never sum meters with different units; never treat missing readings as zero.
+- Work is phased: Phase 1 = foundation only. Do not start Phase 2/3 until asked.
+
+## Team / branches
+
+| Branch | Owner | Content |
+|---|---|---|
+| `ritika_model2` (working branch) | Ritika | Model 2 (prediction), dashboard, tracking; all other branches merged in on 2026-11-09 |
+| `model1-building-efficiency` | Saakshi | Model 1 on CBECS 2018 |
+| `feature/model3-energy-anomaly` | — | Model 3 anomaly prototype |
+| `feature/intervention-recommendation` | Saawan | Integrated parquet, feature splits, recommendation engine |
+| `main` | shared | — |
+
+Remotes: Git → GitHub `ritikaaramani/Green-Building-Assistant`; DVC → DagsHub
+`https://dagshub.com/ritikaaramani/Green-Building-Assistant.dvc` (remote `dagshub`, default).
+The model3 branch had switched DVC to DagsHub's S3 endpoint; the HTTPS URL was kept on merge.
+
+## Environment
+
+- Windows, PowerShell. Python venv at `.venv` (Python 3.9). `dvc` is only in the venv:
+  use `.venv\Scripts\dvc.exe` or activate with `.\.venv\Scripts\Activate.ps1`.
+- `.venv` now has `xgboost`, `pytest`, `wandb` 0.26.1 (checked 2026-11-10). Run with `.venv/Scripts/python.exe`,
+  not the system Python 3.9.2. W&B login is in `~/_netrc`.
+- `pyproject.toml` added; legacy `requirements-mlflow.txt`, `requirements-model1.txt` kept.
+- Integrated pipeline: `dvc.yaml` (11 stages, params in `configs/phase1.yaml`), all locked in `dvc.lock`.
+  Model 3 needs ~15 min and is memory-bound (N_JOBS=4); close other apps if free RAM < 2 GB.
+- Tests (2026-11-10): `WANDB_MODE=disabled .venv/Scripts/python.exe -m pytest` → 82 passed, 50 skipped
+  (skips = legacy Model 3 prototype tests whose `data/processed/anomaly*` inputs aren't pulled).
+- `dvc pull` fails on two objects never pushed by Rvk1110: `dataset-sai/ENB2012_data.xlsx` and
+  `data/processed/energy_efficiency_clean.csv`. Pull targets explicitly instead (see below).
+
+```powershell
+.venv\Scripts\dvc.exe pull data/raw/bdg2.dvc data/processed/bdg2.dvc data/processed/bdg2_integrated.parquet.dvc data/processed/features/electricity_features_rolling.parquet.dvc data/processed/features/train.parquet.dvc data/processed/features/validation.parquet.dvc data/processed/features/test.parquet.dvc
+```
+
+## Data (measured 2026-11-09)
+
+BDG2: 1,636 buildings, 19 sites, hourly 2016-01-01 00:00 → 2017-12-31 23:00 (17,544 h),
+site-local timestamps, 6 timezones. Wide CSVs: `timestamp` + one column per building.
+No duplicate timestamps, duplicate rows or negatives in any meter file.
+
+| Meter | Buildings | Sites | Missing % cleaned (raw) | Unit |
+|---|---|---|---|---|
+| electricity | 1,578 | 19 | 8.93 (4.74) | kWh |
+| chilledwater | 555 | 11 | 7.77 (6.95) | unconfirmed |
+| steam | 370 | 6 | 12.18 (11.26) | unconfirmed |
+| hotwater | 185 | 8 | 7.42 (6.20) | unconfirmed |
+| gas | 177 | 5 | 4.77 (3.34) | unconfirmed |
+| water | 146 | 3 | 6.94 (5.78) | unconfirmed |
+| irrigation | 37 | 1 | 11.89 | unconfirmed |
+| solar | 5 | 1 | 21.72 | kWh |
+
+- BDG2 "cleaned" electricity turned all zeros into NaN (zero % 4.19 → 0.00).
+- Locations: raw `data/raw/bdg2/meters/{raw,cleaned,kaggle}/`, `data/raw/bdg2/{metadata,weather}/`;
+  project-cleaned copy `data/processed/bdg2/` (identical shape to BDG2-cleaned).
+- Weather: 331,166 × 10, 19 sites (16,860–17,544 h per site); cloudCoverage 51.6% and
+  precipDepth6HR 94.5% missing; precipitation `-1` is a sentinel (12,313 values).
+- Metadata: 1,636 × 32. Efficiency-like fields are sparse and site-confined:
+  `energystarscore` 163 (Hog only), `rating` A–G 184 (Lamb, Robin, Shrew, Mouse, Wolf),
+  `eui` 299 (Hog, Panther), `leed_level` 16 (Panther). **No usable efficiency label for BDG2.**
+- `data/processed/bdg2_integrated.parquet`: long format, 53,561,832 × 43
+  (= 3,053 building-meter series × 17,544), `consumption` mixes units — always use `meter_type`.
+  Generating code is not in the repo.
+- `data/processed/features/{train,validation,test}.parquet` (split B, Saawan): 28 cols, lags
+  1/24/168, rolling 24/168; train 2016, val 2017-01..06, test 2017-07..12.
+- `data/processed/bdg2/features/{features,target}.parquet` (feature set A, Model 2): 25,211,315 rows,
+  target `target_electricity_t_plus_1h`. A and B duplicate each other.
+- Non-BDG2: CBECS 2018 (Model 1, DVC dirs `model1*`), ENB2012 (UCI, `src/data/`, `tests/test_data.py`).
+
+## Existing components
+
+| Component | Code | Status / results |
+|---|---|---|
+| BDG2 cleaning / EDA / features | `src/green_building/{data/bdg2_cleaning.py,eda_bdg2.py,feature_engineering_bdg2.py}` | Reports in `reports/bdg2_*_report.txt` |
+| Model 1 efficiency (legacy) | `src/green_building/models/efficiency/model1_*` | CBECS, LR+XGB soft vote: test acc 0.808, macro-F1 0.793; 0.873 acc at 77.6% coverage. Cannot score BDG2 (needs survey features) |
+| Model 2 prediction (legacy) | `src/green_building/models/energy_prediction/` | XGBoost t+1h test MAE 23.79 / RMSE 152.93 / R² 0.695 vs Dummy MAE 149.42. Trained on first 1M rows = 156 of 1,578 buildings |
+| Model 3 anomaly (legacy prototype) | `src/models/train_anomaly_detector_v3.py`, `configs/anomaly_detection.yaml` | Only 5 Robin buildings |
+| **M1 efficiency (integrated)** | `models/efficiency/benchmark.py` | Peer benchmark, no invented labels. Electricity: 1,371 assessed, Spearman 2016 vs 2017 0.958, band agreement 0.887 |
+| **M2 prediction (integrated)** | `models/prediction/train.py` | Trained on 1,528 buildings. Test t+1h MAE 5.77 / RMSE 19.88 / R² 0.994 (persistence MAE 7.08, seasonal-naive 17.23, dummy 144.99). t+24h MAE 11.88 / R² 0.958 (persistence 15.13) |
+| **M3 anomaly (integrated)** | `models/anomaly/{detector,train}.py` | 1,514 detectors on M2 residuals. Synthetic injection (150 bldgs, 489 windows): hour-F1 0.294 vs raw z-score 0.162 / time-of-week 0.185; window detection spike 0.94, level shift 0.83, baseload 0.88, weekend 0.77. Real test flag rate 3.74%, 73,737 episodes (10,850 high) |
+| **M4 performance (integrated)** | `models/performance/analysis.py` | Change-point cards: electricity 1,491 cards, median test CV(RMSE) 0.186 |
+| **Recommendations (integrated)** | `recommendations/integrated.py` | 4,453 recs for 1,414 of 1,636 buildings (1,988 high / 2,396 medium / 69 low); 293 combine ≥2 models. Priority scores are catalogue assumptions, not measured savings |
+| API / Dashboard | `api/app.py`, `dashboard/index.html` (legacy `inference_api.py` :8002) | Read-only over `data/outputs` |
+| Tracking | `tracking/{wandb_utils,track_phase1}.py` → W&B project `green-building-assistant` (entity `ritika-aramani06-r-v-c-e`) | 5 runs + 2 backfills logged 2026-11-10; models in Registry `gba-*:production`. IDs in `reports/phase1/tracking.json`. MLflow/DVCLive = read-only history |
+| CI | `.github/workflows/` | Empty |
+
+## Agreed target architecture (pending team sign-off)
+
+- Unified tables: `buildings`, `meter_availability`, `meter_readings` (long), `weather_hourly`,
+  `panel_hourly` (building×hour, meters wide + `has_*`/`obs_*` flags), `building_daily`.
+- One split in `configs/splits.yaml`: train 2016 / val 2017 H1 / test 2017 H2. Lags/rolling `shift(1)`;
+  all fitting on train only.
+- Model 1 → peer-relative intensity benchmark (no invented labels); Model 2 → XGBoost on all
+  buildings + persistence/seasonal-naive baselines; Model 3 → IsolationForest on Model 2 residuals,
+  evaluated with synthetic injection; Model 4 → change-point weather models + RF for drivers only.
+- Git = code/config, DVC/DagsHub = data, W&B = runs, model artifacts, Registry
+  (`gba-efficiency|prediction|anomaly|performance`). MLflow/DVCLive code moves to `legacy/`.
+- Phase 1 roadmap: (1) reproducible env (2) contracts + splits + unit table (3) integration DVC stages
+  (4) W&B utils + backfill (5) shared eval + baselines, no retraining (6) CI (7) team sign-off.
+
+## Open questions
+
+Units for non-electric meters; whether `rating` is a UK DEC grade; forecast horizon (t+1h / t+24h);
+coverage thresholds (50% train hours, 20/24 h per day proposed); W&B entity and CI secrets;
+fate of CBECS Model 1 and ENB2012 pipeline; owner of the recovered integration code.
+
+## Change log
+
+- 2026-11-09 — Pulled new BDG2 integrated parquet + feature splits from DagsHub (pointers copied
+  from `feature/intervention-recommendation`).
+- 2026-11-09 — Committed local Model 2 work (`f96bf9a`); merged intervention-recommendation,
+  model3-energy-anomaly and model1-building-efficiency into `ritika_model2` (not pushed).
+  Conflicts: `.gitignore` files unioned; `.dvc/config` kept HTTPS DagsHub URL.
+- 2026-11-09 — Read-only audit + architecture written to the team doc (link above). No repo files changed.
+- 2026-11-09 — Created this CLAUDE.md.
+- 2026-11-10 — Finished the integrated pipeline on branch `phase1-integration` (the user called this "Phase 3").
+  The anomaly stage had died partway (964 detectors, no outputs), so it was re-run: 1,514 detectors in 905 s.
+  Then recommendations and W&B tracking ran (all runs logged). `dvc commit -f` wrote `dvc.lock` for all 11
+  stages. It errored only on the unrelated, never-pulled `artifacts/models/model1`.
+  Fixed `tests/smoke/test_phase1_smoke.py` client fixture: it now reloads `api.app`, because the integration
+  test leaked `GBA_ROOT` paths into it. Nothing committed or pushed to Git or DVC.

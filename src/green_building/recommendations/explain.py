@@ -13,6 +13,13 @@ CONDITION_EXPLANATIONS = {
         "The building efficiency assessment indicates "
         "potential improvement areas."
     ),
+    "spike_events": "Repeated short consumption spikes were detected.",
+    "level_shift": "Consumption shifted to a sustained higher level.",
+    "weekend_operation": "Weekend consumption is unusually close to weekday levels.",
+    "high_after_hours": "Night-time consumption is high relative to daytime use and to peers.",
+    "high_baseload": "The always-on baseload is high relative to average load and to peers.",
+    "weather_sensitive_heating": "Consumption rises strongly as outdoor temperature falls.",
+    "weather_sensitive_cooling": "Consumption rises strongly as outdoor temperature rises.",
 }
 
 
