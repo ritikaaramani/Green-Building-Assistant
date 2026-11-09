@@ -7,7 +7,7 @@ the model or modify any dataset.
 From the repository root, start the API in one terminal:
 
 ```powershell
-python -m src.green_building.models.energy_prediction.inference_api
+uvicorn src.green_building.models.energy_prediction.inference_api:app --host 127.0.0.1 --port 8002
 ```
 
 Start the static dashboard in a second terminal:

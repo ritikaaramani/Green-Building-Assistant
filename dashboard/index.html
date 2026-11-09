@@ -76,7 +76,45 @@
       <section class="card section"><div class="section-head"><h2>Model scorecard</h2><p>Reported directly from the existing Model 2 results</p></div><div class="table-wrap"><table><thead><tr><th>Split / metric</th><th>DummyRegressor</th><th>XGBoost</th><th>Direction</th></tr></thead><tbody id="scorecard"></tbody></table></div></section>
       <section class="card section"><div class="section-head"><h2>Where the lift comes from</h2><p>Side-by-side comparison of the same metric scales</p></div><div class="chart-grid"><div class="card"><h3 class="chart-title">Validation metrics</h3><div class="chart-wrap"><canvas id="validationChart"></canvas></div></div><div class="card"><h3 class="chart-title">Test metrics</h3><div class="chart-wrap"><canvas id="testChart"></canvas></div></div></div></section>
       <section class="card section"><div class="section-head"><h2>Evaluation design</h2><p>Chronological boundaries are identical across buildings</p></div><div class="split"><div><b>Training</b><span id="trainSplit">—</span></div><div><b>Validation</b><span id="validationSplit">—</span></div><div><b>Testing</b><span id="testSplit">—</span></div></div><p class="section-head" style="margin:16px 0 0;color:var(--muted);font-size:13px;">Training used a deterministic sample of 1,000,000 rows from 2016.</p></section>
-      <section class="card section"><div class="section-head"><h2>Live Energy Prediction</h2><p>Saved XGBoost model · one hour ahead</p></div><div class="prediction-controls"><div><label for="buildingSelect">Building</label><select id="buildingSelect"><option>Loading buildings…</option></select></div><div><label for="timestampSelect">Prediction timestamp</label><select id="timestampSelect" disabled><option>Select a building first</option></select></div><button id="predictButton" type="button" disabled>Run prediction</button></div><p id="predictionStatus" class="prediction-status">Loading local prediction service…</p><div id="predictionResult" class="prediction-result" hidden><div><b>Selected point</b><strong id="selectedPoint">—</strong></div><div><b>XGBoost next hour</b><strong id="xgbPrediction">—</strong></div><div><b>Actual next hour</b><strong id="actualPrediction">—</strong></div><div><b>Absolute error</b><strong id="absoluteError">—</strong></div></div><p class="prediction-status">Energy values use the dataset’s original units; standardization has not been confirmed. The demo uses only features available at the selected prediction time.</p></section>
+      <section class="card section">
+        <div class="section-head">
+          <div>
+            <h2>Live Energy Prediction & Horizon Comparison</h2>
+            <p>Saved XGBoost model · continuous multi-hour trajectory vs actual consumption</p>
+          </div>
+          <div id="rangeMetricsSummary" style="display:flex; gap:16px; font-size:13px; color:var(--muted);">
+            <span>Avg MAE: <strong id="timelineAvgMae" style="color:var(--green);">—</strong></span>
+            <span>Observations: <strong id="timelinePoints" style="color:var(--ink);">—</strong></span>
+          </div>
+        </div>
+        <div class="prediction-controls" style="grid-template-columns: 2fr 1.5fr 1fr auto;">
+          <div>
+            <label for="buildingSelect">Building</label>
+            <select id="buildingSelect"><option>Loading buildings…</option></select>
+          </div>
+          <div>
+            <label for="dateSelect">Date</label>
+            <select id="dateSelect" disabled><option>Select building first</option></select>
+          </div>
+          <div>
+            <label for="hoursSelect">Time Window</label>
+            <select id="hoursSelect">
+              <option value="12">12 Hours</option>
+              <option value="24" selected>24 Hours (1 Day)</option>
+              <option value="48">48 Hours (2 Days)</option>
+              <option value="72">72 Hours (3 Days)</option>
+            </select>
+          </div>
+          <button id="predictButton" type="button" disabled>Load Timeline</button>
+        </div>
+        <p id="predictionStatus" class="prediction-status">Loading local prediction service…</p>
+        <div class="card" style="margin-top:16px; padding:20px;">
+          <div class="chart-wrap" style="height:350px;">
+            <canvas id="liveTimelineChart"></canvas>
+          </div>
+        </div>
+        <p class="prediction-status" style="margin-top:12px;">Energy values use the dataset’s original units; predictions use only information available up to the prior hour for each step.</p>
+      </section>
       <section class="card section"><div class="note"><b>Units</b><span id="unitNote">Metrics use the dataset’s original energy units; standardization has not been confirmed.</span></div></section>
       <section class="card section conclusion"><div class="section-head"><h2>Conclusion</h2><p>Phase 1 readout</p></div><p id="conclusion">—</p></section>
     </section>
@@ -86,8 +124,10 @@
     const fmt = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
     const pct = value => `${fmt.format(value)}%`;
     const metricValue = (value, metric) => Number(value).toFixed(metric === 'r2' ? 3 : 2);
-    const colors = { dummy:'#d96c4f', xgb:'#176b53' };
-    const apiBase = 'http://127.0.0.1:8000';
+    const colors = { dummy:'#d96c4f', xgb:'#176b53', actual:'#2463eb', baseline:'#d96c4f' };
+    const apiBase = 'http://127.0.0.1:8002';
+    let timelineChartInstance = null;
+
     function chart(id, split, data) {
       new Chart(document.getElementById(id), { type:'bar', data:{ labels:['MAE','RMSE','R²'], datasets:[{ label:'DummyRegressor', data:[data.dummy[split].mae,data.dummy[split].rmse,data.dummy[split].r2], backgroundColor:colors.dummy, borderRadius:5 },{ label:'XGBoost', data:[data.xgboost[split].mae,data.xgboost[split].rmse,data.xgboost[split].r2], backgroundColor:colors.xgb, borderRadius:5 }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom' }, tooltip:{ callbacks:{ label:ctx => `${ctx.dataset.label}: ${metricValue(ctx.raw, ctx.label === 'R²' ? 'r2' : ctx.label.toLowerCase())}` } } }, scales:{ y:{ beginAtZero:false, grid:{ color:'#e8eee9' }, ticks:{ callback:value => Number(value).toFixed(1) } }, x:{ grid:{ display:false } } } } });
     }
@@ -100,34 +140,151 @@
       document.getElementById('conclusion').textContent = `XGBoost performed better than the DummyRegressor on both validation and test sets. On the test set, its MAE was ${pct(maeGain)} lower and RMSE was ${pct(rmseGain)} lower, while R² reached ${metricValue(test.r2, 'r2')} versus ${metricValue(d.dummy.test.r2, 'r2')} for the baseline. This is a meaningful Phase 1 result, but it should be read with the model’s one-million-row training sample and original, not-yet-standardized energy units in mind.`;
       chart('validationChart','validation',d); chart('testChart','test',d);
     }).catch(error => { document.getElementById('conclusion').textContent = `${error.message}. Start a local server from the repository root, then reload this page.`; });
+
     const buildingSelect = document.getElementById('buildingSelect');
-    const timestampSelect = document.getElementById('timestampSelect');
+    const dateSelect = document.getElementById('dateSelect');
+    const hoursSelect = document.getElementById('hoursSelect');
     const predictButton = document.getElementById('predictButton');
     const predictionStatus = document.getElementById('predictionStatus');
-    const predictionResult = document.getElementById('predictionResult');
+    const timelineAvgMae = document.getElementById('timelineAvgMae');
+    const timelinePoints = document.getElementById('timelinePoints');
+
     const predictionFetch = path => fetch(`${apiBase}${path}`).then(response => response.ok ? response.json() : response.json().then(body => Promise.reject(new Error(body.detail || 'Prediction service request failed'))));
+
+    function renderTimeline(series) {
+      const labels = series.map(p => p.prediction_timestamp.slice(5, 16));
+      const actualData = series.map(p => p.actual_next_hour);
+      const xgbData = series.map(p => p.xgboost_prediction);
+      const dummyData = series.map(p => p.dummy_prediction);
+
+      const ctx = document.getElementById('liveTimelineChart').getContext('2d');
+      if (timelineChartInstance) {
+        timelineChartInstance.destroy();
+      }
+
+      timelineChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: 'Actual Consumption (t+1h)',
+              data: actualData,
+              borderColor: '#1e293b',
+              backgroundColor: 'rgba(30, 41, 59, 0.05)',
+              borderWidth: 2.5,
+              pointRadius: 3,
+              tension: 0.2,
+              fill: false
+            },
+            {
+              label: 'XGBoost Predicted (t+1h)',
+              data: xgbData,
+              borderColor: '#176b53',
+              backgroundColor: 'rgba(23, 107, 83, 0.1)',
+              borderWidth: 2.5,
+              pointRadius: 3,
+              tension: 0.2,
+              fill: true
+            },
+            {
+              label: 'Dummy Baseline Mean',
+              data: dummyData,
+              borderColor: '#d96c4f',
+              borderDash: [5, 5],
+              borderWidth: 1.5,
+              pointRadius: 0,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'top', labels: { boxWidth: 14, font: { weight: 600 } } },
+            tooltip: {
+              callbacks: {
+                label: ctx => `${ctx.dataset.label}: ${ctx.raw != null ? Number(ctx.raw).toFixed(2) : 'N/A'}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { maxRotation: 45, autoSkip: true, maxTicksLimit: 12 }
+            },
+            y: {
+              title: { display: true, text: 'Energy (original units)' },
+              grid: { color: '#e8eee9' }
+            }
+          }
+        }
+      });
+    }
+
+    function loadTimelineData() {
+      if (!buildingSelect.value) return;
+      predictButton.disabled = true;
+      predictionStatus.textContent = 'Generating multi-hour predictions and actuals…';
+      const building = encodeURIComponent(buildingSelect.value);
+      const date = encodeURIComponent(dateSelect.value);
+      const hours = encodeURIComponent(hoursSelect.value);
+
+      predictionFetch(`/predict_range?building_id=${building}&date=${date}&hours=${hours}`).then(body => {
+        predictionStatus.textContent = `Showing ${body.data_points} continuous hourly predictions for ${body.building_id} starting ${body.date}.`;
+        timelineAvgMae.textContent = body.mean_absolute_error != null ? `${body.mean_absolute_error.toFixed(2)} units` : 'N/A';
+        timelinePoints.textContent = `${body.data_points} hrs`;
+        renderTimeline(body.series);
+      }).catch(error => {
+        predictionStatus.textContent = error.message;
+      }).finally(() => {
+        predictButton.disabled = false;
+      });
+    }
+
     predictionFetch('/buildings').then(body => {
       buildingSelect.innerHTML = body.buildings.map(id => `<option value="${id}">${id}</option>`).join('');
+      // Default to Bear_assembly_Diana if present
+      if (body.buildings.includes('Bear_assembly_Diana')) {
+        buildingSelect.value = 'Bear_assembly_Diana';
+      }
       buildingSelect.dispatchEvent(new Event('change'));
-    }).catch(error => { predictionStatus.textContent = `${error.message}. Start the local API, then reload the dashboard.`; });
+    }).catch(error => {
+      predictionStatus.textContent = `${error.message}. Start the local API, then reload the dashboard.`;
+    });
+
     buildingSelect.addEventListener('change', () => {
-      timestampSelect.disabled = true; predictButton.disabled = true; predictionStatus.textContent = 'Loading timestamps…';
-      predictionFetch(`/timestamps?building_id=${encodeURIComponent(buildingSelect.value)}`).then(body => {
-        timestampSelect.innerHTML = body.timestamps.map(value => `<option value="${value}">${value}</option>`).join('');
-        timestampSelect.disabled = false; predictButton.disabled = false; predictionStatus.textContent = 'Ready. Select a timestamp and run the saved model.';
-      }).catch(error => { predictionStatus.textContent = error.message; });
+      dateSelect.disabled = true;
+      predictButton.disabled = true;
+      predictionStatus.textContent = 'Loading available dates for building…';
+      predictionFetch(`/dates?building_id=${encodeURIComponent(buildingSelect.value)}`).then(body => {
+        if (!body.dates || !body.dates.length) {
+          dateSelect.innerHTML = '<option>No dates available</option>';
+          predictionStatus.textContent = 'No dates found for this building.';
+          return;
+        }
+        dateSelect.innerHTML = body.dates.map(d => `<option value="${d}">${d}</option>`).join('');
+        dateSelect.disabled = false;
+        predictButton.disabled = false;
+        predictionStatus.textContent = 'Ready. Click Load Timeline to visualize continuous predictions.';
+        // Auto-load initial multi-hour timeline
+        loadTimelineData();
+      }).catch(error => {
+        predictionStatus.textContent = error.message;
+      });
     });
-    predictButton.addEventListener('click', () => {
-      predictButton.disabled = true; predictionStatus.textContent = 'Loading features and predicting…';
-      predictionFetch(`/predict?building_id=${encodeURIComponent(buildingSelect.value)}&timestamp=${encodeURIComponent(timestampSelect.value)}`).then(body => {
-        predictionResult.hidden = false;
-        document.getElementById('selectedPoint').textContent = `${body.building_id} · ${body.prediction_timestamp}`;
-        document.getElementById('xgbPrediction').textContent = Number(body.xgboost_prediction).toFixed(3);
-        document.getElementById('actualPrediction').textContent = body.actual_next_hour == null ? 'Unavailable' : Number(body.actual_next_hour).toFixed(3);
-        document.getElementById('absoluteError').textContent = body.absolute_error == null ? 'Unavailable' : Number(body.absolute_error).toFixed(3);
-        predictionStatus.textContent = `Target timestamp: ${body.target_timestamp}. Schema match: ${body.feature_schema_matches_training ? 'yes' : 'no'}. Dummy baseline: ${Number(body.dummy_prediction).toFixed(3)}.`;
-      }).catch(error => { predictionStatus.textContent = error.message; }).finally(() => { predictButton.disabled = false; });
+
+    dateSelect.addEventListener('change', () => {
+      loadTimelineData();
     });
+
+    hoursSelect.addEventListener('change', () => {
+      loadTimelineData();
+    });
+
+    predictButton.addEventListener('click', loadTimelineData);
   </script>
 </body>
 </html>
