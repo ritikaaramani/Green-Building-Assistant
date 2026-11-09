@@ -30,7 +30,8 @@ components feeding a recommendation engine and a dashboard:
 
 | Branch | Owner | Content |
 |---|---|---|
-| `ritika_model2` (working branch) | Ritika | Model 2 (prediction), dashboard, tracking; all other branches merged in on 2026-11-09 |
+| `phase1-integration` (working branch, pushed 2026-11-10) | Ritika | Integrated pipeline M1–M4, recommendations, API/dashboard, W&B tracking; branched from `ritika_model2` |
+| `ritika_model2` | Ritika | Model 2 (prediction), dashboard, tracking; all other branches merged in on 2026-11-09 |
 | `model1-building-efficiency` | Saakshi | Model 1 on CBECS 2018 |
 | `feature/model3-energy-anomaly` | — | Model 3 anomaly prototype |
 | `feature/intervention-recommendation` | Saawan | Integrated parquet, feature splits, recommendation engine |
@@ -144,3 +145,5 @@ fate of CBECS Model 1 and ENB2012 pipeline; owner of the recovered integration c
   stages. It errored only on the unrelated, never-pulled `artifacts/models/model1`.
   Fixed `tests/smoke/test_phase1_smoke.py` client fixture: it now reloads `api.app`, because the integration
   test leaked `GBA_ROOT` paths into it. Nothing committed or pushed to Git or DVC.
+- 2026-11-10 — Committed the integrated pipeline (`4cdb11f`) and pushed new branch `phase1-integration` to GitHub.
+  DVC data/model outputs NOT pushed to DagsHub yet (`dvc.lock` points at local cache only).
