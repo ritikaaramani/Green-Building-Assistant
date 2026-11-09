@@ -1,0 +1,8 @@
+                 precision    recall  f1-score   support
+
+High efficiency      0.704     0.747     0.725       296
+ Low efficiency      0.850     0.820     0.835       518
+
+       accuracy                          0.794       814
+      macro avg      0.777     0.784     0.780       814
+   weighted avg      0.797     0.794     0.795       814

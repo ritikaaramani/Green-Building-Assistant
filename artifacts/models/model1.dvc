@@ -1,0 +1,6 @@
+outs:
+- md5: 02659eedd0a83a29fe4c22e9689c3489.dir
+  size: 2218736
+  nfiles: 3
+  hash: md5
+  path: model1
