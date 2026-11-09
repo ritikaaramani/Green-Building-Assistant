@@ -23,3 +23,18 @@ reports/figures/model3/
 data/raw/bdg2/
 dataset-sai/*.csv
 dataset-sai/*.txt
+
+# MLflow tracking
+mlruns/
+.trash/
+mlflow.db
+
+# Model binaries
+*.joblib
+*.pkl
+
+# Secrets and environment variables
+.env
+.env.*
+*.env
+

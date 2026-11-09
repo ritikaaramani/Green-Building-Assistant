@@ -12,6 +12,7 @@ Improvements over V2:
   deviations, independent of the Isolation Forest decision boundary.
 - Writes a per-building evaluation summary to a JSON report.
 - Fully reproducible via a config dictionary at the top of the file.
+- Comprehensive experiment tracking via MLflow.
 
 Usage:
     python src/models/train_anomaly_detector_v3.py
@@ -22,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 import time
 from pathlib import Path
 
@@ -29,11 +31,24 @@ import joblib
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import IsolationForest
-from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
 
 # ── Paths ──────────────────────────────────────────────────────────────────
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from src.utils.mlflow_tracking import (
+    log_building_metrics,
+    log_metrics,
+    log_model_artifacts,
+    log_output_artifacts,
+    log_params,
+    log_tags,
+    start_run,
+)
+
 INPUT_FILE = ROOT / "data/processed/anomaly/anomaly_features_v2.csv"
 OUTPUT_DIR = ROOT / "data/processed/anomaly"
 MODELS_DIR = ROOT / "artifacts/models/anomaly"
@@ -201,59 +216,103 @@ def train_detector(save_models: bool = True) -> None:
     all_results = []
     all_predictions = []
 
-    for building, group in df.groupby("building_id", sort=True):
-        print(_SEP)
-        print(f"Building : {building}")
-        result, test_df = train_building(
-            building, group, CONFIG, save_models
-        )
-        all_results.append(result)
-        all_predictions.append(test_df)
+    with start_run(run_name="V3_Hybrid_IForest_ZScore"):
+        log_tags("v3")
 
-        print(f"  Train rows         : {result['train_rows']:,}")
-        print(f"  Test rows          : {result['test_rows']:,}")
-        print(f"  IForest flagged    : {result['iforest_flagged']} "
-              f"({result['iforest_flag_rate_pct']:.2f}%)")
-        print(f"  Z-score flagged    : {result['zscore_flagged']} "
-              f"({result['zscore_flag_rate_pct']:.2f}%)")
-        print(f"  Combined flagged   : {result['combined_flagged']} "
-              f"({result['combined_flag_rate_pct']:.2f}%)")
-        print(f"  Score [min,p5,med,p95,max]: "
-              f"[{result['score_min']}, {result['score_p5']}, "
-              f"{result['score_median']}, {result['score_p95']}, "
-              f"{result['score_max']}]")
-        if save_models:
-            print(f"  Model saved to : artifacts/models/anomaly/"
-                  f"{building}_iforest_v3.joblib")
+        for building, group in df.groupby("building_id", sort=True):
+            print(_SEP)
+            print(f"Building : {building}")
+            result, test_df = train_building(
+                building, group, CONFIG, save_models
+            )
+            all_results.append(result)
+            all_predictions.append(test_df)
 
-    # ── Combine and save predictions ───────────────────────────────────────
-    predictions = pd.concat(all_predictions, ignore_index=True)
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    predictions.to_csv(OUTPUT_PREDICTIONS, index=False)
+            print(f"  Train rows         : {result['train_rows']:,}")
+            print(f"  Test rows          : {result['test_rows']:,}")
+            print(f"  IForest flagged    : {result['iforest_flagged']} "
+                  f"({result['iforest_flag_rate_pct']:.2f}%)")
+            print(f"  Z-score flagged    : {result['zscore_flagged']} "
+                  f"({result['zscore_flag_rate_pct']:.2f}%)")
+            print(f"  Combined flagged   : {result['combined_flagged']} "
+                  f"({result['combined_flag_rate_pct']:.2f}%)")
+            print(f"  Score [min,p5,med,p95,max]: "
+                  f"[{result['score_min']}, {result['score_p5']}, "
+                  f"{result['score_median']}, {result['score_p95']}, "
+                  f"{result['score_max']}]")
+            if save_models:
+                print(f"  Model saved to : artifacts/models/anomaly/"
+                      f"{building}_iforest_v3.joblib")
 
-    # ── Write JSON report ──────────────────────────────────────────────────
-    report = {
-        "model_version": "v3",
-        "config": CONFIG,
-        "runtime_seconds": round(time.perf_counter() - t0, 2),
-        "total_test_rows": len(predictions),
-        "total_iforest_flagged": int(predictions["is_anomaly_iforest"].sum()),
-        "total_zscore_flagged": int(predictions["is_anomaly_zscore"].sum()),
-        "total_combined_flagged": int(predictions["is_anomaly"].sum()),
-        "buildings": all_results,
-    }
-    with open(OUTPUT_REPORT, "w") as f:
-        json.dump(report, f, indent=2)
+        # ── Combine and save predictions ───────────────────────────────────────
+        predictions = pd.concat(all_predictions, ignore_index=True)
+        OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+        predictions.to_csv(OUTPUT_PREDICTIONS, index=False)
 
-    elapsed = round(time.perf_counter() - t0, 2)
-    print(f"\n{_SEP}")
-    print(f"Total test rows   : {len(predictions):,}")
-    print(f"Total IForest     : {report['total_iforest_flagged']}")
-    print(f"Total Z-score     : {report['total_zscore_flagged']}")
-    print(f"Total combined    : {report['total_combined_flagged']}")
-    print(f"Runtime           : {elapsed}s")
-    print(f"Predictions saved : {OUTPUT_PREDICTIONS}")
-    print(f"Report saved      : {OUTPUT_REPORT}")
+        # ── Write JSON report ──────────────────────────────────────────────────
+        elapsed = round(time.perf_counter() - t0, 2)
+        report = {
+            "model_version": "v3",
+            "config": CONFIG,
+            "runtime_seconds": elapsed,
+            "total_test_rows": len(predictions),
+            "total_iforest_flagged": int(predictions["is_anomaly_iforest"].sum()),
+            "total_zscore_flagged": int(predictions["is_anomaly_zscore"].sum()),
+            "total_combined_flagged": int(predictions["is_anomaly"].sum()),
+            "buildings": all_results,
+        }
+        with open(OUTPUT_REPORT, "w") as f:
+            json.dump(report, f, indent=2)
+
+        print(f"\n{_SEP}")
+        print(f"Total test rows   : {len(predictions):,}")
+        print(f"Total IForest     : {report['total_iforest_flagged']}")
+        print(f"Total Z-score     : {report['total_zscore_flagged']}")
+        print(f"Total combined    : {report['total_combined_flagged']}")
+        print(f"Runtime           : {elapsed}s")
+        print(f"Predictions saved : {OUTPUT_PREDICTIONS}")
+        print(f"Report saved      : {OUTPUT_REPORT}")
+
+        total_train = sum(r["train_rows"] for r in all_results)
+        total_eval = len(predictions)
+        total_combined = report["total_combined_flagged"]
+        combined_pct = round(total_combined / total_eval * 100, 2) if total_eval > 0 else 0.0
+
+        # Log parameters
+        log_params({
+            "n_estimators": CONFIG["n_estimators"],
+            "contamination": CONFIG["contamination"],
+            "max_samples": CONFIG["max_samples"],
+            "random_state": CONFIG["random_state"],
+            "train_fraction": CONFIG["train_fraction"],
+            "zscore_threshold": CONFIG["zscore_threshold"],
+            "feature_columns": CONFIG["feature_columns"],
+            "number_of_buildings": len(all_results),
+        })
+
+        # Log aggregate metrics
+        log_metrics({
+            "total_training_rows": total_train,
+            "total_evaluation_rows": total_eval,
+            "total_anomalies_detected": total_combined,
+            "anomaly_detection_percentage": combined_pct,
+            "number_of_buildings_evaluated": len(all_results),
+            "runtime_seconds": elapsed,
+            "iforest_anomaly_count": report["total_iforest_flagged"],
+            "zscore_anomaly_count": report["total_zscore_flagged"],
+            "combined_anomaly_count": total_combined,
+        })
+
+        # Log per-building metrics
+        log_building_metrics(all_results)
+
+        # Log output artifacts
+        log_output_artifacts(OUTPUT_PREDICTIONS, artifact_path="predictions")
+        log_output_artifacts(OUTPUT_REPORT, artifact_path="reports")
+
+        # Log serialized model files if saved
+        if save_models and MODELS_DIR.exists():
+            log_model_artifacts(MODELS_DIR, artifact_path="models")
 
 
 if __name__ == "__main__":
