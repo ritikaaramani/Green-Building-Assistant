@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main, phase1-integration]
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      WANDB_MODE: disabled   # tracking off; no W&B secrets needed
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.9"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install dependencies from pyproject.toml
+        run: |
+          python -m pip install --upgrade pip
+          pip install ".[dev]"
+
+      # No DVC pull: tests that need the real BDG2 data or trained model files skip themselves
+      # when those files are absent. The integration test runs the whole pipeline on a synthetic fixture.
+      - name: Run tests
+        run: python -m pytest -rs

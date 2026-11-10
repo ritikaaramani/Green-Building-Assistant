@@ -1,6 +1,21 @@
+from pathlib import Path
+
+import pytest
 from fastapi.testclient import TestClient
 
-from src.green_building.models.energy_prediction.inference_api import app
+# inference_api loads the legacy Model 2 files and opens the BDG2 feature parquet at import time,
+# so the module can only be imported where those DVC-tracked files exist (not in CI).
+_ROOT = Path(__file__).resolve().parents[2]
+_REQUIRED = [_ROOT / "data/processed/bdg2/features/features.parquet",
+             _ROOT / "data/processed/bdg2/features/target.parquet",
+             _ROOT / "models/energy_prediction/xgboost_model.json",
+             _ROOT / "models/energy_prediction/dummy_regressor.pkl",
+             _ROOT / "models/energy_prediction/feature_columns.json"]
+_missing = [str(p.relative_to(_ROOT)) for p in _REQUIRED if not p.exists()]
+if _missing:
+    pytest.skip(f"legacy Model 2 inference files not present: {_missing}", allow_module_level=True)
+
+from src.green_building.models.energy_prediction.inference_api import app  # noqa: E402
 
 
 client = TestClient(app)

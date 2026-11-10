@@ -21,6 +21,15 @@ dependencies = [
 
 ]
 
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+# Dependencies-only install (`pip install ".[dev]"`): code runs from the repo root via pythonpath,
+# so no package is built. Without this, setuptools rejects the flat layout (src/, data/, dashboard/ ...).
+packages = []
+
 [project.optional-dependencies]
 dev = ["pytest==8.3.5", "httpx==0.28.1"]
 # Legacy tracking kept only to read historical MLflow runs; not used by the Phase 1 pipeline.
