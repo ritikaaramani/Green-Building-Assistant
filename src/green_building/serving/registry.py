@@ -1,0 +1,172 @@
+"""Model loading for the inference service: W&B Registry first, local files as the fallback.
+
+Source order for a component ("prediction" or "anomaly"):
+
+1. The W&B Registry collection ``wandb-registry-model/gba-<component>`` at alias ``production``
+   (``GBA_MODEL_ALIAS`` overrides the alias). Only the files that are asked for are downloaded,
+   into ``artifacts/models/registry/<component>/<version>/`` (git-ignored) and reused afterwards.
+   The anomaly bundle holds one detector per building (about 1.1 GB in total), so per-file
+   download keeps a cold start to the few files a request needs.
+2. The local files under ``paths.models/<component>`` from ``configs/phase1.yaml`` when W&B cannot
+   be used: ``WANDB_MODE=disabled`` or ``offline``, ``GBA_MODEL_SOURCE=local``, wandb not installed,
+   no credentials, a network or API error, or no artifact behind the alias. The reason is kept and
+   reported by ``describe()``.
+
+Loaded model objects are cached in-process after the first load. Nothing here trains or writes
+model files. Phase 2 Part 1 (quality gates) does not exist yet, so the alias is trusted as it is;
+``scripts/promote.py`` holds the gate hook.
+"""
+from __future__ import annotations
+
+import json
+import os
+import threading
+from dataclasses import asdict, dataclass
+from functools import lru_cache
+from pathlib import Path
+from typing import Any, Optional
+
+from src.green_building.config import ROOT, load_config, path
+from src.green_building.tracking.wandb_utils import REGISTRY
+
+COMPONENTS = ("prediction", "anomaly")
+CACHE_DIR = ROOT / "artifacts" / "models" / "registry"
+DEFAULT_ALIAS = "production"
+API_TIMEOUT_S = 30
+
+
+@dataclass(frozen=True)
+class ModelSource:
+    component: str
+    source: str                             # "wandb" or "local"
+    name: str                               # "gba-prediction:production" or the local directory
+    version: Optional[str]                  # W&B artifact version such as "v0"; None for local files
+    root: str                               # directory the model files are read from
+    git_sha: Optional[str] = None           # git SHA recorded when the artifact was logged (W&B only)
+    fallback_reason: Optional[str] = None   # why W&B was not used (local source only)
+
+    def as_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+def alias() -> str:
+    return os.environ.get("GBA_MODEL_ALIAS", DEFAULT_ALIAS)
+
+
+def wandb_allowed() -> bool:
+    """False when the environment says not to touch W&B (CI, offline runs, explicit local source)."""
+    if os.environ.get("GBA_MODEL_SOURCE", "").lower() == "local":
+        return False
+    return os.environ.get("WANDB_MODE", "").lower() not in ("disabled", "offline")
+
+
+def _local_root(component: str) -> Path:
+    return path("models", load_config()) / component
+
+
+def _fetch_artifact(component: str):
+    """The registry artifact behind the alias (a wandb.Artifact). Any failure means 'use local'."""
+    import wandb
+    api = wandb.Api(timeout=API_TIMEOUT_S)
+    return api.artifact(f"wandb-registry-model/{REGISTRY[component]}:{alias()}")
+
+
+_lock = threading.Lock()
+_artifacts: dict[str, Any] = {}
+_sources: dict[str, ModelSource] = {}
+
+
+def source(component: str) -> ModelSource:
+    """Where this component's model files come from. Resolved once per process."""
+    if component not in REGISTRY:
+        raise ValueError(f"unknown component {component!r}; expected one of {sorted(REGISTRY)}")
+    with _lock:
+        if component in _sources:
+            return _sources[component]
+        reason: Optional[str]
+        if not wandb_allowed():
+            reason = (f"W&B not used: WANDB_MODE={os.environ.get('WANDB_MODE', '')!r}, "
+                      f"GBA_MODEL_SOURCE={os.environ.get('GBA_MODEL_SOURCE', '')!r}")
+        else:
+            try:
+                art = _fetch_artifact(component)
+                version = str(art.version)
+                root = CACHE_DIR / component / version
+                _artifacts[component] = art
+                git_sha = str(art.metadata.get("git_sha") or "") or None
+                src = ModelSource(component, "wandb", f"{REGISTRY[component]}:{alias()}", version, str(root), git_sha)
+                _sources[component] = src
+                return src
+            except Exception as exc:  # no wandb, no credentials, network, missing alias ...
+                reason = f"{type(exc).__name__}: {exc}"[:240]
+        local = _local_root(component)
+        try:
+            name = str(local.relative_to(ROOT).as_posix())
+        except ValueError:
+            name = str(local)
+        src = ModelSource(component, "local", name, None, str(local), None, reason)
+        _sources[component] = src
+        return src
+
+
+def model_file(component: str, relpath: str) -> Path:
+    """Local path of one model file, downloading it from the registry artifact on first use."""
+    src = source(component)
+    target = Path(src.root) / relpath
+    if src.source == "wandb" and not target.exists():
+        art = _artifacts[component]
+        try:
+            entry = art.get_entry(relpath)
+        except KeyError:
+            raise FileNotFoundError(f"{src.name} (W&B {src.version}) has no file {relpath!r}") from None
+        target.parent.mkdir(parents=True, exist_ok=True)
+        entry.download(root=str(Path(src.root)))
+    if not target.exists():
+        raise FileNotFoundError(f"{component} model file {relpath!r} not found in {src.root} ({src.source})")
+    return target
+
+
+# ------------------------------------------------------------------ loaded objects (cached)
+@lru_cache(maxsize=4)
+def xgb_model(horizon: int):
+    """Model 2 XGBoost regressor for one horizon (xgb_h1.json / xgb_h24.json)."""
+    from xgboost import XGBRegressor
+    model = XGBRegressor()
+    model.load_model(model_file("prediction", f"xgb_h{int(horizon)}.json"))
+    return model
+
+
+@lru_cache(maxsize=64)
+def anomaly_detector(building_id: str):
+    """Model 3 per-building detector (BuildingDetector pickled with joblib)."""
+    import joblib
+    return joblib.load(model_file("anomaly", f"detectors/{building_id}.joblib"))
+
+
+@lru_cache(maxsize=1)
+def anomaly_index() -> dict[str, Any]:
+    """detectors/index.json: the buildings with a detector, the feature list and the training config."""
+    return json.loads(model_file("anomaly", "detectors/index.json").read_text(encoding="utf-8"))
+
+
+def has_detector(building_id: str) -> bool:
+    try:
+        return building_id in set(anomaly_index().get("buildings", []))
+    except FileNotFoundError:
+        return False
+
+
+def describe() -> dict[str, Any]:
+    """Source of every component, for the /api/v1/models endpoint. Resolves sources, downloads nothing."""
+    return {"alias": alias(), "models": {c: source(c).as_dict() for c in COMPONENTS},
+            "quality_gates": "not implemented (Phase 2 Part 1); the alias is trusted as it is"}
+
+
+def reset() -> None:
+    """Forget resolved sources and loaded models (tests)."""
+    with _lock:
+        _artifacts.clear()
+        _sources.clear()
+    xgb_model.cache_clear()
+    anomaly_detector.cache_clear()
+    anomaly_index.cache_clear()

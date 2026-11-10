@@ -56,9 +56,14 @@ The model3 branch had switched DVC to DagsHub's S3 endpoint; the HTTPS URL was k
 - Line endings: `.gitattributes` forces LF and `dvc.lock` hashes depend on it. When writing files from Python use
   `open(..., "w", newline="
 ")` (Windows text mode writes CRLF); `dvc commit` writes `dvc.lock` with CRLF, so run
-  `sed -i 's/$//' dvc.lock` after it. Check: `git ls-files --eol | grep -c w/crlf` must be 0.
+  `sed -i 's/
+$//' dvc.lock` after it. Check: `git ls-files --eol | grep -c w/crlf` must be 0.
 - GitHub CLI installed 2026-11-10 at `C:\Program Files\GitHub CLI\gh.exe` (may not be on PATH in old shells), logged in.
   CI: `gh run list --branch phase1-integration`, `gh run view <id> --log-failed`.
+- Model loading for serving (`serving/registry.py`): W&B Registry `gba-*:production` first (per-file download into
+  git-ignored `artifacts/models/registry/`), local `artifacts/models/phase1/` otherwise. Env: `WANDB_MODE=disabled|offline`
+  or `GBA_MODEL_SOURCE=local` forces local; `GBA_MODEL_ALIAS` picks another alias. Live check 2026-11-10: alias resolves in
+  ~8 s, `xgb_h24.json` (3.3 MB) in ~6 s, one detector + index from the 1.1 GB anomaly bundle in ~6 s.
 - `dvc pull` fails on six objects in no reachable cache: two ENB2012 files (Rvk1110) and the four Model 1
   CBECS pointers (Saakshi, added before a remote existed; legacy, out of Phase 1 scope). Details + md5s:
   `docs/DVC_STATUS.md`. Pull targets explicitly. Phase 1 (verified from a fresh clone 2026-11-10; `dvc status` then shows
@@ -221,3 +226,5 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   md5-identical to DVC-tracked `data/raw/bdg2/`; upstream commit `9b97ccbe…` recorded in `docs/DATA_CARD.md`.
 - 2026-11-10 — CLAUDE.md completed: LF writing rule, `gh` location, verified Phase 1 pull command, CI counts, owner TODOs,
   presentation start/URL.
+- 2026-11-10 — Phase 2 Part 2 (owner-requested; Part 1 gates not done): model loader `serving/registry.py` with W&B Registry
+  alias + local fallback and in-process caching; unit tests stub W&B (no network). `.gitignore`: `artifacts/models/registry/`.

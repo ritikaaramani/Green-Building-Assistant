@@ -40,3 +40,6 @@ wandb/
 # Local clone of the upstream BDG2 repository (commit 9b97ccbe90096aff42ed4fd6493bf7ae692d7118).
 # Its 19 data files are tracked by DVC as data/raw/bdg2/ (md5-identical); not tracked by Git.
 /data/raw/building-data-genome-project-2/
+
+# W&B Registry download cache of the inference service (src/green_building/serving/registry.py)
+artifacts/models/registry/

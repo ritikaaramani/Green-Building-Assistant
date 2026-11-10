@@ -68,3 +68,23 @@ last tracking run.
 - `dvclive/` and `legacy/dvclive/dvc.yaml`: the earlier DVCLive experiment.
 
 Both are kept unchanged as history. Nothing writes to them any more.
+
+## Serving from the Registry (Phase 2, Part 2)
+
+The inference service (`/api/v1`, `src/green_building/serving/registry.py`) loads models from the Registry
+alias `gba-<component>:production` (`GBA_MODEL_ALIAS` overrides). Only the files a request needs are
+downloaded, into the git-ignored `artifacts/models/registry/<component>/<version>/`, and reused afterwards.
+When W&B cannot be used (`WANDB_MODE=disabled|offline`, `GBA_MODEL_SOURCE=local`, no credentials, network
+or API errors, no artifact behind the alias) the local files under `artifacts/models/phase1/` are used and
+the reason is reported by `GET /api/v1/models`. `scripts/promote.py` moves the alias; its `check_gates()`
+refuses every promotion until the Phase 2 Part 1 quality gates exist.
+
+## Serving from the Registry (Phase 2, Part 2)
+
+The inference service (`/api/v1`, `src/green_building/serving/registry.py`) loads models from the Registry
+alias `gba-<component>:production` (`GBA_MODEL_ALIAS` overrides). Only the files a request needs are
+downloaded, into the git-ignored `artifacts/models/registry/<component>/<version>/`, and reused afterwards.
+When W&B cannot be used (`WANDB_MODE=disabled|offline`, `GBA_MODEL_SOURCE=local`, no credentials, network
+or API errors, no artifact behind the alias) the local files under `artifacts/models/phase1/` are used and
+the reason is reported by `GET /api/v1/models`. `scripts/promote.py` moves the alias; its `check_gates()`
+refuses every promotion until the Phase 2 Part 1 quality gates exist.
