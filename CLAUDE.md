@@ -352,3 +352,4 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   `reports/phase1/tests/junit.xml` regenerated on Windows with the DVC data (`run_quality_checks.py --junitxml`, sanitized):
   228 passed, 0 skipped, ALL CHECKS PASSED. That option had crashed on Python 3.9 (`Path.write_text(newline=)` exists only
   from 3.10, so the file was left with its hostname and the verdict never printed); `sanitize_junit` now uses `open(...)`.
+  CI (run 42863965969, no DVC data): 214 passed, 14 skipped (`data`), ALL CHECKS PASSED.
