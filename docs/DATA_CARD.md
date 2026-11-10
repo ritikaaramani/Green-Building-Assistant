@@ -28,7 +28,7 @@ Commons BY-SA 4.0. That means attribution is required and derived data must be s
 
 | Item | Value |
 |---|---|
-| How | `git clone` of the BDG2 repository, kept as a gitlink at `data/raw/building-data-genome-project-2` (commit `9b97ccbe`, dated 2023-10-14) |
+| How | `git clone` of the BDG2 repository at commit `9b97ccbe90096aff42ed4fd6493bf7ae692d7118` (dated 2023-10-14). Its 19 data files (metadata, weather, raw/cleaned/Kaggle meters) are versioned by DVC as `data/raw/bdg2/` (`data/raw/bdg2.dvc`); all 19 are md5-identical to the clone (checked 2026-11-10). The clone itself is no longer recorded in Git (the gitlink had no `.gitmodules` and broke CI checkout cleanup) |
 | Working copy | `data/raw/bdg2/` (19 files, 1,644,009,795 bytes), tracked by `data/raw/bdg2.dvc` |
 | When | added to DVC by Saawanvk on 2026-10-14 (commit `0ae5f37`); local files dated 2026-10-15 |
 | Versioning | DVC, remote DagsHub `ritikaaramani/Green-Building-Assistant`, md5 `a051a0c85f4edc2489f44b3d713e9927.dir` |

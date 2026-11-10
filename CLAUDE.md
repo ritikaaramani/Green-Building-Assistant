@@ -197,3 +197,6 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   `dvc status` only `track: always changed` (declared `always_changed`). `docs/DVC_STATUS.md` split into "Phase 1 pipeline:
   fully pushed and reproducible" and "Legacy artifacts (out of Phase 1 scope)"; PR draft DVC row, CI line and
   before-merge checklist updated.
+- 2026-11-10 — Removed the gitlink `data/raw/building-data-genome-project-2` from Git (owner-approved; `git rm --cached`,
+  local folder kept, now in `.gitignore`). It had no `.gitmodules`, so CI's checkout cleanup warned. Its 19 data files are
+  md5-identical to DVC-tracked `data/raw/bdg2/`; upstream commit `9b97ccbe…` recorded in `docs/DATA_CARD.md`.
