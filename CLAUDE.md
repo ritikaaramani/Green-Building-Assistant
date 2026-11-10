@@ -52,8 +52,8 @@ The model3 branch had switched DVC to DagsHub's S3 endpoint; the HTTPS URL was k
   Model 3 needs ~15 min and is memory-bound (N_JOBS=4); close other apps if free RAM < 2 GB.
 - Tests (2026-11-10): `WANDB_MODE=disabled .venv/Scripts/python.exe -m pytest` → 82 passed, 50 skipped
   (skips = legacy Model 3 prototype tests whose `data/processed/anomaly*` inputs aren't pulled).
-- `dvc pull` fails on two objects never pushed by Rvk1110: `dataset-sai/ENB2012_data.xlsx` and
-  `data/processed/energy_efficiency_clean.csv`. Pull targets explicitly instead (see below).
+- `dvc pull` fails on six objects in no reachable cache: two ENB2012 files (Rvk1110) and the four Model 1
+  CBECS pointers (Saakshi, added before a remote existed). Details + md5s: `docs/DVC_STATUS.md`. Pull targets explicitly.
 
 ```powershell
 .venv\Scripts\dvc.exe pull data/raw/bdg2.dvc data/processed/bdg2.dvc data/processed/bdg2_integrated.parquet.dvc data/processed/features/electricity_features_rolling.parquet.dvc data/processed/features/train.parquet.dvc data/processed/features/validation.parquet.dvc data/processed/features/test.parquet.dvc
@@ -108,7 +108,7 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
 | **Recommendations (integrated)** | `recommendations/integrated.py` | 4,453 recs for 1,414 of 1,636 buildings (1,988 high / 2,396 medium / 69 low); 293 combine ≥2 models. Priority scores are catalogue assumptions, not measured savings |
 | API / Dashboard | `api/app.py`, `dashboard/index.html` (legacy `inference_api.py` :8002) | Read-only over `data/outputs` |
 | Tracking | `tracking/{wandb_utils,track_phase1}.py` → W&B; entity/project from `configs/phase1.yaml` `tracking.wandb` (entity TODO for the team; `WANDB_ENTITY` overrides). See `docs/TRACKING.md` | 5 runs + 2 backfills logged 2026-11-10; models in Registry `gba-*:production`. IDs in `reports/phase1/tracking.json`. MLflow/DVCLive = read-only history |
-| CI | `.github/workflows/` | Empty |
+| CI | `.github/workflows/ci.yml` | Python 3.9, `pip install ".[dev]"`, pytest with `WANDB_MODE=disabled`, no DVC data (data/model tests skip) |
 
 ## Agreed target architecture (pending team sign-off)
 
@@ -150,3 +150,8 @@ fate of CBECS Model 1 and ENB2012 pipeline; owner of the recovered integration c
 - 2026-11-10 — `dvc push dvc.yaml` to DagsHub done (first attempts hit a DNS drop and low-RAM kills; final pass
   pushed 1,258 files). `dvc status -c dvc.yaml` → cache and remote in sync. Teammates: `dvc pull dvc.yaml`.
   Implementation report (team doc): https://claude.ai/artifact/BbdBmVwRyP2AkkAM1hpVt2
+- 2026-11-10 — Phase 1 checklist gaps: `docs/DVC_STATUS.md` (remote status, 6 missing objects), W&B entity/project
+  moved to `configs/phase1.yaml` `tracking.wandb` (entity null = TODO team; `WANDB_ENTITY` overrides) +
+  `docs/TRACKING.md`, `docs/DATA_CARD.md` (approval/license TODOs for owner), README docs links, CI workflow
+  (`pyproject.toml` now has a deps-only build section; legacy inference test skips without data).
+  Tests: 83 passed / 50 skipped locally; clean CI simulation 76 passed / 56 skipped.
