@@ -166,3 +166,5 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   reproduces 1,371 / 0.887 exactly). DATA_CARD units + limitations updated; config comment for
   `min_train_coverage` corrected (M1 only, days not hours). `dvc status`: `track` dep changed by the task-2 code
   edit; track not re-run (would create new W&B runs).
+- 2026-11-10 — PR description draft (into `main`, not opened) saved at `docs/PR_phase1_into_main.md`; notes that
+  irrigation's threshold sensitivity is immaterial (32 M1 series, 0 of 35 M4 models reliable).
