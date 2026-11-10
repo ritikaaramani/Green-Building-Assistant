@@ -16,6 +16,7 @@ An end-to-end intelligent platform for monitoring, predicting, and optimizing en
 - [Directory Structure](#-directory-structure)
 - [Tech Stack](#-tech-stack)
 - [Getting Started](#-getting-started)
+- [Documentation](#-documentation)
 - [Project Roadmap](#-project-roadmap)
 - [Contributing](#-contributing)
 - [License](#-license)
@@ -177,6 +178,17 @@ source .venv/bin/activate  # On Windows: .venv\Scripts\activate
 # Frontend (placeholder command)
 # cd frontend && npm install && npm run dev
 ```
+
+---
+
+## 📚 Documentation
+
+- [Data card (BDG2)](docs/DATA_CARD.md): source, citation, license, acquisition, counts, split, hard rules, limitations.
+- [Experiment tracking](docs/TRACKING.md): Weights & Biases setup, what each run logs, model registry.
+- [DVC remote status](docs/DVC_STATUS.md): what is on DagsHub and which objects are still missing.
+- [Architecture and methods](docs/phase1_architecture.md): unified tables and the four models.
+
+The MIT license below covers this repository's code. The BDG2 data has its own license; see the data card.
 
 ---
 

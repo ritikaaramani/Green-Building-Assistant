@@ -1,0 +1,105 @@
+# Data card — Building Data Genome Project 2 (BDG2)
+
+## Approval
+
+| Field | Value |
+|---|---|
+| Approval date | **TODO (project owner)** |
+| Approved by | **TODO (project owner)** |
+| License confirmed for this use | **TODO (project owner)**: see License below |
+
+## Source and citation
+
+- **Dataset:** Building Data Genome Project 2 (BDG2): 3,053 energy meters from 1,636 non-residential buildings,
+  hourly, 2016-01-01 to 2017-12-31. A subset was used in the ASHRAE Great Energy Predictor III (GEPIII)
+  Kaggle competition.
+- **Repository:** <https://github.com/buds-lab/building-data-genome-project-2>
+- **Citation:** Miller, C., Kathirgamanathan, A., Picchetti, B. et al. *The Building Data Genome Project 2,
+  energy meter data from the ASHRAE Great Energy Predictor III competition.* Sci Data 7, 368 (2020).
+  <https://doi.org/10.1038/s41597-020-00712-x>
+
+## License
+
+The `LICENSE` file in the downloaded repository is headed **"Attribution-ShareAlike 4.0"**, i.e. Creative
+Commons BY-SA 4.0. That means attribution is required and derived data must be shared under the same license.
+**TODO (project owner): confirm the license and that our use (and DagsHub hosting of derived tables) complies.**
+
+## Acquisition
+
+| Item | Value |
+|---|---|
+| How | `git clone` of the BDG2 repository, kept as a gitlink at `data/raw/building-data-genome-project-2` (commit `9b97ccbe`, dated 2023-10-14) |
+| Working copy | `data/raw/bdg2/` (19 files, 1,644,009,795 bytes), tracked by `data/raw/bdg2.dvc` |
+| When | added to DVC by Saawanvk on 2026-10-14 (commit `0ae5f37`); local files dated 2026-10-15 |
+| Versioning | DVC, remote DagsHub `ritikaaramani/Green-Building-Assistant`, md5 `a051a0c85f4edc2489f44b3d713e9927.dir` |
+
+### Raw files used
+
+| Folder | Files | Used for |
+|---|---|---|
+| `meters/raw/` | `{electricity,chilledwater,steam,hotwater,gas,water,irrigation,solar}.csv` | `raw_value`, and identifying readings BDG2 cleaning removed |
+| `meters/cleaned/` | `<meter>_cleaned.csv` (same 8 meters) | `value`: the reading used by all models |
+| `metadata/` | `metadata.csv` (1,636 × 32) | building attributes, floor area, usage, external labels |
+| `weather/` | `weather.csv` (331,166 rows, 19 sites) | site weather |
+| `meters/kaggle/` | `kaggle.csv` | not used |
+
+Meter CSVs are wide (`timestamp` + one column per building) with site-local timestamps across 6 time zones.
+
+## Unified tables (measured, `reports/phase1/data/*.json`)
+
+Built by `src/green_building/data/unified.py` (DVC stages `ingest`, `panel`, `daily`). All 16 contracts in
+`reports/phase1/data/validation.json` pass, including a row-by-row match with `data/processed/bdg2_integrated.parquet`.
+
+| Meter | Buildings | Rows (building × hour) | Observed | Missing in raw | Removed by BDG2 cleaning | Unit |
+|---|---|---|---|---|---|---|
+| electricity | 1,578 | 27,684,432 | 25,212,579 | 1,312,095 | 1,159,758 | kWh |
+| chilledwater | 555 | 9,736,920 | 8,980,764 | 676,512 | 79,644 | unconfirmed |
+| steam | 370 | 6,491,280 | 5,700,506 | 730,865 | 59,909 | unconfirmed |
+| hotwater | 185 | 3,245,640 | 3,004,661 | 201,260 | 39,719 | unconfirmed |
+| gas | 177 | 3,105,288 | 2,957,164 | 103,630 | 44,494 | unconfirmed |
+| water | 146 | 2,561,424 | 2,383,705 | 148,128 | 29,591 | unconfirmed |
+| irrigation | 37 | 649,128 | 571,938 | 69,435 | 7,755 | unconfirmed |
+| solar | 5 | 87,720 | 68,665 | 17,656 | 1,399 | kWh |
+
+Totals: 1,636 buildings, 19 sites, 3,053 installed meter series, 53,561,832 meter-hour rows (17,544 hours each).
+`panel_hourly`: 28,701,984 building-hours. `building_daily`: 1,195,916 rows (1,636 buildings × 731 days).
+`weather_hourly`: 333,336 site-hours on a complete grid (331,166 in the source).
+
+## Split
+
+One chronological split for every model, defined in `configs/phase1.yaml` (half-open intervals):
+
+| Split | Period |
+|---|---|
+| train | 2016-01-01 to 2016-12-31 |
+| validation | 2017-01-01 to 2017-06-30 (early stopping, reliability gates only) |
+| test | 2017-07-01 to 2017-12-31 (reported once) |
+
+## Hard rules (enforced in code and contracts)
+
+- **Units are never summed.** Each meter is its own column. Only electricity and solar are documented as kWh;
+  the other meters stay in BDG2's native, unconfirmed units and are compared only within a site.
+  Contract: `panel_units_never_summed`.
+- **Missing is never zero.** `obs_status` = 0 missing, 1 observed, 2 removed by BDG2 cleaning. A daily total
+  needs at least 20 of 24 observed hours. Contract: `missing_not_zero_filled`.
+- **No leakage.** Lags and rolling windows refuse windows that include the target hour
+  (`features/timeseries.py`). All fitting (peers, scalers, forests, thresholds, change-points) uses 2016 only.
+
+## Known limitations
+
+- Units of the non-electric meters are not documented; cross-site comparisons of those meters are not made.
+- BDG2's cleaned electricity file turned every zero into NaN (zero share 4.19% → 0.00%), so true zero
+  consumption cannot be told apart from removed readings.
+- Weather: `cloudCoverage` is 51.95% missing, `precipDepth1HR` 44.3% and `precipDepth6HR` 95.63%;
+  precipitation `-1` is a sentinel (12,313 values) and is turned into NaN plus a `precip_trace` flag.
+- Coverage varies by site and meter; models exclude series with under 50% observed train hours.
+- No efficiency label exists for BDG2 (see below), and no ground-truth anomaly labels.
+
+## External labels — used only as checks, never for fitting
+
+| Field | Coverage | Used for |
+|---|---|---|
+| `energystarscore` | 163 buildings, Hog site only | Model 1 external check (48 buildings with an electricity percentile) |
+| `rating` (letters A–G) | 184 buildings at Lamb, Robin, Shrew, Mouse, Wolf (UK/IE sites) | Model 1 external check (178 buildings); whether it is a UK DEC grade is unconfirmed |
+| `eui` | 299 buildings (Hog, Panther) | not used |
+| `leed_level` | 16 buildings (Panther) | not used |
