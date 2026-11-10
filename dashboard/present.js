@@ -118,6 +118,7 @@ function sHeader(S) {
     <div class="meta"><span>Branch <b>${txt(h.branch)}</b></span>
       <span>Commit <b title="${esc(h.commit || "")}">${txt(h.commit_short)}</b> ${h.commit_subject ? "· " + esc(h.commit_subject) : ""}</span>
       <span>Generated <b>${txt((h.generated_at || "").slice(0, 10))}</b></span></div>
+    ${window.DEMO ? `<p><a class="btn" href="#demo">Try the models live →</a> <span class="small muted">pick a building, change inputs and thresholds, and see every model respond</span></p>` : ""}
     <div class="strip">${ck.map(c => `<a href="#${c.section}">${pill(c.status)}<div class="lbl">${esc(c.label)}</div><div class="det">${esc(c.detail)}</div></a>`).join("")}</div>
   </section>`;
 }
@@ -420,12 +421,16 @@ function sOpen(S) {
 
 // ------------------------------------------------------------------ boot
 function nav() {
-  document.getElementById("nav").innerHTML = SECTIONS.map(([k, l]) => `<li><a href="#${k}" data-k="${k}">${esc(l)}</a></li>`).join("");
+  const demo = window.DEMO ? window.DEMO.sections : [];
+  const all = SECTIONS.concat(demo);
+  document.getElementById("nav").innerHTML = `<li class="navgroup">Phase 1 results</li>` +
+    SECTIONS.map(([k, l]) => `<li><a href="#${k}" data-k="${k}">${esc(l)}</a></li>`).join("") +
+    (demo.length ? `<li class="navgroup">Try the models</li>` + demo.map(([k, l]) => `<li><a href="#${k}" data-k="${k}">${esc(l)}</a></li>`).join("") : "");
   const links = [...document.querySelectorAll("#nav a")];
   const obs = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) links.forEach(a => a.classList.toggle("on", a.dataset.k === e.target.id));
   }), { rootMargin: "-40% 0px -55% 0px" });
-  SECTIONS.forEach(([k]) => { const el = document.getElementById(k); if (el) obs.observe(el); });
+  all.forEach(([k]) => { const el = document.getElementById(k); if (el) obs.observe(el); });
 }
 
 function themeButton() {
@@ -439,16 +444,18 @@ function themeButton() {
     try { localStorage.setItem("gba-present-theme", next); } catch (e) {}
     label();
     drawCharts();
+    if (window.DEMO) window.DEMO.redraw();
   });
 }
 
 fetch("/api/phase1/summary").then(r => { if (!r.ok) throw new Error(`/api/phase1/summary returned ${r.status}`); return r.json(); }).then(S => {
   document.getElementById("main").innerHTML = [sHeader, sAcquisition, sExploration, sFeatures, sModels, sGit, sDvc, sTracking, sOpen].map(f => {
     try { return f(S); } catch (e) { console.error(e); return `<section class="slide"><h2>${esc(f.name)}</h2><p class="na">This section could not be rendered: ${esc(e.message)}</p></section>`; }
-  }).join("");
+  }).join("") + (window.DEMO ? window.DEMO.html() : "");
   nav();
   themeButton();
   drawCharts();
+  if (window.DEMO) window.DEMO.init();
   // content arrives after load, so honour a #section link ourselves
   const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
   if (target) target.scrollIntoView({ behavior: "instant", block: "start" });

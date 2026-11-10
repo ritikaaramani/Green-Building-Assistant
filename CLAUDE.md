@@ -50,7 +50,7 @@ The model3 branch had switched DVC to DagsHub's S3 endpoint; the HTTPS URL was k
 - `pyproject.toml` added; legacy `requirements-mlflow.txt`, `requirements-model1.txt` kept.
 - Integrated pipeline: `dvc.yaml` (11 stages, params in `configs/phase1.yaml`), all locked in `dvc.lock`.
   Model 3 needs ~15 min and is memory-bound (N_JOBS=4); close other apps if free RAM < 2 GB.
-- Tests (2026-11-10): `WANDB_MODE=disabled .venv/Scripts/python.exe -m pytest --junitxml=reports/phase1/tests/junit.xml` → 84 passed, 50 skipped
+- Tests (2026-11-10): `WANDB_MODE=disabled .venv/Scripts/python.exe -m pytest --junitxml=reports/phase1/tests/junit.xml` → 85 passed, 50 skipped
   (the presentation page reads that JUnit file; strip `hostname` and absolute paths before committing)
   (skips = legacy Model 3 prototype tests whose `data/processed/anomaly*` inputs aren't pulled).
 - `dvc pull` fails on six objects in no reachable cache: two ENB2012 files (Rvk1110) and the four Model 1
@@ -109,6 +109,7 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
 | **Recommendations (integrated)** | `recommendations/integrated.py` | 4,453 recs for 1,414 of 1,636 buildings (1,988 high / 2,396 medium / 69 low); 293 combine ≥2 models. Priority scores are catalogue assumptions, not measured savings |
 | API / Dashboard | `api/app.py`, `dashboard/index.html` (legacy `inference_api.py` :8002) | Read-only over `data/outputs` |
 | Phase 1 presentation | `/present` (`dashboard/present.{html,css,js}`, vendored Chart.js 4.4.1 in `dashboard/vendor/`) + `/api/phase1/summary` (`api/phase1_summary.py`) | Renders only from repo files (reports, metrics, docs, git, `dvc.yaml/lock`, `tracking.json`, `reports/phase1/tests/junit.xml`); no hardcoded numbers; missing values listed as "not available"/"Pending". Limitations text in `docs/MODEL_LIMITATIONS.md` |
+| Interactive demo ("Try the models" on `/present`) | `api/demo.py` (`/api/demo/{buildings,config,predict,whatif,anomaly,changepoint}`), `dashboard/demo.js` | Read-only. Live M2 inference rebuilds the feature row with the pipeline's own code and saved `xgb_h*.json` (SHAP contributions limited to `best_iteration`); M3/M1 controls re-threshold stored outputs; M4 evaluates stored change-point params. Checked on 25 random buildings: M2 48/48 equal stored predictions, M3 defaults 48/48 reproduce published flags+episodes, M4 24/24 reproduce test CV(RMSE) |
 | Tracking | `tracking/{wandb_utils,track_phase1}.py` → W&B; entity/project from `configs/phase1.yaml` `tracking.wandb` (entity TODO for the team; `WANDB_ENTITY` overrides). See `docs/TRACKING.md` | 5 runs + 2 backfills logged 2026-11-10; models in Registry `gba-*:production`. IDs in `reports/phase1/tracking.json`. MLflow/DVCLive = read-only history |
 | CI | `.github/workflows/ci.yml` | ubuntu-24.04 (pinned: ubuntu-latest = 26.04 has no Python 3.9), Python 3.9, `pip install ".[dev]"`, pytest with `WANDB_MODE=disabled`, no DVC data (data/model tests skip) |
 
@@ -185,3 +186,7 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   task-2 edit of `src/green_building/tracking` (track not re-run). `dvc status dvc.yaml` → only `track: always changed`.
 - 2026-11-10 — CI had failed on every push since it was added: `setup-python` found no Python 3.9 for Ubuntu 26.04
   (`ubuntu-latest`). Runner pinned to `ubuntu-24.04`; no test changes.
+- 2026-11-10 — Added the interactive "Try the models" part of `/present` (8 sections: building picker, live feature
+  engineering with SHAP contributions, what-if, forecast explorer, anomaly thresholds, efficiency band cut-offs, M4
+  change-point at a chosen temperature, recommendations). No retraining; smoke test asserts the live outputs reproduce
+  the stored ones. Suite: 85 passed / 50 skipped.

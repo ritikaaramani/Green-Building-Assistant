@@ -30,7 +30,7 @@ DASHBOARD = ROOT / "dashboard"
 METERS = CFG["meters"]
 
 app = FastAPI(title="Green Building Assistant", version="1.0.0")
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET"], allow_headers=["*"])
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET", "POST"], allow_headers=["*"])
 
 
 # ------------------------------------------------------------------ helpers
@@ -311,6 +311,12 @@ def phase1_summary() -> dict:
 @app.get("/present", include_in_schema=False)
 def present() -> FileResponse:
     return FileResponse(DASHBOARD / "present.html")
+
+
+# interactive "Try the models" endpoints for /present (read-only inference / re-thresholding)
+from src.green_building.api.demo import router as demo_router  # noqa: E402
+
+app.include_router(demo_router)
 
 
 # ------------------------------------------------------------------ static + legacy
