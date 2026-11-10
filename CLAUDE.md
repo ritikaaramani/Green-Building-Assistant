@@ -110,7 +110,7 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
 | API / Dashboard | `api/app.py`, `dashboard/index.html` (legacy `inference_api.py` :8002) | Read-only over `data/outputs` |
 | Phase 1 presentation | `/present` (`dashboard/present.{html,css,js}`, vendored Chart.js 4.4.1 in `dashboard/vendor/`) + `/api/phase1/summary` (`api/phase1_summary.py`) | Renders only from repo files (reports, metrics, docs, git, `dvc.yaml/lock`, `tracking.json`, `reports/phase1/tests/junit.xml`); no hardcoded numbers; missing values listed as "not available"/"Pending". Limitations text in `docs/MODEL_LIMITATIONS.md` |
 | Tracking | `tracking/{wandb_utils,track_phase1}.py` → W&B; entity/project from `configs/phase1.yaml` `tracking.wandb` (entity TODO for the team; `WANDB_ENTITY` overrides). See `docs/TRACKING.md` | 5 runs + 2 backfills logged 2026-11-10; models in Registry `gba-*:production`. IDs in `reports/phase1/tracking.json`. MLflow/DVCLive = read-only history |
-| CI | `.github/workflows/ci.yml` | Python 3.9, `pip install ".[dev]"`, pytest with `WANDB_MODE=disabled`, no DVC data (data/model tests skip) |
+| CI | `.github/workflows/ci.yml` | ubuntu-24.04 (pinned: ubuntu-latest = 26.04 has no Python 3.9), Python 3.9, `pip install ".[dev]"`, pytest with `WANDB_MODE=disabled`, no DVC data (data/model tests skip) |
 
 ## Agreed target architecture (pending team sign-off)
 
@@ -183,3 +183,5 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   changed nothing (index was already LF). Parsed values of all 177 files compared before/after: identical (all 25
   `reports/phase1/` files). `dvc commit` (no reruns) updated 18 md5/size entries in `dvc.lock`; this also records the
   task-2 edit of `src/green_building/tracking` (track not re-run). `dvc status dvc.yaml` → only `track: always changed`.
+- 2026-11-10 — CI had failed on every push since it was added: `setup-python` found no Python 3.9 for Ubuntu 26.04
+  (`ubuntu-latest`). Runner pinned to `ubuntu-24.04`; no test changes.

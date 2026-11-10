@@ -7,7 +7,8 @@ on:
 
 jobs:
   tests:
-    runs-on: ubuntu-latest
+    # ubuntu-latest is now 26.04, which has no prebuilt Python 3.9 for setup-python (3.9 builds: 22.04, 24.04)
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
       WANDB_MODE: disabled   # tracking off; no W&B secrets needed
