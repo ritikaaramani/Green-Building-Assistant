@@ -161,6 +161,8 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
 - Owner/team TODOs (not for Claude): DATA_CARD approval date, approver, license confirmation (the only "Open" item on
   `/present`); Rvk1110 and Saakshi push the legacy DVC objects; team sign-off on the architecture; open the PR into `main`.
 - Architecture text above says `configs/splits.yaml`; the implemented split lives in `configs/phase1.yaml` (`splits:`).
+- Phase 2 Part 1 (tests + quality gates) is not done: `scripts/promote.py` `check_gates()` refuses every promotion until it is;
+  `/api/v1` trusts the `production` alias as it stands.
 
 ## Change log
 
@@ -233,3 +235,5 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   hourly naive timestamps, duplicates, leakage (readings after the issue time) and history (84 of 168 h observed, 168-h lags).
 - 2026-11-10 — `/api/v1/predict/energy`, `/api/v1/score/anomaly`, `/api/v1/models` added to the FastAPI app (`api/v1/routes.py`,
   `serving/inference.py`); the Phase 1 feature code is called, not reimplemented. Existing read-only `/api/*` unchanged.
+- 2026-11-10 — `scripts/promote.py` (move the Registry `production` alias to a version) with the gate hook `check_gates(model_name,
+  metrics)`, which raises NotImplementedError until Part 1 exists; `main()` exits 2 with that message before touching W&B.
