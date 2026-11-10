@@ -30,7 +30,7 @@ components feeding a recommendation engine and a dashboard:
 
 | Branch | Owner | Content |
 |---|---|---|
-| `phase1-integration` (working branch, pushed 2026-11-10) | Ritika | Integrated pipeline M1–M4, recommendations, API/dashboard, W&B tracking; branched from `ritika_model2` |
+| `phase1-integration` (working branch, pushed 2026-11-10, CI green) | Ritika | Integrated pipeline M1–M4, recommendations, API/dashboard, `/present` page + interactive demo, W&B tracking; branched from `ritika_model2`. PR into `main` drafted (`docs/PR_phase1_into_main.md`), not opened |
 | `ritika_model2` | Ritika | Model 2 (prediction), dashboard, tracking; all other branches merged in on 2026-11-09 |
 | `model1-building-efficiency` | Saakshi | Model 1 on CBECS 2018 |
 | `feature/model3-energy-anomaly` | — | Model 3 anomaly prototype |
@@ -52,9 +52,23 @@ The model3 branch had switched DVC to DagsHub's S3 endpoint; the HTTPS URL was k
   Model 3 needs ~15 min and is memory-bound (N_JOBS=4); close other apps if free RAM < 2 GB.
 - Tests (2026-11-10): `WANDB_MODE=disabled .venv/Scripts/python.exe -m pytest --junitxml=reports/phase1/tests/junit.xml` → 85 passed, 50 skipped
   (the presentation page reads that JUnit file; strip `hostname` and absolute paths before committing)
-  (skips = legacy Model 3 prototype tests whose `data/processed/anomaly*` inputs aren't pulled).
+  (skips = legacy Model 3 prototype tests whose `data/processed/anomaly*` inputs aren't pulled). CI (no DVC data): 76 passed, 58 skipped.
+- Line endings: `.gitattributes` forces LF and `dvc.lock` hashes depend on it. When writing files from Python use
+  `open(..., "w", newline="
+")` (Windows text mode writes CRLF); `dvc commit` writes `dvc.lock` with CRLF, so run
+  `sed -i 's/$//' dvc.lock` after it. Check: `git ls-files --eol | grep -c w/crlf` must be 0.
+- GitHub CLI installed 2026-11-10 at `C:\Program Files\GitHub CLI\gh.exe` (may not be on PATH in old shells), logged in.
+  CI: `gh run list --branch phase1-integration`, `gh run view <id> --log-failed`.
 - `dvc pull` fails on six objects in no reachable cache: two ENB2012 files (Rvk1110) and the four Model 1
-  CBECS pointers (Saakshi, added before a remote existed). Details + md5s: `docs/DVC_STATUS.md`. Pull targets explicitly.
+  CBECS pointers (Saakshi, added before a remote existed; legacy, out of Phase 1 scope). Details + md5s:
+  `docs/DVC_STATUS.md`. Pull targets explicitly. Phase 1 (verified from a fresh clone 2026-11-10; `dvc status` then shows
+  only `track: always changed`):
+
+```powershell
+.venv\Scripts\dvc.exe pull dvc.yaml data/raw/bdg2.dvc data/processed/bdg2_integrated.parquet.dvc
+```
+
+Older BDG2 feature sets (not Phase 1 inputs):
 
 ```powershell
 .venv\Scripts\dvc.exe pull data/raw/bdg2.dvc data/processed/bdg2.dvc data/processed/bdg2_integrated.parquet.dvc data/processed/features/electricity_features_rolling.parquet.dvc data/processed/features/train.parquet.dvc data/processed/features/validation.parquet.dvc data/processed/features/test.parquet.dvc
@@ -108,7 +122,7 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
 | **M4 performance (integrated)** | `models/performance/analysis.py` | Change-point cards: electricity 1,491 cards, median test CV(RMSE) 0.186 |
 | **Recommendations (integrated)** | `recommendations/integrated.py` | 4,453 recs for 1,414 of 1,636 buildings (1,988 high / 2,396 medium / 69 low); 293 combine ≥2 models. Priority scores are catalogue assumptions, not measured savings |
 | API / Dashboard | `api/app.py`, `dashboard/index.html` (legacy `inference_api.py` :8002) | Read-only over `data/outputs` |
-| Phase 1 presentation | `/present` (`dashboard/present.{html,css,js}`, vendored Chart.js 4.4.1 in `dashboard/vendor/`) + `/api/phase1/summary` (`api/phase1_summary.py`) | Renders only from repo files (reports, metrics, docs, git, `dvc.yaml/lock`, `tracking.json`, `reports/phase1/tests/junit.xml`); no hardcoded numbers; missing values listed as "not available"/"Pending". Limitations text in `docs/MODEL_LIMITATIONS.md` |
+| Phase 1 presentation | `/present` (`dashboard/present.{html,css,js}`, vendored Chart.js 4.4.1 in `dashboard/vendor/`) + `/api/phase1/summary` (`api/phase1_summary.py`) | Renders only from repo files (reports, metrics, docs, git, `dvc.yaml/lock`, `tracking.json`, `reports/phase1/tests/junit.xml`); no hardcoded numbers; missing values listed as "not available"/"Pending". Limitations text in `docs/MODEL_LIMITATIONS.md`. Start `.venv\Scripts\python.exe -m uvicorn src.green_building.api.app:app --port 8000`, open http://127.0.0.1:8000/present (`?building=<id>#demo` opens a building in the demo) |
 | Interactive demo ("Try the models" on `/present`) | `api/demo.py` (`/api/demo/{buildings,config,predict,whatif,anomaly,changepoint}`), `dashboard/demo.js` | Read-only. Live M2 inference rebuilds the feature row with the pipeline's own code and saved `xgb_h*.json` (SHAP contributions limited to `best_iteration`); M3/M1 controls re-threshold stored outputs; M4 evaluates stored change-point params. Checked on 25 random buildings: M2 48/48 equal stored predictions, M3 defaults 48/48 reproduce published flags+episodes, M4 24/24 reproduce test CV(RMSE) |
 | Tracking | `tracking/{wandb_utils,track_phase1}.py` → W&B; entity/project from `configs/phase1.yaml` `tracking.wandb` (entity TODO for the team; `WANDB_ENTITY` overrides). See `docs/TRACKING.md` | 5 runs + 2 backfills logged 2026-11-10; models in Registry `gba-*:production`. IDs in `reports/phase1/tracking.json`. MLflow/DVCLive = read-only history |
 | CI | `.github/workflows/ci.yml` | ubuntu-24.04 (pinned: ubuntu-latest = 26.04 has no Python 3.9), Python 3.9, `pip install ".[dev]"`, pytest with `WANDB_MODE=disabled`, no DVC data (data/model tests skip) |
@@ -138,6 +152,9 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   20/24 h feeds M1 and M4. M1 sensitivity (`reports/phase1/sensitivity/coverage_m1.json`): electricity assessed
   1,363–1,372, band agreement 0.886–0.890 across 40–70% and 20–24 h → proposal: keep.
 - W&B team entity and CI secrets; fate of CBECS Model 1 and ENB2012 pipeline; owner of the recovered integration code.
+- Owner/team TODOs (not for Claude): DATA_CARD approval date, approver, license confirmation (the only "Open" item on
+  `/present`); Rvk1110 and Saakshi push the legacy DVC objects; team sign-off on the architecture; open the PR into `main`.
+- Architecture text above says `configs/splits.yaml`; the implemented split lives in `configs/phase1.yaml` (`splits:`).
 
 ## Change log
 
@@ -179,6 +196,8 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
 - 2026-11-10 — Fresh-clone check (`dvc pull dvc.yaml data/raw/bdg2.dvc data/processed/bdg2_integrated.parquet.dvc`) pulls
   everything, but `dvc status` reports stages changed: `dvc.lock` hashed this machine's mixed working copy (177 tracked
   files are CRLF, incl. 2 stage sources and 9 report outs), while a clone checks out uniformly.
+- 2026-11-10 — `/present`: Model 3 baselines labelled "Time-of-week MAD baseline" and "Raw z-score baseline" (display names
+  for the metric keys `time_of_week (baseline)` / `zscore_raw (baseline)`; values unchanged).
 - 2026-11-10 — Line endings normalised (owner-approved): `.gitattributes` (`* text=auto eol=lf`, binaries marked incl.
   `models/energy_prediction/xgboost_model.json`); 177 CRLF working files re-checked-out as LF; `git add --renormalize .`
   changed nothing (index was already LF). Parsed values of all 177 files compared before/after: identical (all 25
@@ -200,3 +219,5 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
 - 2026-11-10 — Removed the gitlink `data/raw/building-data-genome-project-2` from Git (owner-approved; `git rm --cached`,
   local folder kept, now in `.gitignore`). It had no `.gitmodules`, so CI's checkout cleanup warned. Its 19 data files are
   md5-identical to DVC-tracked `data/raw/bdg2/`; upstream commit `9b97ccbe…` recorded in `docs/DATA_CARD.md`.
+- 2026-11-10 — CLAUDE.md completed: LF writing rule, `gh` location, verified Phase 1 pull command, CI counts, owner TODOs,
+  presentation start/URL.
