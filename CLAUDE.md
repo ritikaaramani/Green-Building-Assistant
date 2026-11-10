@@ -50,7 +50,7 @@ The model3 branch had switched DVC to DagsHub's S3 endpoint; the HTTPS URL was k
 - `pyproject.toml` added; legacy `requirements-mlflow.txt`, `requirements-model1.txt` kept.
 - Integrated pipeline: `dvc.yaml` (11 stages, params in `configs/phase1.yaml`), all locked in `dvc.lock`.
   Model 3 needs ~15 min and is memory-bound (N_JOBS=4); close other apps if free RAM < 2 GB.
-- Tests (2026-11-10): `WANDB_MODE=disabled .venv/Scripts/python.exe -m pytest --junitxml=reports/phase1/tests/junit.xml` → 85 passed, 50 skipped
+- Tests (2026-11-10): `WANDB_MODE=disabled .venv/Scripts/python.exe -m pytest --junitxml=reports/phase1/tests/junit.xml` → 132 passed, 50 skipped
   (the presentation page reads that JUnit file; strip `hostname` and absolute paths before committing)
   (skips = legacy Model 3 prototype tests whose `data/processed/anomaly*` inputs aren't pulled). CI (no DVC data): 76 passed, 58 skipped.
 - Line endings: `.gitattributes` forces LF and `dvc.lock` hashes depend on it. When writing files from Python use
@@ -237,3 +237,5 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   `serving/inference.py`); the Phase 1 feature code is called, not reimplemented. Existing read-only `/api/*` unchanged.
 - 2026-11-10 — `scripts/promote.py` (move the Registry `production` alias to a version) with the gate hook `check_gates(model_name,
   metrics)`, which raises NotImplementedError until Part 1 exists; `main()` exits 2 with that message before touching W&B.
+- 2026-11-10 — Parity/smoke tests `tests/smoke/test_v1_inference.py` (data-marked, skip without files): `/predict/energy` vs
+  `predictions_h{1,24}.parquet`, `/score/anomaly` vs `anomaly_scores.parquet`, forecasts-supplied path equal. Suite: 132 passed, 50 skipped, 20 warnings in 43.93s.
