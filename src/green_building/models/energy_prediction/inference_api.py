@@ -1,4 +1,9 @@
-"""Minimal local inference API for the Phase 1 energy prediction demo."""
+"""Minimal local inference API for the original Model 2 demo (port 8002, mounted at /model2-legacy).
+
+DEPRECATED since 2026-11-10: superseded by POST /api/v1/predict/energy (src/green_building/api/v1), which serves the
+Phase 1 Model 2 trained on all buildings with the training feature code. Kept unchanged for dashboard/model2_phase1.html;
+to be moved to legacy/ in a later phase. Do not add features here.
+"""
 
 from __future__ import annotations
 

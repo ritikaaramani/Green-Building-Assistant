@@ -171,13 +171,27 @@ source .venv/bin/activate  # On Windows: .venv\Scripts\activate
 ```
 
 ### 3. Running the Services
-```bash
-# Backend API (placeholder command)
-# uvicorn src.green_building.api.routes:app --reload
-
-# Frontend (placeholder command)
-# cd frontend && npm install && npm run dev
+```powershell
+# API + dashboard + Phase 1 presentation (one process)
+.venv\Scripts\python.exe -m uvicorn src.green_building.api.app:app --port 8000
 ```
+
+| URL | What |
+|---|---|
+| http://127.0.0.1:8000/ | Dashboard over the Phase 1 outputs |
+| http://127.0.0.1:8000/present | Phase 1 presentation and the interactive "Try the models" demo |
+| http://127.0.0.1:8000/docs | OpenAPI reference for every endpoint |
+| `POST /api/v1/predict/energy` | Model 2 electricity forecast (t+1h or t+24h) from hourly readings and weather you send |
+| `POST /api/v1/score/anomaly` | Model 3 anomaly scores, flags and episodes for a window of hours |
+| `GET /api/v1/models` | Where each model was loaded from (W&B Registry alias or local files) |
+
+Models are loaded from the W&B Registry (`gba-*:production`) when W&B is reachable, otherwise from
+`artifacts/models/phase1/` (`dvc pull dvc.yaml`); see `docs/TRACKING.md`. Set `WANDB_MODE=disabled` to force local files.
+
+**Deprecated:** `src/green_building/models/energy_prediction/inference_api.py` (the original Model 2 demo API on
+port 8002, also mounted at `/model2-legacy`) is superseded by `/api/v1/predict/energy`, which serves the Phase 1
+Model 2 trained on all buildings with the training feature code. It is kept unchanged for the legacy page
+`dashboard/model2_phase1.html` and will be moved to `legacy/` in a later phase; do not build on it.
 
 ---
 
