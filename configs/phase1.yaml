@@ -35,7 +35,7 @@ splits:            # half-open intervals [start, end)
 
 data:
   daily_min_hours: 20          # a daily total is computed only with >= 20 of 24 hours observed
-  min_train_coverage: 0.5      # series with < 50% observed train hours are excluded per model
+  min_train_coverage: 0.5      # Model 1 only: a building x meter needs valid daily totals on >= 50% of 2016 days
   hdd_cdd_base_c: 18.0
   night_hours: [0, 1, 2, 3, 4, 5]
   day_hours: [10, 11, 12, 13, 14, 15, 16]

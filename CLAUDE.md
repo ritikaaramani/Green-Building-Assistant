@@ -126,9 +126,15 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
 
 ## Open questions
 
-Units for non-electric meters; whether `rating` is a UK DEC grade; forecast horizon (t+1h / t+24h);
-coverage thresholds (50% train hours, 20/24 h per day proposed); W&B entity and CI secrets;
-fate of CBECS Model 1 and ENB2012 pipeline; owner of the recovered integration code.
+- Units: `raw/` = Kaggle × BDG2-wiki factor exactly at the 16 Kaggle sites (`reports/phase1/data/units_check_kaggle.csv`):
+  chilledwater/hotwater are kWh there; steam is volume (lbs×0.305 → "litres") at Bull, Cockatoo, Eagle, Hog, Peacock,
+  unknown at Moose. Gas, water, irrigation, solar and Mouse/Shrew/Swan unverifiable. Default unchanged (native, within-site).
+  Team decides whether to allow cross-site chilledwater/hotwater comparison.
+- `rating`: BDG2 says only "Other building energy ratings"; DEC-consistent but unconfirmed. External check only.
+- Coverage thresholds: `min_train_coverage` is used only by M1 (share of 2016 days with a valid daily total);
+  20/24 h feeds M1 and M4. M1 sensitivity (`reports/phase1/sensitivity/coverage_m1.json`): electricity assessed
+  1,363–1,372, band agreement 0.886–0.890 across 40–70% and 20–24 h → proposal: keep.
+- W&B team entity and CI secrets; fate of CBECS Model 1 and ENB2012 pipeline; owner of the recovered integration code.
 
 ## Change log
 
@@ -155,3 +161,8 @@ fate of CBECS Model 1 and ENB2012 pipeline; owner of the recovered integration c
   `docs/TRACKING.md`, `docs/DATA_CARD.md` (approval/license TODOs for owner), README docs links, CI workflow
   (`pyproject.toml` now has a deps-only build section; legacy inference test skips without data).
   Tests: 83 passed / 50 skipped locally; clean CI simulation 76 passed / 56 skipped.
+- 2026-11-10 — Units verified against BDG2 wiki via `analysis/units_check_kaggle.py`; M1 coverage sensitivity via
+  `analysis/coverage_sensitivity.py` (scratch reruns, bootstrap 20, published M1 outputs untouched; baseline scenario
+  reproduces 1,371 / 0.887 exactly). DATA_CARD units + limitations updated; config comment for
+  `min_train_coverage` corrected (M1 only, days not hours). `dvc status`: `track` dep changed by the task-2 code
+  edit; track not re-run (would create new W&B runs).

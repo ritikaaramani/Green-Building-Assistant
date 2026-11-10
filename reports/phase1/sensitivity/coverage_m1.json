@@ -1,0 +1,321 @@
+{
+  "generated": "2026-11-10T07:25:01.636466+00:00",
+  "model": "M1 efficiency benchmark",
+  "baseline": {
+    "min_train_coverage": 0.5,
+    "daily_min_hours": 20
+  },
+  "note": "bootstrap=20 in these runs; confidence not compared. Daily rule tested only stricter than 20/24.",
+  "scenarios": [
+    {
+      "min_train_coverage": 0.4,
+      "daily_min_hours": 20,
+      "meters": {
+        "chilledwater": {
+          "assessed": 507,
+          "buildings_scored_2017": 504,
+          "stability_spearman_2016_vs_2017": 0.8734704912971875,
+          "band_agreement_2017": 0.8253968253968254
+        },
+        "electricity": {
+          "assessed": 1372,
+          "buildings_scored_2017": 1314,
+          "stability_spearman_2016_vs_2017": 0.9581756090850644,
+          "band_agreement_2017": 0.8873668188736682
+        },
+        "gas": {
+          "assessed": 160,
+          "buildings_scored_2017": 160,
+          "stability_spearman_2016_vs_2017": 0.7832147656235375,
+          "band_agreement_2017": 0.66875
+        },
+        "hotwater": {
+          "assessed": 157,
+          "buildings_scored_2017": 155,
+          "stability_spearman_2016_vs_2017": 0.8451243223006414,
+          "band_agreement_2017": 0.7870967741935484
+        },
+        "irrigation": {
+          "assessed": 32,
+          "buildings_scored_2017": 29,
+          "stability_spearman_2016_vs_2017": 0.8697872965840608,
+          "band_agreement_2017": 0.896551724137931
+        },
+        "steam": {
+          "assessed": 328,
+          "buildings_scored_2017": 327,
+          "stability_spearman_2016_vs_2017": 0.8997905317658933,
+          "band_agreement_2017": 0.7951070336391437
+        },
+        "water": {
+          "assessed": 133,
+          "buildings_scored_2017": 133,
+          "stability_spearman_2016_vs_2017": 0.9423103507797997,
+          "band_agreement_2017": 0.8421052631578947
+        }
+      },
+      "external_validity_electricity": {
+        "energystar_score_hog": {
+          "n": 48,
+          "expected_sign": "positive",
+          "spearman_peer_percentile": 0.5140577663588717,
+          "spearman_global_baseline": 0.344389365984875
+        },
+        "rating_letter_uk_ie": {
+          "n": 178,
+          "expected_sign": "negative",
+          "spearman_peer_percentile": -0.5000223633139935,
+          "spearman_global_baseline": -0.5353957505022582
+        }
+      }
+    },
+    {
+      "min_train_coverage": 0.5,
+      "daily_min_hours": 20,
+      "meters": {
+        "chilledwater": {
+          "assessed": 506,
+          "buildings_scored_2017": 504,
+          "stability_spearman_2016_vs_2017": 0.8735134488320573,
+          "band_agreement_2017": 0.8253968253968254
+        },
+        "electricity": {
+          "assessed": 1371,
+          "buildings_scored_2017": 1313,
+          "stability_spearman_2016_vs_2017": 0.9582427201030085,
+          "band_agreement_2017": 0.8865194211728865
+        },
+        "gas": {
+          "assessed": 160,
+          "buildings_scored_2017": 160,
+          "stability_spearman_2016_vs_2017": 0.7832147656235375,
+          "band_agreement_2017": 0.66875
+        },
+        "hotwater": {
+          "assessed": 157,
+          "buildings_scored_2017": 155,
+          "stability_spearman_2016_vs_2017": 0.8451243223006414,
+          "band_agreement_2017": 0.7870967741935484
+        },
+        "irrigation": {
+          "assessed": 32,
+          "buildings_scored_2017": 29,
+          "stability_spearman_2016_vs_2017": 0.8697872965840608,
+          "band_agreement_2017": 0.896551724137931
+        },
+        "steam": {
+          "assessed": 328,
+          "buildings_scored_2017": 327,
+          "stability_spearman_2016_vs_2017": 0.8997905317658933,
+          "band_agreement_2017": 0.7951070336391437
+        },
+        "water": {
+          "assessed": 133,
+          "buildings_scored_2017": 133,
+          "stability_spearman_2016_vs_2017": 0.9423103507797997,
+          "band_agreement_2017": 0.8421052631578947
+        }
+      },
+      "external_validity_electricity": {
+        "energystar_score_hog": {
+          "n": 48,
+          "expected_sign": "positive",
+          "spearman_peer_percentile": 0.5140577663588717,
+          "spearman_global_baseline": 0.344389365984875
+        },
+        "rating_letter_uk_ie": {
+          "n": 178,
+          "expected_sign": "negative",
+          "spearman_peer_percentile": -0.501442282287997,
+          "spearman_global_baseline": -0.5353957505022582
+        }
+      }
+    },
+    {
+      "min_train_coverage": 0.7,
+      "daily_min_hours": 20,
+      "meters": {
+        "chilledwater": {
+          "assessed": 503,
+          "buildings_scored_2017": 502,
+          "stability_spearman_2016_vs_2017": 0.8758301231837752,
+          "band_agreement_2017": 0.8306772908366534
+        },
+        "electricity": {
+          "assessed": 1365,
+          "buildings_scored_2017": 1305,
+          "stability_spearman_2016_vs_2017": 0.9581930705610198,
+          "band_agreement_2017": 0.8865900383141763
+        },
+        "gas": {
+          "assessed": 160,
+          "buildings_scored_2017": 160,
+          "stability_spearman_2016_vs_2017": 0.7832147656235375,
+          "band_agreement_2017": 0.66875
+        },
+        "hotwater": {
+          "assessed": 157,
+          "buildings_scored_2017": 155,
+          "stability_spearman_2016_vs_2017": 0.8451243223006414,
+          "band_agreement_2017": 0.7870967741935484
+        },
+        "irrigation": {
+          "assessed": 32,
+          "buildings_scored_2017": 26,
+          "stability_spearman_2016_vs_2017": 0.8497758231692555,
+          "band_agreement_2017": 0.8846153846153846
+        },
+        "steam": {
+          "assessed": 325,
+          "buildings_scored_2017": 323,
+          "stability_spearman_2016_vs_2017": 0.8998366996065167,
+          "band_agreement_2017": 0.8018575851393189
+        },
+        "water": {
+          "assessed": 132,
+          "buildings_scored_2017": 132,
+          "stability_spearman_2016_vs_2017": 0.9410119053892305,
+          "band_agreement_2017": 0.8484848484848485
+        }
+      },
+      "external_validity_electricity": {
+        "energystar_score_hog": {
+          "n": 48,
+          "expected_sign": "positive",
+          "spearman_peer_percentile": 0.50851624319584,
+          "spearman_global_baseline": 0.344389365984875
+        },
+        "rating_letter_uk_ie": {
+          "n": 178,
+          "expected_sign": "negative",
+          "spearman_peer_percentile": -0.5017441374262637,
+          "spearman_global_baseline": -0.5353957505022582
+        }
+      }
+    },
+    {
+      "min_train_coverage": 0.5,
+      "daily_min_hours": 22,
+      "meters": {
+        "chilledwater": {
+          "assessed": 505,
+          "buildings_scored_2017": 504,
+          "stability_spearman_2016_vs_2017": 0.8786922497720182,
+          "band_agreement_2017": 0.8313492063492064
+        },
+        "electricity": {
+          "assessed": 1369,
+          "buildings_scored_2017": 1311,
+          "stability_spearman_2016_vs_2017": 0.9580962292203743,
+          "band_agreement_2017": 0.8863463005339436
+        },
+        "gas": {
+          "assessed": 158,
+          "buildings_scored_2017": 158,
+          "stability_spearman_2016_vs_2017": 0.771754422951456,
+          "band_agreement_2017": 0.6708860759493671
+        },
+        "hotwater": {
+          "assessed": 157,
+          "buildings_scored_2017": 155,
+          "stability_spearman_2016_vs_2017": 0.8348877141638185,
+          "band_agreement_2017": 0.7935483870967742
+        },
+        "irrigation": {
+          "assessed": 32,
+          "buildings_scored_2017": 27,
+          "stability_spearman_2016_vs_2017": 0.8699212215659108,
+          "band_agreement_2017": 0.8518518518518519
+        },
+        "steam": {
+          "assessed": 328,
+          "buildings_scored_2017": 327,
+          "stability_spearman_2016_vs_2017": 0.9021799868420267,
+          "band_agreement_2017": 0.7920489296636085
+        },
+        "water": {
+          "assessed": 132,
+          "buildings_scored_2017": 132,
+          "stability_spearman_2016_vs_2017": 0.9459964505668254,
+          "band_agreement_2017": 0.8560606060606061
+        }
+      },
+      "external_validity_electricity": {
+        "energystar_score_hog": {
+          "n": 48,
+          "expected_sign": "positive",
+          "spearman_peer_percentile": 0.5140577663588717,
+          "spearman_global_baseline": 0.344389365984875
+        },
+        "rating_letter_uk_ie": {
+          "n": 178,
+          "expected_sign": "negative",
+          "spearman_peer_percentile": -0.500707410166729,
+          "spearman_global_baseline": -0.5342834180838847
+        }
+      }
+    },
+    {
+      "min_train_coverage": 0.5,
+      "daily_min_hours": 24,
+      "meters": {
+        "chilledwater": {
+          "assessed": 504,
+          "buildings_scored_2017": 502,
+          "stability_spearman_2016_vs_2017": 0.8829931600147818,
+          "band_agreement_2017": 0.8266932270916335
+        },
+        "electricity": {
+          "assessed": 1363,
+          "buildings_scored_2017": 1305,
+          "stability_spearman_2016_vs_2017": 0.9579676101771101,
+          "band_agreement_2017": 0.8904214559386974
+        },
+        "gas": {
+          "assessed": 154,
+          "buildings_scored_2017": 153,
+          "stability_spearman_2016_vs_2017": 0.8046527626364591,
+          "band_agreement_2017": 0.673202614379085
+        },
+        "hotwater": {
+          "assessed": 155,
+          "buildings_scored_2017": 151,
+          "stability_spearman_2016_vs_2017": 0.8635120068615632,
+          "band_agreement_2017": 0.8145695364238411
+        },
+        "irrigation": {
+          "assessed": 23,
+          "buildings_scored_2017": 14,
+          "stability_spearman_2016_vs_2017": 0.9866394180600333,
+          "band_agreement_2017": 0.7857142857142857
+        },
+        "steam": {
+          "assessed": 324,
+          "buildings_scored_2017": 323,
+          "stability_spearman_2016_vs_2017": 0.9012014316637708,
+          "band_agreement_2017": 0.7832817337461301
+        },
+        "water": {
+          "assessed": 125,
+          "buildings_scored_2017": 123,
+          "stability_spearman_2016_vs_2017": 0.9260205593137221,
+          "band_agreement_2017": 0.8617886178861789
+        }
+      },
+      "external_validity_electricity": {
+        "energystar_score_hog": {
+          "n": 48,
+          "expected_sign": "positive",
+          "spearman_peer_percentile": 0.5123192492881167,
+          "spearman_global_baseline": 0.344389365984875
+        },
+        "rating_letter_uk_ie": {
+          "n": 176,
+          "expected_sign": "negative",
+          "spearman_peer_percentile": -0.4970385494395995,
+          "spearman_global_baseline": -0.5306348472837293
+        }
+      }
+    }
+  ]
+}
