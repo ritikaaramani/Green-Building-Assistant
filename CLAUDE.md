@@ -164,7 +164,8 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   `/present`); Rvk1110 and Saakshi push the legacy DVC objects; team sign-off on the architecture; open the PR into `main`.
 - Architecture text above says `configs/splits.yaml`; the implemented split lives in `configs/phase1.yaml` (`splits:`).
 - Phase 2 Part 1 (tests + quality gates) is not done: `scripts/promote.py` `check_gates()` refuses every promotion until it is;
-  `/api/v1` trusts the `production` alias as it stands.
+  `/api/v1` trusts the `production` alias as it stands. Part 4 notes (`docs/TRACKING.md`): authentication on the `/api/v1`
+  endpoints, which are open today.
 
 ## Change log
 
@@ -250,3 +251,6 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   readings/weather for the test ranges, stored M2 predictions + M3 scores, gzipped `xgb_h{1,24}.json`, its detector + reduced
   index; md5s of all sources recorded and re-checked on unpack; generator `make_fixture.py`). `test_v1_inference.py` reads the
   DVC data when present and the fixture otherwise. Local: 133 passed, 50 skipped (7/7 with data and 7/7 with the data hidden).
+- 2026-11-10 — `docs/TRACKING.md`: "Phase 2 parts (status)" table added (Part 1 gates not done, Part 2 done, Part 3 not recorded,
+  Part 4 notes: authentication on the `/api/v1` endpoints); the "Serving from the Registry" section had been committed twice,
+  one copy removed. No Part 4 notes existed before, so the table is where they live now.

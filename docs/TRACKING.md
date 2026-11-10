@@ -79,12 +79,11 @@ or API errors, no artifact behind the alias) the local files under `artifacts/mo
 the reason is reported by `GET /api/v1/models`. `scripts/promote.py` moves the alias; its `check_gates()`
 refuses every promotion until the Phase 2 Part 1 quality gates exist.
 
-## Serving from the Registry (Phase 2, Part 2)
+## Phase 2 parts (status)
 
-The inference service (`/api/v1`, `src/green_building/serving/registry.py`) loads models from the Registry
-alias `gba-<component>:production` (`GBA_MODEL_ALIAS` overrides). Only the files a request needs are
-downloaded, into the git-ignored `artifacts/models/registry/<component>/<version>/`, and reused afterwards.
-When W&B cannot be used (`WANDB_MODE=disabled|offline`, `GBA_MODEL_SOURCE=local`, no credentials, network
-or API errors, no artifact behind the alias) the local files under `artifacts/models/phase1/` are used and
-the reason is reported by `GET /api/v1/models`. `scripts/promote.py` moves the alias; its `check_gates()`
-refuses every promotion until the Phase 2 Part 1 quality gates exist.
+| Part | Scope | Status |
+|---|---|---|
+| 1 | Tests and quality gates for promotion (`check_gates()` in `scripts/promote.py`) | Not done; every promotion is refused until it exists |
+| 2 | Model loader (Registry alias + local fallback), `/api/v1` inference service, `scripts/promote.py`, parity tests (run in CI from `tests/fixtures/v1_parity/`) | Done on branch `phase2-inference` |
+| 3 | Not recorded in the repo yet | — |
+| 4 | Not started. Notes: authentication on the `/api/v1` endpoints (today they are open, like the read-only `/api/*`) | — |
