@@ -47,12 +47,20 @@ The model3 branch had switched DVC to DagsHub's S3 endpoint; the HTTPS URL was k
   use `.venv\Scripts\dvc.exe` or activate with `.\.venv\Scripts\Activate.ps1`.
 - `.venv` now has `xgboost`, `pytest`, `wandb` 0.26.1 (checked 2026-11-10). Run with `.venv/Scripts/python.exe`,
   not the system Python 3.9.2. W&B login is in `~/_netrc`.
+- macOS (Saakshi, branch `part1-model-testing`, 2026-11-10): `uv venv --python 3.11 .venv && source .venv/bin/activate
+  && uv pip install ".[dev]"` → Python 3.11.15, xgboost 2.1.4 imports without `brew install libomp`. Without DVC data:
+  `WANDB_MODE=disabled python -m pytest -rs` → 76 passed, 58 skipped, 0 failed before Part 1 Phase 1 (skips: 35 Model 3
+  prototype, 15 ENB2012, 7 `test_phase1_smoke` + 1 `test_model2_inference` that need DVC outputs); after it: 76 passed,
+  9 skipped, 0 failed, and all 9 skips are `data`-marked "needs DVC data" (`-m "not data"` → 76 passed, 9 deselected).
+- Legacy tests: 50 tests that could only skip live in `legacy/tests/` (not collected; `testpaths = ["tests"]`), see
+  `legacy/tests/README.md`. Run explicitly with `python -m pytest legacy/tests` (→ 50 skipped without their data).
 - `pyproject.toml` added; legacy `requirements-mlflow.txt`, `requirements-model1.txt` kept.
 - Integrated pipeline: `dvc.yaml` (11 stages, params in `configs/phase1.yaml`), all locked in `dvc.lock`.
   Model 3 needs ~15 min and is memory-bound (N_JOBS=4); close other apps if free RAM < 2 GB.
 - Tests (2026-11-10): `WANDB_MODE=disabled .venv/Scripts/python.exe -m pytest --junitxml=reports/phase1/tests/junit.xml` → 85 passed, 50 skipped
   (the presentation page reads that JUnit file; strip `hostname` and absolute paths before committing)
   (skips = legacy Model 3 prototype tests whose `data/processed/anomaly*` inputs aren't pulled). CI (no DVC data): 76 passed, 58 skipped.
+  These counts predate the move of the 50 legacy tests (Part 1); the committed JUnit file is regenerated in Part 1 Phase 5.
 - Line endings: `.gitattributes` forces LF and `dvc.lock` hashes depend on it. When writing files from Python use
   `open(..., "w", newline="
 ")` (Windows text mode writes CRLF); `dvc commit` writes `dvc.lock` with CRLF, so run
@@ -221,3 +229,16 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   md5-identical to DVC-tracked `data/raw/bdg2/`; upstream commit `9b97ccbe…` recorded in `docs/DATA_CARD.md`.
 - 2026-11-10 — CLAUDE.md completed: LF writing rule, `gh` location, verified Phase 1 pull command, CI counts, owner TODOs,
   presentation start/URL.
+- 2026-11-10 — Part 1 (model testing), branch `part1-model-testing`, Phase 0: macOS `.venv` recreated with uv + Python 3.11
+  (the previous `.venv` was Python 3.14.3, outside `requires-python`; moved out of the repo, not deleted). `*.egg-info/` added
+  to `.gitignore` (created by the install). Baseline without
+  DVC data: 76 passed / 58 skipped / 0 failed. The committed junit's 50 skips are 35 Model 3 prototype tests
+  (22 `tests/integration/test_anomaly_pipeline.py` + 13 `tests/smoke/test_anomaly_smoke.py`) + 15 ENB2012 (`tests/test_data.py`).
+- 2026-11-10 — Part 1 Phase 1: the 50 always-skipping tests moved to `legacy/tests/` (+ `README.md` table). 35 Model 3
+  prototype tests via `git mv` (`tests/{integration/test_anomaly_pipeline,smoke/test_anomaly_smoke}.py`; repo root now
+  `parents[3]`; they import no project code and read `data/processed/anomaly/*`, which is in neither Git nor DVC). The 15
+  ENB2012 tests split out of `tests/test_data.py` into `legacy/tests/test_data.py` (bodies unchanged; their DVC object is
+  unreachable); its 13 synthetic tests stay. `test_phase1_smoke.py` (already `data`) and `test_model2_inference.py`
+  (now `data`; its code is live, mounted at `/model2-legacy` by `api/app.py`) skip with "needs DVC data … run `dvc pull …`".
+  `test_model2_inference` changed from a module-level skip to a `skipif` mark + lazy fixture, so its 2 tests are collected
+  and carry the marker. Result without DVC data: 76 passed / 9 skipped (all `data`) / 0 failed.

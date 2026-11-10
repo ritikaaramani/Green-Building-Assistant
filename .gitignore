@@ -40,3 +40,6 @@ wandb/
 # Local clone of the upstream BDG2 repository (commit 9b97ccbe90096aff42ed4fd6493bf7ae692d7118).
 # Its 19 data files are tracked by DVC as data/raw/bdg2/ (md5-identical); not tracked by Git.
 /data/raw/building-data-genome-project-2/
+
+# Build metadata created by `uv pip install ".[dev]"`
+*.egg-info/
