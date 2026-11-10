@@ -31,6 +31,7 @@ components feeding a recommendation engine and a dashboard:
 | Branch | Owner | Content |
 |---|---|---|
 | `phase1-integration` (working branch, pushed 2026-11-10, CI green) | Ritika | Integrated pipeline M1–M4, recommendations, API/dashboard, `/present` page + interactive demo, W&B tracking; branched from `ritika_model2`. PR into `main` drafted (`docs/PR_phase1_into_main.md`), not opened |
+| `part1-model-testing` (from `phase1-integration` `84cfe71`; local commits, not pushed) | Saakshi | Part 1: legacy tests moved, model-level tests, quality gates, model cards, `scripts/run_quality_checks.py`. PR into `phase1-integration` drafted (`docs/PR_part1_model_testing.md`), not opened |
 | `ritika_model2` | Ritika | Model 2 (prediction), dashboard, tracking; all other branches merged in on 2026-11-09 |
 | `model1-building-efficiency` | Saakshi | Model 1 on CBECS 2018 |
 | `feature/model3-energy-anomaly` | — | Model 3 anomaly prototype |
@@ -81,9 +82,10 @@ The model3 branch had switched DVC to DagsHub's S3 endpoint; the HTTPS URL was k
 $//' dvc.lock` after it. Check: `git ls-files --eol | grep -c w/crlf` must be 0.
 - GitHub CLI installed 2026-11-10 at `C:\Program Files\GitHub CLI\gh.exe` (may not be on PATH in old shells), logged in.
   CI: `gh run list --branch phase1-integration`, `gh run view <id> --log-failed`.
-- `dvc pull` fails on six objects in no reachable cache: two ENB2012 files (Rvk1110) and the four Model 1
-  CBECS pointers (Saakshi, added before a remote existed; legacy, out of Phase 1 scope). Details + md5s:
-  `docs/DVC_STATUS.md`. Pull targets explicitly. Phase 1 (verified from a fresh clone 2026-11-10; `dvc status` then shows
+- `dvc pull` fails on two objects in no reachable cache: the two ENB2012 files (Rvk1110; legacy, out of Phase 1
+  scope). The four CBECS Model 1 pointers were pushed by Saakshi on 2026-11-10 and are now on DagsHub. Details + md5s:
+  `docs/DVC_STATUS.md`. DagsHub push needs credentials in the git-ignored `.dvc/config.local`
+  (`dvc remote modify dagshub --local auth basic|user|password`, password = the DagsHub access token). Pull targets explicitly. Phase 1 (verified from a fresh clone 2026-11-10; `dvc status` then shows
   only `track: always changed`):
 
 ```powershell
@@ -176,7 +178,7 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   1,363–1,372, band agreement 0.886–0.890 across 40–70% and 20–24 h → proposal: keep.
 - W&B team entity and CI secrets; fate of CBECS Model 1 and ENB2012 pipeline; owner of the recovered integration code.
 - Owner/team TODOs (not for Claude): DATA_CARD approval date, approver, license confirmation (the only "Open" item on
-  `/present`); Rvk1110 and Saakshi push the legacy DVC objects; team sign-off on the architecture; open the PR into `main`.
+  `/present`); Rvk1110 pushes the two ENB2012 DVC objects (Saakshi's four CBECS objects pushed 2026-11-10); team sign-off on the architecture; open the PR into `main`.
 - Architecture text above says `configs/splits.yaml`; the implemented split lives in `configs/phase1.yaml` (`splits:`).
 
 ## Change log
@@ -286,3 +288,13 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   `--metrics-root` on a worsened copy → FAILED, non-zero exit. `pyproject.toml`: `junit_family = "xunit1"`, because
   `record_property` (model-level tests) is not supported by the default xunit2 and warned. `/api/phase1/summary` reads
   the xunit1 file (175 tests, 161 passed, 14 skipped).
+- 2026-11-10 — Open item 3 (Saakshi's part) done: pushed the four legacy CBECS Model 1 DVC pointers
+  (`data/raw/model1_cbecs2018`, `data/interim/model1`, `data/processed/model1`, `artifacts/models/model1`) to DagsHub. Before:
+  `dvc status` up to date, `dvc status -c` 13 entries `new`. `dvc push` → 13 files pushed; `dvc status -c` → "Cache and
+  remote 'dagshub' are in sync." The first attempt failed 401 (DagsHub rejected the token; `/api/v1/user` 403). It succeeded
+  after a 40-hex access token was set; `/api/v1/user` 200 as Saakshi-babu, repo permissions push: true.
+  `docs/DVC_STATUS.md`: the Model 1 objects moved to their own "pushed" section, so `/present` now lists only the 2 ENB2012
+  objects (Rvk1110) as pending.
+- 2026-11-10 — Open item 4: PR text for Part 1 in `docs/PR_part1_model_testing.md` (not opened). `docs/PR_phase1_into_main.md`
+  gained a Part 1 section; its DVC row, CI line, open question 5 and checklist were updated for the CBECS Model 1 push
+  (ENB2012 still pending). Branch row for `part1-model-testing` added above.

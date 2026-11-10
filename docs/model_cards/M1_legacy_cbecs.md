@@ -76,8 +76,8 @@ Known exceptions: none.
 - It cannot score BDG2 buildings, so it is not part of the integrated Phase 1 pipeline (`CLAUDE.md`). Its fate is an
   open team question (`CLAUDE.md` → Open questions).
 - Its four DVC objects (`data/raw/model1_cbecs2018.dvc`, `data/interim/model1.dvc`, `data/processed/model1.dvc`,
-  `artifacts/models/model1.dvc`) are not on the DVC remote yet, so a fresh clone cannot pull the data or the model
-  (`docs/DVC_STATUS.md`).
+  `artifacts/models/model1.dvc`) were only in Saakshi's local cache until they were pushed to DagsHub on 2026-11-10.
+  Pulling them needs access to the private DagsHub repo (`docs/DVC_STATUS.md`).
 - Experiment history is in local MLflow (`artifacts/mlflow/`), which is read-only history in this repo
   (`docs/model1_README.md` § 6; `reports/phase1/tracking.json` → `note`).
 
