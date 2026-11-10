@@ -17,7 +17,7 @@ from pathlib import Path
 import pandas as pd
 
 from src.green_building.config import ROOT, load_config, path
-from src.green_building.tracking.wandb_utils import git_sha, track
+from src.green_building.tracking.wandb_utils import git_sha, track, wandb_settings
 
 UNIFIED = ["data/processed/unified"]
 
@@ -90,7 +90,8 @@ def main(argv=None) -> dict:
     cfg = load_config()
     out_path = path("reports", cfg) / "tracking.json"
     summary = _json(out_path) or {"runs": {}, "backfill": {}}
-    summary.update(project=cfg["wandb"]["project"], git_sha=git_sha(),
+    wb = wandb_settings(cfg)
+    summary.update(project=wb["project"], entity=wb["entity"], git_sha=git_sha(),
                    logged_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
                    note="W&B is the only active tracker; MLflow mlruns/ and dvclive/ are preserved read-only history.")
     if args.only in (None, "backfill"):

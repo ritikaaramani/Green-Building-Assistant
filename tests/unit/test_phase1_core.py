@@ -164,3 +164,17 @@ def test_recommend_respects_capability_and_no_evidence():
     st = {"building_id": "B3", "weather_sensitive_heating": True, "hvac_available": False}
     recs = recommend(st, [_ev("weather_sensitive_heating", "Model 4 performance")])
     assert all(not r["requires_capability_check"] for r in recs)
+
+
+# ------------------------------------------------------------------ tracking config
+def test_wandb_settings_from_config_and_env_override(monkeypatch):
+    from src.green_building.tracking.wandb_utils import wandb_settings
+    cfg = {"tracking": {"wandb": {"entity": "cfg-entity", "project": "proj"}}}
+    monkeypatch.delenv("WANDB_ENTITY", raising=False)
+    assert wandb_settings(cfg) == {"entity": "cfg-entity", "project": "proj"}
+    monkeypatch.setenv("WANDB_ENTITY", "env-entity")
+    assert wandb_settings(cfg)["entity"] == "env-entity"
+    monkeypatch.delenv("WANDB_ENTITY")
+    assert wandb_settings({"tracking": {"wandb": {"entity": None, "project": "p"}}})["entity"] is None
+    # the repo config must not pin anyone's personal account
+    assert load_config()["tracking"]["wandb"]["entity"] is None

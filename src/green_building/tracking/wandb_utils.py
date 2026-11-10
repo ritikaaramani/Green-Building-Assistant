@@ -21,6 +21,17 @@ REGISTRY = {"efficiency": "gba-efficiency", "prediction": "gba-prediction",
             "anomaly": "gba-anomaly", "performance": "gba-performance"}
 
 
+def wandb_settings(cfg: dict[str, Any] | None = None) -> dict[str, Any]:
+    """W&B entity + project from configs/phase1.yaml (tracking.wandb.*).
+
+    WANDB_ENTITY overrides the configured entity. entity None = the logged-in account's default.
+    """
+    cfg = cfg or load_config()
+    wb = (cfg.get("tracking") or {}).get("wandb") or {}
+    entity = os.environ.get("WANDB_ENTITY") or wb.get("entity") or None
+    return {"entity": entity, "project": wb.get("project", "green-building-assistant")}
+
+
 def git_sha() -> str:
     try:
         return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
@@ -65,10 +76,10 @@ def track(component: str, job_type: str, config: dict[str, Any], metrics: dict[s
         import wandb
     except ImportError:
         return {"status": "wandb not installed"}
-    cfg = load_config()
+    wb = wandb_settings()
     lineage = dvc_lineage(data_paths)
     try:
-        run = wandb.init(project=cfg["wandb"]["project"], entity=os.environ.get("WANDB_ENTITY"),
+        run = wandb.init(project=wb["project"], entity=wb["entity"],
                          group=component, job_type=job_type, name=name,
                          tags=[component, *tags], config={**config, "git_sha": git_sha(), "data_lineage": lineage},
                          reinit=True)

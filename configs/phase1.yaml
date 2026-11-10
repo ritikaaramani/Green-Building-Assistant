@@ -76,6 +76,9 @@ performance:
     min_samples_leaf: 20
   seed: 42
 
-wandb:
-  project: green-building-assistant
-  # entity comes from WANDB_ENTITY or the logged-in account; credentials from WANDB_API_KEY / netrc
+tracking:
+  wandb:
+    # TODO(team): set the shared W&B team entity once agreed. null = the logged-in account's default entity.
+    # The WANDB_ENTITY environment variable overrides this value. Credentials: WANDB_API_KEY or `wandb login`.
+    entity: null
+    project: green-building-assistant
