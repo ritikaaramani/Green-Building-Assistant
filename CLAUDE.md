@@ -50,7 +50,8 @@ The model3 branch had switched DVC to DagsHub's S3 endpoint; the HTTPS URL was k
 - `pyproject.toml` added; legacy `requirements-mlflow.txt`, `requirements-model1.txt` kept.
 - Integrated pipeline: `dvc.yaml` (11 stages, params in `configs/phase1.yaml`), all locked in `dvc.lock`.
   Model 3 needs ~15 min and is memory-bound (N_JOBS=4); close other apps if free RAM < 2 GB.
-- Tests (2026-11-10): `WANDB_MODE=disabled .venv/Scripts/python.exe -m pytest` → 82 passed, 50 skipped
+- Tests (2026-11-10): `WANDB_MODE=disabled .venv/Scripts/python.exe -m pytest --junitxml=reports/phase1/tests/junit.xml` → 84 passed, 50 skipped
+  (the presentation page reads that JUnit file; strip `hostname` and absolute paths before committing)
   (skips = legacy Model 3 prototype tests whose `data/processed/anomaly*` inputs aren't pulled).
 - `dvc pull` fails on six objects in no reachable cache: two ENB2012 files (Rvk1110) and the four Model 1
   CBECS pointers (Saakshi, added before a remote existed). Details + md5s: `docs/DVC_STATUS.md`. Pull targets explicitly.
@@ -107,6 +108,7 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
 | **M4 performance (integrated)** | `models/performance/analysis.py` | Change-point cards: electricity 1,491 cards, median test CV(RMSE) 0.186 |
 | **Recommendations (integrated)** | `recommendations/integrated.py` | 4,453 recs for 1,414 of 1,636 buildings (1,988 high / 2,396 medium / 69 low); 293 combine ≥2 models. Priority scores are catalogue assumptions, not measured savings |
 | API / Dashboard | `api/app.py`, `dashboard/index.html` (legacy `inference_api.py` :8002) | Read-only over `data/outputs` |
+| Phase 1 presentation | `/present` (`dashboard/present.{html,css,js}`, vendored Chart.js 4.4.1 in `dashboard/vendor/`) + `/api/phase1/summary` (`api/phase1_summary.py`) | Renders only from repo files (reports, metrics, docs, git, `dvc.yaml/lock`, `tracking.json`, `reports/phase1/tests/junit.xml`); no hardcoded numbers; missing values listed as "not available"/"Pending". Limitations text in `docs/MODEL_LIMITATIONS.md` |
 | Tracking | `tracking/{wandb_utils,track_phase1}.py` → W&B; entity/project from `configs/phase1.yaml` `tracking.wandb` (entity TODO for the team; `WANDB_ENTITY` overrides). See `docs/TRACKING.md` | 5 runs + 2 backfills logged 2026-11-10; models in Registry `gba-*:production`. IDs in `reports/phase1/tracking.json`. MLflow/DVCLive = read-only history |
 | CI | `.github/workflows/ci.yml` | Python 3.9, `pip install ".[dev]"`, pytest with `WANDB_MODE=disabled`, no DVC data (data/model tests skip) |
 
@@ -168,3 +170,5 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   edit; track not re-run (would create new W&B runs).
 - 2026-11-10 — PR description draft (into `main`, not opened) saved at `docs/PR_phase1_into_main.md`; notes that
   irrigation's threshold sensitivity is immaterial (32 M1 series, 0 of 35 M4 models reliable).
+- 2026-11-10 — Added the Phase 1 presentation page `/present` + read-only `/api/phase1/summary`, organised by the Phase 1
+  checklist. Smoke test added; suite 84 passed / 50 skipped. Start: `.venv\Scripts\python.exe -m uvicorn src.green_building.api.app:app --port 8000`.

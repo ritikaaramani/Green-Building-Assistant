@@ -301,6 +301,18 @@ def evaluation() -> dict:
     })
 
 
+@app.get("/api/phase1/summary")
+def phase1_summary() -> dict:
+    """Everything the /present page shows, read from existing reports, docs, dvc.yaml/lock, config and git."""
+    from src.green_building.api.phase1_summary import build_summary
+    return clean(build_summary())
+
+
+@app.get("/present", include_in_schema=False)
+def present() -> FileResponse:
+    return FileResponse(DASHBOARD / "present.html")
+
+
 # ------------------------------------------------------------------ static + legacy
 try:  # original Model 2 demo API (loads its own model lazily); kept for continuity
     from src.green_building.models.energy_prediction.inference_api import app as legacy_app

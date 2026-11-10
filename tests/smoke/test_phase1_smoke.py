@@ -80,3 +80,16 @@ def test_api_endpoints(client):
         r = client.get(url)
         assert r.status_code == 200, (url, r.text[:300])
     assert client.get("/api/building/does_not_exist").status_code == 404
+
+
+def test_presentation_page_and_summary(client):
+    from src.green_building.api.phase1_summary import SECTION_KEYS
+    page = client.get("/present")
+    assert page.status_code == 200 and "present.js" in page.text
+    assert client.get("/dashboard/vendor/chart.umd.min.js").status_code == 200
+    r = client.get("/api/phase1/summary")
+    assert r.status_code == 200, r.text[:300]
+    body = r.json()
+    missing = [k for k in SECTION_KEYS if k not in body]
+    assert not missing, missing
+    assert isinstance(body["not_available"], list) and isinstance(body["pending"], list)
