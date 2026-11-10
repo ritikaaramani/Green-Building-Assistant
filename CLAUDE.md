@@ -147,3 +147,6 @@ fate of CBECS Model 1 and ENB2012 pipeline; owner of the recovered integration c
   test leaked `GBA_ROOT` paths into it. Nothing committed or pushed to Git or DVC.
 - 2026-11-10 — Committed the integrated pipeline (`4cdb11f`) and pushed new branch `phase1-integration` to GitHub.
   DVC data/model outputs NOT pushed to DagsHub yet (`dvc.lock` points at local cache only).
+- 2026-11-10 — `dvc push dvc.yaml` to DagsHub done (first attempts hit a DNS drop and low-RAM kills; final pass
+  pushed 1,258 files). `dvc status -c dvc.yaml` → cache and remote in sync. Teammates: `dvc pull dvc.yaml`.
+  Implementation report (team doc): https://claude.ai/artifact/BbdBmVwRyP2AkkAM1hpVt2
