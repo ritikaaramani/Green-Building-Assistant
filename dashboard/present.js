@@ -255,7 +255,10 @@ function cardM3(m) {
   const others = names.filter(n => n !== mine);
   const ordered = [mine, ...others].filter(Boolean);
   const color = (n, j) => n === mine ? ACC() : j % 2 ? G1() : G2();
-  const reading = mine ? `Hour-level F1 ${dec(hl[mine].f1)} vs ${others.map(o => `${dec(hl[o].f1)} (${esc(o.replace(/ \(baseline\)/, ""))})`).join(" and ")} on ${int(inj.injected_windows)} injected windows in ${int(inj.buildings)} test buildings` : NA;
+  // display names for the metric keys, as the evaluation describes the baselines
+  const LABEL = { "time_of_week (baseline)": "Time-of-week MAD baseline", "zscore_raw (baseline)": "Raw z-score baseline" };
+  const lbl = n => LABEL[n] || n;
+  const reading = mine ? `Hour-level F1 ${dec(hl[mine].f1)} vs ${others.map(o => `${dec(hl[o].f1)} (${esc(lbl(o))})`).join(" and ")} on ${int(inj.injected_windows)} injected windows in ${int(inj.buildings)} test buildings` : NA;
   const types = Object.keys(rec[mine] || {});
   const test = (m.real_data || {}).test || {};
   const sev = test.episodes_by_severity || {};
@@ -263,14 +266,14 @@ function cardM3(m) {
     <p class="reading">${reading}</p>
     <div class="grid g2">
       <div>${ordered.length ? chart("c-m3", () => bars({ labels: ["Precision", "Recall", "F1"], yTitle: "Score (0–1), injected test anomalies",
-        sets: ordered.map((n, j) => ({ label: n, data: [hl[n].precision, hl[n].recall, hl[n].f1].map(v => +v.toFixed(3)), color: color(n, j) })), title: "Hour-level detection vs baselines" })) : NA}</div>
-      <div>${table(["Method", "Precision", "Recall", "F1", "Flag rate, clean hours"], ordered.map(n => R([esc(n), dec(hl[n].precision), dec(hl[n].recall), dec(hl[n].f1), pct(hl[n].flag_rate_clean_hours)], n === mine ? "me" : "")), { num: [1, 2, 3, 4] })}
+        sets: ordered.map((n, j) => ({ label: lbl(n), data: [hl[n].precision, hl[n].recall, hl[n].f1].map(v => +v.toFixed(3)), color: color(n, j) })), title: "Hour-level detection vs baselines" })) : NA}</div>
+      <div>${table(["Method", "Precision", "Recall", "F1", "Flag rate, clean hours"], ordered.map(n => R([esc(lbl(n)), dec(hl[n].precision), dec(hl[n].recall), dec(hl[n].f1), pct(hl[n].flag_rate_clean_hours)], n === mine ? "me" : "")), { num: [1, 2, 3, 4] })}
         <p class="small muted">${txt(m.method_note)}</p></div>
     </div>
     <div class="grid g2">
       <div>${types.length ? chart("c-m3t", () => bars({ labels: types.map(t => t.replace(/_/g, " ")), yTitle: "Hour-level recall (0–1)",
-        sets: ordered.map((n, j) => ({ label: n, data: types.map(t => +((rec[n] || {})[t] ?? 0).toFixed(3)), color: color(n, j) })), title: "Recall by anomaly type" })) : NA}</div>
-      <div><h4>Window detection rate</h4>${table(["Type", ...ordered.map(esc)], types.map(t => R([esc(t.replace(/_/g, " ")), ...ordered.map(n => pct((win[n] || {})[t], 0))])), { num: ordered.map((_, j) => j + 1) })}
+        sets: ordered.map((n, j) => ({ label: lbl(n), data: types.map(t => +((rec[n] || {})[t] ?? 0).toFixed(3)), color: color(n, j) })), title: "Recall by anomaly type" })) : NA}</div>
+      <div><h4>Window detection rate</h4>${table(["Type", ...ordered.map(n => esc(lbl(n)))], types.map(t => R([esc(t.replace(/_/g, " ")), ...ordered.map(n => pct((win[n] || {})[t], 0))])), { num: ordered.map((_, j) => j + 1) })}
         <h4>Real test data (2017 H2)</h4>${table(["Detectors", "Buildings", "Flag rate", "Episodes", "High", "Medium", "Low"],
           [R([int(m.detectors), int(test.buildings), pct(test.flag_rate), int(test.episodes), int(sev.high), int(sev.medium), int(sev.low)])], { num: [0, 1, 2, 3, 4, 5, 6] })}
         <p class="small muted">Flag rates on real data are not accuracy: BDG2 has no anomaly labels.</p></div>
