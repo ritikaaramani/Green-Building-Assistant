@@ -190,3 +190,6 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   engineering with SHAP contributions, what-if, forecast explorer, anomaly thresholds, efficiency band cut-offs, M4
   change-point at a chosen temperature, recommendations). No retraining; smoke test asserts the live outputs reproduce
   the stored ones. Suite: 85 passed / 50 skipped.
+- 2026-11-10 — Fresh-clone test after the LF fix still showed `recommendations`/`track` deps changed: the directory deps
+  `src/green_building/{recommendations,tracking}` had been hashed with local `__pycache__/*.pyc` (15 and 9 files vs 8 and 6
+  in Git). `.dvcignore` now ignores `__pycache__/` and `*.pyc`; `dvc commit -f recommendations track` (no rerun).

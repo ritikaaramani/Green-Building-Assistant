@@ -379,9 +379,9 @@ stages:
       nfiles: 2
     - path: src/green_building/recommendations
       hash: md5
-      md5: 82491042237bdde5fef7ad164295df3c.dir
-      size: 59199
-      nfiles: 15
+      md5: 7e7eefa11ba6cbee195e0edd3cbf16ab.dir
+      size: 32454
+      nfiles: 8
     outs:
     - path: data/outputs/recommendations
       hash: md5
@@ -417,9 +417,9 @@ stages:
       size: 1410
     - path: src/green_building/tracking
       hash: md5
-      md5: 61d0069adeab55f78091df08e315507c.dir
-      size: 40790
-      nfiles: 9
+      md5: 0f221095728f0ee7f7452174bd0125f8.dir
+      size: 25991
+      nfiles: 6
     outs:
     - path: reports/phase1/tracking.json
       hash: md5
