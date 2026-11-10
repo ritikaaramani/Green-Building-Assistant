@@ -54,6 +54,7 @@ The model3 branch had switched DVC to DagsHub's S3 endpoint; the HTTPS URL was k
   9 skipped, 0 failed, and all 9 skips are `data`-marked "needs DVC data" (`-m "not data"` → 76 passed, 9 deselected).
   After Part 1 Phase 2: 94 passed, 14 skipped (all `data`), 0 failed, ~8 s wall time.
   After Part 1 Phase 3: 147 passed, 14 skipped (all `data`), 0 failed, ~16 s wall time.
+  After Part 1 Phase 4: 161 passed, 14 skipped (all `data`), 0 failed.
 - Shared synthetic fixture: `tests/conftest.py` (`phase1_pipeline`, session scope, builds once in 6.0–7.4 s on this Mac;
   `pipeline`, module scope, sets `GBA_ROOT` per module). Model-level tests: `tests/models/test_model_level.py` (CI-safe) and
   `tests/models/test_real_artifacts.py` (`data`; streams the real parquet files). Measured values are written with
@@ -264,3 +265,9 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   evaluator, exception-partition check, table; no existing src/ code changed), `tests/gates/test_quality_gates.py` (19 tests)
   and `tests/gates/test_gates_catch_regressions.py` (34 tests on copies in tmp_path; real files hashed before/after). All 14
   gates PASS on the committed files; gate tests also pass on Python 3.9. Suite: 147 passed / 14 skipped (`data`) / 0 failed.
+- 2026-11-10 — Part 1 Phase 4: model cards in `docs/model_cards/` (M1_efficiency, M2_prediction, M3_anomaly,
+  M4_performance, recommendations, M1_legacy_cbecs + README index), all with the same 9 sections; every number copied
+  from a named repo file (metrics JSON, `configs/quality_gates.yaml`, `configs/phase1.yaml`, `docs/model1_README.md`,
+  `docs/DATA_CARD.md`, `reports/phase1/tracking.json`). Linked from README.md (Documentation). `tests/test_model_cards.py`
+  (14 tests): sections present and in order, gate ids exist, and each card lists all gates/exceptions of its model.
+  `docs/MODEL_LIMITATIONS.md` unchanged. Suite: 161 passed / 14 skipped (`data`) / 0 failed.

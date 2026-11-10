@@ -187,6 +187,7 @@ source .venv/bin/activate  # On Windows: .venv\Scripts\activate
 - [Experiment tracking](docs/TRACKING.md): Weights & Biases setup, what each run logs, model registry.
 - [DVC remote status](docs/DVC_STATUS.md): what is on DagsHub and which objects are still missing.
 - [Architecture and methods](docs/phase1_architecture.md): unified tables and the four models.
+- [Model cards](docs/model_cards/README.md): one card per model (M1–M4, recommendations, legacy CBECS Model 1) with results vs baseline, quality gates and limitations.
 
 The MIT license below covers this repository's code. The BDG2 data has its own license; see the data card.
 
