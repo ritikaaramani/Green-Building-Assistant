@@ -53,6 +53,7 @@ The model3 branch had switched DVC to DagsHub's S3 endpoint; the HTTPS URL was k
   prototype, 15 ENB2012, 7 `test_phase1_smoke` + 1 `test_model2_inference` that need DVC outputs); after it: 76 passed,
   9 skipped, 0 failed, and all 9 skips are `data`-marked "needs DVC data" (`-m "not data"` → 76 passed, 9 deselected).
   After Part 1 Phase 2: 94 passed, 14 skipped (all `data`), 0 failed, ~8 s wall time.
+  After Part 1 Phase 3: 147 passed, 14 skipped (all `data`), 0 failed, ~16 s wall time.
 - Shared synthetic fixture: `tests/conftest.py` (`phase1_pipeline`, session scope, builds once in 6.0–7.4 s on this Mac;
   `pipeline`, module scope, sets `GBA_ROOT` per module). Model-level tests: `tests/models/test_model_level.py` (CI-safe) and
   `tests/models/test_real_artifacts.py` (`data`; streams the real parquet files). Measured values are written with
@@ -69,7 +70,8 @@ The model3 branch had switched DVC to DagsHub's S3 endpoint; the HTTPS URL was k
 - Line endings: `.gitattributes` forces LF and `dvc.lock` hashes depend on it. When writing files from Python use
   `open(..., "w", newline="
 ")` (Windows text mode writes CRLF); `dvc commit` writes `dvc.lock` with CRLF, so run
-  `sed -i 's/$//' dvc.lock` after it. Check: `git ls-files --eol | grep -c w/crlf` must be 0.
+  `sed -i 's/
+$//' dvc.lock` after it. Check: `git ls-files --eol | grep -c w/crlf` must be 0.
 - GitHub CLI installed 2026-11-10 at `C:\Program Files\GitHub CLI\gh.exe` (may not be on PATH in old shells), logged in.
   CI: `gh run list --branch phase1-integration`, `gh run view <id> --log-failed`.
 - `dvc pull` fails on six objects in no reachable cache: two ENB2012 files (Rvk1110) and the four Model 1
@@ -138,6 +140,7 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
 | Phase 1 presentation | `/present` (`dashboard/present.{html,css,js}`, vendored Chart.js 4.4.1 in `dashboard/vendor/`) + `/api/phase1/summary` (`api/phase1_summary.py`) | Renders only from repo files (reports, metrics, docs, git, `dvc.yaml/lock`, `tracking.json`, `reports/phase1/tests/junit.xml`); no hardcoded numbers; missing values listed as "not available"/"Pending". Limitations text in `docs/MODEL_LIMITATIONS.md`. Start `.venv\Scripts\python.exe -m uvicorn src.green_building.api.app:app --port 8000`, open http://127.0.0.1:8000/present (`?building=<id>#demo` opens a building in the demo) |
 | Interactive demo ("Try the models" on `/present`) | `api/demo.py` (`/api/demo/{buildings,config,predict,whatif,anomaly,changepoint}`), `dashboard/demo.js` | Read-only. Live M2 inference rebuilds the feature row with the pipeline's own code and saved `xgb_h*.json` (SHAP contributions limited to `best_iteration`); M3/M1 controls re-threshold stored outputs; M4 evaluates stored change-point params. Checked on 25 random buildings: M2 48/48 equal stored predictions, M3 defaults 48/48 reproduce published flags+episodes, M4 24/24 reproduce test CV(RMSE) |
 | Tracking | `tracking/{wandb_utils,track_phase1}.py` → W&B; entity/project from `configs/phase1.yaml` `tracking.wandb` (entity TODO for the team; `WANDB_ENTITY` overrides). See `docs/TRACKING.md` | 5 runs + 2 backfills logged 2026-11-10; models in Registry `gba-*:production`. IDs in `reports/phase1/tracking.json`. MLflow/DVCLive = read-only history |
+| Quality gates (Part 1) | `configs/quality_gates.yaml`, `src/green_building/quality_gates.py`, `tests/gates/` | 14 gates over committed metrics only (M2 MAE < persistence h1/h24; M3 injected F1 > time-of-week and raw z-score; M4 median test CV(RMSE) < 1P for electricity, chilledwater, steam, hotwater, gas; M1 electricity Spearman ≥ 0.90, band agreement ≥ 0.85, ENERGY STAR peer > global; legacy CBECS final > LogReg > majority macro-F1) + regression guard (5% relative vs references at `a15aaf9`). Known exceptions: M4 water, irrigation; M1 rating letter. `GBA_METRICS_ROOT` points the loader at another folder |
 | CI | `.github/workflows/ci.yml` | ubuntu-24.04 (pinned: ubuntu-latest = 26.04 has no Python 3.9), Python 3.9, `pip install ".[dev]"`, pytest with `WANDB_MODE=disabled`, no DVC data (data/model tests skip) |
 
 ## Agreed target architecture (pending team sign-off)
@@ -255,3 +258,9 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   0.3639; M4 electricity median test CV(RMSE) 0.0219 vs 1P 0.0468. Two full runs gave identical values. Added
   `tests/models/test_real_artifacts.py` (5 `data` tests; skip here; dry-run against the fixture via `GBA_ROOT` passes).
   No `src/` changes. Suite: 94 passed / 14 skipped (`data`) / 0 failed.
+- 2026-11-10 — Part 1 Phase 3: quality gates. `configs/quality_gates.yaml` (14 gates; JSON paths as key lists; every
+  `reference` generated from `git show a15aaf9:<file>`, identical to HEAD; tolerance 0.05 relative; 3 `known_exceptions`
+  whose reasons cite docs/MODEL_LIMITATIONS.md and the metrics), new module `src/green_building/quality_gates.py` (loader,
+  evaluator, exception-partition check, table; no existing src/ code changed), `tests/gates/test_quality_gates.py` (19 tests)
+  and `tests/gates/test_gates_catch_regressions.py` (34 tests on copies in tmp_path; real files hashed before/after). All 14
+  gates PASS on the committed files; gate tests also pass on Python 3.9. Suite: 147 passed / 14 skipped (`data`) / 0 failed.

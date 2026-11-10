@@ -1,0 +1,204 @@
+# Quality gates for the committed Phase 1 metrics (Part 1, Phase 3).
+#
+# Read by src/green_building/quality_gates.py, tests/gates/ and scripts/run_quality_checks.py. Gates read ONLY
+# committed metric files (no DVC data, no retraining), so they run in CI.
+#
+# Each gate:   value (JSON key path in `file`)  <rule>  baseline (key path in `baseline_file`, default `file`)
+#                                                        or a fixed `threshold`
+# Regression guard: the value must also not be worse than `reference` by more than `tolerance_relative`
+#   lower_is_better:  fails if value > reference * (1 + tolerance)
+#   higher_is_better: fails if value < reference * (1 - tolerance)
+# `reference` values are the committed values at `reference_commit` (generated with `git show`, not typed).
+# Paths are relative to the metrics root: `metrics_root` below, overridden by the GBA_METRICS_ROOT env var or
+# the `root` argument (used to point at a worsened COPY in tests; real report files are never edited).
+
+reference_commit: a15aaf91eb314cf8abcf316756d1709c88e2fa54
+tolerance_relative: 0.05
+metrics_root: reports
+
+gates:
+  - id: m2_h1_test_mae_vs_persistence
+    model: M2
+    file: phase1/prediction/metrics.json
+    value: ["horizons", "1", "splits", "test", "xgboost", "mae"]
+    label: M2 h1 test MAE
+    baseline: ["horizons", "1", "splits", "test", "persistence", "mae"]
+    baseline_label: persistence
+    rule: "<"
+    direction: lower_is_better
+    reference: 5.766229121110321
+    reason: "The t+1h forecast must be more accurate than repeating the value 1 h earlier."
+  - id: m2_h24_test_mae_vs_persistence
+    model: M2
+    file: phase1/prediction/metrics.json
+    value: ["horizons", "24", "splits", "test", "xgboost", "mae"]
+    label: M2 h24 test MAE
+    baseline: ["horizons", "24", "splits", "test", "persistence", "mae"]
+    baseline_label: persistence
+    rule: "<"
+    direction: lower_is_better
+    reference: 11.87917485975286
+    reason: "The t+24h forecast must be more accurate than repeating the value 24 h earlier."
+  - id: m3_injection_f1_vs_time_of_week
+    model: M3
+    file: phase1/anomaly/metrics.json
+    value: ["injection", "hour_level", "iforest_residual (Model 3)", "f1"]
+    label: M3 injected-anomaly hour F1
+    baseline: ["injection", "hour_level", "time_of_week (baseline)", "f1"]
+    baseline_label: time-of-week MAD baseline
+    rule: ">"
+    direction: higher_is_better
+    reference: 0.29375909977050074
+    reason: "Model 3 must find injected anomalies better than the median/MAD rule in models/anomaly/train.py."
+  - id: m3_injection_f1_vs_zscore_raw
+    model: M3
+    file: phase1/anomaly/metrics.json
+    value: ["injection", "hour_level", "iforest_residual (Model 3)", "f1"]
+    label: M3 injected-anomaly hour F1
+    baseline: ["injection", "hour_level", "zscore_raw (baseline)", "f1"]
+    baseline_label: raw z-score baseline
+    rule: ">"
+    direction: higher_is_better
+    reference: 0.29375909977050074
+    reason: "Model 3 must find injected anomalies better than a z-score on raw consumption."
+  - id: m4_electricity_median_test_cvrmse_vs_1p
+    model: M4
+    file: phase1/performance/metrics.json
+    value: ["changepoint", "electricity", "median_test_cvrmse"]
+    label: M4 electricity median test CV(RMSE)
+    baseline: ["changepoint", "electricity", "median_test_baseline_cvrmse"]
+    baseline_label: 1P baseline
+    rule: "<"
+    direction: lower_is_better
+    reference: 0.18641980100759187
+    reason: "The electricity change-point weather model must fit unseen days better than a flat 1P (mean + weekend) model."
+  - id: m4_chilledwater_median_test_cvrmse_vs_1p
+    model: M4
+    file: phase1/performance/metrics.json
+    value: ["changepoint", "chilledwater", "median_test_cvrmse"]
+    label: M4 chilledwater median test CV(RMSE)
+    baseline: ["changepoint", "chilledwater", "median_test_baseline_cvrmse"]
+    baseline_label: 1P baseline
+    rule: "<"
+    direction: lower_is_better
+    reference: 0.31798189746810274
+    reason: "The chilledwater change-point weather model must fit unseen days better than a flat 1P (mean + weekend) model."
+  - id: m4_steam_median_test_cvrmse_vs_1p
+    model: M4
+    file: phase1/performance/metrics.json
+    value: ["changepoint", "steam", "median_test_cvrmse"]
+    label: M4 steam median test CV(RMSE)
+    baseline: ["changepoint", "steam", "median_test_baseline_cvrmse"]
+    baseline_label: 1P baseline
+    rule: "<"
+    direction: lower_is_better
+    reference: 0.35615168300433603
+    reason: "The steam change-point weather model must fit unseen days better than a flat 1P (mean + weekend) model."
+  - id: m4_hotwater_median_test_cvrmse_vs_1p
+    model: M4
+    file: phase1/performance/metrics.json
+    value: ["changepoint", "hotwater", "median_test_cvrmse"]
+    label: M4 hotwater median test CV(RMSE)
+    baseline: ["changepoint", "hotwater", "median_test_baseline_cvrmse"]
+    baseline_label: 1P baseline
+    rule: "<"
+    direction: lower_is_better
+    reference: 0.7290750792736074
+    reason: "The hotwater change-point weather model must fit unseen days better than a flat 1P (mean + weekend) model."
+  - id: m4_gas_median_test_cvrmse_vs_1p
+    model: M4
+    file: phase1/performance/metrics.json
+    value: ["changepoint", "gas", "median_test_cvrmse"]
+    label: M4 gas median test CV(RMSE)
+    baseline: ["changepoint", "gas", "median_test_baseline_cvrmse"]
+    baseline_label: 1P baseline
+    rule: "<"
+    direction: lower_is_better
+    reference: 0.8400904816770276
+    reason: "The gas change-point weather model must fit unseen days better than a flat 1P (mean + weekend) model."
+  - id: m1_electricity_stability_spearman
+    model: M1
+    file: phase1/efficiency/metrics.json
+    value: ["meters", "electricity", "stability_spearman_2016_vs_2017"]
+    label: M1 electricity 2016-vs-2017 Spearman
+    threshold: 0.9
+    rule: ">="
+    direction: higher_is_better
+    reference: 0.9582427201030085
+    reason: "Electricity efficiency rankings must be stable from 2016 to 2017 (a benchmark that reshuffles yearly is not usable)."
+  - id: m1_electricity_band_agreement_2017
+    model: M1
+    file: phase1/efficiency/metrics.json
+    value: ["meters", "electricity", "band_agreement_2017"]
+    label: M1 electricity 2017 band agreement
+    threshold: 0.85
+    rule: ">="
+    direction: higher_is_better
+    reference: 0.8865194211728865
+    reason: "Most buildings must keep their efficient/typical/inefficient band when re-scored on 2017."
+  - id: m1_energystar_peer_vs_global
+    model: M1
+    file: phase1/efficiency/metrics.json
+    value: ["external_validity_electricity", "energystar_score_hog", "spearman_peer_percentile"]
+    label: M1 peer-percentile Spearman with ENERGY STAR (Hog)
+    baseline: ["external_validity_electricity", "energystar_score_hog", "spearman_global_baseline"]
+    baseline_label: global-ranking baseline
+    rule: ">"
+    direction: higher_is_better
+    reference: 0.5140577663588717
+    reason: "Against an external label (ENERGY STAR, expected positive), peer benchmarking must beat a plain global ranking."
+  - id: legacy_m1_final_vs_logreg
+    model: Legacy M1 (CBECS)
+    file: model1/models/final_metrics.json
+    value: ["test_all_buildings", "macro_f1"]
+    label: Legacy M1 final ensemble test macro-F1
+    baseline_file: model1/models/baseline_metrics.json
+    baseline: ["baseline", "macro_f1"]
+    baseline_label: LogReg baseline
+    rule: ">"
+    direction: higher_is_better
+    reference: 0.7926521014989713
+    reason: "The CBECS final ensemble must beat its logistic-regression baseline on the held-out test set."
+  - id: legacy_m1_logreg_vs_majority
+    model: Legacy M1 (CBECS)
+    file: model1/models/baseline_metrics.json
+    value: ["baseline", "macro_f1"]
+    label: Legacy M1 LogReg test macro-F1
+    baseline: ["majority_class", "macro_f1"]
+    baseline_label: majority-class floor
+    rule: ">"
+    direction: higher_is_better
+    reference: 0.7797803471931464
+    reason: "The LogReg baseline itself must beat always predicting the most common class."
+
+# Checks that currently do NOT satisfy their rule. They are documented limitations, not gates.
+# tests/gates/test_quality_gates.py fails if reality changes in either direction (an exception starts passing,
+# or another meter / external check stops passing), so this list has to be updated deliberately.
+known_exceptions:
+  - id: m4_water_median_test_cvrmse_vs_1p
+    model: M4
+    file: phase1/performance/metrics.json
+    value: ["changepoint", "water", "median_test_cvrmse"]
+    label: M4 water median test CV(RMSE)
+    baseline: ["changepoint", "water", "median_test_baseline_cvrmse"]
+    baseline_label: 1P baseline
+    rule: "<"
+    reason: "Water barely depends on temperature (docs/MODEL_LIMITATIONS.md: change-point models are weak there); median test CV(RMSE) 0.658 vs 1P 0.652, and 5 of 137 cards are reliable."
+  - id: m4_irrigation_median_test_cvrmse_vs_1p
+    model: M4
+    file: phase1/performance/metrics.json
+    value: ["changepoint", "irrigation", "median_test_cvrmse"]
+    label: M4 irrigation median test CV(RMSE)
+    baseline: ["changepoint", "irrigation", "median_test_baseline_cvrmse"]
+    baseline_label: 1P baseline
+    rule: "<"
+    reason: "Irrigation barely depends on temperature (docs/MODEL_LIMITATIONS.md); 27 of 35 cards select the 1P form itself, so the medians are equal (1.457), and 0 of 35 are reliable."
+  - id: m1_rating_letter_peer_vs_global
+    model: M1
+    file: phase1/efficiency/metrics.json
+    value: ["external_validity_electricity", "rating_letter_uk_ie", "spearman_peer_percentile"]
+    label: M1 peer-percentile Spearman with A-G rating (UK/IE)
+    baseline: ["external_validity_electricity", "rating_letter_uk_ie", "spearman_global_baseline"]
+    baseline_label: global-ranking baseline
+    rule: "<"
+    reason: "Rating A=1..G=7 (lower = better) so the expected correlation is negative; the peer percentile (-0.501) is weaker than the global ranking (-0.535). Documented in docs/MODEL_LIMITATIONS.md."
