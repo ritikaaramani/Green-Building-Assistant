@@ -52,6 +52,11 @@ The model3 branch had switched DVC to DagsHub's S3 endpoint; the HTTPS URL was k
   `WANDB_MODE=disabled python -m pytest -rs` → 76 passed, 58 skipped, 0 failed before Part 1 Phase 1 (skips: 35 Model 3
   prototype, 15 ENB2012, 7 `test_phase1_smoke` + 1 `test_model2_inference` that need DVC outputs); after it: 76 passed,
   9 skipped, 0 failed, and all 9 skips are `data`-marked "needs DVC data" (`-m "not data"` → 76 passed, 9 deselected).
+  After Part 1 Phase 2: 94 passed, 14 skipped (all `data`), 0 failed, ~8 s wall time.
+- Shared synthetic fixture: `tests/conftest.py` (`phase1_pipeline`, session scope, builds once in 6.0–7.4 s on this Mac;
+  `pipeline`, module scope, sets `GBA_ROOT` per module). Model-level tests: `tests/models/test_model_level.py` (CI-safe) and
+  `tests/models/test_real_artifacts.py` (`data`; streams the real parquet files). Measured values are written with
+  `record_property`, so `--junitxml` captures them.
 - Legacy tests: 50 tests that could only skip live in `legacy/tests/` (not collected; `testpaths = ["tests"]`), see
   `legacy/tests/README.md`. Run explicitly with `python -m pytest legacy/tests` (→ 50 skipped without their data).
 - `pyproject.toml` added; legacy `requirements-mlflow.txt`, `requirements-model1.txt` kept.
@@ -242,3 +247,11 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   (now `data`; its code is live, mounted at `/model2-legacy` by `api/app.py`) skip with "needs DVC data … run `dvc pull …`".
   `test_model2_inference` changed from a module-level skip to a `skipif` mark + lazy fixture, so its 2 tests are collected
   and carry the marker. Result without DVC data: 76 passed / 9 skipped (all `data`) / 0 failed.
+- 2026-11-10 — Part 1 Phase 2: synthetic fixture moved from `tests/integration/test_phase1_pipeline.py` to `tests/conftest.py`
+  (session-scoped build + module-scoped `pipeline` that sets `GBA_ROOT`; the 7 integration test bodies are unchanged and pass).
+  Added `tests/models/test_model_level.py`: 18 tests over M1–M4 (loads + reproduces stored outputs, shape/range,
+  beats baseline). The M2 leakage test refits on rebuilt samples and matches the saved model. Fixture values: M1 Spearman
+  0.9947; M2 test MAE h1 1.2157 vs persistence 3.4401, h24 1.2300 vs 5.3907; M3 injected hour F1 0.3748 vs time-of-week
+  0.3639; M4 electricity median test CV(RMSE) 0.0219 vs 1P 0.0468. Two full runs gave identical values. Added
+  `tests/models/test_real_artifacts.py` (5 `data` tests; skip here; dry-run against the fixture via `GBA_ROOT` passes).
+  No `src/` changes. Suite: 94 passed / 14 skipped (`data`) / 0 failed.
