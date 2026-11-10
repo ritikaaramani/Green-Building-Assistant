@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, phase1-integration]
+    branches: [main, phase1-integration, part1-model-testing]
   pull_request:
 
 jobs:
@@ -29,4 +29,4 @@ jobs:
       # No DVC pull: tests that need the real BDG2 data or trained model files skip themselves
       # when those files are absent. The integration test runs the whole pipeline on a synthetic fixture.
       - name: Run tests
-        run: python -m pytest -rs
+        run: python scripts/run_quality_checks.py

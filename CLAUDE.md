@@ -64,10 +64,16 @@ The model3 branch had switched DVC to DagsHub's S3 endpoint; the HTTPS URL was k
 - `pyproject.toml` added; legacy `requirements-mlflow.txt`, `requirements-model1.txt` kept.
 - Integrated pipeline: `dvc.yaml` (11 stages, params in `configs/phase1.yaml`), all locked in `dvc.lock`.
   Model 3 needs ~15 min and is memory-bound (N_JOBS=4); close other apps if free RAM < 2 GB.
-- Tests (2026-11-10): `WANDB_MODE=disabled .venv/Scripts/python.exe -m pytest --junitxml=reports/phase1/tests/junit.xml` → 85 passed, 50 skipped
-  (the presentation page reads that JUnit file; strip `hostname` and absolute paths before committing)
-  (skips = legacy Model 3 prototype tests whose `data/processed/anomaly*` inputs aren't pulled). CI (no DVC data): 76 passed, 58 skipped.
-  These counts predate the move of the 50 legacy tests (Part 1); the committed JUnit file is regenerated in Part 1 Phase 5.
+- **Tests: one command** (Part 1, 2026-11-10): `python scripts/run_quality_checks.py` (Windows: `.venv\Scripts\python.exe
+  scripts\run_quality_checks.py`; Mac/Linux also `make check`). It sets `WANDB_MODE=disabled`, runs the full pytest suite,
+  prints the gate table, ends with `ALL CHECKS PASSED` / `FAILED: …` and exits non-zero on any failure. Options:
+  `--metrics-root <folder>` (= `GBA_METRICS_ROOT`), `--junitxml <path>` (written with `hostname` and absolute paths
+  stripped). CI runs it. Explained in `docs/TESTING.md`. Without DVC data: 161 passed, 14 skipped (`data`) on Python 3.11.15
+  and on 3.9.6.
+- The presentation page reads `reports/phase1/tests/junit.xml`. Regenerate it with
+  `python scripts/run_quality_checks.py --junitxml reports/phase1/tests/junit.xml` (sanitized automatically). The
+  2026-11-10 regeneration was on macOS without DVC data, so its 14 `data` tests are skipped. Before Part 1 it was a
+  Windows run with data: 85 passed, 50 skipped (all 50 now in `legacy/tests/`).
 - Line endings: `.gitattributes` forces LF and `dvc.lock` hashes depend on it. When writing files from Python use
   `open(..., "w", newline="
 ")` (Windows text mode writes CRLF); `dvc commit` writes `dvc.lock` with CRLF, so run
@@ -142,7 +148,7 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
 | Interactive demo ("Try the models" on `/present`) | `api/demo.py` (`/api/demo/{buildings,config,predict,whatif,anomaly,changepoint}`), `dashboard/demo.js` | Read-only. Live M2 inference rebuilds the feature row with the pipeline's own code and saved `xgb_h*.json` (SHAP contributions limited to `best_iteration`); M3/M1 controls re-threshold stored outputs; M4 evaluates stored change-point params. Checked on 25 random buildings: M2 48/48 equal stored predictions, M3 defaults 48/48 reproduce published flags+episodes, M4 24/24 reproduce test CV(RMSE) |
 | Tracking | `tracking/{wandb_utils,track_phase1}.py` → W&B; entity/project from `configs/phase1.yaml` `tracking.wandb` (entity TODO for the team; `WANDB_ENTITY` overrides). See `docs/TRACKING.md` | 5 runs + 2 backfills logged 2026-11-10; models in Registry `gba-*:production`. IDs in `reports/phase1/tracking.json`. MLflow/DVCLive = read-only history |
 | Quality gates (Part 1) | `configs/quality_gates.yaml`, `src/green_building/quality_gates.py`, `tests/gates/` | 14 gates over committed metrics only (M2 MAE < persistence h1/h24; M3 injected F1 > time-of-week and raw z-score; M4 median test CV(RMSE) < 1P for electricity, chilledwater, steam, hotwater, gas; M1 electricity Spearman ≥ 0.90, band agreement ≥ 0.85, ENERGY STAR peer > global; legacy CBECS final > LogReg > majority macro-F1) + regression guard (5% relative vs references at `a15aaf9`). Known exceptions: M4 water, irrigation; M1 rating letter. `GBA_METRICS_ROOT` points the loader at another folder |
-| CI | `.github/workflows/ci.yml` | ubuntu-24.04 (pinned: ubuntu-latest = 26.04 has no Python 3.9), Python 3.9, `pip install ".[dev]"`, pytest with `WANDB_MODE=disabled`, no DVC data (data/model tests skip) |
+| CI | `.github/workflows/ci.yml` | ubuntu-24.04 (pinned: ubuntu-latest = 26.04 has no Python 3.9), Python 3.9, `pip install ".[dev]"`, `python scripts/run_quality_checks.py` with `WANDB_MODE=disabled` (pytest + quality gates), no DVC data (data/model tests skip). Push branches: main, phase1-integration, part1-model-testing |
 
 ## Agreed target architecture (pending team sign-off)
 
@@ -271,3 +277,12 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   `docs/DATA_CARD.md`, `reports/phase1/tracking.json`). Linked from README.md (Documentation). `tests/test_model_cards.py`
   (14 tests): sections present and in order, gate ids exist, and each card lists all gates/exceptions of its model.
   `docs/MODEL_LIMITATIONS.md` unchanged. Suite: 161 passed / 14 skipped (`data`) / 0 failed.
+- 2026-11-10 — Part 1 Phase 5: single command `scripts/run_quality_checks.py` (full pytest suite + gate table + verdict;
+  exit code = pytest's, or 1 if only the gate evaluation failed; `--metrics-root`, `--junitxml` with automatic
+  sanitizing), `Makefile` target `check`, CI step now runs the script and `part1-model-testing` was added to the push
+  branches (nothing else in ci.yml changed). `docs/TESTING.md` (command, test groups, gates, exceptions, what to do on
+  failure) + README "Testing & quality gates" section. `reports/phase1/tests/junit.xml` regenerated from the full suite on
+  macOS without DVC data (sanitized). Verified: full command on Python 3.9.6 and 3.11.15 → ALL CHECKS PASSED, exit 0;
+  `--metrics-root` on a worsened copy → FAILED, non-zero exit. `pyproject.toml`: `junit_family = "xunit1"`, because
+  `record_property` (model-level tests) is not supported by the default xunit2 and warned. `/api/phase1/summary` reads
+  the xunit1 file (175 tests, 161 passed, 14 skipped).

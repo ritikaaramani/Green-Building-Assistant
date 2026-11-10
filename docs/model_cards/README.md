@@ -2,8 +2,8 @@
 
 One card per model, all with the same sections: Purpose · Data & split · Method · Baseline · Results vs baseline ·
 Quality gates that protect it · Intended use / not intended for · Known limitations · Owner & version. Every number
-is copied from a committed file, which is named next to it. Gates: `configs/quality_gates.yaml`.
-`tests/test_model_cards.py` checks the sections and that every gate id named here exists.
+is copied from a committed file, which is named next to it. Gates: `configs/quality_gates.yaml`, explained in
+[docs/TESTING.md](../TESTING.md). `tests/test_model_cards.py` checks the sections and that every gate id named here exists.
 
 - [M1_efficiency.md](M1_efficiency.md): BDG2 peer-percentile efficiency benchmark (no labels), electricity Spearman 2016 vs 2017 0.958.
 - [M2_prediction.md](M2_prediction.md): XGBoost hour- and day-ahead electricity forecast, test MAE 5.77 / 11.9 vs persistence 7.08 / 15.1.
