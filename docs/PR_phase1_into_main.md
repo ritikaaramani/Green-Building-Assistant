@@ -13,7 +13,7 @@ API/dashboard, versioned with DVC (DagsHub) and tracked in Weights & Biases.
 | Feature engineering | Done | `src/green_building/data/unified.py` (6 unified tables), `src/green_building/features/timeseries.py` (lags/rolling refuse target-hour windows). 16/16 data contracts pass (`reports/phase1/data/validation.json`), incl. a row-by-row match with `bdg2_integrated.parquet` |
 | Baseline models | Done | M2: dummy, persistence, seasonal-naive. M3: raw z-score, time-of-week MAD. M4: flat 1P model, peer-mean RF baseline. M1: no-peer global ranking |
 | Git repository | Done | Branch `phase1-integration`; code, configs, `dvc.yaml`, `dvc.lock`, reports and tests in Git |
-| DVC dataset versioning | Done (Phase 1 fully pushed) | `dvc.yaml` (11 stages) locked in `dvc.lock`; `dvc status -c dvc.yaml` → "Cache and remote 'dagshub' are in sync". Fresh clone + `dvc pull` → `dvc status` shows only `track: always changed` (declared `always_changed`). Legacy CBECS Model 1 / ENB2012 objects are out of Phase 1 scope and pending push by their owners; see `docs/DVC_STATUS.md` |
+| DVC dataset versioning | Done (Phase 1 fully pushed) | `dvc.yaml` (11 stages) locked in `dvc.lock`; `dvc status -c dvc.yaml` → "Cache and remote 'dagshub' are in sync". Fresh clone + `dvc pull` → `dvc status` shows only `track: always changed` (declared `always_changed`). Legacy objects (out of Phase 1 scope): the four CBECS Model 1 objects were pushed 2026-11-10; the two ENB2012 objects are pending push by Rvk1110; see `docs/DVC_STATUS.md` |
 | Experiment tracking | Done (W&B) | `docs/TRACKING.md`; 5 runs + 2 backfills logged, models in the Registry as `gba-{efficiency,prediction,anomaly,performance}:production`; run IDs in `reports/phase1/tracking.json` |
 | Initial model evaluation | Done | `reports/phase1/{efficiency,prediction,anomaly,performance}/metrics.json`, `reports/phase1/recommendations/summary.json` (headline numbers below) |
 
@@ -31,10 +31,21 @@ API/dashboard, versioned with DVC (DagsHub) and tracked in Weights & Biases.
 ### Also in this PR
 
 - W&B entity and project in `configs/phase1.yaml` (`tracking.wandb`), overridable with `WANDB_ENTITY`; the entity is `null` until the team picks one.
-- CI: `.github/workflows/ci.yml` runs Python 3.9 on `ubuntu-24.04` (pinned: `ubuntu-latest` is now 26.04, which has no Python 3.9 build), installs from `pyproject.toml`, and runs pytest with `WANDB_MODE=disabled` and no DVC data. Tests that need real data or model files skip. Latest CI run: 76 passed, 58 skipped. Locally with the data: 85 passed, 50 skipped.
+- CI: `.github/workflows/ci.yml` runs Python 3.9 on `ubuntu-24.04` (pinned: `ubuntu-latest` is now 26.04, which has no Python 3.9 build), installs from `pyproject.toml`, and runs the tests with `WANDB_MODE=disabled` and no DVC data. Tests that need real data or model files skip. Before Part 1: pytest, 76 passed, 58 skipped (locally with the data: 85 passed, 50 skipped). With Part 1: `python scripts/run_quality_checks.py`, 161 passed, 14 skipped (all `data`) without DVC data on Python 3.9 and 3.11 (see below).
 - Reproducibility fixes: `.gitattributes` checks text files out with LF on every OS, and `.dvcignore` excludes `__pycache__/`/`*.pyc`. Both were needed for `dvc.lock` hashes to match in a fresh clone; followed by `dvc commit` only (no stage re-run; parsed values of every affected report compared before and after: identical).
 - Presentation page `/present`: the Phase 1 checklist rendered from the repo's own reports (`/api/phase1/summary`), plus an interactive "Try the models" part (`/api/demo/*`): live Model 2 feature rows and predictions with contributions, what-if inputs, forecast explorer, Model 3 thresholds, Model 1 band cut-offs, Model 4 change-point at a chosen temperature, recommendations. Read-only; a smoke test asserts the live outputs reproduce the stored ones.
 - FastAPI app and 8-view dashboard: `src/green_building/api/app.py`, `dashboard/index.html`.
+
+### Part 1: model testing and quality gates (branch `part1-model-testing`, Saakshi)
+
+Merged into `phase1-integration` through its own PR (full text: `docs/PR_part1_model_testing.md`).
+
+- **One command:** `python scripts/run_quality_checks.py` (also `make check`). It runs the full suite, prints the quality-gate table and `ALL CHECKS PASSED` / `FAILED: …`, and exits non-zero on any failure. CI runs it. Guide: `docs/TESTING.md`.
+- **Tests:** 76 passed / 58 skipped → 161 passed / 14 skipped (all `data`, "needs DVC data"). The 50 always-skipped legacy tests moved to `legacy/tests/` (none deleted).
+- **Model-level tests** for M1–M4 on the synthetic fixture: the saved artifacts load and reproduce the stored outputs, outputs have the right shape and range, and each model beats its baseline. A refit proves M2 never fits on test hours.
+- **14 quality gates** on the committed metrics (`configs/quality_gates.yaml`), plus a 5% regression guard against the values at `a15aaf9`. All pass. Three documented exceptions: M4 water (0.658 vs 1P 0.652), M4 irrigation (equal to 1P) and M1 rating letters (peer −0.501 vs global −0.535).
+- **Model cards** for M1–M4, recommendations and the legacy CBECS Model 1: `docs/model_cards/`.
+- `/present` now shows 161/14 tests, because `reports/phase1/tests/junit.xml` was regenerated without DVC data.
 
 ### Open questions
 
@@ -52,13 +63,15 @@ API/dashboard, versioned with DVC (DagsHub) and tracked in Weights & Biases.
 
    Across all meters, assessed series range from 2,648 to 2,689 (2,687 today). Irrigation is the most sensitive: 32 series → 23 at 24/24 h. That matters little. Irrigation has only 32 M1 series (all at one site), and M4 marks none of its 35 change-point models as reliable (validation CV(RMSE) ≤ 0.30). So it doesn't drive weather-based findings, and the thresholds are not tuned for it. Rules looser than 20/24 h could not be tested without rebuilding the daily table. **Proposal:** keep the current thresholds.
 4. **W&B team entity:** which shared entity to use (`tracking.wandb.entity`), and the CI secrets if tracking ever runs in CI.
-5. **Future of the CBECS Model 1 and the ENB2012 pipeline.** Their DVC objects are not on DagsHub (`docs/DVC_STATUS.md`). Keep them as separate modules, or retire them?
+5. **Future of the CBECS Model 1 and the ENB2012 pipeline.** The CBECS Model 1 DVC objects are on DagsHub since 2026-11-10; the ENB2012 objects are not (`docs/DVC_STATUS.md`). Keep them as separate modules, or retire them?
 
 ### Before merging
 
 - [ ] Project owner fills in the approval and license TODOs in `docs/DATA_CARD.md`
 - [x] Phase 1 DVC objects on DagsHub: `dvc status -c dvc.yaml` in sync; fresh clone + `dvc pull` → only `track: always changed` (`docs/DVC_STATUS.md`)
-- [ ] Legacy, out of Phase 1 scope: Rvk1110 and Saakshi push the ENB2012 / CBECS Model 1 objects (`docs/DVC_STATUS.md`); not needed by the Phase 1 pipeline
+- [x] Legacy, out of Phase 1 scope: Saakshi pushed the four CBECS Model 1 objects (2026-11-10; `dvc status -c` in sync)
+- [ ] Legacy, out of Phase 1 scope: Rvk1110 pushes the two ENB2012 objects (`docs/DVC_STATUS.md`); not needed by the Phase 1 pipeline
+- [ ] Part 1 (`part1-model-testing`) merged into `phase1-integration` after review
 - [ ] Team sign-off on the architecture (`docs/phase1_architecture.md`)
 - [ ] CI is green on this PR (green on `phase1-integration` since the runner pin)
 

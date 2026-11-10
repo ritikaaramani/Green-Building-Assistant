@@ -5,6 +5,7 @@ Skipped automatically when the pipeline has not been run (outputs are DVC output
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -17,8 +18,11 @@ MODELS, OUTPUTS, REPORTS = path("models", CFG), path("outputs", CFG), path("repo
 REQUIRED = [MODELS / "prediction" / "xgb_h1.json", MODELS / "prediction" / "xgb_h24.json",
             MODELS / "anomaly" / "detectors" / "index.json", MODELS / "performance" / "rf_drivers.joblib",
             OUTPUTS / "recommendations" / "recommendations.parquet"]
+_REPO = Path(__file__).resolve().parents[2]
+_MISSING = [str(p.relative_to(_REPO)) if p.is_relative_to(_REPO) else str(p) for p in REQUIRED if not p.exists()]
 pytestmark = [pytest.mark.data,
-              pytest.mark.skipif(not all(p.exists() for p in REQUIRED), reason="Phase 1 outputs not generated")]
+              pytest.mark.skipif(bool(_MISSING), reason="needs DVC data (Phase 1 pipeline outputs not pulled; "
+                                 f"run `dvc pull dvc.yaml`): missing {_MISSING}")]
 
 
 def test_xgboost_models_load_and_predict():

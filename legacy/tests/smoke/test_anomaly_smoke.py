@@ -1,12 +1,12 @@
 """
-tests/smoke/test_anomaly_smoke.py
+legacy/tests/smoke/test_anomaly_smoke.py
 ==================================
 Smoke tests: minimal assertions that the pipeline artifacts exist, are
 non-empty, and are readable.  These run in seconds and are the first
 check in CI.
 
 Run with:
-    conda run -n green-building pytest tests/smoke/test_anomaly_smoke.py -v
+    conda run -n green-building pytest legacy/tests/smoke/test_anomaly_smoke.py -v
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]  # legacy/tests/<dir>/ -> repo root (moved from tests/, see legacy/tests/README.md)
 DATA_DIR = ROOT / "data/processed/anomaly"
 
 _ARTIFACTS = {

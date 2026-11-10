@@ -16,6 +16,7 @@ An end-to-end intelligent platform for monitoring, predicting, and optimizing en
 - [Directory Structure](#-directory-structure)
 - [Tech Stack](#-tech-stack)
 - [Getting Started](#-getting-started)
+- [Testing & quality gates](#-testing--quality-gates)
 - [Documentation](#-documentation)
 - [Project Roadmap](#-project-roadmap)
 - [Contributing](#-contributing)
@@ -195,12 +196,29 @@ Model 2 trained on all buildings with the training feature code. It is kept unch
 
 ---
 
+## ✅ Testing & quality gates
+
+One command runs every test and checks every model against its baseline (macOS, Linux, Windows):
+
+```bash
+python scripts/run_quality_checks.py        # or, on Mac/Linux: make check
+```
+
+It runs the full pytest suite with W&B off, prints a table of the quality gates (model value vs baseline, PASS/FAIL),
+ends with `ALL CHECKS PASSED` or `FAILED: …`, and exits non-zero if anything fails. CI runs the same command.
+Gates live in `configs/quality_gates.yaml` and read only committed metrics. Tests that need DVC data skip with
+"needs DVC data". Details: [docs/TESTING.md](docs/TESTING.md); per-model results: [model cards](docs/model_cards/README.md).
+
+---
+
 ## 📚 Documentation
 
 - [Data card (BDG2)](docs/DATA_CARD.md): source, citation, license, acquisition, counts, split, hard rules, limitations.
 - [Experiment tracking](docs/TRACKING.md): Weights & Biases setup, what each run logs, model registry.
 - [DVC remote status](docs/DVC_STATUS.md): what is on DagsHub and which objects are still missing.
 - [Architecture and methods](docs/phase1_architecture.md): unified tables and the four models.
+- [Testing & quality gates](docs/TESTING.md): the one command, each test group, each gate and what to do when one fails.
+- [Model cards](docs/model_cards/README.md): one card per model (M1–M4, recommendations, legacy CBECS Model 1) with results vs baseline, quality gates and limitations.
 
 The MIT license below covers this repository's code. The BDG2 data has its own license; see the data card.
 

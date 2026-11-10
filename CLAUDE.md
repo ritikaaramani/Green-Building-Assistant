@@ -32,6 +32,7 @@ components feeding a recommendation engine and a dashboard:
 |---|---|---|
 | `phase1-integration` (working branch, pushed 2026-11-10, CI green) | Ritika | Integrated pipeline M1–M4, recommendations, API/dashboard, `/present` page + interactive demo, W&B tracking; branched from `ritika_model2`. PR into `main` drafted (`docs/PR_phase1_into_main.md`), not opened |
 | `phase2-inference` (branched 2026-11-10 from `phase1-integration` at `84cfe71`) | Ritika | Phase 2 Part 2: model loader (W&B Registry + local fallback), `/api/v1` inference service, `scripts/promote.py`. All Phase 2 work goes here; rebase onto `main` once Phase 1 merges and open its PR from there. Backup tag of the pre-split head: `backup/phase1-integration-before-split` |
+| `part1-model-testing` (from `phase1-integration` `84cfe71`; pushed and merged into `phase2-inference` 2026-11-10) | Saakshi | Part 1: legacy tests moved, model-level tests, quality gates, model cards, `scripts/run_quality_checks.py`. PR into `phase1-integration` drafted (`docs/PR_part1_model_testing.md`), not opened |
 | `ritika_model2` | Ritika | Model 2 (prediction), dashboard, tracking; all other branches merged in on 2026-11-09 |
 | `model1-building-efficiency` | Saakshi | Model 1 on CBECS 2018 |
 | `feature/model3-energy-anomaly` | — | Model 3 anomaly prototype |
@@ -48,12 +49,36 @@ The model3 branch had switched DVC to DagsHub's S3 endpoint; the HTTPS URL was k
   use `.venv\Scripts\dvc.exe` or activate with `.\.venv\Scripts\Activate.ps1`.
 - `.venv` now has `xgboost`, `pytest`, `wandb` 0.26.1 (checked 2026-11-10). Run with `.venv/Scripts/python.exe`,
   not the system Python 3.9.2. W&B login is in `~/_netrc`.
+- macOS (Saakshi, branch `part1-model-testing`, 2026-11-10): `uv venv --python 3.11 .venv && source .venv/bin/activate
+  && uv pip install ".[dev]"` → Python 3.11.15, xgboost 2.1.4 imports without `brew install libomp`. Without DVC data:
+  `WANDB_MODE=disabled python -m pytest -rs` → 76 passed, 58 skipped, 0 failed before Part 1 Phase 1 (skips: 35 Model 3
+  prototype, 15 ENB2012, 7 `test_phase1_smoke` + 1 `test_model2_inference` that need DVC outputs); after it: 76 passed,
+  9 skipped, 0 failed, and all 9 skips are `data`-marked "needs DVC data" (`-m "not data"` → 76 passed, 9 deselected).
+  After Part 1 Phase 2: 94 passed, 14 skipped (all `data`), 0 failed, ~8 s wall time.
+  After Part 1 Phase 3: 147 passed, 14 skipped (all `data`), 0 failed, ~16 s wall time.
+  After Part 1 Phase 4: 161 passed, 14 skipped (all `data`), 0 failed.
+- Shared synthetic fixture: `tests/conftest.py` (`phase1_pipeline`, session scope, builds once in 6.0–7.4 s on this Mac;
+  `pipeline`, module scope, sets `GBA_ROOT` per module). Model-level tests: `tests/models/test_model_level.py` (CI-safe) and
+  `tests/models/test_real_artifacts.py` (`data`; streams the real parquet files). Measured values are written with
+  `record_property`, so `--junitxml` captures them.
+- Legacy tests: 50 tests that could only skip live in `legacy/tests/` (not collected; `testpaths = ["tests"]`), see
+  `legacy/tests/README.md`. Run explicitly with `python -m pytest legacy/tests` (→ 50 skipped without their data).
 - `pyproject.toml` added; legacy `requirements-mlflow.txt`, `requirements-model1.txt` kept.
 - Integrated pipeline: `dvc.yaml` (11 stages, params in `configs/phase1.yaml`), all locked in `dvc.lock`.
   Model 3 needs ~15 min and is memory-bound (N_JOBS=4); close other apps if free RAM < 2 GB.
-- Tests (2026-11-10): `WANDB_MODE=disabled .venv/Scripts/python.exe -m pytest --junitxml=reports/phase1/tests/junit.xml` → 133 passed, 50 skipped
-  (the presentation page reads that JUnit file; strip `hostname` and absolute paths before committing)
-  (skips = legacy Model 3 prototype tests whose `data/processed/anomaly*` inputs aren't pulled). CI (no DVC data, measured on run 42857967697): 124 passed, 58 skipped
+- **Tests: one command** (Part 1, 2026-11-10): `python scripts/run_quality_checks.py` (Windows: `.venv\Scripts\python.exe
+  scripts\run_quality_checks.py`; Mac/Linux also `make check`). It sets `WANDB_MODE=disabled`, runs the full pytest suite,
+  prints the gate table, ends with `ALL CHECKS PASSED` / `FAILED: …` and exits non-zero on any failure. Options:
+  `--metrics-root <folder>` (= `GBA_METRICS_ROOT`), `--junitxml <path>` (written with `hostname` and absolute paths
+  stripped). CI runs it. Explained in `docs/TESTING.md`. Without DVC data: 161 passed, 14 skipped (`data`) on Python 3.11.15
+  and on 3.9.6.
+- The presentation page reads `reports/phase1/tests/junit.xml`. Regenerate it with
+  `python scripts/run_quality_checks.py --junitxml reports/phase1/tests/junit.xml` (sanitized automatically). The
+  2026-11-10 regeneration was on macOS without DVC data, so its 14 `data` tests are skipped. Before Part 1 it was a
+  Windows run with data: 85 passed, 50 skipped (all 50 now in `legacy/tests/`).
+- Measured on this Windows machine with the DVC data after merging Part 1 into `phase2-inference` (2026-11-10):
+  `.venv\Scripts\python.exe scripts
+un_quality_checks.py` → __LOCAL_COUNTS__. CI (no DVC data, run __CI_RUN__): __CI_COUNTS__
   (the 7 v1 parity tests run from `tests/fixtures/v1_parity/`).
 - Line endings: `.gitattributes` forces LF and `dvc.lock` hashes depend on it. When writing files from Python use
   `open(..., "w", newline="
@@ -66,9 +91,10 @@ $//' dvc.lock` after it. Check: `git ls-files --eol | grep -c w/crlf` must be 0.
   git-ignored `artifacts/models/registry/`), local `artifacts/models/phase1/` otherwise. Env: `WANDB_MODE=disabled|offline`
   or `GBA_MODEL_SOURCE=local` forces local; `GBA_MODEL_ALIAS` picks another alias. Live check 2026-11-10: alias resolves in
   ~8 s, `xgb_h24.json` (3.3 MB) in ~6 s, one detector + index from the 1.1 GB anomaly bundle in ~6 s.
-- `dvc pull` fails on six objects in no reachable cache: two ENB2012 files (Rvk1110) and the four Model 1
-  CBECS pointers (Saakshi, added before a remote existed; legacy, out of Phase 1 scope). Details + md5s:
-  `docs/DVC_STATUS.md`. Pull targets explicitly. Phase 1 (verified from a fresh clone 2026-11-10; `dvc status` then shows
+- `dvc pull` fails on two objects in no reachable cache: the two ENB2012 files (Rvk1110; legacy, out of Phase 1
+  scope). The four CBECS Model 1 pointers were pushed by Saakshi on 2026-11-10 and are now on DagsHub. Details + md5s:
+  `docs/DVC_STATUS.md`. DagsHub push needs credentials in the git-ignored `.dvc/config.local`
+  (`dvc remote modify dagshub --local auth basic|user|password`, password = the DagsHub access token). Pull targets explicitly. Phase 1 (verified from a fresh clone 2026-11-10; `dvc status` then shows
   only `track: always changed`):
 
 ```powershell
@@ -133,7 +159,8 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
 | Interactive demo ("Try the models" on `/present`) | `api/demo.py` (`/api/demo/{buildings,config,predict,whatif,anomaly,changepoint}`), `dashboard/demo.js` | Read-only. Live M2 inference rebuilds the feature row with the pipeline's own code and saved `xgb_h*.json` (SHAP contributions limited to `best_iteration`); M3/M1 controls re-threshold stored outputs; M4 evaluates stored change-point params. Checked on 25 random buildings: M2 48/48 equal stored predictions, M3 defaults 48/48 reproduce published flags+episodes, M4 24/24 reproduce test CV(RMSE) |
 | **Inference service `/api/v1`** (Phase 2 Part 2) | `api/v1/{schemas,routes}.py`, `serving/{registry,inference}.py` | `POST /predict/energy` (M2 t+1h/t+24h from caller-supplied readings + weather; builds the row with `m2.build_design`, same `eligible` rule), `POST /score/anomaly` (M3 scores/flags/episodes for a window, forecasts computed with M2 or supplied), `GET /models` (source per model). Parity test vs stored outputs: predictions at 3 test hours × 2 horizons within 1e-3, 72-h anomaly window: scores within 1e-3, flags and severities identical; runs in CI from the committed fixture `tests/fixtures/v1_parity/` (Bear_assembly_Angel, 4.9 MB, regenerate with `python -m tests.fixtures.v1_parity.make_fixture`) when the DVC data is absent. Errors: 422 message, 404 unknown building / no detector, 503 model or `buildings.parquet` missing. No quality gates yet (Part 1) |
 | Tracking | `tracking/{wandb_utils,track_phase1}.py` → W&B; entity/project from `configs/phase1.yaml` `tracking.wandb` (entity TODO for the team; `WANDB_ENTITY` overrides). See `docs/TRACKING.md` | 5 runs + 2 backfills logged 2026-11-10; models in Registry `gba-*:production`. IDs in `reports/phase1/tracking.json`. MLflow/DVCLive = read-only history |
-| CI | `.github/workflows/ci.yml` | ubuntu-24.04 (pinned: ubuntu-latest = 26.04 has no Python 3.9), Python 3.9, `pip install ".[dev]"`, pytest with `WANDB_MODE=disabled`, no DVC data (data/model tests skip) |
+| Quality gates (Part 1) | `configs/quality_gates.yaml`, `src/green_building/quality_gates.py`, `tests/gates/` | 14 gates over committed metrics only (M2 MAE < persistence h1/h24; M3 injected F1 > time-of-week and raw z-score; M4 median test CV(RMSE) < 1P for electricity, chilledwater, steam, hotwater, gas; M1 electricity Spearman ≥ 0.90, band agreement ≥ 0.85, ENERGY STAR peer > global; legacy CBECS final > LogReg > majority macro-F1) + regression guard (5% relative vs references at `a15aaf9`). Known exceptions: M4 water, irrigation; M1 rating letter. `GBA_METRICS_ROOT` points the loader at another folder |
+| CI | `.github/workflows/ci.yml` | ubuntu-24.04 (pinned: ubuntu-latest = 26.04 has no Python 3.9), Python 3.9, `pip install ".[dev]"`, `python scripts/run_quality_checks.py` with `WANDB_MODE=disabled` (pytest + quality gates), no DVC data (data/model tests skip). Push branches: main, phase1-integration, part1-model-testing |
 
 ## Agreed target architecture (pending team sign-off)
 
@@ -161,7 +188,7 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   1,363–1,372, band agreement 0.886–0.890 across 40–70% and 20–24 h → proposal: keep.
 - W&B team entity and CI secrets; fate of CBECS Model 1 and ENB2012 pipeline; owner of the recovered integration code.
 - Owner/team TODOs (not for Claude): DATA_CARD approval date, approver, license confirmation (the only "Open" item on
-  `/present`); Rvk1110 and Saakshi push the legacy DVC objects; team sign-off on the architecture; open the PR into `main`.
+  `/present`); Rvk1110 pushes the two ENB2012 DVC objects (Saakshi's four CBECS objects pushed 2026-11-10); team sign-off on the architecture; open the PR into `main`.
 - Architecture text above says `configs/splits.yaml`; the implemented split lives in `configs/phase1.yaml` (`splits:`).
 - Phase 2 Part 1 (tests + quality gates) is not done: `scripts/promote.py` `check_gates()` refuses every promotion until it is;
   `/api/v1` trusts the `production` alias as it stands. Part 4 notes (`docs/TRACKING.md`): authentication on the `/api/v1`
@@ -254,3 +281,62 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
 - 2026-11-10 — `docs/TRACKING.md`: "Phase 2 parts (status)" table added (Part 1 gates not done, Part 2 done, Part 3 not recorded,
   Part 4 notes: authentication on the `/api/v1` endpoints); the "Serving from the Registry" section had been committed twice,
   one copy removed. No Part 4 notes existed before, so the table is where they live now.
+- 2026-11-10 — Part 1 (model testing), branch `part1-model-testing`, Phase 0: macOS `.venv` recreated with uv + Python 3.11
+  (the previous `.venv` was Python 3.14.3, outside `requires-python`; moved out of the repo, not deleted). `*.egg-info/` added
+  to `.gitignore` (created by the install). Baseline without
+  DVC data: 76 passed / 58 skipped / 0 failed. The committed junit's 50 skips are 35 Model 3 prototype tests
+  (22 `tests/integration/test_anomaly_pipeline.py` + 13 `tests/smoke/test_anomaly_smoke.py`) + 15 ENB2012 (`tests/test_data.py`).
+- 2026-11-10 — Part 1 Phase 1: the 50 always-skipping tests moved to `legacy/tests/` (+ `README.md` table). 35 Model 3
+  prototype tests via `git mv` (`tests/{integration/test_anomaly_pipeline,smoke/test_anomaly_smoke}.py`; repo root now
+  `parents[3]`; they import no project code and read `data/processed/anomaly/*`, which is in neither Git nor DVC). The 15
+  ENB2012 tests split out of `tests/test_data.py` into `legacy/tests/test_data.py` (bodies unchanged; their DVC object is
+  unreachable); its 13 synthetic tests stay. `test_phase1_smoke.py` (already `data`) and `test_model2_inference.py`
+  (now `data`; its code is live, mounted at `/model2-legacy` by `api/app.py`) skip with "needs DVC data … run `dvc pull …`".
+  `test_model2_inference` changed from a module-level skip to a `skipif` mark + lazy fixture, so its 2 tests are collected
+  and carry the marker. Result without DVC data: 76 passed / 9 skipped (all `data`) / 0 failed.
+- 2026-11-10 — Part 1 Phase 2: synthetic fixture moved from `tests/integration/test_phase1_pipeline.py` to `tests/conftest.py`
+  (session-scoped build + module-scoped `pipeline` that sets `GBA_ROOT`; the 7 integration test bodies are unchanged and pass).
+  Added `tests/models/test_model_level.py`: 18 tests over M1–M4 (loads + reproduces stored outputs, shape/range,
+  beats baseline). The M2 leakage test refits on rebuilt samples and matches the saved model. Fixture values: M1 Spearman
+  0.9947; M2 test MAE h1 1.2157 vs persistence 3.4401, h24 1.2300 vs 5.3907; M3 injected hour F1 0.3748 vs time-of-week
+  0.3639; M4 electricity median test CV(RMSE) 0.0219 vs 1P 0.0468. Two full runs gave identical values. Added
+  `tests/models/test_real_artifacts.py` (5 `data` tests; skip here; dry-run against the fixture via `GBA_ROOT` passes).
+  No `src/` changes. Suite: 94 passed / 14 skipped (`data`) / 0 failed.
+- 2026-11-10 — Part 1 Phase 3: quality gates. `configs/quality_gates.yaml` (14 gates; JSON paths as key lists; every
+  `reference` generated from `git show a15aaf9:<file>`, identical to HEAD; tolerance 0.05 relative; 3 `known_exceptions`
+  whose reasons cite docs/MODEL_LIMITATIONS.md and the metrics), new module `src/green_building/quality_gates.py` (loader,
+  evaluator, exception-partition check, table; no existing src/ code changed), `tests/gates/test_quality_gates.py` (19 tests)
+  and `tests/gates/test_gates_catch_regressions.py` (34 tests on copies in tmp_path; real files hashed before/after). All 14
+  gates PASS on the committed files; gate tests also pass on Python 3.9. Suite: 147 passed / 14 skipped (`data`) / 0 failed.
+- 2026-11-10 — Part 1 Phase 4: model cards in `docs/model_cards/` (M1_efficiency, M2_prediction, M3_anomaly,
+  M4_performance, recommendations, M1_legacy_cbecs + README index), all with the same 9 sections; every number copied
+  from a named repo file (metrics JSON, `configs/quality_gates.yaml`, `configs/phase1.yaml`, `docs/model1_README.md`,
+  `docs/DATA_CARD.md`, `reports/phase1/tracking.json`). Linked from README.md (Documentation). `tests/test_model_cards.py`
+  (14 tests): sections present and in order, gate ids exist, and each card lists all gates/exceptions of its model.
+  `docs/MODEL_LIMITATIONS.md` unchanged. Suite: 161 passed / 14 skipped (`data`) / 0 failed.
+- 2026-11-10 — Part 1 Phase 5: single command `scripts/run_quality_checks.py` (full pytest suite + gate table + verdict;
+  exit code = pytest's, or 1 if only the gate evaluation failed; `--metrics-root`, `--junitxml` with automatic
+  sanitizing), `Makefile` target `check`, CI step now runs the script and `part1-model-testing` was added to the push
+  branches (nothing else in ci.yml changed). `docs/TESTING.md` (command, test groups, gates, exceptions, what to do on
+  failure) + README "Testing & quality gates" section. `reports/phase1/tests/junit.xml` regenerated from the full suite on
+  macOS without DVC data (sanitized). Verified: full command on Python 3.9.6 and 3.11.15 → ALL CHECKS PASSED, exit 0;
+  `--metrics-root` on a worsened copy → FAILED, non-zero exit. `pyproject.toml`: `junit_family = "xunit1"`, because
+  `record_property` (model-level tests) is not supported by the default xunit2 and warned. `/api/phase1/summary` reads
+  the xunit1 file (175 tests, 161 passed, 14 skipped).
+- 2026-11-10 — Open item 3 (Saakshi's part) done: pushed the four legacy CBECS Model 1 DVC pointers
+  (`data/raw/model1_cbecs2018`, `data/interim/model1`, `data/processed/model1`, `artifacts/models/model1`) to DagsHub. Before:
+  `dvc status` up to date, `dvc status -c` 13 entries `new`. `dvc push` → 13 files pushed; `dvc status -c` → "Cache and
+  remote 'dagshub' are in sync." The first attempt failed 401 (DagsHub rejected the token; `/api/v1/user` 403). It succeeded
+  after a 40-hex access token was set; `/api/v1/user` 200 as Saakshi-babu, repo permissions push: true.
+  `docs/DVC_STATUS.md`: the Model 1 objects moved to their own "pushed" section, so `/present` now lists only the 2 ENB2012
+  objects (Rvk1110) as pending.
+- 2026-11-10 — Open item 4: PR text for Part 1 in `docs/PR_part1_model_testing.md` (not opened). `docs/PR_phase1_into_main.md`
+  gained a Part 1 section; its DVC row, CI line, open question 5 and checklist were updated for the CBECS Model 1 push
+  (ENB2012 still pending). Branch row for `part1-model-testing` added above.
+- 2026-11-10 — Merged `origin/part1-model-testing` (6 commits, Saakshi's Part 1) into `phase2-inference`. Conflicts: ci.yml
+  (push branches now main, phase1-integration, phase2-inference, part1-model-testing; test step = `run_quality_checks.py`),
+  `.gitignore` (both additions kept), CLAUDE.md (both sides kept), `reports/phase1/tests/junit.xml` (Part 1's file taken; to be
+  regenerated on Windows with data). `tests/test_model_cards.py` failed on Windows (`read_text()` → cp1252 on the UTF-8
+  README); fixed with `encoding="utf-8"`, nothing else changed. Merged suite: 223 passed, 0 skipped with the DVC data, 14/14 gates PASS.
+  DagsHub: `dvc pull` of the four CBECS Model 1 pointers fetched 13 files (`artifacts/models/model1/` has its 3 joblibs);
+  Phase 1 pull "Everything is up to date"; `dvc status -c` → cache and remote in sync.

@@ -44,3 +44,5 @@ markers = [
     "slow: end-to-end synthetic pipeline (about a few minutes)",
 ]
 addopts = "-p no:cacheprovider"
+# xunit1: the model-level tests record measured values with record_property, which xunit2 does not support
+junit_family = "xunit1"

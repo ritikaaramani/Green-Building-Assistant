@@ -43,3 +43,6 @@ wandb/
 
 # W&B Registry download cache of the inference service (src/green_building/serving/registry.py)
 artifacts/models/registry/
+
+# Build metadata created by `uv pip install ".[dev]"`
+*.egg-info/

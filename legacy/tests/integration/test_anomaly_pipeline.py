@@ -1,5 +1,5 @@
 """
-tests/integration/test_anomaly_pipeline.py
+legacy/tests/integration/test_anomaly_pipeline.py
 ==========================================
 Integration tests for the end-to-end anomaly detection pipeline.
 
@@ -8,7 +8,7 @@ skipped automatically when the required files do not exist so that CI
 runs in environments without the BDG2 data still pass cleanly.
 
 Run with:
-    conda run -n green-building pytest tests/integration/test_anomaly_pipeline.py -v
+    conda run -n green-building pytest legacy/tests/integration/test_anomaly_pipeline.py -v
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]  # legacy/tests/<dir>/ -> repo root (moved from tests/, see legacy/tests/README.md)
 DATA_DIR = ROOT / "data/processed/anomaly"
 
 SELECTED = DATA_DIR / "selected_buildings.csv"
