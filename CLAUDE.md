@@ -77,9 +77,9 @@ The model3 branch had switched DVC to DagsHub's S3 endpoint; the HTTPS URL was k
   2026-11-10 regeneration was on macOS without DVC data, so its 14 `data` tests are skipped. Before Part 1 it was a
   Windows run with data: 85 passed, 50 skipped (all 50 now in `legacy/tests/`).
 - Measured on this Windows machine with the DVC data after merging Part 1 into `phase2-inference` (2026-11-10):
-  `.venv\Scripts\python.exe scripts
-un_quality_checks.py` → __LOCAL_COUNTS__. CI (no DVC data, run __CI_RUN__): __CI_COUNTS__
-  (the 7 v1 parity tests run from `tests/fixtures/v1_parity/`).
+  `.venv\Scripts\python.exe scripts\run_quality_checks.py` → 223 passed, 0 skipped, all 14 gates PASS (the first run had
+  1 failure: `tests/test_model_cards.py` read README.md with the cp1252 default; it now reads UTF-8). CI counts: see the
+  change log (the 7 v1 parity tests run from `tests/fixtures/v1_parity/`).
 - Line endings: `.gitattributes` forces LF and `dvc.lock` hashes depend on it. When writing files from Python use
   `open(..., "w", newline="
 ")` (Windows text mode writes CRLF); `dvc commit` writes `dvc.lock` with CRLF, so run
@@ -157,7 +157,7 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
 | API / Dashboard | `api/app.py`, `dashboard/index.html` | Read-only over `data/outputs`. `models/energy_prediction/inference_api.py` (:8002, mounted at `/model2-legacy`) is **deprecated** since 2026-11-10 in favour of `/api/v1/predict/energy`; kept for `dashboard/model2_phase1.html`, to move to `legacy/` later |
 | Phase 1 presentation | `/present` (`dashboard/present.{html,css,js}`, vendored Chart.js 4.4.1 in `dashboard/vendor/`) + `/api/phase1/summary` (`api/phase1_summary.py`) | Renders only from repo files (reports, metrics, docs, git, `dvc.yaml/lock`, `tracking.json`, `reports/phase1/tests/junit.xml`); no hardcoded numbers; missing values listed as "not available"/"Pending". Limitations text in `docs/MODEL_LIMITATIONS.md`. Start `.venv\Scripts\python.exe -m uvicorn src.green_building.api.app:app --port 8000`, open http://127.0.0.1:8000/present (`?building=<id>#demo` opens a building in the demo) |
 | Interactive demo ("Try the models" on `/present`) | `api/demo.py` (`/api/demo/{buildings,config,predict,whatif,anomaly,changepoint}`), `dashboard/demo.js` | Read-only. Live M2 inference rebuilds the feature row with the pipeline's own code and saved `xgb_h*.json` (SHAP contributions limited to `best_iteration`); M3/M1 controls re-threshold stored outputs; M4 evaluates stored change-point params. Checked on 25 random buildings: M2 48/48 equal stored predictions, M3 defaults 48/48 reproduce published flags+episodes, M4 24/24 reproduce test CV(RMSE) |
-| **Inference service `/api/v1`** (Phase 2 Part 2) | `api/v1/{schemas,routes}.py`, `serving/{registry,inference}.py` | `POST /predict/energy` (M2 t+1h/t+24h from caller-supplied readings + weather; builds the row with `m2.build_design`, same `eligible` rule), `POST /score/anomaly` (M3 scores/flags/episodes for a window, forecasts computed with M2 or supplied), `GET /models` (source per model). Parity test vs stored outputs: predictions at 3 test hours × 2 horizons within 1e-3, 72-h anomaly window: scores within 1e-3, flags and severities identical; runs in CI from the committed fixture `tests/fixtures/v1_parity/` (Bear_assembly_Angel, 4.9 MB, regenerate with `python -m tests.fixtures.v1_parity.make_fixture`) when the DVC data is absent. Errors: 422 message, 404 unknown building / no detector, 503 model or `buildings.parquet` missing. No quality gates yet (Part 1) |
+| **Inference service `/api/v1`** (Phase 2 Part 2) | `api/v1/{schemas,routes}.py`, `serving/{registry,inference}.py` | `POST /predict/energy` (M2 t+1h/t+24h from caller-supplied readings + weather; builds the row with `m2.build_design`, same `eligible` rule), `POST /score/anomaly` (M3 scores/flags/episodes for a window, forecasts computed with M2 or supplied), `GET /models` (source per model). Parity test vs stored outputs: predictions at 3 test hours × 2 horizons within 1e-3, 72-h anomaly window: scores within 1e-3, flags and severities identical; runs in CI from the committed fixture `tests/fixtures/v1_parity/` (Bear_assembly_Angel, 4.9 MB, regenerate with `python -m tests.fixtures.v1_parity.make_fixture`) when the DVC data is absent. Errors: 422 message, 404 unknown building / no detector, 503 model or `buildings.parquet` missing. Promotion: `scripts/promote.py --model gba-* --version vN [--metrics-root] [--dry-run]` runs that model's gates from `configs/quality_gates.yaml` (M1→efficiency, M2→prediction, M3→anomaly, M4→performance) and refuses (exit 2, before W&B) on any failure |
 | Tracking | `tracking/{wandb_utils,track_phase1}.py` → W&B; entity/project from `configs/phase1.yaml` `tracking.wandb` (entity TODO for the team; `WANDB_ENTITY` overrides). See `docs/TRACKING.md` | 5 runs + 2 backfills logged 2026-11-10; models in Registry `gba-*:production`. IDs in `reports/phase1/tracking.json`. MLflow/DVCLive = read-only history |
 | Quality gates (Part 1) | `configs/quality_gates.yaml`, `src/green_building/quality_gates.py`, `tests/gates/` | 14 gates over committed metrics only (M2 MAE < persistence h1/h24; M3 injected F1 > time-of-week and raw z-score; M4 median test CV(RMSE) < 1P for electricity, chilledwater, steam, hotwater, gas; M1 electricity Spearman ≥ 0.90, band agreement ≥ 0.85, ENERGY STAR peer > global; legacy CBECS final > LogReg > majority macro-F1) + regression guard (5% relative vs references at `a15aaf9`). Known exceptions: M4 water, irrigation; M1 rating letter. `GBA_METRICS_ROOT` points the loader at another folder |
 | CI | `.github/workflows/ci.yml` | ubuntu-24.04 (pinned: ubuntu-latest = 26.04 has no Python 3.9), Python 3.9, `pip install ".[dev]"`, `python scripts/run_quality_checks.py` with `WANDB_MODE=disabled` (pytest + quality gates), no DVC data (data/model tests skip). Push branches: main, phase1-integration, part1-model-testing |
@@ -190,9 +190,9 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
 - Owner/team TODOs (not for Claude): DATA_CARD approval date, approver, license confirmation (the only "Open" item on
   `/present`); Rvk1110 pushes the two ENB2012 DVC objects (Saakshi's four CBECS objects pushed 2026-11-10); team sign-off on the architecture; open the PR into `main`.
 - Architecture text above says `configs/splits.yaml`; the implemented split lives in `configs/phase1.yaml` (`splits:`).
-- Phase 2 Part 1 (tests + quality gates) is not done: `scripts/promote.py` `check_gates()` refuses every promotion until it is;
-  `/api/v1` trusts the `production` alias as it stands. Part 4 notes (`docs/TRACKING.md`): authentication on the `/api/v1`
-  endpoints, which are open today.
+- `/api/v1` trusts whatever the `production` alias points at; `scripts/promote.py` moves the alias only after the model's Part 1
+  gates pass (`check_gates()`, `docs/TRACKING.md` "Promoting a version"). Part 3 scope not recorded in the repo. Part 4 notes
+  (`docs/TRACKING.md`): authentication on the `/api/v1` endpoints, which are open today.
 
 ## Change log
 
@@ -339,4 +339,16 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   regenerated on Windows with data). `tests/test_model_cards.py` failed on Windows (`read_text()` → cp1252 on the UTF-8
   README); fixed with `encoding="utf-8"`, nothing else changed. Merged suite: 223 passed, 0 skipped with the DVC data, 14/14 gates PASS.
   DagsHub: `dvc pull` of the four CBECS Model 1 pointers fetched 13 files (`artifacts/models/model1/` has its 3 joblibs);
-  Phase 1 pull "Everything is up to date"; `dvc status -c` → cache and remote in sync.
+  Phase 1 pull "Everything is up to date"; `dvc status -c` → cache and remote in sync. CI on the merge (run 42862975214):
+  209 passed, 14 skipped (`data`), ALL CHECKS PASSED.
+- 2026-11-10 — Phase 2 Part 2 finished: `scripts/promote.py` `check_gates(model_name, metrics_root=None)` now evaluates the
+  model's gates from `configs/quality_gates.yaml` via `quality_gates.evaluate_all` (+ the known-exception partition check for
+  that model) and raises `GateFailure` on any failing gate, unreadable metrics or model without gates; `main()` prints
+  `refused: …` and exits 2 before W&B, prints the gate table and moves the alias otherwise. `--metrics` (single JSON) replaced
+  by `--metrics-root` (folder laid out like `reports/`, as in `run_quality_checks.py`). `tests/unit/test_promote.py`: all four
+  collections pass on the committed metrics with the expected gate ids; a worsened copy of `reports/` is refused; W&B stubbed.
+  `GET /api/v1/models` `quality_gates` now names the config and the promotion script. Live dry-run `gba-prediction v0` → 2/2
+  PASS, alias already v0, nothing changed. `docs/TRACKING.md` "Promoting a version" + Part 1/2 rows marked done.
+  `reports/phase1/tests/junit.xml` regenerated on Windows with the DVC data (`run_quality_checks.py --junitxml`, sanitized):
+  228 passed, 0 skipped, ALL CHECKS PASSED. That option had crashed on Python 3.9 (`Path.write_text(newline=)` exists only
+  from 3.10, so the file was left with its hostname and the verdict never printed); `sanitize_junit` now uses `open(...)`.

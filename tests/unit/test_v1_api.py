@@ -48,7 +48,7 @@ def test_models_endpoint_reports_local_fallback(client):
     body = r.json()
     assert body["alias"] == "production"
     assert body["models"]["prediction"]["source"] == "local" and "WANDB_MODE" in body["models"]["prediction"]["fallback_reason"]
-    assert "not implemented" in body["quality_gates"]
+    assert "quality_gates.yaml" in body["quality_gates"]
 
 
 def test_predict_rejects_bad_request_with_422_and_message(client):

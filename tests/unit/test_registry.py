@@ -100,7 +100,7 @@ def test_wandb_source_downloads_only_the_requested_files_once(monkeypatch, tmp_p
         registry.model_file("prediction", "nope.json")
     d = registry.describe()
     assert d["alias"] == "production" and d["models"]["prediction"]["version"] == "v7"
-    assert "not implemented" in d["quality_gates"]
+    assert "quality_gates.yaml" in d["quality_gates"]
 
 
 def test_alias_override_and_unknown_component(monkeypatch):

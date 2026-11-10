@@ -208,6 +208,8 @@ It runs the full pytest suite with W&B off, prints a table of the quality gates 
 ends with `ALL CHECKS PASSED` or `FAILED: …`, and exits non-zero if anything fails. CI runs the same command.
 Gates live in `configs/quality_gates.yaml` and read only committed metrics. Tests that need DVC data skip with
 "needs DVC data". Details: [docs/TESTING.md](docs/TESTING.md); per-model results: [model cards](docs/model_cards/README.md).
+The same gates guard the W&B Registry: `python scripts/promote.py --model gba-prediction --version v1 [--dry-run]` moves
+the `production` alias only after that model's gates pass (see [docs/TRACKING.md](docs/TRACKING.md)).
 
 ---
 

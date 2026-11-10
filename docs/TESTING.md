@@ -113,3 +113,15 @@ Read the `FAILED:` line and the `FAIL <gate>: …` lines above it. Each message 
 
 Never make a gate pass by loosening its rule, its baseline or the 5% tolerance, or by editing a report file by hand.
 Report files are produced by the pipeline (`dvc repro`) only.
+
+## Promotion to the W&B Registry
+
+The same gates decide whether a model version may take the `production` alias that `/api/v1` serves:
+
+```bash
+python scripts/promote.py --model gba-prediction --version v1 [--metrics-root FOLDER] [--dry-run]
+```
+
+`check_gates()` evaluates that model's gates (M1 → `gba-efficiency`, M2 → `gba-prediction`, M3 → `gba-anomaly`,
+M4 → `gba-performance`) on the committed `reports/` or on `--metrics-root`, and refuses with `refused: …` (exit 2) before
+touching W&B if any gate fails. Details in `docs/TRACKING.md`.

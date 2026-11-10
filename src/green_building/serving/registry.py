@@ -13,8 +13,8 @@ Source order for a component ("prediction" or "anomaly"):
    reported by ``describe()``.
 
 Loaded model objects are cached in-process after the first load. Nothing here trains or writes
-model files. Phase 2 Part 1 (quality gates) does not exist yet, so the alias is trusted as it is;
-``scripts/promote.py`` holds the gate hook.
+model files. The alias is moved by ``scripts/promote.py``, which first checks the model's quality
+gates (``configs/quality_gates.yaml``); this module trusts whatever the alias points at.
 """
 from __future__ import annotations
 
@@ -159,7 +159,7 @@ def has_detector(building_id: str) -> bool:
 def describe() -> dict[str, Any]:
     """Source of every component, for the /api/v1/models endpoint. Resolves sources, downloads nothing."""
     return {"alias": alias(), "models": {c: source(c).as_dict() for c in COMPONENTS},
-            "quality_gates": "not implemented (Phase 2 Part 1); the alias is trusted as it is"}
+            "quality_gates": "configs/quality_gates.yaml; scripts/promote.py moves the production alias only after the model's gates pass"}
 
 
 def reset() -> None:

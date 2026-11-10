@@ -47,7 +47,8 @@ def sanitize_junit(path: Path) -> None:
     home = str(Path.home())
     for form in sorted({home, Path.home().as_posix(), home.replace("\\", "\\\\")}, key=len, reverse=True):
         text = text.replace(form, "~")
-    path.write_text(text, encoding="utf-8", newline="\n")
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:  # Path.write_text has no newline= on Python 3.9
+        fh.write(text)
 
 
 def failed_tests(junit: Path) -> List[str]:

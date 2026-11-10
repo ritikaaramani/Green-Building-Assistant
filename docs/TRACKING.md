@@ -76,14 +76,27 @@ alias `gba-<component>:production` (`GBA_MODEL_ALIAS` overrides). Only the files
 downloaded, into the git-ignored `artifacts/models/registry/<component>/<version>/`, and reused afterwards.
 When W&B cannot be used (`WANDB_MODE=disabled|offline`, `GBA_MODEL_SOURCE=local`, no credentials, network
 or API errors, no artifact behind the alias) the local files under `artifacts/models/phase1/` are used and
-the reason is reported by `GET /api/v1/models`. `scripts/promote.py` moves the alias; its `check_gates()`
-refuses every promotion until the Phase 2 Part 1 quality gates exist.
+the reason is reported by `GET /api/v1/models`.
+
+### Promoting a version
+
+```powershell
+.venv\Scripts\python.exe scripts\promote.py --model gba-prediction --version v1 [--metrics-root <folder>] [--dry-run]
+```
+
+`check_gates()` evaluates the model's gates from `configs/quality_gates.yaml` (M1 → `gba-efficiency`, M2 →
+`gba-prediction`, M3 → `gba-anomaly`, M4 → `gba-performance`) on the committed `reports/`, or on `--metrics-root`
+for a candidate's metrics (same layout, same option as `run_quality_checks.py`), including the known-exception
+partition check for that model. Any failing gate, unreadable metrics file or model without gates prints
+`refused: …` and exits 2 before W&B is touched. When all gates pass the table is printed and the alias is moved
+(`--dry-run` only reports the current and target versions). Checked live 2026-11-10: `--model gba-prediction
+--version v0 --dry-run` → 2/2 gates PASS, `from_version v0 → to_version v0`, nothing changed.
 
 ## Phase 2 parts (status)
 
 | Part | Scope | Status |
 |---|---|---|
-| 1 | Tests and quality gates for promotion (`check_gates()` in `scripts/promote.py`) | Not done; every promotion is refused until it exists |
-| 2 | Model loader (Registry alias + local fallback), `/api/v1` inference service, `scripts/promote.py`, parity tests (run in CI from `tests/fixtures/v1_parity/`) | Done on branch `phase2-inference` |
+| 1 | Tests and quality gates (`configs/quality_gates.yaml`, `scripts/run_quality_checks.py`, model cards; branch `part1-model-testing`) | Done; merged into `phase2-inference` 2026-11-10 |
+| 2 | Model loader (Registry alias + local fallback), `/api/v1` inference service, `scripts/promote.py` gated by Part 1, parity tests (run in CI from `tests/fixtures/v1_parity/`) | Done on branch `phase2-inference` |
 | 3 | Not recorded in the repo yet | — |
 | 4 | Not started. Notes: authentication on the `/api/v1` endpoints (today they are open, like the read-only `/api/*`) | — |
