@@ -31,6 +31,7 @@ components feeding a recommendation engine and a dashboard:
 | Branch | Owner | Content |
 |---|---|---|
 | `phase1-integration` (working branch, pushed 2026-11-10, CI green) | Ritika | Integrated pipeline M1–M4, recommendations, API/dashboard, `/present` page + interactive demo, W&B tracking; branched from `ritika_model2`. PR into `main` drafted (`docs/PR_phase1_into_main.md`), not opened |
+| `phase2-inference` (branched 2026-11-10 from `phase1-integration` at `84cfe71`) | Ritika | Phase 2 Part 2: model loader (W&B Registry + local fallback), `/api/v1` inference service, `scripts/promote.py`. All Phase 2 work goes here; rebase onto `main` once Phase 1 merges and open its PR from there. Backup tag of the pre-split head: `backup/phase1-integration-before-split` |
 | `ritika_model2` | Ritika | Model 2 (prediction), dashboard, tracking; all other branches merged in on 2026-11-09 |
 | `model1-building-efficiency` | Saakshi | Model 1 on CBECS 2018 |
 | `feature/model3-energy-anomaly` | — | Model 3 anomaly prototype |
@@ -241,3 +242,6 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   `predictions_h{1,24}.parquet`, `/score/anomaly` vs `anomaly_scores.parquet`, forecasts-supplied path equal. Suite: 132 passed, 50 skipped, 20 warnings in 43.93s.
 - 2026-11-10 — `inference_api.py` (port 8002) marked deprecated in README, CLAUDE.md and its docstring; not deleted (legacy page
   still uses `/model2-legacy`). README "Running the Services" now has the real start command and the `/api/v1` routes.
+- 2026-11-10 — Phase 2 work moved off `phase1-integration` (owner-requested): tag `backup/phase1-integration-before-split`, new branch
+  `phase2-inference` at the old head, `phase1-integration` reset to `84cfe71` with `--force-with-lease` (remote was identical to local;
+  nothing lost). CI workflow on this branch now also triggers on pushes to `phase2-inference`.
