@@ -1,0 +1,243 @@
+"""Pydantic schemas for the v1 inference endpoints.
+
+Every field carries its unit in the description. Validation here covers what can be checked from
+the request alone (ranges, hourly alignment, duplicates, leakage, enough history); checks that need
+the models or the building table are made in the routes and also return 422/404/503 with a message.
+
+History requirements come from the Phase 1 feature code (src/green_building/models/prediction/train.py,
+src/green_building/features/timeseries.py): the forecast is scaled by the mean of the 168 hours ending
+at the issue time, which needs at least half of them (84) observed, and the longest lag is 168 hours.
+"""
+from __future__ import annotations
+
+from datetime import datetime, timedelta
+from typing import Literal, Optional
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+HOUR = timedelta(hours=1)
+SCALE_WINDOW_H = 168          # hours averaged for the scale, ending at the issue time
+SCALE_MIN_OBSERVED = 84       # min_periods of that rolling mean (window * 0.5)
+MAX_LAG_H = 168               # longest lag feature (lag_168h)
+ANOMALY_WARMUP_H = 24         # hours scored before the window so rolling residual features are complete
+MAX_ANOMALY_WINDOW_H = 24 * 31
+
+
+def _on_the_hour(ts: datetime, what: str) -> datetime:
+    if ts.tzinfo is not None:
+        raise ValueError(f"{what}: timestamps must be site-local and naive (no timezone), got {ts.isoformat()}")
+    if ts.minute or ts.second or ts.microsecond:
+        raise ValueError(f"{what}: timestamps must be on the hour, got {ts:%Y-%m-%d %H:%M:%S}")
+    return ts
+
+
+def _no_duplicates(items, what: str) -> None:
+    seen, dupes = set(), []
+    for it in items:
+        if it.timestamp in seen:
+            dupes.append(it.timestamp)
+        seen.add(it.timestamp)
+    if dupes:
+        raise ValueError(f"{what}: duplicate timestamps, e.g. {dupes[0]:%Y-%m-%d %H:%M}")
+
+
+def _fmt(ts: datetime) -> str:
+    return f"{ts:%Y-%m-%d %H:%M}"
+
+
+# ------------------------------------------------------------------ inputs
+class Reading(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    timestamp: datetime = Field(description="Start of the hour, site-local, naive (e.g. 2017-07-01T12:00:00).")
+    kwh: Optional[float] = Field(description="Electricity consumed in that hour, kWh, >= 0. Send null for an hour "
+                                             "with no reading; never 0 for a missing reading.", ge=0)
+
+    @field_validator("timestamp")
+    @classmethod
+    def _hourly(cls, v: datetime) -> datetime:
+        return _on_the_hour(v, "readings")
+
+
+class WeatherHour(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    timestamp: datetime = Field(description="Start of the hour, site-local, naive.")
+    airTemperature: Optional[float] = Field(None, ge=-60, le=60, description="Outdoor air temperature, °C.")
+    dewTemperature: Optional[float] = Field(None, ge=-60, le=60, description="Dew-point temperature, °C.")
+    cloudCoverage: Optional[float] = Field(None, ge=0, le=9, description="Cloud cover, oktas (0 clear to 8 overcast; 9 = sky obscured).")
+    windSpeed: Optional[float] = Field(None, ge=0, le=80, description="Wind speed, m/s.")
+    seaLvlPressure: Optional[float] = Field(None, ge=850, le=1100, description="Sea-level pressure, hPa.")
+
+    @field_validator("timestamp")
+    @classmethod
+    def _hourly(cls, v: datetime) -> datetime:
+        return _on_the_hour(v, "weather")
+
+
+class Forecast(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    timestamp: datetime = Field(description="Hour the forecast is for, site-local, naive.")
+    kwh: float = Field(ge=0, description="Model 2 t+1h electricity forecast for that hour, kWh.")
+
+    @field_validator("timestamp")
+    @classmethod
+    def _hourly(cls, v: datetime) -> datetime:
+        return _on_the_hour(v, "forecasts")
+
+
+# ------------------------------------------------------------------ model info
+class ModelInfo(BaseModel):
+    component: str = Field(description="prediction (Model 2) or anomaly (Model 3).")
+    source: Literal["wandb", "local"] = Field(description="wandb = W&B Registry alias; local = files from configs/phase1.yaml paths.models.")
+    name: str = Field(description="Registry collection and alias (gba-prediction:production) or the local directory.")
+    version: Optional[str] = Field(None, description="W&B artifact version (v0, v1, ...); null for local files.")
+    root: str = Field(description="Directory the files are read from.")
+    git_sha: Optional[str] = Field(None, description="Git commit the registry artifact was logged from.")
+    fallback_reason: Optional[str] = Field(None, description="Why the W&B Registry was not used (local source only).")
+
+
+class ModelsResponse(BaseModel):
+    alias: str = Field(description="Registry alias the service loads (GBA_MODEL_ALIAS, default production).")
+    models: dict[str, ModelInfo]
+    quality_gates: str
+
+
+# ------------------------------------------------------------------ POST /api/v1/predict/energy
+class EnergyPredictRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", json_schema_extra={"example": {
+        "building_id": "Bear_assembly_Jose", "horizon_hours": 1, "target_timestamp": "2017-07-01T13:00:00",
+        "readings": [{"timestamp": "2017-06-24T13:00:00", "kwh": 210.5}, {"timestamp": "2017-06-24T14:00:00", "kwh": None}, "... every hour up to 2017-07-01T12:00:00"],
+        "weather": [{"timestamp": "2017-07-01T13:00:00", "airTemperature": 18.9, "dewTemperature": 11.7, "cloudCoverage": 2, "windSpeed": 5.1, "seaLvlPressure": 1012.8}]}})
+    building_id: str = Field(min_length=1, description="BDG2 building id, e.g. Bear_assembly_Jose. Static features (floor area, use, site, year built, floors, latitude) are taken from the unified buildings table.")
+    horizon_hours: Literal[1, 24] = Field(1, description="Forecast horizon in hours: 1 or 24 (the two trained Model 2 horizons).")
+    target_timestamp: datetime = Field(description="The hour to forecast, site-local, naive. The forecast is issued at target − horizon and may only use readings up to that hour.")
+    readings: list[Reading] = Field(min_length=1, description=f"Hourly electricity readings (kWh) up to the issue time. They must span the {MAX_LAG_H} hours before the issue time, with at least {SCALE_MIN_OBSERVED} observed values in the {SCALE_WINDOW_H}-hour window ending at the issue time. Gaps are allowed (null or omitted hours).")
+    weather: list[WeatherHour] = Field(min_length=1, description="Site weather by hour, including the target hour (the model was trained on the weather observed at the target hour; operationally this is a weather forecast). The 24-hour temperature mean uses the 23 hours before the target when present.")
+
+    @property
+    def issued_at(self) -> datetime:
+        return self.target_timestamp - timedelta(hours=self.horizon_hours)
+
+    @model_validator(mode="after")
+    def _consistent(self) -> "EnergyPredictRequest":
+        _on_the_hour(self.target_timestamp, "target_timestamp")
+        _no_duplicates(self.readings, "readings")
+        _no_duplicates(self.weather, "weather")
+        issue = self.issued_at
+        late = [r.timestamp for r in self.readings if r.timestamp > issue]
+        if late:
+            raise ValueError(f"{len(late)} reading(s) after the issue time {_fmt(issue)} (latest {_fmt(max(late))}): a t+{self.horizon_hours}h "
+                             f"forecast for {_fmt(self.target_timestamp)} may only use readings up to {_fmt(issue)}")
+        window_start = issue - timedelta(hours=SCALE_WINDOW_H - 1)
+        observed = sum(1 for r in self.readings if window_start <= r.timestamp <= issue and r.kwh is not None)
+        if observed < SCALE_MIN_OBSERVED:
+            raise ValueError(f"only {observed} observed reading(s) in the {SCALE_WINDOW_H}-hour window {_fmt(window_start)} … {_fmt(issue)}; "
+                             f"at least {SCALE_MIN_OBSERVED} are needed (the forecast is scaled by that window's mean and the lags go back {MAX_LAG_H} hours)")
+        if all(w.timestamp != self.target_timestamp for w in self.weather):
+            raise ValueError(f"weather must include the target hour {_fmt(self.target_timestamp)}")
+        return self
+
+
+class Baselines(BaseModel):
+    persistence_kwh: Optional[float] = Field(None, description="Reading at the issue time (value `horizon` hours before the target), kWh; null if not observed.")
+    seasonal_naive_kwh: Optional[float] = Field(None, description="Reading 168 hours before the target (same hour last week), kWh; null if not observed.")
+
+
+class EnergyPredictResponse(BaseModel):
+    building_id: str
+    horizon_hours: int
+    target_timestamp: datetime = Field(description="Hour forecast, site-local.")
+    issued_at: datetime = Field(description="Last hour whose reading was used (target − horizon).")
+    prediction_kwh: float = Field(description="Model 2 forecast of electricity in the target hour, kWh (>= 0).")
+    scale_kwh: float = Field(description="Mean of the observed readings in the 168 hours ending at the issue time, kWh; the model predicts the ratio to this value.")
+    baselines: Baselines
+    features: dict[str, Optional[float]] = Field(description="The model's input row (lags and rolling statistics as ratios to the scale; weather in °C, oktas, m/s, hPa; calendar; static codes). null = missing input, which XGBoost handles.")
+    missing_inputs: list[str] = Field(description="Feature names that were null.")
+    model: ModelInfo
+
+
+# ------------------------------------------------------------------ POST /api/v1/score/anomaly
+class AnomalyScoreRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    building_id: str = Field(min_length=1, description="BDG2 building id with a Model 3 detector (an electricity meter with enough 2016 data).")
+    window_start: datetime = Field(description="First hour to score, site-local, naive.")
+    window_end: datetime = Field(description=f"Last hour to score (inclusive); at most {MAX_ANOMALY_WINDOW_H} hours after window_start.")
+    readings: list[Reading] = Field(min_length=1, description=f"Hourly electricity readings, kWh. Must start at or before window_start − {ANOMALY_WARMUP_H + MAX_LAG_H} hours ({ANOMALY_WARMUP_H} h warm-up for the rolling residual features plus {MAX_LAG_H} h of Model 2 lags) and run to window_end.")
+    weather: Optional[list[WeatherHour]] = Field(None, description=f"Site weather by hour from window_start − {ANOMALY_WARMUP_H + 23} hours to window_end. Required unless forecasts are supplied.")
+    forecasts: Optional[list[Forecast]] = Field(None, description=f"Optional Model 2 t+1h forecasts (kWh) for window_start − {ANOMALY_WARMUP_H} hours … window_end. When given, the service scores these instead of computing forecasts, and weather is not needed.")
+    zscore_threshold: Optional[float] = Field(None, ge=1, le=10, description="|z| of the normalised residual above which an hour is flagged (with the Isolation Forest rule). Default: anomaly.zscore_threshold in configs/phase1.yaml.")
+    episode_gap_hours: Optional[int] = Field(None, ge=0, le=24, description="Flagged hours separated by at most this many hours form one episode. Default: anomaly.episode_gap_hours in configs/phase1.yaml.")
+
+    @model_validator(mode="after")
+    def _consistent(self) -> "AnomalyScoreRequest":
+        _on_the_hour(self.window_start, "window_start")
+        _on_the_hour(self.window_end, "window_end")
+        if self.window_end < self.window_start:
+            raise ValueError(f"window_end {_fmt(self.window_end)} is before window_start {_fmt(self.window_start)}")
+        span = int((self.window_end - self.window_start) / HOUR) + 1
+        if span > MAX_ANOMALY_WINDOW_H:
+            raise ValueError(f"window spans {span} hours; at most {MAX_ANOMALY_WINDOW_H} hours ({MAX_ANOMALY_WINDOW_H // 24} days) per request")
+        _no_duplicates(self.readings, "readings")
+        first = min(r.timestamp for r in self.readings)
+        last = max(r.timestamp for r in self.readings)
+        need = self.window_start - timedelta(hours=ANOMALY_WARMUP_H + MAX_LAG_H)
+        if first > need:
+            raise ValueError(f"readings start at {_fmt(first)} but must start at or before {_fmt(need)} "
+                             f"(window_start − {ANOMALY_WARMUP_H + MAX_LAG_H} h) so Model 2 lags and the residual warm-up are available")
+        if last < self.window_start:
+            raise ValueError(f"readings end at {_fmt(last)}, before window_start {_fmt(self.window_start)}: nothing to score")
+        if self.forecasts is not None:
+            _no_duplicates(self.forecasts, "forecasts")
+            if not any(self.window_start <= f.timestamp <= self.window_end for f in self.forecasts):
+                raise ValueError("forecasts contain no hour inside the window")
+        else:
+            if not self.weather:
+                raise ValueError("weather is required when forecasts are not supplied (Model 2 needs it to forecast each hour)")
+            _no_duplicates(self.weather, "weather")
+            w_first = min(w.timestamp for w in self.weather)
+            w_last = max(w.timestamp for w in self.weather)
+            w_need = self.window_start - timedelta(hours=ANOMALY_WARMUP_H)
+            if w_first > w_need or w_last < self.window_end:
+                raise ValueError(f"weather covers {_fmt(w_first)} … {_fmt(w_last)} but must cover at least {_fmt(w_need)} … {_fmt(self.window_end)}")
+        return self
+
+
+class AnomalyHour(BaseModel):
+    timestamp: datetime
+    actual_kwh: float = Field(description="Observed electricity, kWh.")
+    forecast_kwh: float = Field(description="Model 2 t+1h forecast, kWh.")
+    residual_norm: float = Field(description="(actual − forecast) ÷ the building's 2016 mean hourly consumption.")
+    anomaly_score: float = Field(description="Isolation Forest score; > 0 is outside the contamination boundary fitted on 2016.")
+    zscore: float = Field(description="Normalised residual as a z-score against its 2016 distribution.")
+    is_anomaly: bool = Field(description="anomaly_score > 0 or |zscore| > zscore_threshold.")
+    severity: Literal["none", "low", "medium", "high"]
+
+
+class AnomalyEpisode(BaseModel):
+    start: datetime
+    end: datetime
+    duration_h: int
+    flagged_hours: int
+    type: str = Field(description="spike, drop, level_shift, elevated_baseload, weekend_operation or abnormal_operation.")
+    severity: Literal["low", "medium", "high"]
+    peak_score: float
+    excess_kwh: float = Field(description="Sum of (actual − forecast) over the episode, kWh.")
+
+
+class AnomalyThresholds(BaseModel):
+    score_threshold: float = Field(description="Isolation Forest decision boundary (0 = the contamination boundary fitted on 2016).")
+    zscore_threshold: float
+    episode_gap_hours: int
+
+
+class AnomalyScoreResponse(BaseModel):
+    building_id: str
+    window_start: datetime
+    window_end: datetime
+    hours_scored: int = Field(description="Hours in the window with both a reading and a forecast.")
+    flagged_hours: int
+    flag_rate: Optional[float] = Field(description="flagged_hours ÷ hours_scored.")
+    thresholds: AnomalyThresholds
+    hours: list[AnomalyHour]
+    episodes: list[AnomalyEpisode]
+    model: ModelInfo = Field(description="The Model 3 detector source.")
+    forecast_model: Optional[ModelInfo] = Field(None, description="The Model 2 source when forecasts were computed here; null when the request supplied them.")

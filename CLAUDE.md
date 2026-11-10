@@ -228,3 +228,5 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   presentation start/URL.
 - 2026-11-10 — Phase 2 Part 2 (owner-requested; Part 1 gates not done): model loader `serving/registry.py` with W&B Registry
   alias + local fallback and in-process caching; unit tests stub W&B (no network). `.gitignore`: `artifacts/models/registry/`.
+- 2026-11-10 — Pydantic v2 schemas for `/api/v1` (`api/v1/schemas.py`): units in every description; validation of ranges,
+  hourly naive timestamps, duplicates, leakage (readings after the issue time) and history (84 of 168 h observed, 168-h lags).
