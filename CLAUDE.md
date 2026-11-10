@@ -53,7 +53,7 @@ The model3 branch had switched DVC to DagsHub's S3 endpoint; the HTTPS URL was k
   Model 3 needs ~15 min and is memory-bound (N_JOBS=4); close other apps if free RAM < 2 GB.
 - Tests (2026-11-10): `WANDB_MODE=disabled .venv/Scripts/python.exe -m pytest --junitxml=reports/phase1/tests/junit.xml` → 133 passed, 50 skipped
   (the presentation page reads that JUnit file; strip `hostname` and absolute paths before committing)
-  (skips = legacy Model 3 prototype tests whose `data/processed/anomaly*` inputs aren't pulled). CI (no DVC data): 124 passed, 64 skipped
+  (skips = legacy Model 3 prototype tests whose `data/processed/anomaly*` inputs aren't pulled). CI (no DVC data, measured on run 42857967697): 124 passed, 58 skipped
   (the 7 v1 parity tests run from `tests/fixtures/v1_parity/`).
 - Line endings: `.gitattributes` forces LF and `dvc.lock` hashes depend on it. When writing files from Python use
   `open(..., "w", newline="
