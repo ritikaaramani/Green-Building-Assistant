@@ -318,6 +318,12 @@ from src.green_building.api.demo import router as demo_router  # noqa: E402
 
 app.include_router(demo_router)
 
+# versioned inference API (Phase 2 Part 2): Model 2 forecasts and Model 3 scores on caller-supplied series,
+# models from the W&B Registry (local fallback). See src/green_building/serving and api/v1.
+from src.green_building.api.v1.routes import router as v1_router  # noqa: E402
+
+app.include_router(v1_router)
+
 
 # ------------------------------------------------------------------ static + legacy
 try:  # original Model 2 demo API (loads its own model lazily); kept for continuity

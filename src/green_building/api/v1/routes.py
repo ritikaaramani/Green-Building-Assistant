@@ -1,0 +1,60 @@
+"""/api/v1 inference routes: Model 2 energy forecasts and Model 3 anomaly scores on caller-supplied data.
+
+Models come from src.green_building.serving.registry (W&B Registry alias, local fallback); the feature
+code is the Phase 1 training code (see serving.inference). The read-only /api/* endpoints are untouched.
+"""
+from __future__ import annotations
+
+from typing import Optional
+
+import numpy as np
+import pandas as pd
+from fastapi import APIRouter, HTTPException
+
+from src.green_building.api.v1 import schemas as S
+from src.green_building.serving import inference, registry
+
+router = APIRouter(prefix="/api/v1", tags=["v1 inference"])
+
+
+def _series(items, value: str = "kwh") -> pd.Series:
+    """Hourly values indexed by timestamp (None -> NaN, never 0)."""
+    s = pd.Series({pd.Timestamp(i.timestamp): (np.nan if getattr(i, value) is None else float(getattr(i, value))) for i in items}, dtype="float64")
+    return s.sort_index()
+
+
+def _weather_frame(items) -> pd.DataFrame:
+    rows = {pd.Timestamp(w.timestamp): {k: (np.nan if v is None else float(v)) for k, v in w.model_dump(exclude={"timestamp"}).items()} for w in items}
+    return pd.DataFrame.from_dict(rows, orient="index").sort_index()
+
+
+def _serve(fn, *args):
+    try:
+        return fn(*args)
+    except inference.InferenceError as exc:
+        raise HTTPException(exc.status, str(exc)) from exc
+    except FileNotFoundError as exc:
+        raise HTTPException(503, f"model files not available: {exc}") from exc
+
+
+@router.post("/predict/energy", response_model=S.EnergyPredictResponse, summary="Model 2 electricity forecast for one hour",
+             responses={404: {"description": "unknown building"}, 422: {"description": "invalid or insufficient inputs"},
+                        503: {"description": "model or building table not available"}})
+def predict_energy(req: S.EnergyPredictRequest) -> dict:
+    return _serve(inference.predict_energy, req.building_id, req.horizon_hours, pd.Timestamp(req.target_timestamp),
+                  _series(req.readings), _weather_frame(req.weather))
+
+
+@router.post("/score/anomaly", response_model=S.AnomalyScoreResponse, summary="Model 3 anomaly scores and flags for a window of hours",
+             responses={404: {"description": "unknown building or no detector for it"}, 422: {"description": "invalid or insufficient inputs"},
+                        503: {"description": "model or building table not available"}})
+def score_anomaly(req: S.AnomalyScoreRequest) -> dict:
+    forecasts: Optional[pd.Series] = _series(req.forecasts) if req.forecasts is not None else None
+    weather = _weather_frame(req.weather) if req.weather else None
+    return _serve(inference.score_anomaly, req.building_id, pd.Timestamp(req.window_start), pd.Timestamp(req.window_end),
+                  _series(req.readings), weather, forecasts, req.zscore_threshold, req.episode_gap_hours)
+
+
+@router.get("/models", response_model=S.ModelsResponse, summary="Where each model is loaded from")
+def models() -> dict:
+    return registry.describe()
