@@ -1,18 +1,38 @@
 # DVC remote status
 
 Remote: DagsHub `https://dagshub.com/ritikaaramani/Green-Building-Assistant.dvc` (remote `dagshub`, default).
-Checked 2026-11-10 with `dvc status -c` and `dvc push` (push answered "Everything is up to date").
+Last checked 2026-11-10.
 
-## In sync
+## Phase 1 pipeline: fully pushed and reproducible
 
-All outputs of the integrated pipeline (`dvc.yaml`, 11 stages, locked in `dvc.lock`) are on the remote:
-`dvc status -c dvc.yaml` → "Cache and remote 'dagshub' are in sync." Teammates get them with
-`dvc pull dvc.yaml`. The BDG2 pointers (`data/raw/bdg2.dvc`, `data/processed/bdg2.dvc`,
-`data/processed/bdg2_integrated.parquet.dvc`, `data/processed/features/*.dvc`) are also in sync.
+- All outputs of the integrated pipeline (`dvc.yaml`, 11 stages, all locked in `dvc.lock`) and the BDG2 inputs it
+  reads (`data/raw/bdg2.dvc`, `data/processed/bdg2_integrated.parquet.dvc`) are on the remote:
+  `dvc status -c dvc.yaml` → "Cache and remote 'dagshub' are in sync."
+- **Fresh-clone test** (Windows, Git `core.autocrlf=true`, empty DVC cache, clone of `phase1-integration`):
+  `dvc pull` fetched 1,591 files; `dvc status dvc.yaml data/raw/bdg2.dvc data/processed/bdg2_integrated.parquet.dvc`
+  reports only `track: always changed`. That stage is declared `always_changed` in `dvc.yaml` (it logs to W&B), so DVC
+  always lists it; no dependency or output differs.
+- Two fixes made this hold on every OS: `.gitattributes` checks text files out with LF (the lock had been written from a
+  mixed CRLF/LF working copy), and `.dvcignore` excludes `__pycache__/` and `*.pyc` (they had been hashed into the
+  `src/green_building/{recommendations,tracking}` directory dependencies). Both were followed by `dvc commit` only;
+  no stage was re-run and no output changed.
 
-## Missing from the remote (and from this machine)
+Teammates:
 
-These objects exist in no cache available here. They can only be pushed from the machine that created them.
+```powershell
+git clone -b phase1-integration https://github.com/ritikaaramani/Green-Building-Assistant.git
+dvc pull dvc.yaml data/raw/bdg2.dvc data/processed/bdg2_integrated.parquet.dvc
+dvc status dvc.yaml          # expect only "track: always changed"
+```
+
+The other BDG2 pointers (`data/processed/bdg2.dvc`, `data/processed/features/*.dvc`) are also on the remote but are
+not inputs of the Phase 1 pipeline.
+
+## Legacy artifacts (out of Phase 1 scope)
+
+These objects belong to the earlier CBECS Model 1 and the ENB2012 pipeline. No Phase 1 stage reads them
+(none is referenced by `dvc.yaml`; all six are standalone `.dvc` pointers). They exist in no cache available
+here and can only be pushed by their owners, from the machine that created them. **Pending: Rvk1110 and Saakshi.**
 
 | Pointer file | Path | md5 | Size | Added by (commit) |
 |---|---|---|---|---|

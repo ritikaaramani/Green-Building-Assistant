@@ -193,3 +193,7 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
 - 2026-11-10 — Fresh-clone test after the LF fix still showed `recommendations`/`track` deps changed: the directory deps
   `src/green_building/{recommendations,tracking}` had been hashed with local `__pycache__/*.pyc` (15 and 9 files vs 8 and 6
   in Git). `.dvcignore` now ignores `__pycache__/` and `*.pyc`; `dvc commit -f recommendations track` (no rerun).
+- 2026-11-10 — Fresh-clone test passes: clean Windows clone (autocrlf=true, empty cache) → `dvc pull` 1,591 files →
+  `dvc status` only `track: always changed` (declared `always_changed`). `docs/DVC_STATUS.md` split into "Phase 1 pipeline:
+  fully pushed and reproducible" and "Legacy artifacts (out of Phase 1 scope)"; PR draft DVC row, CI line and
+  before-merge checklist updated.
