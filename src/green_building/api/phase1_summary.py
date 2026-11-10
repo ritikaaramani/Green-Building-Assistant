@@ -463,7 +463,7 @@ def _dvc(c: _Ctx) -> dict:
     if not phase1:
         c.na("docs/DVC_STATUS.md: Phase 1 pipeline section")
     return {"stages": stages, "edges": edges, "phase1_status": phase1, "legacy_pending": legacy,
-            "remote": _git("config", "-f", ".dvc/config", "--get", 'remote.dagshub.url')}
+            "remote": _dvc_remote_url()}
 
 
 def _tracking(c: _Ctx) -> dict:
@@ -508,6 +508,29 @@ def _open_items(c: _Ctx) -> dict:
     return {"source": "docs/PR_phase1_into_main.md", "open_questions": questions, "before_merge": checklist}
 
 
+def _dvc_remote_url() -> str | None:
+    """URL of the default DVC remote from the committed .dvc/config (never config.local, which holds credentials)."""
+    import configparser
+    cp = configparser.ConfigParser()
+    try:
+        cp.read(ROOT / ".dvc" / "config", encoding="utf-8")
+        name = cp.get("core", "remote")
+        return cp.get(f"'remote \"{name}\"'", "url")
+    except (configparser.Error, OSError):
+        return None
+
+
+def _dvc_status(dvc: dict) -> tuple[str, str]:
+    if not dvc["stages"]:
+        return "Open", "no stages in dvc.yaml"
+    unlocked = [st["name"] for st in dvc["stages"] if not st["locked"]]
+    if unlocked:
+        return "Open", "not in dvc.lock: " + ", ".join(unlocked)
+    if "in sync" not in (dvc["phase1_status"] or "").lower():
+        return "Open", f"all {len(dvc['stages'])} stages locked; remote status not recorded in DVC_STATUS.md"
+    return "Done", "Phase 1 pipeline on DagsHub; legacy objects pending owners"
+
+
 def _checklist(s: dict) -> list[dict]:
     acq, feat, models, git, dvc, tr = s["acquisition"], s["features"], s["models"], s["git"], s["dvc"], s["tracking"]
     ex = s["exploration"]
@@ -523,9 +546,7 @@ def _checklist(s: dict) -> list[dict]:
                 models["performance"]["changepoint"], models["efficiency"]["external"]]) else ("Open", "baseline results missing"),
         "git": ("Done", f"{git['branch']} pushed") if git["upstream"] and git["ahead"] == 0
         else ("Open", "branch not pushed or ahead of remote"),
-        "dvc": ("Done", "Phase 1 pipeline on DagsHub; legacy objects pending owners")
-        if dvc["stages"] and all(st["locked"] for st in dvc["stages"]) and "in sync" in dvc["phase1_status"].lower()
-        else ("Open", "pipeline not fully locked / pushed"),
+        "dvc": _dvc_status(dvc),
         "tracking": ("Done", "all runs logged to W&B; team entity pending")
         if tr["runs"] and all((r or {}).get("status") == "logged" for r in tr["runs"].values()) else ("Open", "runs not logged"),
         "evaluation": ("Done", "metrics for all four models + recommendations")

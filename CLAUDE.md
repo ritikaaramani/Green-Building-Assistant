@@ -172,3 +172,10 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   irrigation's threshold sensitivity is immaterial (32 M1 series, 0 of 35 M4 models reliable).
 - 2026-11-10 — Added the Phase 1 presentation page `/present` + read-only `/api/phase1/summary`, organised by the Phase 1
   checklist. Smoke test added; suite 84 passed / 50 skipped. Start: `.venv\Scripts\python.exe -m uvicorn src.green_building.api.app:app --port 8000`.
+- 2026-11-10 — Presentation page reviewed in headless Chrome (light + dark): light is now the default regardless of OS theme,
+  `#section` links work, DVC remote URL read with configparser (git can't parse `.dvc/config`), DVC checklist detail
+  states the real reason, commit/registry cells no longer wrap.
+- 2026-11-10 — Fresh-clone check (`dvc pull dvc.yaml data/raw/bdg2.dvc data/processed/bdg2_integrated.parquet.dvc`) pulls
+  everything, but `dvc status` reports stages changed: `dvc.lock` hashed this machine's mixed working copy (177 tracked
+  files are CRLF, incl. 2 stage sources and 9 report outs), while a clone checks out uniformly. Proposed fix (needs owner
+  OK, not applied): `.gitattributes` `* text=auto eol=lf` + LF working copy + `dvc commit` (no rerun).

@@ -165,7 +165,7 @@ function sExploration(S) {
       <div class="card"><h4>Buildings with each meter, by site</h4>${matrix}</div>
     </div>
     <h3>Figures</h3>
-    <div class="grid g2">${(e.figures || []).map(f => `<figure>${f.exists ? `<img loading="lazy" src="${esc(f.url)}" alt="${esc(f.caption || f.alt)}">` : NA}<figcaption>${txt(f.caption)}</figcaption></figure>`).join("") || NA}</div>
+    <div class="grid g2">${(e.figures || []).map((f, _, all) => ({ ...f, caption: all.filter(g => g.caption === f.caption).length > 1 && f.alt ? `${f.caption} · ${f.alt}` : f.caption })).map(f => `<figure>${f.exists ? `<img loading="lazy" src="${esc(f.url)}" alt="${esc(f.caption || f.alt)}">` : NA}<figcaption>${txt(f.caption)}</figcaption></figure>`).join("") || NA}</div>
   </section>`;
 }
 
@@ -342,7 +342,7 @@ function sGit(S) {
         <p>PR into main: ${prGh}</p><p class="small muted">Draft: ${pr.draft_file ? `<code>${esc(pr.draft_file)}</code>` : NA}</p></div>
     </div>
     <h3>Recent commits</h3>
-    <div class="card">${table(["Date", "Commit", "Message"], (g.commits || []).map(c => R([esc(c.date), `<code>${esc(c.sha)}</code>`, esc(c.subject)])))}</div>
+    <div class="card">${table(["Date", "Commit", "Message"], (g.commits || []).map(c => R([`<span class="nowrap">${esc(c.date)}</span>`, `<code class="nowrap">${esc(c.sha)}</code>`, esc(c.subject)])))}</div>
   </section>`;
 }
 
@@ -389,7 +389,7 @@ function sDvc(S) {
 
 function sTracking(S) {
   const t = S.tracking, runs = t.runs || {}, bf = t.backfill || {};
-  const runRow = ([k, r]) => R([esc(k), r && r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.run_id)}</a>` : txt(r && r.run_id), r && r.registry ? `<code>${esc(r.registry)}</code>` : "–", r && r.status === "logged" ? pill("Done", "logged") : pill("Open", (r && r.status) || "missing")]);
+  const runRow = ([k, r]) => R([esc(k), r && r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.run_id)}</a>` : txt(r && r.run_id), r && r.registry ? `<code class="nowrap" title="${esc(r.registry)}">${esc(r.registry.split("/").pop())}</code>` : "–", r && r.status === "logged" ? pill("Done", "logged") : pill("Open", (r && r.status) || "missing")]);
   return `<section class="slide" id="tracking"><h2>Experiment tracking</h2>
     <p class="lead">Weights &amp; Biases project <code>${txt(t.project)}</code>; entity ${t.entity ? `<code>${esc(t.entity)}</code>` : pill("Open", "team entity pending")}. Logged ${txt((t.logged_at || "").slice(0, 10))} at commit <code>${txt((t.logged_git_sha || "").slice(0, 7))}</code>.</p>
     <div class="card">${md(t.approval_note)}</div>
@@ -407,7 +407,7 @@ function sOpen(S) {
   return `<section class="slide" id="open_items"><h2>Open questions and next steps</h2>
     <p class="lead">From <code>${txt(o.source)}</code>.</p>
     <div class="grid g2">
-      <div class="card"><h4>Open questions</h4>${(o.open_questions || []).map(q => `<div style="margin-bottom:14px"><b>${q.n}.</b> ${md(q.markdown)}</div>`).join("") || NA}</div>
+      <div class="card"><h4>Open questions</h4>${(o.open_questions || []).map(q => `<div class="q"><b>${q.n}.</b>${md(q.markdown)}</div>`).join("") || NA}</div>
       <div class="card"><h4>Before merging</h4><ul class="checklist">${(o.before_merge || []).map(c => `<li><span class="box ${c.done ? "x" : ""}"></span><span>${md(c.item).replace(/^<div class="md"><p>|<\/p><\/div>$/g, "")}</span></li>`).join("") || NA}</ul>
         <h4>Shown as "Pending" on this page</h4><ul class="lim">${(S.pending || []).map(p => `<li>${esc(p)}</li>`).join("") || "<li>none</li>"}</ul>
         <h4>Shown as "not available" on this page</h4><ul class="lim">${(S.not_available || []).map(p => `<li>${esc(p)}</li>`).join("") || "<li>none</li>"}</ul></div>
@@ -427,7 +427,7 @@ function nav() {
 
 function themeButton() {
   const btn = document.getElementById("theme");
-  const cur = () => document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const cur = () => document.documentElement.dataset.theme === "dark" ? "dark" : "light";
   const label = () => { btn.textContent = cur() === "dark" ? "Light theme" : "Dark theme"; };
   label();
   btn.addEventListener("click", () => {
@@ -446,6 +446,9 @@ fetch("/api/phase1/summary").then(r => { if (!r.ok) throw new Error(`/api/phase1
   nav();
   themeButton();
   drawCharts();
+  // content arrives after load, so honour a #section link ourselves
+  const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (target) target.scrollIntoView({ behavior: "instant", block: "start" });
 }).catch(e => {
   const el = document.getElementById("error");
   el.style.display = "block";
