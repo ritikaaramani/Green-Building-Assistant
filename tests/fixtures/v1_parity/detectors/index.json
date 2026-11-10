@@ -1,0 +1,23 @@
+{
+ "buildings": [
+  "Bear_assembly_Angel"
+ ],
+ "features": [
+  "r_norm",
+  "r_roll6",
+  "r_roll24",
+  "x_norm",
+  "tow_dev",
+  "hour_sin",
+  "hour_cos",
+  "is_weekend"
+ ],
+ "config": {
+  "n_estimators": 200,
+  "contamination": 0.02,
+  "zscore_threshold": 3.5,
+  "episode_gap_hours": 1,
+  "injection_buildings": 150,
+  "seed": 42
+ }
+}
