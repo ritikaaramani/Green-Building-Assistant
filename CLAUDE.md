@@ -177,5 +177,9 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   states the real reason, commit/registry cells no longer wrap.
 - 2026-11-10 — Fresh-clone check (`dvc pull dvc.yaml data/raw/bdg2.dvc data/processed/bdg2_integrated.parquet.dvc`) pulls
   everything, but `dvc status` reports stages changed: `dvc.lock` hashed this machine's mixed working copy (177 tracked
-  files are CRLF, incl. 2 stage sources and 9 report outs), while a clone checks out uniformly. Proposed fix (needs owner
-  OK, not applied): `.gitattributes` `* text=auto eol=lf` + LF working copy + `dvc commit` (no rerun).
+  files are CRLF, incl. 2 stage sources and 9 report outs), while a clone checks out uniformly.
+- 2026-11-10 — Line endings normalised (owner-approved): `.gitattributes` (`* text=auto eol=lf`, binaries marked incl.
+  `models/energy_prediction/xgboost_model.json`); 177 CRLF working files re-checked-out as LF; `git add --renormalize .`
+  changed nothing (index was already LF). Parsed values of all 177 files compared before/after: identical (all 25
+  `reports/phase1/` files). `dvc commit` (no reruns) updated 18 md5/size entries in `dvc.lock`; this also records the
+  task-2 edit of `src/green_building/tracking` (track not re-run). `dvc status dvc.yaml` → only `track: always changed`.
