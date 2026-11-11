@@ -221,3 +221,7 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   md5-identical to DVC-tracked `data/raw/bdg2/`; upstream commit `9b97ccbe…` recorded in `docs/DATA_CARD.md`.
 - 2026-11-10 — CLAUDE.md completed: LF writing rule, `gh` location, verified Phase 1 pull command, CI counts, owner TODOs,
   presentation start/URL.
+- 2026-11-11 — Audit fix: `reports/phase1/tracking_log.txt` line 1 carried the local netrc path; replaced by `<netrc>` (byte change in a
+  console log, no metrics or report values changed). `tracking/track_phase1.py` now writes that log itself through a sanitizing tee
+  (`sanitize()`: any `*/_netrc` or `*/.netrc` path → `<netrc>`, home directory → `~`), with `tests/unit/test_tracking_log.py`.
+  `dvc commit -f track` refreshed the `src/green_building/tracking` dep hash in `dvc.lock` (no rerun; the stage is `always_changed`).
