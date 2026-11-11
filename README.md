@@ -16,6 +16,7 @@ An end-to-end intelligent platform for monitoring, predicting, and optimizing en
 - [Directory Structure](#-directory-structure)
 - [Tech Stack](#-tech-stack)
 - [Getting Started](#-getting-started)
+- [Docker & Containerisation](#-docker--containerisation)
 - [Testing & quality gates](#-testing--quality-gates)
 - [Documentation](#-documentation)
 - [Project Roadmap](#-project-roadmap)
@@ -193,6 +194,89 @@ Models are loaded from the W&B Registry (`gba-*:production`) when W&B is reachab
 port 8002, also mounted at `/model2-legacy`) is superseded by `/api/v1/predict/energy`, which serves the Phase 1
 Model 2 trained on all buildings with the training feature code. It is kept unchanged for the legacy page
 `dashboard/model2_phase1.html` and will be moved to `legacy/` in a later phase; do not build on it.
+
+---
+
+## 🐳 Docker & Containerisation
+
+The project provides a production-grade, containerized deployment using Docker and Docker Compose, targeting **Python 3.11 Slim (Debian Bookworm)** on native **ARM64 (Apple Silicon M-series)** and **x86_64** architectures.
+
+### 1. Prerequisites
+- Docker Engine 24.0+ (or Docker Desktop 4.25+)
+- Docker Compose 2.20+
+- Host platform: macOS (Apple Silicon ARM64 / Intel), Linux, or Windows with WSL2
+
+### 2. Architecture & Security Highlights
+- **Base Image**: `python:3.11-slim` (Debian Bookworm) avoids Alpine `musl libc` incompatibilities with scientific Python binaries (`numpy`, `scipy`, `xgboost`, `pyarrow`).
+- **System Libraries**: Bundles `libgomp1` (GNU OpenMP runtime required by XGBoost) and `curl` (for health probes).
+- **Security (Non-Root Execution)**: Executes under an unprivileged user `appuser:appgroup` (`UID 1000`, `GID 1000`) instead of root.
+- **Layer Optimization**: Dependency installation (`pyproject.toml`) is isolated in an early cached layer before application code is copied.
+- **Dual Import Support**: Configures `PYTHONPATH="/app:/app/src"` so both `src.green_building` and `green_building` package imports resolve seamlessly without requiring setuptools packaging.
+- **Decoupled Liveness**: Container health checks monitor `/docs` for process and ASGI responsiveness, separating server liveness from DVC dataset availability.
+
+### 3. File Layout
+| Path | Description |
+|---|---|
+| `deployment/docker/Dockerfile.api` | Production Dockerfile for FastAPI + Dashboard |
+| `.dockerignore` | Build context optimization excluding Git, caches, raw datasets, and secrets |
+| `docker-compose.yml` | Container orchestration with volume mounts, environment injection, and health checks |
+| `.env.example` | Template for environment variables (`WANDB_API_KEY`, `WANDB_MODE`, `GBA_MODEL_ALIAS`) |
+| `docs/DOCKER_DEMO.md` | Step-by-step 7-minute live technical demonstration guide |
+
+### 4. Quickstart: Running with Docker Compose
+
+```bash
+# 1. Setup environment configuration
+cp .env.example .env
+
+# 2. Build the API Docker image
+docker compose build api
+
+# 3. Start the container in detached mode
+docker compose up -d
+
+# 4. View service status and health
+docker compose ps
+
+# 5. Tail container logs
+docker compose logs -f api
+```
+
+### 5. Accessing Services
+| Interface | URL | Description |
+|---|---|---|
+| **Web Dashboard** | `http://localhost:8000/` | Interactive Phase 1 overview and energy analytics |
+| **OpenAPI Docs (Swagger)** | `http://localhost:8000/docs` | Interactive API documentation and schema explorer |
+| **Phase 1 Presentation** | `http://localhost:8000/present` | Architecture summary and live model demonstration |
+| **Application Liveness** | `http://localhost:8000/docs` | Probed by Docker `HEALTHCHECK` for container liveness |
+| **Data Readiness** | `http://localhost:8000/api/health` | Output parquet files readiness (`ok` or `incomplete`) |
+| **Model Registry Info** | `http://localhost:8000/api/v1/models` | Reports active model source (`registry` vs `local`) and quality gates |
+
+### 6. Storage & Volume Mount Architecture
+- **Model Registry Cache (`gba-registry-cache` volume)**: Named volume mounted at `/app/artifacts/models/registry`. Writable by UID 1000; persists models downloaded from W&B across container restarts.
+- **Read-Only Bind Mounts (`:ro`)**:
+  - `./configs:/app/configs:ro` — Safe configuration management.
+  - `./reports:/app/reports:ro` — Exposes evaluation reports and metrics.
+  - `./dashboard:/app/dashboard:ro` — Serves frontend dashboard assets.
+  - `./docs:/app/docs:ro` — Serves documentation for presentations.
+  - `./models:/app/models:ro` — Local fallback model weights.
+  - `./data:/app/data:ro` — Protects source and processed datasets from unintended container writes.
+
+### 7. Model & Data Lifecycle Management
+The container distinguishes four operational stages:
+1. **Application Liveness**: FastAPI starts and serves `/` and `/docs` independently of ML artifact presence.
+2. **Data Readiness**: `/api/health` reports which pipeline outputs are present. Missing DVC tables do not crash the service.
+3. **Model Availability**: `/api/v1/models` checks W&B Registry first (when `WANDB_API_KEY` is provided), falling back gracefully to local files (`artifacts/models/phase1` or `models/`) when `WANDB_MODE=disabled`.
+4. **Model Inference**: Calls to `/api/v1/predict/energy` and `/api/v1/score/anomaly` execute inference when required tables and model weights exist, or return structured HTTP 503/422 responses with actionable diagnostic messages.
+
+### 8. Stopping and Teardown
+```bash
+# Stop containers without deleting data
+docker compose down
+
+# Stop containers and remove named volumes (clean slate)
+docker compose down -v
+```
 
 ---
 
