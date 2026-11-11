@@ -85,20 +85,24 @@ class Forecast(BaseModel):
 
 
 # ------------------------------------------------------------------ model info
+class GateStatus(BaseModel):
+    status: Literal["pass", "fail", "unavailable"] = Field(description="pass = every quality gate of this model passes on the committed metrics (configs/quality_gates.yaml); fail = at least one fails; unavailable = the gates could not be evaluated.")
+    passed: int = Field(description="Number of this model's gates that pass.")
+    total: int = Field(description="Number of this model's gates.")
+    failed: list[str] = Field(default_factory=list, description="Ids of the failing gates.")
+    reason: Optional[str] = Field(None, description="Why the gates could not be evaluated (status unavailable only).")
+
+
 class ModelInfo(BaseModel):
-    component: str = Field(description="prediction (Model 2) or anomaly (Model 3).")
-    source: Literal["wandb", "local"] = Field(description="wandb = W&B Registry alias; local = files from configs/phase1.yaml paths.models.")
-    name: str = Field(description="Registry collection and alias (gba-prediction:production) or the local directory.")
-    version: Optional[str] = Field(None, description="W&B artifact version (v0, v1, ...); null for local files.")
-    root: str = Field(description="Directory the files are read from.")
-    git_sha: Optional[str] = Field(None, description="Git commit the registry artifact was logged from.")
-    fallback_reason: Optional[str] = Field(None, description="Why the W&B Registry was not used (local source only).")
+    name: str = Field(description="Registry collection the model belongs to (gba-prediction, gba-anomaly).")
+    version: Optional[str] = Field(None, description="W&B Registry artifact version (v0, v1, ...); null when local files are served.")
+    source: Literal["registry", "local"] = Field(description="registry = loaded from the W&B Registry alias; local = files from configs/phase1.yaml paths.models.")
+    gates: GateStatus = Field(description="Quality-gate status of the model on the committed metrics.")
 
 
 class ModelsResponse(BaseModel):
     alias: str = Field(description="Registry alias the service loads (GBA_MODEL_ALIAS, default production).")
-    models: dict[str, ModelInfo]
-    quality_gates: str
+    models: dict[str, ModelInfo] = Field(description="Keyed by component: prediction (Model 2) and anomaly (Model 3).")
 
 
 # ------------------------------------------------------------------ POST /api/v1/predict/energy

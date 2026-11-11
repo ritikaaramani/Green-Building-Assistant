@@ -10,7 +10,10 @@ from fastapi.testclient import TestClient
 
 from src.green_building.serving import inference, registry
 
+import re
+
 T = datetime(2017, 7, 1, 13)
+_ABS_PATH = re.compile(r"[A-Za-z]:\\|/home/|/Users/|artifacts/models")
 H = timedelta(hours=1)
 BID = "Test_office_Alpha"
 
@@ -47,8 +50,13 @@ def test_models_endpoint_reports_local_fallback(client):
     assert r.status_code == 200
     body = r.json()
     assert body["alias"] == "production"
-    assert body["models"]["prediction"]["source"] == "local" and "WANDB_MODE" in body["models"]["prediction"]["fallback_reason"]
-    assert "quality_gates.yaml" in body["quality_gates"]
+    pred = body["models"]["prediction"]
+    assert pred == {"name": "gba-prediction", "version": None, "source": "local", "gates": pred["gates"]}
+    assert pred["gates"]["status"] == "pass" and pred["gates"]["total"] == 2 and pred["gates"]["failed"] == []
+    assert body["models"]["anomaly"]["name"] == "gba-anomaly" and body["models"]["anomaly"]["gates"]["total"] == 2
+    # no filesystem paths or environment details leave the service (audit finding F7)
+    assert not _ABS_PATH.search(r.text), r.text
+    assert "fallback_reason" not in r.text and "root" not in body["models"]["prediction"]
 
 
 def test_predict_rejects_bad_request_with_422_and_message(client):

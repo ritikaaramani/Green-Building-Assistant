@@ -30,7 +30,7 @@ components feeding a recommendation engine and a dashboard:
 
 | Branch | Owner | Content |
 |---|---|---|
-| `phase1-integration` (working branch, pushed 2026-11-10, CI green) | Ritika | Integrated pipeline M1–M4, recommendations, API/dashboard, `/present` page + interactive demo, W&B tracking; branched from `ritika_model2`. PR into `main` drafted (`docs/PR_phase1_into_main.md`), not opened |
+| `phase1-integration` (working branch, pushed 2026-11-10, CI green) | Ritika | Integrated pipeline M1–M4, recommendations, API/dashboard, `/present` page + interactive demo, W&B tracking; branched from `ritika_model2`. PR into `main` drafted (`docs/PR_phase1_into_main.md`, kept on this branch only), not opened |
 | `phase2-inference` (branched 2026-11-10 from `phase1-integration` at `84cfe71`) | Ritika | Phase 2 Part 2: model loader (W&B Registry + local fallback), `/api/v1` inference service, `scripts/promote.py`. All Phase 2 work goes here; rebase onto `main` once Phase 1 merges and open its PR from there. Backup tag of the pre-split head: `backup/phase1-integration-before-split` |
 | `part1-model-testing` (from `phase1-integration` `84cfe71`; pushed and merged into `phase2-inference` 2026-11-10) | Saakshi | Part 1: legacy tests moved, model-level tests, quality gates, model cards, `scripts/run_quality_checks.py`. PR into `phase1-integration` drafted (`docs/PR_part1_model_testing.md`), not opened |
 | `ritika_model2` | Ritika | Model 2 (prediction), dashboard, tracking; all other branches merged in on 2026-11-09 |
@@ -70,16 +70,15 @@ The model3 branch had switched DVC to DagsHub's S3 endpoint; the HTTPS URL was k
   scripts\run_quality_checks.py`; Mac/Linux also `make check`). It sets `WANDB_MODE=disabled`, runs the full pytest suite,
   prints the gate table, ends with `ALL CHECKS PASSED` / `FAILED: …` and exits non-zero on any failure. Options:
   `--metrics-root <folder>` (= `GBA_METRICS_ROOT`), `--junitxml <path>` (written with `hostname` and absolute paths
-  stripped). CI runs it. Explained in `docs/TESTING.md`. Without DVC data: 161 passed, 14 skipped (`data`) on Python 3.11.15
-  and on 3.9.6.
-- The presentation page reads `reports/phase1/tests/junit.xml`. Regenerate it with
-  `python scripts/run_quality_checks.py --junitxml reports/phase1/tests/junit.xml` (sanitized automatically). The
-  2026-11-10 regeneration was on macOS without DVC data, so its 14 `data` tests are skipped. Before Part 1 it was a
-  Windows run with data: 85 passed, 50 skipped (all 50 now in `legacy/tests/`).
-- Measured on this Windows machine with the DVC data after merging Part 1 into `phase2-inference` (2026-11-10):
-  `.venv\Scripts\python.exe scripts\run_quality_checks.py` → 223 passed, 0 skipped, all 14 gates PASS (the first run had
-  1 failure: `tests/test_model_cards.py` read README.md with the cp1252 default; it now reads UTF-8). CI counts: see the
-  change log (the 7 v1 parity tests run from `tests/fixtures/v1_parity/`).
+  stripped). CI runs it. Explained in `docs/TESTING.md`.
+- **Test counts: do not hardcode them here or in the docs.** The source of truth is `reports/phase1/tests/junit.xml`
+  (the last committed run with `--junitxml`; `/present` reads it) and the last line of the latest CI log. Regenerate the
+  file with `python scripts/run_quality_checks.py --junitxml reports/phase1/tests/junit.xml` (sanitized automatically) and
+  commit it together with any change that adds or removes tests. Last measured 2026-11-11 on `phase2-inference`: this
+  Windows machine, Python 3.9, DVC data pulled → 232 passed, 0 skipped, 14/14 gates PASS (that run wrote the committed
+  `junit.xml`); CI (ubuntu-24.04, Python 3.9, no DVC data) → 218 passed, 14 skipped (all `data`: 5 real-artifact, 7 Phase 1
+  smoke, 2 legacy Model 2 inference). The 7 v1 parity tests run in CI from `tests/fixtures/v1_parity/`. Older counts in the
+  change log are historical. `phase1-integration` has no Part 1 tests: its CI shows 79 passed, 58 skipped (2026-11-11).
 - Line endings: `.gitattributes` forces LF and `dvc.lock` hashes depend on it. When writing files from Python use
   `open(..., "w", newline="
 ")` (Windows text mode writes CRLF); `dvc commit` writes `dvc.lock` with CRLF, so run
@@ -157,7 +156,7 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
 | API / Dashboard | `api/app.py`, `dashboard/index.html` | Read-only over `data/outputs`. `models/energy_prediction/inference_api.py` (:8002, mounted at `/model2-legacy`) is **deprecated** since 2026-11-10 in favour of `/api/v1/predict/energy`; kept for `dashboard/model2_phase1.html`, to move to `legacy/` later |
 | Phase 1 presentation | `/present` (`dashboard/present.{html,css,js}`, vendored Chart.js 4.4.1 in `dashboard/vendor/`) + `/api/phase1/summary` (`api/phase1_summary.py`) | Renders only from repo files (reports, metrics, docs, git, `dvc.yaml/lock`, `tracking.json`, `reports/phase1/tests/junit.xml`); no hardcoded numbers; missing values listed as "not available"/"Pending". Limitations text in `docs/MODEL_LIMITATIONS.md`. Start `.venv\Scripts\python.exe -m uvicorn src.green_building.api.app:app --port 8000`, open http://127.0.0.1:8000/present (`?building=<id>#demo` opens a building in the demo) |
 | Interactive demo ("Try the models" on `/present`) | `api/demo.py` (`/api/demo/{buildings,config,predict,whatif,anomaly,changepoint}`), `dashboard/demo.js` | Read-only. Live M2 inference rebuilds the feature row with the pipeline's own code and saved `xgb_h*.json` (SHAP contributions limited to `best_iteration`); M3/M1 controls re-threshold stored outputs; M4 evaluates stored change-point params. Checked on 25 random buildings: M2 48/48 equal stored predictions, M3 defaults 48/48 reproduce published flags+episodes, M4 24/24 reproduce test CV(RMSE) |
-| **Inference service `/api/v1`** (Phase 2 Part 2) | `api/v1/{schemas,routes}.py`, `serving/{registry,inference}.py` | `POST /predict/energy` (M2 t+1h/t+24h from caller-supplied readings + weather; builds the row with `m2.build_design`, same `eligible` rule), `POST /score/anomaly` (M3 scores/flags/episodes for a window, forecasts computed with M2 or supplied), `GET /models` (source per model). Parity test vs stored outputs: predictions at 3 test hours × 2 horizons within 1e-3, 72-h anomaly window: scores within 1e-3, flags and severities identical; runs in CI from the committed fixture `tests/fixtures/v1_parity/` (Bear_assembly_Angel, 4.9 MB, regenerate with `python -m tests.fixtures.v1_parity.make_fixture`) when the DVC data is absent. Errors: 422 message, 404 unknown building / no detector, 503 model or `buildings.parquet` missing. Promotion: `scripts/promote.py --model gba-* --version vN [--metrics-root] [--dry-run]` runs that model's gates from `configs/quality_gates.yaml` (M1→efficiency, M2→prediction, M3→anomaly, M4→performance) and refuses (exit 2, before W&B) on any failure |
+| **Inference service `/api/v1`** (Phase 2 Part 2) | `api/v1/{schemas,routes}.py`, `serving/{registry,inference}.py` | `POST /predict/energy` (M2 t+1h/t+24h from caller-supplied readings + weather; builds the row with `m2.build_design`, same `eligible` rule), `POST /score/anomaly` (M3 scores/flags/episodes for a window, forecasts computed with M2 or supplied), `GET /models` (per model: `name`, Registry `version`, `source` registry/local, `gates` status on the committed metrics; no paths or env details, the local-fallback reason is logged). Parity test vs stored outputs: predictions at 3 test hours × 2 horizons within 1e-3, 72-h anomaly window: scores within 1e-3, flags and severities identical; runs in CI from the committed fixture `tests/fixtures/v1_parity/` (Bear_assembly_Angel, 4.9 MB, regenerate with `python -m tests.fixtures.v1_parity.make_fixture`) when the DVC data is absent. Errors: 422 message, 404 unknown building / no detector, 503 model or `buildings.parquet` missing. Promotion: `scripts/promote.py --model gba-* --version vN [--metrics-root] [--dry-run]` runs that model's gates from `configs/quality_gates.yaml` (M1→efficiency, M2→prediction, M3→anomaly, M4→performance) and refuses (exit 2, before W&B) on any failure |
 | Tracking | `tracking/{wandb_utils,track_phase1}.py` → W&B; entity/project from `configs/phase1.yaml` `tracking.wandb` (entity TODO for the team; `WANDB_ENTITY` overrides). See `docs/TRACKING.md` | 5 runs + 2 backfills logged 2026-11-10; models in Registry `gba-*:production`. IDs in `reports/phase1/tracking.json`. MLflow/DVCLive = read-only history |
 | Quality gates (Part 1) | `configs/quality_gates.yaml`, `src/green_building/quality_gates.py`, `tests/gates/` | 14 gates over committed metrics only (M2 MAE < persistence h1/h24; M3 injected F1 > time-of-week and raw z-score; M4 median test CV(RMSE) < 1P for electricity, chilledwater, steam, hotwater, gas; M1 electricity Spearman ≥ 0.90, band agreement ≥ 0.85, ENERGY STAR peer > global; legacy CBECS final > LogReg > majority macro-F1) + regression guard (5% relative vs references at `a15aaf9`). Known exceptions: M4 water, irrigation; M1 rating letter. `GBA_METRICS_ROOT` points the loader at another folder |
 | CI | `.github/workflows/ci.yml` | ubuntu-24.04 (pinned: ubuntu-latest = 26.04 has no Python 3.9), Python 3.9, `pip install ".[dev]"`, `python scripts/run_quality_checks.py` with `WANDB_MODE=disabled` (pytest + quality gates), no DVC data (data/model tests skip). Push branches: main, phase1-integration, part1-model-testing |
@@ -353,3 +352,23 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   228 passed, 0 skipped, ALL CHECKS PASSED. That option had crashed on Python 3.9 (`Path.write_text(newline=)` exists only
   from 3.10, so the file was left with its hostname and the verdict never printed); `sanitize_junit` now uses `open(...)`.
   CI (run 42863965969, no DVC data): 214 passed, 14 skipped (`data`), ALL CHECKS PASSED.
+- 2026-11-11 — Audit fix: `reports/phase1/tracking_log.txt` line 1 carried the local netrc path; replaced by `<netrc>` (byte change in a
+  console log, no metrics or report values changed). `tracking/track_phase1.py` now writes that log itself through a sanitizing tee
+  (`sanitize()`: any `*/_netrc` or `*/.netrc` path → `<netrc>`, home directory → `~`), with `tests/unit/test_tracking_log.py`.
+  `dvc commit -f track` refreshed the `src/green_building/tracking` dep hash in `dvc.lock` (no rerun; the stage is `always_changed`).
+- 2026-11-11 — Audit fix F7: `GET /api/v1/models` and the `model`/`forecast_model` fields of the inference responses no longer carry
+  absolute paths, git SHAs or the fallback reason. Public shape (`api/v1/schemas.py` `ModelInfo`): `name`, `version`, `source`
+  (`registry`|`local`), `gates` (`status` pass/fail/unavailable, `passed`, `total`, `failed`, `reason`) evaluated from
+  `configs/quality_gates.yaml` by `registry.gate_status()`; `registry.public_info()` builds it, `ModelSource` stays internal and
+  the local-fallback reason goes to the log. Tests updated (`test_registry.py`, `test_v1_api.py`, incl. a no-absolute-path check).
+- 2026-11-11 — Audit fix F6: `dashboard/README.md` no longer tells people to start the port-8002 API; it carries the one-process start
+  command and the `/api/v1` route table from README.md, and documents `model2_phase1.html` as the legacy page served via `/model2-legacy`.
+- 2026-11-11 — Audit fix F8: test counts are no longer hardcoded per group. `docs/TESTING.md` points to `reports/phase1/tests/junit.xml`
+  (committed run), the CI log and `pytest --collect-only`, and records where the last numbers were measured; the Environment
+  bullets above say the same. `junit.xml` regenerated on this Windows machine with the DVC data (`run_quality_checks.py --junitxml`):
+  232 passed, 0 skipped, ALL CHECKS PASSED (the four tests added by the 2026-11-11 audit fixes raised it from 228). CI on the same
+  branch: 218 passed, 14 skipped. `docs/PR_part1_model_testing.md` (161/14) describes PR #1 and was left as it is.
+- 2026-11-11 — Audit fix F9: the stale copy of the Phase 1 PR draft `docs/PR_phase1_into_main.md` removed from `phase2-inference`
+  (`git rm`; the draft lives only on `phase1-integration`). `/present` on this branch now lists the draft, its open questions and its
+  before-merge checklist as "not available" (`phase1_summary.py` already handled the missing file; checked with `build_summary()`).
+  The reference in `docs/PR_part1_model_testing.md` (PR #1's text) was left as it is.

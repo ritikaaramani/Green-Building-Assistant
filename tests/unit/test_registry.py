@@ -99,8 +99,16 @@ def test_wandb_source_downloads_only_the_requested_files_once(monkeypatch, tmp_p
     with pytest.raises(FileNotFoundError, match="no file 'nope.json'"):
         registry.model_file("prediction", "nope.json")
     d = registry.describe()
-    assert d["alias"] == "production" and d["models"]["prediction"]["version"] == "v7"
-    assert "quality_gates.yaml" in d["quality_gates"]
+    assert d["alias"] == "production"
+    assert d["models"]["prediction"] == {"name": "gba-prediction", "version": "v7", "source": "registry", "gates": d["models"]["prediction"]["gates"]}
+    assert d["models"]["prediction"]["gates"]["status"] == "pass" and d["models"]["prediction"]["gates"]["total"] == 2
+    assert "root" not in d["models"]["prediction"] and str(tmp_path) not in str(d)
+
+
+def test_gate_status_reports_unavailable_when_metrics_missing(monkeypatch, tmp_path):
+    monkeypatch.setenv("GBA_METRICS_ROOT", str(tmp_path / "empty"))
+    g = registry.gate_status("prediction")
+    assert g["status"] == "unavailable" and g["total"] == 0 and "GateConfigError" in g["reason"]
 
 
 def test_alias_override_and_unknown_component(monkeypatch):

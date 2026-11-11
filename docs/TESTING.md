@@ -29,24 +29,43 @@ Setup on a new machine: see `CLAUDE.md` → Environment (`uv venv --python 3.11 
 
 ## What each test group checks
 
-Test counts are from `pytest --collect-only` on 2026-11-10.
+| Group | Checks | Needs DVC data? |
+|---|---|---|
+| `tests/unit/` | Building blocks: no leakage in lags/rolling windows, splits, efficiency maths, change-point fit, anomaly episodes, recommender, cleaning, the `/api/v1` schemas and routes, the model loader, `scripts/promote.py`, the tracking-log sanitizer. | Only `test_model2_inference.py` (2 tests, `data`) |
+| `tests/test_data.py` | ENB2012 loader and validator on small synthetic frames. | No |
+| `tests/integration/test_phase1_pipeline.py` | Runs the whole Phase 1 pipeline (ingest → M1–M4 → recommendations → API) on a tiny synthetic BDG2-shaped fixture (`tests/conftest.py`, 12 buildings, built once per run). | No |
+| `tests/models/test_model_level.py` | For each of M1–M4 on that fixture: the saved model **loads and reproduces** its stored outputs; outputs have the right **shape and range**; the model **beats its baseline**. Also proves M2 never fits on test hours. | No |
+| `tests/models/test_real_artifacts.py` | The same shape/range checks on the **real** trained models and outputs, plus agreement with the committed metrics. | Yes (`data`) |
+| `tests/smoke/test_phase1_smoke.py` | The real models load, the API and `/present` respond, and the demo reproduces stored outputs. | Yes (`data`) |
+| `tests/smoke/test_v1_inference.py` | `/api/v1` predictions and anomaly scores equal the stored pipeline outputs; uses the DVC data when present, otherwise the committed fixture `tests/fixtures/v1_parity/`. | No (fixture) |
+| `tests/gates/test_quality_gates.py` | One test per **quality gate** on the committed metrics, the known exceptions, and the config itself. | No |
+| `tests/gates/test_gates_catch_regressions.py` | Proves each gate **fails** when a metric gets worse, using copies of the metrics files in a temp folder. | No |
+| `tests/test_model_cards.py` | Every model card exists, has all sections, and names only real gate ids. | No |
 
-| Group | Tests | Checks | Needs DVC data? |
-|---|---|---|---|
-| `tests/unit/` | 58 | Building blocks: no leakage in lags/rolling windows, splits, efficiency maths, change-point fit, anomaly episodes, recommender, cleaning. | Only `test_model2_inference.py` (2 tests, `data`) |
-| `tests/test_data.py` | 13 | ENB2012 loader and validator on small synthetic frames. | No |
-| `tests/integration/test_phase1_pipeline.py` | 7 | Runs the whole Phase 1 pipeline (ingest → M1–M4 → recommendations → API) on a tiny synthetic BDG2-shaped fixture (`tests/conftest.py`, 12 buildings, built once per run). | No |
-| `tests/models/test_model_level.py` | 18 | For each of M1–M4 on that fixture: the saved model **loads and reproduces** its stored outputs; outputs have the right **shape and range**; the model **beats its baseline**. Also proves M2 never fits on test hours. | No |
-| `tests/models/test_real_artifacts.py` | 5 | The same shape/range checks on the **real** trained models and outputs, plus agreement with the committed metrics. | Yes (`data`) |
-| `tests/smoke/test_phase1_smoke.py` | 7 | The real models load, the API and `/present` respond, and the demo reproduces stored outputs. | Yes (`data`) |
-| `tests/gates/test_quality_gates.py` | 19 | One test per **quality gate** on the committed metrics, the known exceptions, and the config itself. | No |
-| `tests/gates/test_gates_catch_regressions.py` | 34 | Proves each gate **fails** when a metric gets worse, using copies of the metrics files in a temp folder. | No |
-| `tests/test_model_cards.py` | 14 | Every model card exists, has all sections, and names only real gate ids. | No |
+### How many tests, and where the number comes from
 
-Tests marked `data` skip with the reason "needs DVC data … run `dvc pull …`" when the files are not pulled. CI
-never pulls data, so they always skip there. To run them locally: `dvc pull dvc.yaml` (Phase 1 outputs) and/or
-`dvc pull data/processed/bdg2.dvc` (legacy Model 2 features). Old tests that could only ever skip are in
-`legacy/tests/` (not run; see its README).
+Counts go stale as tests are added, so this file does not list them per group. The authoritative numbers are:
+
+- **`reports/phase1/tests/junit.xml`**: the last committed run of the one command with `--junitxml` (the `<testsuite>`
+  attributes `tests`, `skipped`, `failures`). `/present` reads this file. Refresh it with
+  `python scripts/run_quality_checks.py --junitxml reports/phase1/tests/junit.xml` and commit it with the change that
+  added or removed tests; the sanitizer strips the hostname and absolute paths.
+- **The CI log** of the latest run (`gh run view <id> --log`, last `… passed, … skipped …` line): the same suite without
+  DVC data, so the `data` tests are skipped there.
+- **Right now on your machine:** `pytest --collect-only -q | tail -1` (collected) or the final pytest line of the one command.
+
+Last measured (2026-11-11, branch `phase2-inference`):
+
+| Where | Result |
+|---|---|
+| Windows, Python 3.9, DVC data pulled (`run_quality_checks.py --junitxml`, the committed `junit.xml`) | 232 passed, 0 skipped, 0 failed, 14/14 gates PASS |
+| CI (ubuntu-24.04, Python 3.9, no DVC data) | 218 passed, 14 skipped (all `data`), 0 failed, ALL CHECKS PASSED |
+
+The 14 skips in CI are `tests/models/test_real_artifacts.py` (5), `tests/smoke/test_phase1_smoke.py` (7) and
+`tests/unit/test_model2_inference.py` (2). Tests marked `data` skip with the reason "needs DVC data … run `dvc pull …`"
+when the files are not pulled. CI never pulls data, so they always skip there. To run them locally: `dvc pull dvc.yaml`
+(Phase 1 outputs) and/or `dvc pull data/processed/bdg2.dvc` (legacy Model 2 features). Old tests that could only ever
+skip are in `legacy/tests/` (not run; see its README).
 
 ## The quality gates
 

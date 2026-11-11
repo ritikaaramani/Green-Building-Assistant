@@ -75,8 +75,9 @@ The inference service (`/api/v1`, `src/green_building/serving/registry.py`) load
 alias `gba-<component>:production` (`GBA_MODEL_ALIAS` overrides). Only the files a request needs are
 downloaded, into the git-ignored `artifacts/models/registry/<component>/<version>/`, and reused afterwards.
 When W&B cannot be used (`WANDB_MODE=disabled|offline`, `GBA_MODEL_SOURCE=local`, no credentials, network
-or API errors, no artifact behind the alias) the local files under `artifacts/models/phase1/` are used and
-the reason is reported by `GET /api/v1/models`.
+or API errors, no artifact behind the alias) the local files under `artifacts/models/phase1/` are used; the reason
+is logged as a warning by the service and `GET /api/v1/models` reports `source: local`. That endpoint returns, per
+model, only the collection name, the Registry version, the source and the quality-gate status (no file paths).
 
 ### Promoting a version
 

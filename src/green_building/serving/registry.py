@@ -19,6 +19,7 @@ gates (``configs/quality_gates.yaml``); this module trusts whatever the alias po
 from __future__ import annotations
 
 import json
+import logging
 import os
 import threading
 from dataclasses import asdict, dataclass
@@ -30,7 +31,10 @@ from src.green_building.config import ROOT, load_config, path
 from src.green_building.tracking.wandb_utils import REGISTRY
 
 COMPONENTS = ("prediction", "anomaly")
+# component -> `model` field of its gates in configs/quality_gates.yaml
+GATE_MODEL = {"efficiency": "M1", "prediction": "M2", "anomaly": "M3", "performance": "M4"}
 CACHE_DIR = ROOT / "artifacts" / "models" / "registry"
+log = logging.getLogger(__name__)
 DEFAULT_ALIAS = "production"
 API_TIMEOUT_S = 30
 
@@ -105,6 +109,7 @@ def source(component: str) -> ModelSource:
         except ValueError:
             name = str(local)
         src = ModelSource(component, "local", name, None, str(local), None, reason)
+        log.warning("%s model served from local files %s (%s)", component, name, reason)
         _sources[component] = src
         return src
 
@@ -156,10 +161,30 @@ def has_detector(building_id: str) -> bool:
         return False
 
 
+def gate_status(component: str) -> dict[str, Any]:
+    """This model's quality gates (configs/quality_gates.yaml) evaluated on the committed metrics."""
+    from src.green_building import quality_gates as qg
+    tag = GATE_MODEL[component]
+    try:
+        results = [r for r in qg.evaluate_all() if r.model == tag]
+    except (qg.GateConfigError, OSError) as exc:
+        return {"status": "unavailable", "passed": 0, "total": 0, "failed": [], "reason": f"{type(exc).__name__}: {exc}"[:200]}
+    failed = [r.id for r in results if not r.passed]
+    return {"status": "pass" if results and not failed else ("fail" if failed else "unavailable"),
+            "passed": len(results) - len(failed), "total": len(results), "failed": failed,
+            "reason": None if results else f"no gate with model {tag!r} in configs/quality_gates.yaml"}
+
+
+def public_info(component: str) -> dict[str, Any]:
+    """What the API tells callers about a model: name, Registry version, source and gate status. No paths."""
+    src = source(component)
+    return {"name": REGISTRY[component], "version": src.version,
+            "source": "registry" if src.source == "wandb" else "local", "gates": gate_status(component)}
+
+
 def describe() -> dict[str, Any]:
-    """Source of every component, for the /api/v1/models endpoint. Resolves sources, downloads nothing."""
-    return {"alias": alias(), "models": {c: source(c).as_dict() for c in COMPONENTS},
-            "quality_gates": "configs/quality_gates.yaml; scripts/promote.py moves the production alias only after the model's gates pass"}
+    """Payload of GET /api/v1/models. Resolves sources, downloads nothing."""
+    return {"alias": alias(), "models": {c: public_info(c) for c in COMPONENTS}}
 
 
 def reset() -> None:

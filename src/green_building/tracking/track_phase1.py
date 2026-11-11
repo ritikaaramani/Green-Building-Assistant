@@ -4,13 +4,17 @@
     python -m src.green_building.tracking.track_phase1 --only prediction
 
 Credentials come from WANDB_API_KEY or the `wandb login` netrc; WANDB_ENTITY is optional.
-Writes reports/phase1/tracking.json (run ids / URLs / registry links), read by the dashboard.
+Writes reports/phase1/tracking.json (run ids / URLs / registry links), read by the dashboard, and
+reports/phase1/tracking_log.txt, the console output of the run with credential-file paths and the home
+directory replaced (`<netrc>`, `~`) so no personal path lands in the repo.
 MLflow (mlruns/) and DVCLive (dvclive/) histories are left untouched and are no longer written to.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import re
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -20,6 +24,36 @@ from src.green_building.config import ROOT, load_config, path
 from src.green_building.tracking.wandb_utils import git_sha, track, wandb_settings
 
 UNIFIED = ["data/processed/unified"]
+LOG_NAME = "tracking_log.txt"
+_NETRC = re.compile(r"\S*[\\/][._]netrc\b")
+
+
+def sanitize(text: str, home: str | None = None) -> str:
+    """Console text with any netrc path replaced by `<netrc>` and the home directory by `~`."""
+    text = _NETRC.sub("<netrc>", text)
+    home = str(Path.home()) if home is None else home
+    if home and home not in ("/", "\\"):
+        text = text.replace(home, "~").replace(home.replace("\\", "/"), "~")
+    return text
+
+
+class _Tee:
+    """Writes to the original stream unchanged and a sanitized copy to the log file."""
+
+    def __init__(self, stream, fh):
+        self.stream, self.fh = stream, fh
+
+    def write(self, s):
+        self.stream.write(s)
+        self.fh.write(sanitize(s))
+        return len(s)
+
+    def flush(self):
+        self.stream.flush()
+        self.fh.flush()
+
+    def __getattr__(self, name):  # isatty, encoding, fileno ... for libraries that inspect the stream
+        return getattr(self.stream, name)
 
 
 def _json(p: Path) -> dict:
@@ -84,10 +118,23 @@ def backfill() -> dict[str, dict]:
 
 
 def main(argv=None) -> dict:
+    """Run the tracking with stdout/stderr also written, sanitized, to reports/phase1/tracking_log.txt."""
+    cfg = load_config()
+    log_path = path("reports", cfg) / LOG_NAME
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    out, err = sys.stdout, sys.stderr
+    with open(log_path, "w", encoding="utf-8", newline="\n") as fh:
+        sys.stdout, sys.stderr = _Tee(out, fh), _Tee(err, fh)
+        try:
+            return _run(argv, cfg)
+        finally:
+            sys.stdout, sys.stderr = out, err
+
+
+def _run(argv, cfg: dict) -> dict:
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", choices=["efficiency", "prediction", "anomaly", "performance", "recommendations", "backfill"])
     args = ap.parse_args(argv)
-    cfg = load_config()
     out_path = path("reports", cfg) / "tracking.json"
     summary = _json(out_path) or {"runs": {}, "backfill": {}}
     wb = wandb_settings(cfg)
