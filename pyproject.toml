@@ -16,7 +16,7 @@ dependencies = [
     "matplotlib==3.9.4",
     "fastapi==0.128.8",
     "uvicorn==0.39.0",
-    "wandb==0.26.1",
+    "wandb==0.31.0",
     "dvc==3.67.1",
 
 ]
