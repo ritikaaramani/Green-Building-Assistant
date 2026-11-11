@@ -95,7 +95,7 @@ def predict_energy(building_id: str, horizon: int, target: pd.Timestamp, reading
         "baselines": {"persistence_kwh": _f(d.y[ti - horizon, 0]) if ti >= horizon else None,
                       "seasonal_naive_kwh": _f(d.y[ti - SEASONAL_LAG_H, 0]) if ti >= SEASONAL_LAG_H else None},
         "features": features, "missing_inputs": [n for n, v in features.items() if v is None],
-        "model": registry.source("prediction").as_dict(),
+        "model": registry.public_info("prediction"),
     }
 
 
@@ -137,7 +137,7 @@ def score_anomaly(building_id: str, start: pd.Timestamp, end: pd.Timestamp, read
     forecast_model = None
     if forecasts is None:
         frame = _forecast_frame(building_id, readings, weather, score_start, end)
-        forecast_model = registry.source("prediction").as_dict()
+        forecast_model = registry.public_info("prediction")
     else:
         idx = pd.date_range(score_start, end, freq="h")
         both = pd.DataFrame({"actual": readings.reindex(idx), "xgboost": forecasts.reindex(idx)}, index=idx).dropna()
@@ -163,5 +163,5 @@ def score_anomaly(building_id: str, start: pd.Timestamp, end: pd.Timestamp, read
         "hours_scored": len(scored), "flagged_hours": flagged, "flag_rate": flagged / len(scored),
         "thresholds": {"score_threshold": 0.0, "zscore_threshold": float(ac["zscore_threshold"]), "episode_gap_hours": gap},
         "hours": hours, "episodes": episodes,
-        "model": registry.source("anomaly").as_dict(), "forecast_model": forecast_model,
+        "model": registry.public_info("anomaly"), "forecast_model": forecast_model,
     }

@@ -184,7 +184,7 @@ source .venv/bin/activate  # On Windows: .venv\Scripts\activate
 | http://127.0.0.1:8000/docs | OpenAPI reference for every endpoint |
 | `POST /api/v1/predict/energy` | Model 2 electricity forecast (t+1h or t+24h) from hourly readings and weather you send |
 | `POST /api/v1/score/anomaly` | Model 3 anomaly scores, flags and episodes for a window of hours |
-| `GET /api/v1/models` | Where each model was loaded from (W&B Registry alias or local files) |
+| `GET /api/v1/models` | Per model: name, W&B Registry version, source (`registry` or `local`) and quality-gate status; no paths |
 
 Models are loaded from the W&B Registry (`gba-*:production`) when W&B is reachable, otherwise from
 `artifacts/models/phase1/` (`dvc pull dvc.yaml`); see `docs/TRACKING.md`. Set `WANDB_MODE=disabled` to force local files.
