@@ -362,3 +362,5 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   (`registry`|`local`), `gates` (`status` pass/fail/unavailable, `passed`, `total`, `failed`, `reason`) evaluated from
   `configs/quality_gates.yaml` by `registry.gate_status()`; `registry.public_info()` builds it, `ModelSource` stays internal and
   the local-fallback reason goes to the log. Tests updated (`test_registry.py`, `test_v1_api.py`, incl. a no-absolute-path check).
+- 2026-11-11 — Audit fix F6: `dashboard/README.md` no longer tells people to start the port-8002 API; it carries the one-process start
+  command and the `/api/v1` route table from README.md, and documents `model2_phase1.html` as the legacy page served via `/model2-legacy`.
