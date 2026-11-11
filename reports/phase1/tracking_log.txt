@@ -1,4 +1,4 @@
-wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from C:\Users\Ritika\_netrc.
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from <netrc>.
 wandb: Currently logged in as: ritika-aramani06 (ritika-aramani06-r-v-c-e) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
 wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
 wandb: setting up run a5h67tmi

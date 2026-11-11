@@ -417,8 +417,8 @@ stages:
       size: 1410
     - path: src/green_building/tracking
       hash: md5
-      md5: 0f221095728f0ee7f7452174bd0125f8.dir
-      size: 25991
+      md5: 4b1fbc950c152cc1d9f77b96fbc0c6ea.dir
+      size: 27687
       nfiles: 6
     outs:
     - path: reports/phase1/tracking.json
