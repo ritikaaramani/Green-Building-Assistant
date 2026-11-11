@@ -2,7 +2,7 @@
 name = "green-building-assistant"
 version = "1.0.0"
 description = "AI-Based Green Building Assistant on the Building Data Genome Project 2 (BDG2)"
-requires-python = ">=3.9,<3.13"
+requires-python = ">=3.10,<3.13"
 # Single environment for the whole project (Phase 1). Versions are the ones verified in .venv.
 dependencies = [
     "pandas==2.3.3",
