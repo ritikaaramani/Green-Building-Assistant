@@ -2,16 +2,22 @@ name: CI
 
 on:
   push:
-    branches: [main, phase1-integration, phase2-inference, part1-model-testing]
+    branches:
+      - main
+      - phase1-integration
+      - phase2-inference
+      - part1-model-testing
+      - feature/part4-cicd
   pull_request:
 
 jobs:
   tests:
-    # ubuntu-latest is now 26.04, which has no prebuilt Python 3.9 for setup-python (3.9 builds: 22.04, 24.04)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+
     env:
-      WANDB_MODE: disabled   # tracking off; no W&B secrets needed
+      WANDB_MODE: disabled
+
     steps:
       - uses: actions/checkout@v4
 
@@ -21,12 +27,13 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
 
-      - name: Install dependencies from pyproject.toml
+      - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install ".[dev]"
 
-      # No DVC pull: tests that need the real BDG2 data or trained model files skip themselves
-      # when those files are absent. The integration test runs the whole pipeline on a synthetic fixture.
-      - name: Run tests
+      - name: Run Ruff lint checks
+        run: ruff check src tests scripts --select F
+
+      - name: Run tests and model quality gates
         run: python scripts/run_quality_checks.py

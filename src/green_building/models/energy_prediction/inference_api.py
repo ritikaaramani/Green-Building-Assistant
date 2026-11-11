@@ -156,7 +156,6 @@ def predict_range(
         raise HTTPException(status_code=404, detail="No feature data found for the selected building and range.")
 
     features_df = feature_table.to_pandas().sort_values("prediction_timestamp").head(hours)
-    timestamps_list = features_df["prediction_timestamp"].tolist()
 
     target_table = TARGET_DATASET.to_table(
         columns=[*KEY_COLUMNS, "target_electricity_t_plus_1h"],

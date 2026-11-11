@@ -105,7 +105,7 @@ def run(cfg: dict | None = None, reuse_cards: bool = False) -> dict:
     normal_days = pd.date_range("2017-01-01", periods=365)
     normal_wk = (normal_days.dayofweek >= 5).astype(float)
 
-    cards, period_rows = [], []
+    cards = []
     meters = [] if (reuse_cards and (out_dir / "performance.parquet").exists()) else cfg["consumption_meters"]
     for meter in meters:
         col = f"{meter}_total"

@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
-import pytest
 
 # ── Helpers that mirror the logic in build_anomaly_features_v2 ─────────────
 
@@ -153,7 +152,6 @@ class TestMissingValueHandling:
     def test_interpolate_does_not_fill_leading_nans(self):
         df = make_hourly_series(100)
         df.loc[0, "consumption"] = np.nan
-        original = df["consumption"].copy()
         df["consumption"] = df["consumption"].interpolate(
             method="linear", limit=2, limit_area="inside"
         )

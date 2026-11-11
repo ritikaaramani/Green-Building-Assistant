@@ -27,9 +27,6 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 
 from src.data.load_data import (
-    COLUMN_RENAME_MAP,
-    FEATURE_COLUMNS,
-    TARGET_COLUMNS,
     load_energy_efficiency,
     validate_dataframe,
     validation_report,

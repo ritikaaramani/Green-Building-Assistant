@@ -199,7 +199,6 @@ def run(cfg: dict | None = None, horizons: list[int] | None = None) -> dict:
     """Train/evaluate the given horizons (default: all in config). Metrics of other horizons already in
     metrics.json are kept, so horizons can be run in separate processes to bound memory."""
     cfg = cfg or load_config()
-    t0 = time.time()
     pc = cfg["prediction"]
     horizons = horizons or pc["horizons"]
     unified = path("unified", cfg)
