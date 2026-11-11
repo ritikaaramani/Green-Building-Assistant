@@ -70,16 +70,15 @@ The model3 branch had switched DVC to DagsHub's S3 endpoint; the HTTPS URL was k
   scripts\run_quality_checks.py`; Mac/Linux also `make check`). It sets `WANDB_MODE=disabled`, runs the full pytest suite,
   prints the gate table, ends with `ALL CHECKS PASSED` / `FAILED: …` and exits non-zero on any failure. Options:
   `--metrics-root <folder>` (= `GBA_METRICS_ROOT`), `--junitxml <path>` (written with `hostname` and absolute paths
-  stripped). CI runs it. Explained in `docs/TESTING.md`. Without DVC data: 161 passed, 14 skipped (`data`) on Python 3.11.15
-  and on 3.9.6.
-- The presentation page reads `reports/phase1/tests/junit.xml`. Regenerate it with
-  `python scripts/run_quality_checks.py --junitxml reports/phase1/tests/junit.xml` (sanitized automatically). The
-  2026-11-10 regeneration was on macOS without DVC data, so its 14 `data` tests are skipped. Before Part 1 it was a
-  Windows run with data: 85 passed, 50 skipped (all 50 now in `legacy/tests/`).
-- Measured on this Windows machine with the DVC data after merging Part 1 into `phase2-inference` (2026-11-10):
-  `.venv\Scripts\python.exe scripts\run_quality_checks.py` → 223 passed, 0 skipped, all 14 gates PASS (the first run had
-  1 failure: `tests/test_model_cards.py` read README.md with the cp1252 default; it now reads UTF-8). CI counts: see the
-  change log (the 7 v1 parity tests run from `tests/fixtures/v1_parity/`).
+  stripped). CI runs it. Explained in `docs/TESTING.md`.
+- **Test counts: do not hardcode them here or in the docs.** The source of truth is `reports/phase1/tests/junit.xml`
+  (the last committed run with `--junitxml`; `/present` reads it) and the last line of the latest CI log. Regenerate the
+  file with `python scripts/run_quality_checks.py --junitxml reports/phase1/tests/junit.xml` (sanitized automatically) and
+  commit it together with any change that adds or removes tests. Last measured 2026-11-11 on `phase2-inference`: this
+  Windows machine, Python 3.9, DVC data pulled → 232 passed, 0 skipped, 14/14 gates PASS (that run wrote the committed
+  `junit.xml`); CI (ubuntu-24.04, Python 3.9, no DVC data) → 218 passed, 14 skipped (all `data`: 5 real-artifact, 7 Phase 1
+  smoke, 2 legacy Model 2 inference). The 7 v1 parity tests run in CI from `tests/fixtures/v1_parity/`. Older counts in the
+  change log are historical. `phase1-integration` has no Part 1 tests: its CI shows 79 passed, 58 skipped (2026-11-11).
 - Line endings: `.gitattributes` forces LF and `dvc.lock` hashes depend on it. When writing files from Python use
   `open(..., "w", newline="
 ")` (Windows text mode writes CRLF); `dvc commit` writes `dvc.lock` with CRLF, so run
@@ -364,3 +363,8 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   the local-fallback reason goes to the log. Tests updated (`test_registry.py`, `test_v1_api.py`, incl. a no-absolute-path check).
 - 2026-11-11 — Audit fix F6: `dashboard/README.md` no longer tells people to start the port-8002 API; it carries the one-process start
   command and the `/api/v1` route table from README.md, and documents `model2_phase1.html` as the legacy page served via `/model2-legacy`.
+- 2026-11-11 — Audit fix F8: test counts are no longer hardcoded per group. `docs/TESTING.md` points to `reports/phase1/tests/junit.xml`
+  (committed run), the CI log and `pytest --collect-only`, and records where the last numbers were measured; the Environment
+  bullets above say the same. `junit.xml` regenerated on this Windows machine with the DVC data (`run_quality_checks.py --junitxml`):
+  232 passed, 0 skipped, ALL CHECKS PASSED (the four tests added by the 2026-11-11 audit fixes raised it from 228). CI on the same
+  branch: 218 passed, 14 skipped. `docs/PR_part1_model_testing.md` (161/14) describes PR #1 and was left as it is.
