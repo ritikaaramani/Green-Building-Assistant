@@ -17,14 +17,12 @@ Usage:
 
 from __future__ import annotations
 
-import argparse
 from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")  # non-interactive backend; safe on headless/CI
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
-import matplotlib.patches as mpatches
 import numpy as np
 import pandas as pd
 

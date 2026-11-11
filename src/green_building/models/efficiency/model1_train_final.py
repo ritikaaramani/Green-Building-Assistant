@@ -202,7 +202,7 @@ def main():
           f"({test_conf['coverage']*100:.1f}%), {test_conf['uncertain']} marked 'Uncertain'")
     print(f"accuracy {test_conf['accuracy']:.3f}   balanced {test_conf['balanced_accuracy']:.3f}   "
           f"macro-F1 {test_conf['macro_f1']:.3f}")
-    print(f"\nSanity check - share marked 'Uncertain':")
+    print("\nSanity check - share marked 'Uncertain':")
     print(f"  Moderate test buildings (true borderline): {moderate_uncertain*100:.1f}%")
     print(f"  Clear High/Low test buildings          : {clear_uncertain*100:.1f}%")
 

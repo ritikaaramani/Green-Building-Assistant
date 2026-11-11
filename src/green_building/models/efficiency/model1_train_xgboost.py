@@ -126,7 +126,7 @@ def main():
     # Print results
     base = json.loads((REPORT_DIR / "baseline_metrics.json").read_text())["baseline"]
     print("\nBest settings:", metrics["best_params"])
-    print(f"\n=== XGBoost ===")
+    print("\n=== XGBoost ===")
     print(f"5-fold CV macro-F1 on train: {metrics['cv_macro_f1_mean']:.3f} +/- {metrics['cv_macro_f1_std']:.3f}")
     print(f"Test accuracy          : {metrics['accuracy']:.3f}   (baseline {base['accuracy']:.3f})")
     print(f"Test balanced accuracy : {metrics['balanced_accuracy']:.3f}   (baseline {base['balanced_accuracy']:.3f})")

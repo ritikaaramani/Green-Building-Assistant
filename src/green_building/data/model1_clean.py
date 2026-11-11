@@ -175,7 +175,7 @@ def main():
         REPORT_DIR / "dropped_columns.csv", index=False)
 
     report(f"\nEnd: {df.shape[0]} rows x {df.shape[1]} columns")
-    report(f"Buildings per type after cleaning:")
+    report("Buildings per type after cleaning:")
     report(df["PBA"].value_counts().sort_index().to_string())
     report(f"\nSaved: {OUT_CSV.relative_to(REPO_ROOT)}")
     (REPORT_DIR / "cleaning_report.txt").write_text("\n".join(lines))

@@ -11,7 +11,6 @@ Result (2026-11-10): every ratio equals the BDG2 wiki factor (p10-p90 within 1e-
 import sys
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 
 root = Path(sys.argv[1])

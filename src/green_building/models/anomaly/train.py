@@ -192,7 +192,7 @@ def run(cfg: dict | None = None) -> dict:
 
 
 def injection_eval(cfg, detector_ids, base_params, rng) -> dict:
-    ac, pc = cfg["anomaly"], cfg["prediction"]
+    ac = cfg["anomaly"]
     sp = splits(cfg)
     unified = path("unified", cfg)
     y_all = fts.load_meter_wide(unified, "electricity")
