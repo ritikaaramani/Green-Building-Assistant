@@ -29,6 +29,10 @@ def _weather_frame(items) -> pd.DataFrame:
     return pd.DataFrame.from_dict(rows, orient="index").sort_index()
 
 
+def _others(req) -> Optional[dict]:
+    return {m: _series(items) for m, items in req.other_readings.items()} if req.other_readings else None
+
+
 def _serve(fn, *args):
     try:
         return fn(*args)
@@ -39,12 +43,12 @@ def _serve(fn, *args):
         raise HTTPException(503, f"model files not available: {name} is missing") from exc
 
 
-@router.post("/predict/energy", response_model=S.EnergyPredictResponse, summary="Model 2 electricity forecast for one hour",
+@router.post("/predict/energy", response_model=S.EnergyPredictResponse, summary="Model 2 forecast for one hour (electricity by default; `meter` picks another trained meter)",
              responses={404: {"description": "unknown building"}, 422: {"description": "invalid or insufficient inputs"},
                         503: {"description": "model or building table not available"}})
 def predict_energy(req: S.EnergyPredictRequest) -> dict:
     return _serve(inference.predict_energy, req.building_id, req.horizon_hours, pd.Timestamp(req.target_timestamp),
-                  _series(req.readings), _weather_frame(req.weather))
+                  _series(req.readings), _weather_frame(req.weather), req.meter, _others(req))
 
 
 @router.post("/score/anomaly", response_model=S.AnomalyScoreResponse, summary="Model 3 anomaly scores and flags for a window of hours",
@@ -54,7 +58,8 @@ def score_anomaly(req: S.AnomalyScoreRequest) -> dict:
     forecasts: Optional[pd.Series] = _series(req.forecasts) if req.forecasts is not None else None
     weather = _weather_frame(req.weather) if req.weather else None
     return _serve(inference.score_anomaly, req.building_id, pd.Timestamp(req.window_start), pd.Timestamp(req.window_end),
-                  _series(req.readings), weather, forecasts, req.zscore_threshold, req.episode_gap_hours)
+                  _series(req.readings), weather, forecasts, req.zscore_threshold, req.episode_gap_hours,
+                  req.meter, _others(req))
 
 
 @router.get("/models", response_model=S.ModelsResponse, summary="Where each model is loaded from")

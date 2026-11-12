@@ -183,12 +183,18 @@ source .venv/bin/activate  # On Windows: .venv\Scripts\activate
 | http://127.0.0.1:8000/ | Dashboard over the Phase 1 outputs |
 | http://127.0.0.1:8000/present | Phase 1 presentation and the interactive "Try the models" demo |
 | http://127.0.0.1:8000/docs | OpenAPI reference for every endpoint |
-| `POST /api/v1/predict/energy` | Model 2 electricity forecast (t+1h or t+24h) from hourly readings and weather you send |
-| `POST /api/v1/score/anomaly` | Model 3 anomaly scores, flags and episodes for a window of hours |
-| `GET /api/v1/models` | Per model: name, W&B Registry version, source (`registry` or `local`) and quality-gate status; no paths |
+| `POST /api/v1/predict/energy` | Model 2 forecast (t+1h or t+24h) from hourly readings and weather you send; electricity by default, optional `meter` for the other trained meters (with optional `other_readings`) |
+| `POST /api/v1/score/anomaly` | Model 3 anomaly scores, flags and episodes for a window of hours; optional `meter` (default electricity) |
+| `GET /api/v1/models` | Per model: name, W&B Registry version, source (`registry` or `local`) and quality-gate status; no paths. Also lists the meters served per kind |
 
 Models are loaded from the W&B Registry (`gba-*:production`) when W&B is reachable, otherwise from
 `artifacts/models/phase1/` (`dvc pull dvc.yaml`); see `docs/TRACKING.md`. Set `WANDB_MODE=disabled` to force local files.
+
+Per meter: electricity is the Phase 1 model (`gba-prediction` / `gba-anomaly`, unchanged). Every other trained meter
+is a separate Registry entry `gba-prediction-<meter>` / `gba-anomaly-<meter>` with local files under
+`artifacts/models/phase1/{prediction,anomaly}_meters/<meter>/`. Values for those meters are in the meter's own unit
+(the `*_kwh` field names are kept from Phase 1; the response's `unit` says `kWh` or `native (unconfirmed)`).
+Models: `docs/model_cards/M2_prediction_meters.md`, `docs/model_cards/M3_anomaly_meters.md`.
 
 **Deprecated:** `src/green_building/models/energy_prediction/inference_api.py` (the original Model 2 demo API on
 port 8002, also mounted at `/model2-legacy`) is superseded by `/api/v1/predict/energy`, which serves the Phase 1

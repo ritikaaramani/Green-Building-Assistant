@@ -21,6 +21,17 @@ REGISTRY = {"efficiency": "gba-efficiency", "prediction": "gba-prediction",
             "anomaly": "gba-anomaly", "performance": "gba-performance"}
 
 
+def registry_collection(component: str) -> str:
+    """Registry collection of a component: the Phase 1 names, or gba-<kind>-<meter> for prediction_<meter> /
+    anomaly_<meter> (the per-meter models; electricity keeps gba-prediction / gba-anomaly)."""
+    if component in REGISTRY:
+        return REGISTRY[component]
+    kind, _, meter = component.partition("_")
+    if kind in ("prediction", "anomaly") and meter:
+        return f"gba-{kind}-{meter}"
+    raise KeyError(component)
+
+
 def wandb_settings(cfg: dict[str, Any] | None = None) -> dict[str, Any]:
     """W&B entity + project from configs/phase1.yaml (tracking.wandb.*).
 
@@ -68,8 +79,13 @@ def _flatten(d: dict[str, Any], prefix: str = "") -> dict[str, Any]:
 def track(component: str, job_type: str, config: dict[str, Any], metrics: dict[str, Any],
           data_paths: Iterable[str] = (), tables: dict[str, pd.DataFrame] | None = None,
           files: Iterable[Path] = (), model_files: Iterable[Path] = (), images: Iterable[Path] = (),
-          tags: Iterable[str] = (), name: str | None = None) -> dict[str, Any]:
-    """Log one run. Returns a status dict that the caller writes into its report."""
+          tags: Iterable[str] = (), name: str | None = None,
+          registry_aliases: Iterable[str] = ("production",)) -> dict[str, Any]:
+    """Log one run. Returns a status dict that the caller writes into its report.
+
+    ``registry_aliases``: aliases set when the model is linked into its Registry collection. The Phase 1
+    models were linked as ``production``; the per-meter models are linked without it, and
+    ``scripts/promote.py`` moves ``production`` only to versions whose quality gates pass."""
     if os.environ.get("WANDB_MODE") == "disabled":
         return {"status": "disabled"}
     try:
@@ -112,8 +128,10 @@ def track(component: str, job_type: str, config: dict[str, Any], metrics: dict[s
             run.log_artifact(art, aliases=["latest", "candidate"])
             art.wait()
             try:
-                run.link_artifact(art, f"wandb-registry-model/{REGISTRY[component]}", aliases=["production"])
-                status["registry"] = f"wandb-registry-model/{REGISTRY[component]}:production"
+                coll = registry_collection(component)
+                aliases = list(registry_aliases)
+                run.link_artifact(art, f"wandb-registry-model/{coll}", aliases=aliases)
+                status["registry"] = f"wandb-registry-model/{coll}" + (f":{aliases[0]}" if aliases else "")
             except Exception as exc:  # registry may be unavailable on some accounts
                 status["registry"] = f"not linked: {type(exc).__name__}: {exc}"[:300]
             status["model_artifact"] = f"{art.name}"

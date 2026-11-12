@@ -12,6 +12,11 @@ Source order for a component ("prediction" or "anomaly"):
    no credentials, a network or API error, or no artifact behind the alias. The reason is kept and
    reported by ``describe()``.
 
+Per meter: electricity keeps the components "prediction" / "anomaly" (Registry ``gba-prediction`` /
+``gba-anomaly``, local ``models/prediction`` / ``models/anomaly``) unchanged. Each other trained meter is its own
+component ``prediction_<meter>`` / ``anomaly_<meter>`` (Registry ``gba-prediction-<meter>`` / ``gba-anomaly-<meter>``,
+local ``models/prediction_meters/<meter>`` / ``models/anomaly_meters/<meter>``).
+
 Loaded model objects are cached in-process after the first load. Nothing here trains or writes
 model files. The alias is moved by ``scripts/promote.py``, which first checks the model's quality
 gates (``configs/quality_gates.yaml``); this module trusts whatever the alias points at.
@@ -64,15 +69,48 @@ def wandb_allowed() -> bool:
     return os.environ.get("WANDB_MODE", "").lower() not in ("disabled", "offline")
 
 
-def _local_root(component: str) -> Path:
-    return path("models", load_config()) / component
+def component(kind: str, meter: str = "electricity") -> str:
+    """Component key for a model kind ("prediction"/"anomaly") and meter; electricity keeps the Phase 1 key."""
+    return kind if meter == "electricity" else f"{kind}_{meter}"
+
+
+def split_component(comp: str) -> tuple[str, str]:
+    kind, _, meter = comp.partition("_")
+    return kind, (meter or "electricity")
+
+
+def registry_name(comp: str) -> str:
+    if comp in REGISTRY:
+        return REGISTRY[comp]
+    kind, meter = split_component(comp)
+    if kind in COMPONENTS and meter != "electricity" and meter in load_config()["meters"]:
+        return f"gba-{kind}-{meter}"
+    raise ValueError(f"unknown component {comp!r}; expected one of {sorted(REGISTRY)} or prediction_<meter> / anomaly_<meter>")
+
+
+def _local_root(comp: str) -> Path:
+    if comp in REGISTRY:
+        return path("models", load_config()) / comp
+    kind, meter = split_component(comp)
+    return path("models", load_config()) / f"{kind}_meters" / meter
+
+
+def trained_meters(kind: str) -> list[str]:
+    """Non-electricity meters with a published model of this kind, from the committed reports."""
+    rel = {"prediction": "prediction_meters", "anomaly": "anomaly_meters"}[kind]
+    p = path("reports", load_config()) / rel / "metrics.json"
+    try:
+        meters = json.loads(p.read_text(encoding="utf-8")).get("meters", {})
+    except (OSError, ValueError):
+        return []
+    return sorted(m for m, v in meters.items() if m != "electricity" and v.get("published", True))
 
 
 def _fetch_artifact(component: str):
     """The registry artifact behind the alias (a wandb.Artifact). Any failure means 'use local'."""
     import wandb
     api = wandb.Api(timeout=API_TIMEOUT_S)
-    return api.artifact(f"wandb-registry-model/{REGISTRY[component]}:{alias()}")
+    return api.artifact(f"wandb-registry-model/{registry_name(component)}:{alias()}")
 
 
 _lock = threading.Lock()
@@ -82,8 +120,7 @@ _sources: dict[str, ModelSource] = {}
 
 def source(component: str) -> ModelSource:
     """Where this component's model files come from. Resolved once per process."""
-    if component not in REGISTRY:
-        raise ValueError(f"unknown component {component!r}; expected one of {sorted(REGISTRY)}")
+    reg_name = registry_name(component)  # ValueError for an unknown component
     with _lock:
         if component in _sources:
             return _sources[component]
@@ -98,7 +135,7 @@ def source(component: str) -> ModelSource:
                 root = CACHE_DIR / component / version
                 _artifacts[component] = art
                 git_sha = str(art.metadata.get("git_sha") or "") or None
-                src = ModelSource(component, "wandb", f"{REGISTRY[component]}:{alias()}", version, str(root), git_sha)
+                src = ModelSource(component, "wandb", f"{reg_name}:{alias()}", version, str(root), git_sha)
                 _sources[component] = src
                 return src
             except Exception as exc:  # no wandb, no credentials, network, missing alias ...
@@ -140,47 +177,54 @@ def model_file(component: str, relpath: str) -> Path:
 
 
 # ------------------------------------------------------------------ loaded objects (cached)
-@lru_cache(maxsize=4)
-def xgb_model(horizon: int):
-    """Model 2 XGBoost regressor for one horizon (xgb_h1.json / xgb_h24.json)."""
+@lru_cache(maxsize=32)
+def xgb_model(horizon: int, meter: str = "electricity"):
+    """Model 2 XGBoost regressor for one horizon (xgb_h1.json / xgb_h24.json) of a meter."""
     from xgboost import XGBRegressor
     model = XGBRegressor()
-    model.load_model(model_file("prediction", f"xgb_h{int(horizon)}.json"))
+    model.load_model(model_file(component("prediction", meter), f"xgb_h{int(horizon)}.json"))
     return model
 
 
+@lru_cache(maxsize=32)
+def feature_names(horizon: int, meter: str) -> list[str]:
+    """features_h<h>.json saved next to a per-meter Model 2 (electricity's names are fixed in train.py)."""
+    return json.loads(model_file(component("prediction", meter), f"features_h{int(horizon)}.json").read_text(encoding="utf-8"))
+
+
 @lru_cache(maxsize=64)
-def anomaly_detector(building_id: str):
+def anomaly_detector(building_id: str, meter: str = "electricity"):
     """Model 3 per-building detector (BuildingDetector pickled with joblib)."""
     import joblib
-    return joblib.load(model_file("anomaly", f"detectors/{building_id}.joblib"))
+    return joblib.load(model_file(component("anomaly", meter), f"detectors/{building_id}.joblib"))
 
 
-@lru_cache(maxsize=1)
-def anomaly_index() -> dict[str, Any]:
+@lru_cache(maxsize=16)
+def anomaly_index(meter: str = "electricity") -> dict[str, Any]:
     """detectors/index.json: the buildings with a detector, the feature list and the training config."""
-    return json.loads(model_file("anomaly", "detectors/index.json").read_text(encoding="utf-8"))
+    return json.loads(model_file(component("anomaly", meter), "detectors/index.json").read_text(encoding="utf-8"))
 
 
-@lru_cache(maxsize=1)
-def anomaly_transitions() -> Optional[dict[str, Any]]:
+@lru_cache(maxsize=16)
+def anomaly_transitions(meter: str = "electricity") -> Optional[dict[str, Any]]:
     """transition_hours.json (Model 3 post-processing rule). Older Registry versions do not contain it; the file then
     comes from the local/DVC anomaly model folder. None when it exists nowhere (no suppression)."""
+    comp = component("anomaly", meter)
     try:
-        return json.loads(model_file("anomaly", "transition_hours.json").read_text(encoding="utf-8"))
+        return json.loads(model_file(comp, "transition_hours.json").read_text(encoding="utf-8"))
     except FileNotFoundError:
         pass
     from src.green_building import remote_data
     try:
-        p = remote_data.local_file(path("models", load_config()) / "anomaly" / "transition_hours.json")
+        p = remote_data.local_file(_local_root(comp) / "transition_hours.json")
         return json.loads(p.read_text(encoding="utf-8"))
     except FileNotFoundError:
         return None
 
 
-def has_detector(building_id: str) -> bool:
+def has_detector(building_id: str, meter: str = "electricity") -> bool:
     try:
-        return building_id in set(anomaly_index().get("buildings", []))
+        return building_id in set(anomaly_index(meter).get("buildings", []))
     except FileNotFoundError:
         return False
 
@@ -188,27 +232,32 @@ def has_detector(building_id: str) -> bool:
 def gate_status(component: str) -> dict[str, Any]:
     """This model's quality gates (configs/quality_gates.yaml) evaluated on the committed metrics."""
     from src.green_building import quality_gates as qg
-    tag = GATE_MODEL[component]
-    try:
-        results = [r for r in qg.evaluate_all() if r.model == tag]
+    kind, meter = split_component(component)
+    tag = GATE_MODEL[kind]
+    try:  # gates without a `meter` field are the Phase 1 (electricity) gates
+        results = [r for r in qg.evaluate_all() if r.model == tag and (r.meter or "electricity") == meter]
+        if meter != "electricity":  # a per-meter known exception (does not beat its baseline) counts as a failed gate
+            results += [r for r in qg.evaluate_exceptions() if r.model == tag and r.meter == meter]
     except (qg.GateConfigError, OSError) as exc:
         return {"status": "unavailable", "passed": 0, "total": 0, "failed": [], "reason": f"{type(exc).__name__}: {exc}"[:200]}
     failed = [r.id for r in results if not r.passed]
     return {"status": "pass" if results and not failed else ("fail" if failed else "unavailable"),
             "passed": len(results) - len(failed), "total": len(results), "failed": failed,
-            "reason": None if results else f"no gate with model {tag!r} in configs/quality_gates.yaml"}
+            "reason": None if results else f"no gate with model {tag!r} and meter {meter!r} in configs/quality_gates.yaml"}
 
 
 def public_info(component: str) -> dict[str, Any]:
     """What the API tells callers about a model: name, Registry version, source and gate status. No paths."""
     src = source(component)
-    return {"name": REGISTRY[component], "version": src.version,
+    return {"name": registry_name(component), "version": src.version,
             "source": "registry" if src.source == "wandb" else "local", "gates": gate_status(component)}
 
 
 def describe() -> dict[str, Any]:
     """Payload of GET /api/v1/models. Resolves sources, downloads nothing."""
-    return {"alias": alias(), "models": {c: public_info(c) for c in COMPONENTS}}
+    comps = list(COMPONENTS) + [component(k, m) for k in COMPONENTS for m in trained_meters(k)]
+    return {"alias": alias(), "models": {c: public_info(c) for c in comps},
+            "meters": {k: ["electricity", *trained_meters(k)] for k in COMPONENTS}}
 
 
 def reset() -> None:
@@ -219,3 +268,5 @@ def reset() -> None:
     xgb_model.cache_clear()
     anomaly_detector.cache_clear()
     anomaly_index.cache_clear()
+    anomaly_transitions.cache_clear()
+    feature_names.cache_clear()

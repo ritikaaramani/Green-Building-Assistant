@@ -21,6 +21,12 @@ SCALE_MIN_OBSERVED = 84       # min_periods of that rolling mean (window * 0.5)
 MAX_LAG_H = 168               # longest lag feature (lag_168h)
 ANOMALY_WARMUP_H = 24         # hours scored before the window so rolling residual features are complete
 MAX_ANOMALY_WINDOW_H = 24 * 31
+# BDG2 meters (configs/phase1.yaml `meters`). Electricity is the Phase 1 model; the others are the per-meter models
+# trained by models/prediction/train_meters.py and models/anomaly/train.py --meter.
+Meter = Literal["electricity", "chilledwater", "steam", "hotwater", "gas", "water", "irrigation", "solar"]
+METER_FIELD_DESC = ("BDG2 meter to forecast/score (default electricity, the Phase 1 model). Readings, forecasts and errors "
+                    "are in that meter's own unit: kWh for electricity and solar, and for chilledwater/hotwater at the sites "
+                    "verified as kWh; native (unconfirmed) units otherwise. GET /api/v1/models lists the meters with a model.")
 
 
 def _on_the_hour(ts: datetime, what: str) -> datetime:
@@ -49,8 +55,9 @@ def _fmt(ts: datetime) -> str:
 class Reading(BaseModel):
     model_config = ConfigDict(extra="forbid")
     timestamp: datetime = Field(description="Start of the hour, site-local, naive (e.g. 2017-07-01T12:00:00).")
-    kwh: Optional[float] = Field(description="Electricity consumed in that hour, kWh, >= 0. Send null for an hour "
-                                             "with no reading; never 0 for a missing reading.", ge=0)
+    kwh: Optional[float] = Field(description="Consumption in that hour, >= 0: kWh for electricity (the field keeps its "
+                                             "Phase 1 name; for other meters it is the meter's own unit, see `meter`). "
+                                             "Send null for an hour with no reading; never 0 for a missing reading.", ge=0)
 
     @field_validator("timestamp")
     @classmethod
@@ -66,11 +73,31 @@ class WeatherHour(BaseModel):
     cloudCoverage: Optional[float] = Field(None, ge=0, le=9, description="Cloud cover, oktas (0 clear to 8 overcast; 9 = sky obscured).")
     windSpeed: Optional[float] = Field(None, ge=0, le=80, description="Wind speed, m/s.")
     seaLvlPressure: Optional[float] = Field(None, ge=850, le=1100, description="Sea-level pressure, hPa.")
+    # used only by the per-meter models (meter != electricity); ignored by the electricity model
+    precipDepth1HR: Optional[float] = Field(None, ge=0, le=500, description="Precipitation in the hour, mm (per-meter models only).")
+    precipDepth6HR: Optional[float] = Field(None, ge=0, le=1000, description="Precipitation over 6 hours, mm (per-meter models only).")
+    precip_trace: Optional[float] = Field(None, ge=0, le=1, description="1 if a trace of precipitation was reported (BDG2's −1 sentinel), else 0 (per-meter models only).")
+    windDirection: Optional[float] = Field(None, ge=0, le=360, description="Wind direction, degrees (per-meter models only; encoded as sin/cos).")
 
     @field_validator("timestamp")
     @classmethod
     def _hourly(cls, v: datetime) -> datetime:
         return _on_the_hour(v, "weather")
+
+
+def _other_readings_ok(other: Optional[dict], meter: str, last_allowed: Optional[datetime]) -> None:
+    if not other:
+        return
+    if meter == "electricity":
+        raise ValueError("other_readings are used only by the per-meter models (meter other than electricity)")
+    if meter in other:
+        raise ValueError(f"other_readings must not contain the target meter {meter!r}; send it in readings")
+    for m, items in other.items():
+        _no_duplicates(items, f"other_readings[{m}]")
+        if last_allowed is not None:
+            late = [r.timestamp for r in items if r.timestamp > last_allowed]
+            if late:
+                raise ValueError(f"other_readings[{m}]: {len(late)} reading(s) after the issue time {_fmt(last_allowed)}")
 
 
 class Forecast(BaseModel):
@@ -94,7 +121,7 @@ class GateStatus(BaseModel):
 
 
 class ModelInfo(BaseModel):
-    name: str = Field(description="Registry collection the model belongs to (gba-prediction, gba-anomaly).")
+    name: str = Field(description="Registry collection the model belongs to (gba-prediction, gba-anomaly, gba-prediction-<meter>, gba-anomaly-<meter>).")
     version: Optional[str] = Field(None, description="W&B Registry artifact version (v0, v1, ...); null when local files are served.")
     source: Literal["registry", "local"] = Field(description="registry = loaded from the W&B Registry alias; local = files from configs/phase1.yaml paths.models.")
     gates: GateStatus = Field(description="Quality-gate status of the model on the committed metrics.")
@@ -102,7 +129,8 @@ class ModelInfo(BaseModel):
 
 class ModelsResponse(BaseModel):
     alias: str = Field(description="Registry alias the service loads (GBA_MODEL_ALIAS, default production).")
-    models: dict[str, ModelInfo] = Field(description="Keyed by component: prediction (Model 2) and anomaly (Model 3).")
+    models: dict[str, ModelInfo] = Field(description="Keyed by component: prediction / anomaly (electricity, Model 2 / Model 3) and prediction_<meter> / anomaly_<meter> for the other trained meters.")
+    meters: dict[str, list[str]] = Field(default_factory=dict, description="Meters served per kind: {'prediction': [...], 'anomaly': [...]}.")
 
 
 # ------------------------------------------------------------------ POST /api/v1/predict/energy
@@ -114,7 +142,9 @@ class EnergyPredictRequest(BaseModel):
     building_id: str = Field(min_length=1, description="BDG2 building id, e.g. Bear_assembly_Jose. Static features (floor area, use, site, year built, floors, latitude) are taken from the unified buildings table.")
     horizon_hours: Literal[1, 24] = Field(1, description="Forecast horizon in hours: 1 or 24 (the two trained Model 2 horizons).")
     target_timestamp: datetime = Field(description="The hour to forecast, site-local, naive. The forecast is issued at target − horizon and may only use readings up to that hour.")
-    readings: list[Reading] = Field(min_length=1, description=f"Hourly electricity readings (kWh) up to the issue time. They must span the {MAX_LAG_H} hours before the issue time, with at least {SCALE_MIN_OBSERVED} observed values in the {SCALE_WINDOW_H}-hour window ending at the issue time. Gaps are allowed (null or omitted hours).")
+    readings: list[Reading] = Field(min_length=1, description=f"Hourly readings of `meter` (kWh for electricity) up to the issue time. They must span the {MAX_LAG_H} hours before the issue time, with at least {SCALE_MIN_OBSERVED} observed values in the {SCALE_WINDOW_H}-hour window ending at the issue time. Gaps are allowed (null or omitted hours).")
+    meter: Meter = Field("electricity", description=METER_FIELD_DESC)
+    other_readings: Optional[dict[Meter, list[Reading]]] = Field(None, description="Per-meter models only: hourly readings of the building's other meters up to the issue time (each in its own unit), used as cross-meter features (lag and 24-h mean, each divided by that meter's 168-h mean). Omitted meters are treated as missing, never as 0.")
     weather: list[WeatherHour] = Field(min_length=1, description="Site weather by hour, including the target hour (the model was trained on the weather observed at the target hour; operationally this is a weather forecast). The 24-hour temperature mean uses the 23 hours before the target when present.")
 
     @property
@@ -138,6 +168,7 @@ class EnergyPredictRequest(BaseModel):
                              f"at least {SCALE_MIN_OBSERVED} are needed (the forecast is scaled by that window's mean and the lags go back {MAX_LAG_H} hours)")
         if all(w.timestamp != self.target_timestamp for w in self.weather):
             raise ValueError(f"weather must include the target hour {_fmt(self.target_timestamp)}")
+        _other_readings_ok(self.other_readings, self.meter, issue)
         return self
 
 
@@ -148,6 +179,8 @@ class Baselines(BaseModel):
 
 class EnergyPredictResponse(BaseModel):
     building_id: str
+    meter: str = Field("electricity", description="Meter forecast.")
+    unit: str = Field("kWh", description="Unit of readings, prediction, scale and baselines: kWh, or 'native (unconfirmed)' for series whose BDG2 unit is not verified.")
     horizon_hours: int
     target_timestamp: datetime = Field(description="Hour forecast, site-local.")
     issued_at: datetime = Field(description="Last hour whose reading was used (target − horizon).")
@@ -165,7 +198,9 @@ class AnomalyScoreRequest(BaseModel):
     building_id: str = Field(min_length=1, description="BDG2 building id with a Model 3 detector (an electricity meter with enough 2016 data).")
     window_start: datetime = Field(description="First hour to score, site-local, naive.")
     window_end: datetime = Field(description=f"Last hour to score (inclusive); at most {MAX_ANOMALY_WINDOW_H} hours after window_start.")
-    readings: list[Reading] = Field(min_length=1, description=f"Hourly electricity readings, kWh. Must start at or before window_start − {ANOMALY_WARMUP_H + MAX_LAG_H} hours ({ANOMALY_WARMUP_H} h warm-up for the rolling residual features plus {MAX_LAG_H} h of Model 2 lags) and run to window_end.")
+    meter: Meter = Field("electricity", description=METER_FIELD_DESC)
+    other_readings: Optional[dict[Meter, list[Reading]]] = Field(None, description="Per-meter models only, when forecasts are not supplied: the building's other meters (cross-meter features of Model 2). Omitted meters are treated as missing.")
+    readings: list[Reading] = Field(min_length=1, description=f"Hourly readings of `meter` (kWh for electricity). Must start at or before window_start − {ANOMALY_WARMUP_H + MAX_LAG_H} hours ({ANOMALY_WARMUP_H} h warm-up for the rolling residual features plus {MAX_LAG_H} h of Model 2 lags) and run to window_end.")
     weather: Optional[list[WeatherHour]] = Field(None, description=f"Site weather by hour from window_start − {ANOMALY_WARMUP_H + 23} hours to window_end. Required unless forecasts are supplied.")
     forecasts: Optional[list[Forecast]] = Field(None, description=f"Optional Model 2 t+1h forecasts (kWh) for window_start − {ANOMALY_WARMUP_H} hours … window_end. When given, the service scores these instead of computing forecasts, and weather is not needed.")
     zscore_threshold: Optional[float] = Field(None, ge=1, le=10, description="|z| of the normalised residual above which an hour is flagged (with the Isolation Forest rule). Default: anomaly.zscore_threshold in configs/phase1.yaml.")
@@ -202,6 +237,7 @@ class AnomalyScoreRequest(BaseModel):
             w_need = self.window_start - timedelta(hours=ANOMALY_WARMUP_H)
             if w_first > w_need or w_last < self.window_end:
                 raise ValueError(f"weather covers {_fmt(w_first)} … {_fmt(w_last)} but must cover at least {_fmt(w_need)} … {_fmt(self.window_end)}")
+        _other_readings_ok(self.other_readings, self.meter, None)
         return self
 
 
@@ -235,6 +271,8 @@ class AnomalyThresholds(BaseModel):
 
 class AnomalyScoreResponse(BaseModel):
     building_id: str
+    meter: str = Field("electricity", description="Meter scored.")
+    unit: str = Field("kWh", description="Unit of actual/forecast/excess values (the *_kwh field names are kept from Phase 1).")
     window_start: datetime
     window_end: datetime
     hours_scored: int = Field(description="Hours in the window with both a reading and a forecast.")

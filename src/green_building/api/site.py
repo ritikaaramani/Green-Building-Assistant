@@ -138,8 +138,8 @@ def portfolio(meter: str = "electricity", n: int = 8) -> dict:
     eps = eps[(eps["split"] == "test") & (eps["excess_kwh"] > 0)] if len(eps) else eps
     energy = (eps.groupby("building_id", observed=True).agg(excess=("excess_kwh", "sum"), episodes=("excess_kwh", "size"))
               .sort_values("excess", ascending=False).head(n).reset_index()) if len(eps) else pd.DataFrame()
-    top = rec.sort_values(["priority_score", *(["energy_impact"] if "energy_impact" in rec else []), "rank"],
-                          ascending=[False, *([False] if "energy_impact" in rec else []), True]).head(n)
+    top = rec.sort_values(["priority_score", *(["energy_impact_kwh_yr"] if "energy_impact_kwh_yr" in rec else []), "rank"],
+                          ascending=[False, *([False] if "energy_impact_kwh_yr" in rec else []), True]).head(n)
     sites = b["site_id"]
     return a.clean({
         "strip": {"buildings": len(b), "sites": int(sites.nunique()), "series": int(av["installed"].sum()),
