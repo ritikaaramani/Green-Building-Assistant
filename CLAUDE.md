@@ -483,3 +483,13 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   the weekend offset, so the three stored shares do not add to 100%). Top 50 recommendations by priority: all 50 are "Optimize HVAC
   schedules, including weekends" (tied at 0.889); diversification shown to the owner, not changed yet. Suite (macOS, no full DVC
   data): 311 passed, 22 skipped, ALL CHECKS PASSED; the 2 new site smoke tests (`data`) run against DagsHub: pass.
+- 2026-11-13 — Site rebuilt on `all-meters-site` to the owner's exact spec (fast-forwarded from `site-model-tabs`, then 5 commits
+  "Site rebuild 1/5 … 5/5"). One building + meter picker under the header for all tabs; footer once (data checks, split, W&B project,
+  repository); tooltips on every metric. Building tab: 4 numbers, 5 suggested buildings (one per action and building; display order
+  only, scores/ranks unchanged), efficiency sentence, last 2 weeks actual vs forecast with episodes, weather bar + flagged KPIs only,
+  top 3 recommendations with evidence. Model tabs: 2 sentences, input→model→output diagram, see it working, exactly 2 numbers with bar
+  charts across all meters, a weak-spots line, collapsed Technical details (gates without ids, features, columns not used, model card).
+  Removed from the page: coverage/sites tables, where-to-look lists, most anomaly energy, RF drivers, seasonal naive, R², P/R/F1 tables,
+  % buildings beating persistence, stability scatter, glossary, per-tab footers, gate ids, the Building-page "Run a forecast" panel.
+  API: `/api/site/portfolio` adds `suggested`; `/api/site/m1` adds `check_data` + `check_data_total`; `/api/site/footer` adds
+  `wandb_project` + `repository`. Commits by Saakshi-babu do not deploy on Ritika's Vercel Hobby project (author must have access).
