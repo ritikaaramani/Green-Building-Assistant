@@ -261,6 +261,47 @@ def build_states(cfg: dict) -> tuple[pd.DataFrame, dict[str, list[dict]]]:
     return pd.DataFrame(states), evidence
 
 
+METER_LABEL = {"electricity": "electricity", "chilledwater": "chilled water", "steam": "steam", "hotwater": "hot water",
+               "gas": "gas", "water": "water", "irrigation": "irrigation", "solar": "solar"}
+# {M} = the meter(s) whose evidence matched the condition, strongest first
+METER_REASONS = {
+    "nighttime_anomaly": "{M} shows unusual night-time consumption (elevated-baseload episodes, Model 3) that warrants investigation.",
+    "high_energy": "{M} day-ahead forecast is more than 20% above the weather-normalised expectation.",
+    "inefficient_building": "{M} use per m² is in the inefficient band against its peers.",
+    "spike_events": "{M} has repeated short consumption spikes.",
+    "level_shift": "{M} consumption shifted to a sustained higher level.",
+    "high_after_hours": "{M} night-time load is high relative to daytime use and to peers.",
+    "high_baseload": "{M} always-on baseload is high relative to average load and to peers.",
+    "weather_sensitive_heating": "{M} use rises strongly as outdoor temperature falls.",
+    "weather_sensitive_cooling": "{M} use rises strongly as outdoor temperature rises.",
+}
+METER_REASONS_PLURAL = {  # more than one meter: verb agreement
+    "nighttime_anomaly": "{M} show unusual night-time consumption (elevated-baseload episodes, Model 3) that warrants investigation.",
+    "high_energy": "{M} day-ahead forecasts are more than 20% above their weather-normalised expectations.",
+    "spike_events": "{M} have repeated short consumption spikes.",
+    "high_after_hours": "{M} night-time loads are high relative to daytime use and to peers.",
+    "high_baseload": "{M} always-on baseloads are high relative to average load and to peers.",
+}
+
+
+def _meters_phrase(meters: list[str]) -> str:
+    names = [METER_LABEL.get(m, m) for m in meters]
+    s = names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"
+    return s[0].upper() + s[1:]
+
+
+def _condition_reason(c: str, trig: list[dict], state: dict) -> str | None:
+    """One sentence per matched condition that names the meter(s) its evidence comes from."""
+    if c == "weekend_operation":
+        return _weekend_reason(state, trig)
+    ev = sorted((e for e in trig if e.get("condition") == c and e.get("meter")), key=lambda e: -e["strength"])
+    meters = list(dict.fromkeys(e["meter"] for e in ev))
+    if meters and c in METER_REASONS:
+        t = METER_REASONS_PLURAL.get(c, METER_REASONS[c]) if len(meters) > 1 else METER_REASONS[c]
+        return t.format(M=_meters_phrase(meters))
+    return CONDITION_EXPLANATIONS.get(c)
+
+
 def _weekend_reason(state: dict, trig: list[dict]) -> str:
     """The weekend explanation from the measured ratio (not a fixed sentence)."""
     ratios = state.get("weekend_ratios") or []
@@ -269,7 +310,10 @@ def _weekend_reason(state: dict, trig: list[dict]) -> str:
         v, t = _pct_pair(r, p75)
         more = next((x for x in (f"{r - 1:.{d}%}" for d in (0, 1, 2)) if x.strip("0.%")), f"{r - 1:.3%}")  # never "0% higher"
         rel = f"{more} higher than on weekdays" if r > 1 else f"{v} of weekday use"
-        return f"Weekend {m} use is {rel}, above the peer 75th percentile ({t} of weekday use)."
+        return f"Weekend {METER_LABEL.get(m, m)} use is {rel}, above the peer 75th percentile ({t} of weekday use)."
+    wk = list(dict.fromkeys(e["meter"] for e in trig if e.get("condition") == "weekend_operation" and e.get("meter")))
+    if wk:
+        return f"Anomalous weekend {' and '.join(METER_LABEL.get(m, m) for m in wk)} operation was detected (Model 3)."
     if any(e.get("condition") == "weekend_operation" for e in trig):
         return "Anomalous weekend operation was detected (Model 3)."
     return CONDITION_EXPLANATIONS["weekend_operation"]
@@ -323,8 +367,7 @@ def recommend(state: dict, ev: list[dict], top_n: int = 5) -> list[dict]:
         impact = max(impacts) if impacts else None  # largest single quantity: evidence can overlap, so never summed
         cat = calculate_priority(it)
         prio = round(0.6 * cat + 0.4 * strength, 4)
-        reason = " ".join(_weekend_reason(clean, trig) if c == "weekend_operation" else CONDITION_EXPLANATIONS[c]
-                          for c in matched if c in CONDITION_EXPLANATIONS)
+        reason = " ".join(x for x in (_condition_reason(c, trig, clean) for c in matched) if x)
         recs.append({
             "building_id": state["building_id"], "action_id": it["id"], "action": it["name"], "description": it["description"],
             "matched_conditions": matched, "reason": reason,
