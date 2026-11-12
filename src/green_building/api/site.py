@@ -391,6 +391,29 @@ def model_tab(key: str) -> dict:
     return a.clean(out)
 
 
+# ------------------------------------------------------------------ model tabs: "See it working"
+@router.get("/m1/{building_id}")
+def m1_view(building_id: str, meter: str = "electricity") -> dict:
+    """Model 1 on one building: its peer group's 2016 intensities (histogram) and, for the whole meter, every assessed
+    building's 2016 vs 2017 percentile (rank stability scatter). Read from efficiency.parquet; nothing recomputed."""
+    a = _app()
+    meta = a._require(building_id)
+    _meter(meter)
+    eff = a.efficiency()
+    e = eff[eff["meter_type"] == meter]
+    me = e[e["building_id"] == building_id]
+    out: dict = {"meter": meter, **unit_for(meter, meta["site_id"]), "building": None, "peers": []}
+    if len(me):
+        r = me.iloc[0]
+        peers = e[e["peer_group"] == r["peer_group"]]
+        out["building"] = a.records(me)[0]
+        out["peers"] = [{"building_id": p.building_id, "intensity": p.intensity_per_sqm_yr, "percentile": p.efficiency_percentile,
+                         "band": p.efficiency_band, "band_raw": p.efficiency_band_raw} for p in peers.itertuples()]
+    st = e.dropna(subset=["efficiency_percentile", "efficiency_percentile_2017"])
+    out["stability"] = [[round(float(x), 1), round(float(y), 1)] for x, y in zip(st["efficiency_percentile"], st["efficiency_percentile_2017"])]
+    return a.clean(out)
+
+
 @router.get("/footer")
 def footer() -> dict:
     a = _app()

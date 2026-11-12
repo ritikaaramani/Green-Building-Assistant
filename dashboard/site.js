@@ -47,16 +47,14 @@ const unitPerM2 = u => u === "kWh" ? "kWh/m²/yr" : "native units/m²/yr";
 // ------------------------------------------------------------------ state + routing
 const TABS = [["building", "Building"], ["m1", "Efficiency"], ["m2", "Prediction"], ["m3", "Anomalies"], ["m4", "Performance"]];
 const state = { view: "building", building: null, meter: "electricity", horizon: 1, days: 14, start: null, cache: {} };
-function readHash() {
+function readHash() {   // #<view>[/<building>[/<meter>]] on every view: the model tabs share the Building page's choice
   const [v, b, m] = location.hash.replace(/^#/, "").split("/").map(decodeURIComponent);
   state.view = TABS.some(([k]) => k === v) ? v : "building";
-  if (state.view === "building") {
-    if (b) state.building = b;
-    if (m && METERS.includes(m)) state.meter = m;
-  }
+  if (b) state.building = b;
+  if (m && METERS.includes(m)) state.meter = m;
 }
 function writeHash() {
-  const h = state.view === "building" && state.building ? `#building/${encodeURIComponent(state.building)}/${state.meter}` : `#${state.view}`;
+  const h = state.building ? `#${state.view}/${encodeURIComponent(state.building)}/${state.meter}` : `#${state.view}`;
   if (location.hash !== h) history.replaceState(null, "", h);
 }
 document.getElementById("tabs").innerHTML = TABS.map(([k, l]) => `<a href="#${k}" data-v="${k}">${l}</a>`).join("");
@@ -495,8 +493,7 @@ function featureList(f) {
   return `<ul class="feat">${used}</ul>${not}<p class="caveat">From docs/FEATURE_INVENTORY.md.</p>`;
 }
 
-async function viewModel(el, key) {
-  const t = await modelTab(key);
+async function viewModelOld(el, key, t) {   // previous layout, kept only for tabs not yet moved to TAB below
   const M = METHOD[key];
   el.innerHTML = `<div class="grid">
     <div class="card s12"><h1>${esc(M.title)}</h1><div class="method">${M.text.map(p => `<p>${esc(p)}</p>`).join("")}</div>${diagram(M.boxes, 2)}
@@ -507,6 +504,247 @@ async function viewModel(el, key) {
   </div>`;
   ({ m1: metricsM1, m2: metricsM2, m3: metricsM3, m4: metricsM4 })[key](document.getElementById("mt-metrics"), t);
 }
+
+// ------------------------------------------------------------------ model tab scaffold
+// Every model tab: 1. What it does (plain words) · 2. See it working (charts on the chosen building + meter) ·
+// 3. How good is it (≤ 3 headline numbers: sentence, model-vs-simple-guess chart, technical name with tooltip) ·
+// Technical details (collapsed: method, metric tables, quality gates, features, model card).
+const TAB = {};   // key -> { tag, title, intro: [..], see(el, ctx, t), good(el, t, ctx) }
+
+// Plain-language explanations: tooltips on technical names and the footer glossary (GLOSSARY_KEYS, in order).
+const TIPS = {
+  baseline: ["Baseline / simple guess", "A naive method the model has to beat, such as “the next hour will be the same as this hour”. A model that cannot beat it is not useful."],
+  mae: ["MAE (mean absolute error)", "How far off the forecast is on average, in the meter's own unit (kWh for electricity), ignoring whether it is too high or too low."],
+  nmae: ["nMAE (normalised MAE)", "The MAE divided by the building's average use: 5% means the forecast is off by 5% of normal use. It lets large and small buildings, and meters in different units, be compared."],
+  cvrmse: ["CV(RMSE)", "The model's typical error divided by average use, with big misses counting more. Lower is better; it is the usual score for energy baselines (ASHRAE Guideline 14)."],
+  precision: ["Precision", "Of the hours the detector flagged, the share that really were anomalies. Low precision means many false alarms."],
+  recall: ["Recall", "Of the anomalous hours (here: the planted ones), the share the detector flagged. Low recall means missed anomalies."],
+  f1: ["F1 score", "One number that combines precision and recall: 1 is perfect, 0 means the detector finds nothing useful."],
+  spearman: ["Spearman ρ (rank correlation)", "How well two rankings agree: 1 means the same order, 0 means no relation, −1 means the reverse order."],
+  changepoint: ["Change-point model", "A line that stays flat until the outdoor temperature passes a “balance” point and then rises as it gets colder (heating) or warmer (cooling). The flat part is the baseload."],
+  gate: ["Quality gate", "An automatic check that a model still beats its simple guess and has not got worse than its recorded result. A model that fails is not published."],
+  exception: ["Known exception", "A documented case where the model does not beat its simple guess, for example water use, which hardly depends on the weather. It is shown, not hidden."],
+  band: ["Band agreement", "The share of buildings that are in the same band (efficient, typical or inefficient) in 2017 as in 2016."],
+  share: ["Share of buildings beating the simple guess", "For how many buildings the model's own average error is smaller than the simple guess's."],
+  ablation: ["Feature ablation", "The same model trained twice on the same data, with and without the extra inputs; the difference in error is what the extra inputs bring."],
+  window: ["Window detection rate", "The share of planted anomalies with at least one flagged hour, i.e. that the detector noticed at all."],
+  falarm: ["Flag rate on clean hours", "The share of normal (not planted) hours the detector flags: the false-alarm load. Lower is better; genuine anomalies count here too, so it is an upper bound."],
+  reliable: ["Reliable model", "A change-point model whose error on 2017 H1 validation days (CV(RMSE)) is at most 30%. Only reliable models feed the recommendations."],
+};
+const GLOSSARY_KEYS = ["baseline", "mae", "nmae", "cvrmse", "precision", "recall", "f1", "spearman", "changepoint", "gate", "exception"];
+const term = (text, key) => `<span class="term" tabindex="0" data-tip="${esc(TIPS[key][1])}">${esc(text)}<span class="i" aria-hidden="true">i</span></span>`;
+
+const COLOR = () => ({ model: css("--accent"), guess: css("--guess"), guess2: css("--guess-2"), soft: css("--accent-soft"), ink: css("--ink") });
+const legendHtml = items => `<div class="legend">${items.map(([label, color, kind]) =>
+  `<span><i class="${kind || "box"}" style="${kind === "line" || kind === "dash" ? `color:${color}` : `background:${color}`}"></i>${esc(label)}</span>`).join("")}</div>`;
+
+// vertical reference line on a horizontal bar chart (x value), e.g. a gate bar or peer 75th percentile
+const refLinePlugin = {
+  id: "refline",
+  afterDatasetsDraw(c, args, o) {
+    if (!o || !isNum(o.value)) return;
+    const { ctx, chartArea: a, scales: { x } } = c, px = x.getPixelForValue(o.value);
+    ctx.save(); ctx.strokeStyle = css("--ink-2"); ctx.setLineDash([4, 3]); ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(px, a.top); ctx.lineTo(px, a.bottom); ctx.stroke(); ctx.setLineDash([]);
+    if (o.label) { ctx.fillStyle = css("--ink-2"); ctx.font = "11px Inter, system-ui, sans-serif"; ctx.textAlign = px > a.right - 80 ? "right" : "left";
+      ctx.fillText(o.label, px + (ctx.textAlign === "right" ? -4 : 4), a.top + 10); }
+    ctx.restore();
+  }
+};
+
+// Horizontal bars per meter (or per item): model in the accent colour, simple guesses in grey. Readable at phone width.
+function hbar(id, { labels, sets, fmt = v => nfix(v, 2), axis, max, weak = [], ref }) {
+  const C = COLOR(), el = document.getElementById(id);
+  if (!el) return;
+  el.parentElement.style.height = `${Math.max(120, labels.length * (12 * sets.length + 14) + 56)}px`;
+  chart(id, {
+    type: "bar", plugins: [refLinePlugin],
+    data: { labels: labels.map((l, i) => weak[i] ? `${l} · weak` : l),
+            datasets: sets.map(s => ({ label: s.label, data: s.data, backgroundColor: C[s.kind || "model"], borderRadius: 3, barPercentage: .92, categoryPercentage: .78 })) },
+    options: { indexAxis: "y",
+      plugins: { refline: ref || {}, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${isNum(c.raw) ? fmt(c.raw) : "not available"}` } } },
+      scales: { x: { beginAtZero: true, max, title: { display: true, text: axis }, ticks: { maxTicksLimit: 6, callback: v => fmt(v) } },
+                y: { grid: { display: false }, ticks: { autoSkip: false, color: c => weak[c.index] ? css("--critical") : css("--ink-2") } } } }
+  });
+}
+
+function headline(id, sentence, techText, tipKey, legend) {
+  return `<div class="card hl s12"><p class="hl-s">${sentence}</p>${legend || ""}<div class="chart bars-c"><canvas id="${id}" role="img" aria-label="${esc(techText)}"></canvas></div>
+    <p class="tech">${term(techText, tipKey)}</p></div>`;
+}
+const notAvail = what => `<div class="card s12"><p class="sub">${esc(what)}</p></div>`;
+
+async function tabContext() {
+  if (!state.building) {
+    const p = await once("portfolio:electricity", () => api("/api/site/portfolio?meter=electricity"));
+    state.building = p.default_building;
+  }
+  let b;
+  try { b = await once(`b:${state.building}`, () => api(`/api/site/building/${encodeURIComponent(state.building)}`)); }
+  catch (e) {   // unknown id in the URL: fall back to the default demo building
+    const p = await once("portfolio:electricity", () => api("/api/site/portfolio?meter=electricity"));
+    state.building = p.default_building;
+    b = await once(`b:${state.building}`, () => api(`/api/site/building/${encodeURIComponent(state.building)}`));
+  }
+  const meters = b.meters.map(m => m.meter);
+  if (!meters.includes(state.meter)) state.meter = meters.includes("electricity") ? "electricity" : meters[0];
+  return { b, mi: b.meters.find(m => m.meter === state.meter) || {} };
+}
+
+function tabPicker(key, b) {
+  return `<div class="picker" role="search">
+      <input type="search" id="${key}-search" list="${key}-list" value="${esc(b.building_id)}" aria-label="Building" placeholder="Search a building" autocomplete="off">
+      <datalist id="${key}-list"></datalist>
+      <span class="muted small">${esc(b.metadata.usage || "")} · site ${esc(b.metadata.site_id)} · ${nf(b.metadata.sqm, 0)} m²</span>
+      <span class="muted small" id="${key}-msg"></span>
+    </div>
+    <div class="chips" role="group" aria-label="Meter">${b.meters.map(m => `<button class="chip" aria-pressed="${m.meter === state.meter}" data-meter="${esc(m.meter)}">
+      <span class="dot" style="background:var(${METER_COLOR[m.meter]})"></span>${esc(m.meter)}<span class="u">${esc(m.unit)}</span></button>`).join("")}</div>`;
+}
+
+function wirePicker(el, key) {
+  const input = document.getElementById(`${key}-search`);
+  buildingList().then(bl => {
+    state.cache.ids = new Set(bl.map(x => x.building_id));
+    document.getElementById(`${key}-list`).innerHTML = bl.map(x => `<option value="${esc(x.building_id)}">${esc(x.site_id)} · ${esc(x.usage ?? "")}</option>`).join("");
+  }).catch(() => {});
+  const go = () => {
+    const v = input.value.trim();
+    if (!v || v === state.building) return;
+    const known = state.cache.ids && state.cache.ids.has(v);
+    document.getElementById(`${key}-msg`).textContent = known ? "" : "No building with that id.";
+    if (known) { state.building = v; state.start = null; writeHash(); viewModel(el, key).catch(err => fail(el, err)); }
+  };
+  input.addEventListener("change", go);
+  input.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+  el.querySelectorAll(".chip[data-meter]").forEach(c => c.addEventListener("click", () => {
+    state.meter = c.dataset.meter; state.start = null; writeHash(); viewModel(el, key).catch(err => fail(el, err));
+  }));
+}
+
+function technical(key, t) {
+  const M = METHOD[key];
+  return `<details class="card tech-d"><summary><h2>Technical details</h2><span class="muted small">method, metrics by meter, quality gates, features, model card</span></summary>
+    <div class="method">${M.text.map(p => `<p>${esc(p)}</p>`).join("")}</div>${diagram(M.boxes, 2)}
+    <div id="${key}-metrics" class="tech-block"></div>
+    <div class="tech-block"><h2>Quality gates</h2>${gatesTable(t.gates)}</div>
+    <div class="tech-block"><h2>Features</h2>${featureList(t.features)}</div>
+    <p class="small"><a href="${esc(t.model_card)}" target="_blank" rel="noopener">Model card (${esc(t.model_card.split("/").pop())})</a></p>
+  </details>`;
+}
+
+async function viewModel(el, key) {
+  const t = await modelTab(key);
+  if (!TAB[key]) return viewModelOld(el, key, t);
+  const T = TAB[key], ctx = await tabContext();
+  writeHash();
+  el.innerHTML = `<div class="card intro"><span class="tag">${esc(T.tag)}</span><h1>${esc(T.title)}</h1>
+      <h2 class="part-s">What it does</h2>${T.intro.map(p => `<p class="lead">${p}</p>`).join("")}</div>
+    <div class="card pick">${tabPicker(key, ctx.b)}</div>
+    <h2 class="part">See it working <span class="muted small">· ${esc(ctx.b.building_id)} · ${esc(state.meter)}</span></h2>
+    <div class="grid" id="${key}-see"><div class="card s12"><p class="muted">Loading…</p></div></div>
+    <h2 class="part">How good is it</h2>
+    <div class="grid" id="${key}-good"></div>
+    ${technical(key, t)}`;
+  wirePicker(el, key);
+  ({ m1: metricsM1, m2: metricsM2, m3: metricsM3, m4: metricsM4 })[key](document.getElementById(`${key}-metrics`), t);
+  try { T.good(document.getElementById(`${key}-good`), t, ctx); }
+  catch (e) { console.warn(e); document.getElementById(`${key}-good`).innerHTML = notAvail(`Accuracy summary not available (${e.message}).`); }
+  const see = document.getElementById(`${key}-see`);
+  await T.see(see, ctx, t).catch(e => { console.warn(e); see.innerHTML = notAvail(`${e.message}.`); });
+}
+
+// gate bar of one gate id (from configs/quality_gates.yaml via the API), used as a reference line
+const gateBar = (t, id) => { const g = (t.gates || []).find(x => x.id === id); return g && isNum(g.baseline) ? Number(g.baseline) : null; };
+
+// ================================================================== TAB M1: EFFICIENCY
+TAB.m1 = {
+  tag: "Model 1", title: "Efficiency",
+  intro: ["It compares how much energy a building uses per square metre in a year with similar buildings: the same type of use, and the same site when a meter's unit is not confirmed across sites.",
+          "Each building gets a place on a 0–100 scale (100 = uses less than all of its peers) and a band: efficient, typical or inefficient. The dataset has no official efficiency labels, so none are invented."],
+  async see(el, { b, mi }) {
+    const d = await once(`m1:${b.building_id}:${state.meter}`, () => api(`/api/site/m1/${encodeURIComponent(b.building_id)}?meter=${state.meter}`));
+    const unit = unitPerM2(d.unit), e = d.building, C = COLOR();
+    let top;
+    if (!e) top = `<p class="sub">${esc(b.building_id)} is not assessed for ${esc(state.meter)}: fewer than half of the 2016 days have a valid daily total, or the peer group has fewer than 10 buildings. The chart on the right still shows every assessed building.</p>`;
+    else {
+      const band = BAND_LABEL[e.efficiency_band] || e.efficiency_band;
+      top = `<p class="hl-s">${esc(b.building_id)} used <b>${nf(e.intensity_per_sqm_yr, 1)} ${unit}</b> of ${esc(state.meter)} in 2016. ${nf(e.efficiency_percentile, 0)}% of its ${nf(e.peer_n, 0)} peers used more, so it is in the <b>${esc(BAND_LABEL[e.efficiency_band] || e.efficiency_band)}</b> band${e.efficiency_band === "check_data" ? " (more than 5× the peer median: more likely a metering or floor-area error than a real difference)" : e.efficiency_band === "uncertain" ? " (the band changes too often when the 2016 days are resampled)" : ""}.</p>
+        <p class="sub">Peers: <b>${esc(e.peer_group)}</b>. ${band === "check data" ? "" : `The shaded bars are the peers in the same ${esc(BAND_LABEL[e.efficiency_band_raw] || e.efficiency_band_raw)} third.`}</p>`;
+    }
+    el.innerHTML = `<div class="card s12">${top}</div>
+      <div class="card s7"><h3>Where this building sits among its peers</h3>
+        ${e ? legendHtml([["Peer buildings", C.guess], [`Same band (${BAND_LABEL[e.efficiency_band_raw] || ""})`, C.model], ["This building", C.ink, "line"]]) : ""}
+        <div class="chart"><canvas id="c-m1-hist" role="img" aria-label="Histogram of peer energy use per square metre"></canvas></div>
+        ${e ? "" : `<p class="muted small">No peer group for this building and meter.</p>`}</div>
+      <div class="card s5"><h3>Does the ranking hold the next year?</h3>
+        ${legendHtml([["Every assessed building", C.guess], ["This building", C.model], ["Same place both years", C.ink, "dash"]])}
+        <div class="chart"><canvas id="c-m1-stab" role="img" aria-label="2016 vs 2017 efficiency percentile"></canvas></div>
+        <p class="caveat">Each dot is one building's ${esc(state.meter)} place among its peers in 2016 (across) and 2017 (up). Dots near the dashed line kept their place.</p></div>`;
+    if (e && d.peers.length) {
+      const vals = d.peers.map(p => p.intensity).filter(isNum).sort((x, y) => x - y);
+      const hi = Math.max(vals[Math.floor(0.97 * (vals.length - 1))], e.intensity_per_sqm_yr <= vals[vals.length - 1] ? Math.min(e.intensity_per_sqm_yr * 1.05, vals[vals.length - 1]) : 0);
+      const nb = 20, w = hi / nb, cnt = Array(nb).fill(0), same = Array(nb).fill(0);
+      const sameBand = d.peers.filter(p => p.band_raw === e.efficiency_band_raw).map(p => p.intensity);
+      const lo = Math.min(...sameBand), up = Math.max(...sameBand);
+      d.peers.forEach(p => { if (!isNum(p.intensity)) return; const i = Math.min(nb - 1, Math.floor(p.intensity / w)); cnt[i]++; });
+      for (let i = 0; i < nb; i++) { const c = (i + 0.5) * w; same[i] = c >= lo && c <= up; }
+      const labels = cnt.map((_, i) => i === nb - 1 ? `≥ ${nf(i * w, 0)}` : `${nf(i * w, 0)}–${nf((i + 1) * w, 0)}`);
+      const mark = { id: "mark", afterDatasetsDraw(c) {
+        const { ctx, chartArea: a, scales: { x } } = c, step = x.getPixelForValue(1) - x.getPixelForValue(0);
+        const v = Math.min(e.intensity_per_sqm_yr, hi * 0.999), px = x.getPixelForValue(0) + (v / w - 0.5) * step;
+        ctx.save(); ctx.strokeStyle = css("--ink"); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(px, a.top + 14); ctx.lineTo(px, a.bottom); ctx.stroke();
+        ctx.fillStyle = css("--ink"); ctx.font = "600 11px Inter, system-ui, sans-serif"; ctx.textAlign = px > a.right - 90 ? "right" : "left";
+        ctx.fillText(e.intensity_per_sqm_yr > hi ? "this building (off the scale) →" : "this building", px + (ctx.textAlign === "right" ? -5 : 5), a.top + 10); ctx.restore(); } };
+      chart("c-m1-hist", { type: "bar", plugins: [mark],
+        data: { labels, datasets: [{ label: "Peers", data: cnt, backgroundColor: same.map(s => s ? C.model : C.guess), barPercentage: 1, categoryPercentage: .96 }] },
+        options: { plugins: { tooltip: { callbacks: { title: c => `${c[0].label} ${unit}`, label: c => plural(c.raw, "peer building") } } },
+          scales: { x: { title: { display: true, text: `${state.meter} use per m² in 2016 (${unit})` }, grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 6 } },
+                    y: { beginAtZero: true, title: { display: true, text: "Peer buildings" }, ticks: { precision: 0 } } } } });
+    }
+    const pts = d.stability.map(([x, y]) => ({ x, y }));
+    const me = e && isNum(e.efficiency_percentile_2017) ? [{ x: e.efficiency_percentile, y: e.efficiency_percentile_2017 }] : [];
+    chart("c-m1-stab", { type: "scatter",
+      data: { datasets: [
+        { label: "This building", data: me, backgroundColor: C.model, borderColor: css("--panel"), borderWidth: 1.5, pointRadius: 7, order: 0 },
+        { label: "Buildings", data: pts, backgroundColor: C.guess + "88", pointRadius: 2, order: 2 },
+        { type: "line", label: "Same place", data: [{ x: 0, y: 0 }, { x: 100, y: 100 }], borderColor: C.ink, borderDash: [5, 4], borderWidth: 1, pointRadius: 0, order: 1 }] },
+      options: { plugins: { tooltip: { filter: c => c.datasetIndex === 0, callbacks: { label: c => `${b.building_id}: ${nf(c.raw.x, 0)} in 2016, ${nf(c.raw.y, 0)} in 2017` } } },
+        scales: { x: { min: 0, max: 100, title: { display: true, text: "2016 place among peers (0–100)" } }, y: { min: 0, max: 100, title: { display: true, text: "2017 place (0–100)" } } } } });
+  },
+  good(el, t) {
+    const M = t.metrics.meters || {}, ext = t.metrics.external_validity_electricity || {};
+    const ms = METERS.filter(m => M[m] && isNum(M[m].stability_spearman_2016_vs_2017));
+    const spBar = gateBar(t, "m1_electricity_stability_spearman"), baBar = gateBar(t, "m1_electricity_band_agreement_2017");
+    const el1 = M.electricity || {}, es = ext.energystar_score_hog, lr = ext.rating_letter_uk_ie;
+    const C = COLOR();
+    el.innerHTML =
+      headline("c-m1-g1", `Rankings barely move from one year to the next: for electricity the 2016 and 2017 orders agree with a rank correlation of <b>${nfix(el1.stability_spearman_2016_vs_2017, 2)}</b> (1 = the same order).`,
+        "Spearman ρ, 2016 vs 2017 percentile, by meter", "spearman",
+        legendHtml([["Model 1", C.model], [`Electricity quality gate (${nfix(spBar, 2)}); no simple guess exists for this check`, C.ink, "dash"]]))
+      + headline("c-m1-g2", `<b>${pct(el1.band_agreement_2017, 0)}</b> of electricity buildings are in the same band (efficient, typical or inefficient) in 2017 as in 2016.`,
+        "Band agreement 2017, by meter", "band",
+        legendHtml([["Model 1", C.model], [`Electricity quality gate (${pct(baBar, 0)})`, C.ink, "dash"]]))
+      + (es ? headline("c-m1-g3", `Checked against ENERGY STAR scores (${nf(es.n, 0)} buildings at one site, never used for fitting), comparing each building with its peers agrees better (<b>${nfix(es.spearman_peer_percentile, 2)}</b>) than one ranking of all buildings (${nfix(es.spearman_global_baseline, 2)}).`,
+        "Spearman ρ with external ratings, sign-adjusted (higher = agrees more)", "spearman",
+        legendHtml([["Model 1 (compared with peers)", C.model], ["Simple guess: one ranking without peers", C.guess]])) : "");
+    // no simple guess exists for year-to-year stability, so no meter is called weak here; the dashed line is the
+    // electricity gate's bar (configs/quality_gates.yaml), shown for reference only
+    hbar("c-m1-g1", { labels: ms, sets: [{ label: "Spearman ρ", data: ms.map(m => M[m].stability_spearman_2016_vs_2017) }],
+      axis: "Rank correlation 2016 vs 2017 (1 = same order)", max: 1, ref: { value: spBar, label: "electricity gate" } });
+    hbar("c-m1-g2", { labels: ms, sets: [{ label: "Same band in 2017", data: ms.map(m => M[m].band_agreement_2017) }], fmt: v => pct(v, 0),
+      axis: "Buildings in the same band in 2017", max: 1, ref: { value: baBar, label: "electricity gate" } });
+    if (es) {
+      const chk = [["ENERGY STAR score", es], ["Letter rating A–G (UK/IE)", lr]].filter(x => x[1]);
+      const adj = v => v.expected_sign === "negative" ? -1 : 1;   // a letter: A (best) = low, so agreement is a negative ρ
+      hbar("c-m1-g3", { labels: chk.map(x => `${x[0]} (n = ${x[1].n})`),
+        sets: [{ label: "Compared with peers", data: chk.map(x => adj(x[1]) * x[1].spearman_peer_percentile) },
+               { label: "One ranking without peers", data: chk.map(x => adj(x[1]) * x[1].spearman_global_baseline), kind: "guess" }],
+        axis: "Agreement with the external rating (ρ, sign-adjusted)", max: 1,
+        weak: chk.map(x => adj(x[1]) * x[1].spearman_peer_percentile <= adj(x[1]) * x[1].spearman_global_baseline) });
+    }
+  },
+};
 
 const weakTag = w => w ? ` ${pill("weak: does not beat baseline", "uncertain")}` : "";
 
@@ -608,7 +846,9 @@ async function renderFooter() {
         ${f.meters.map(m => `<tr><td>${esc(m.meter)}</td><td class="small muted"${m.kwh_sites && m.kwh_sites.length ? ` title="kWh at ${esc(m.kwh_sites.join(", "))}"` : ""}>${(m.unit_label || (m.unit === "kWh" ? "kWh" : "native")).split(", ").map(x => `<span style="white-space:nowrap">${esc(x)}</span>`).join(",<br>")}</td><td class="num">${nf(m.buildings, 0)}</td><td class="num">${nf(m.sites, 0)}</td><td class="num">${pct(m.coverage_test, 0)}</td></tr>`).join("")}</tbody></table></div></div>
       <div class="s3"><h3>Runs (Weights &amp; Biases)</h3><ul style="margin:0;padding-left:16px;font-size:13px">${f.wandb.map(w => `<li><a href="${esc(w.url)}" target="_blank" rel="noopener">${esc(w.component)}</a></li>`).join("") || "<li class='muted'>No runs recorded.</li>"}</ul>
         <p class="caveat">Split: train 2016, validation 2017 H1, test 2017 H2. Code, data versions (DVC) and runs are linked from the repository.</p></div>
-    </div></div>`;
+    </div></div>
+    <div class="card glossary" id="glossary"><h2>What these numbers mean</h2>
+      <dl>${GLOSSARY_KEYS.map(k => `<div><dt>${esc(TIPS[k][0])}</dt><dd>${esc(TIPS[k][1])}</dd></div>`).join("")}</dl></div>`;
 }
 
 // ------------------------------------------------------------------ boot

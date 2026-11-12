@@ -70,3 +70,14 @@ def test_model_tabs_and_footer(client):
     f = client.get("/api/site/footer").json()
     assert len(f["checks"]) == 16 and all(c["passed"] for c in f["checks"])
     assert client.get("/api/site/model/m9").status_code == 404
+
+
+def test_m1_view_peers_and_stability(client):
+    bid = client.get("/api/site/portfolio").json()["default_building"]
+    d = client.get(f"/api/site/m1/{bid}?meter=electricity").json()
+    e = d["building"]
+    assert e["building_id"] == bid and len(d["peers"]) == e["peer_n"] >= 10   # the whole peer group, this building included
+    assert bid in {p["building_id"] for p in d["peers"]} and {p["band_raw"] for p in d["peers"]} <= {"efficient", "typical", "inefficient"}
+    assert len(d["stability"]) > 1000 and all(0 <= x <= 100 and 0 <= y <= 100 for x, y in d["stability"])
+    assert client.get(f"/api/site/m1/{B}?meter=electricity").json()["building"] is None   # not assessed: no peers, scatter still there
+    assert client.get(f"/api/site/m1/{bid}?meter=nope").status_code == 422
