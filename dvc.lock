@@ -190,8 +190,8 @@ stages:
       size: 81950
     - path: src/green_building/models/efficiency/benchmark.py
       hash: md5
-      md5: 44a28302b8f9da857b72c58c90789df5
-      size: 11753
+      md5: cbbc142042ec6fb76b1369f770c0d16b
+      size: 14533
     params:
       configs/phase1.yaml:
         efficiency:
@@ -199,6 +199,7 @@ stages:
           - 33.333
           - 66.667
           min_peer_group: 10
+          check_data_ratio: 5.0
           bootstrap: 200
           seed: 42
     outs:
@@ -209,13 +210,13 @@ stages:
       nfiles: 1
     - path: data/outputs/efficiency
       hash: md5
-      md5: 2662ee7fa5060886d187f24a4ec7c5c4.dir
-      size: 187994
+      md5: 760c2fd6eec33e13c32347f36e560123.dir
+      size: 188611
       nfiles: 1
     - path: reports/phase1/efficiency/metrics.json
       hash: md5
-      md5: 354196f54519a90dca20b4f3c1eb0caa
-      size: 4060
+      md5: d1b5b704d3fb8d96e2046e992317ddea
+      size: 4590
   prediction:
     cmd: python -m src.green_building.models.prediction.train
     deps:
@@ -425,3 +426,86 @@ stages:
       hash: md5
       md5: 1d81db0a4dda605522bf97793b9a2495
       size: 2065
+  prediction_meters:
+    cmd: python -m src.green_building.models.prediction.train_meters --meter 
+      solar && python -m src.green_building.models.prediction.train_meters 
+      --meter irrigation && python -m 
+      src.green_building.models.prediction.train_meters --meter water && python 
+      -m src.green_building.models.prediction.train_meters --meter gas && python
+      -m src.green_building.models.prediction.train_meters --meter hotwater && 
+      python -m src.green_building.models.prediction.train_meters --meter steam 
+      && python -m src.green_building.models.prediction.train_meters --meter 
+      chilledwater && python -m 
+      src.green_building.models.prediction.train_meters --meter electricity
+    deps:
+    - path: data/processed/unified/buildings.parquet
+      hash: md5
+      md5: ac44c5bb5ba26cebc8112b14b0ba689a
+      size: 81950
+    - path: data/processed/unified/panel_hourly
+      hash: md5
+      md5: 02ba63d09b9ca7130f9ce6d5d928f371.dir
+      size: 138193789
+      nfiles: 19
+    - path: data/processed/unified/weather_hourly.parquet
+      hash: md5
+      md5: 49a9504636362bdd7fb811f599b2a657
+      size: 2542132
+    - path: reports/phase1/data/units_check_kaggle.csv
+      hash: md5
+      md5: 6bb48592e8b1bd4e517d7587ea2a02b4
+      size: 1746
+    - path: src/green_building/features/timeseries.py
+      hash: md5
+      md5: 98b585caa2930d8dc911a05eb3cf7a33
+      size: 5495
+    - path: src/green_building/models/prediction/train.py
+      hash: md5
+      md5: 4c2941456dedc021e7b147aefecb725b
+      size: 15834
+    - path: src/green_building/models/prediction/train_meters.py
+      hash: md5
+      md5: 592ba4a8ab1a7d7fa6d9f70759787415
+      size: 16449
+    params:
+      configs/phase1.yaml:
+        meters:
+        - electricity
+        - chilledwater
+        - steam
+        - hotwater
+        - gas
+        - water
+        - irrigation
+        - solar
+        prediction:
+          horizons:
+          - 1
+          - 24
+          rows_per_building: 2500
+          xgb:
+            n_estimators: 600
+            max_depth: 8
+            learning_rate: 0.05
+            subsample: 0.8
+            colsample_bytree: 0.8
+            min_child_weight: 5
+            tree_method: hist
+            early_stopping_rounds: 30
+          seed: 42
+    outs:
+    - path: artifacts/models/phase1/prediction_meters
+      hash: md5
+      md5: ae55e1d1936c454a65ace1cf3a4b5ed1.dir
+      size: 29726287
+      nfiles: 28
+    - path: data/outputs/prediction_meters
+      hash: md5
+      md5: 10844a455491c483de5bdd99616b19a1.dir
+      size: 646327197
+      nfiles: 14
+    - path: reports/phase1/prediction_meters
+      hash: md5
+      md5: f99065faff1381146f1c8166db183eb7.dir
+      size: 1462989
+      nfiles: 43

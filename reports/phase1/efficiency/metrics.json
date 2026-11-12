@@ -1,13 +1,14 @@
 {
-  "generated": "2026-11-09T16:33:02.952878+00:00",
+  "generated": "2026-11-12T17:19:42.718784+00:00",
   "meters": {
     "chilledwater": {
       "assessed": 506,
       "bands": {
         "efficient": 155,
         "typical": 148,
-        "inefficient": 148,
-        "uncertain": 55
+        "inefficient": 124,
+        "uncertain": 54,
+        "check_data": 25
       },
       "confidence_levels": {
         "high": 439,
@@ -23,8 +24,9 @@
       "assessed": 1371,
       "bands": {
         "typical": 447,
-        "inefficient": 446,
         "efficient": 445,
+        "inefficient": 403,
+        "check_data": 43,
         "uncertain": 33
       },
       "confidence_levels": {
@@ -42,8 +44,9 @@
       "bands": {
         "efficient": 49,
         "typical": 45,
-        "inefficient": 44,
-        "uncertain": 22
+        "inefficient": 37,
+        "uncertain": 22,
+        "check_data": 7
       },
       "confidence_levels": {
         "high": 126,
@@ -58,10 +61,11 @@
     "hotwater": {
       "assessed": 157,
       "bands": {
-        "inefficient": 47,
         "typical": 45,
         "efficient": 41,
-        "uncertain": 24
+        "inefficient": 31,
+        "uncertain": 24,
+        "check_data": 16
       },
       "confidence_levels": {
         "high": 131,
@@ -77,9 +81,9 @@
       "assessed": 32,
       "bands": {
         "efficient": 11,
+        "check_data": 11,
         "typical": 9,
-        "inefficient": 9,
-        "uncertain": 3
+        "uncertain": 1
       },
       "confidence_levels": {
         "high": 29,
@@ -94,9 +98,10 @@
       "assessed": 328,
       "bands": {
         "efficient": 97,
-        "inefficient": 96,
         "typical": 94,
-        "uncertain": 41
+        "inefficient": 79,
+        "uncertain": 41,
+        "check_data": 17
       },
       "confidence_levels": {
         "high": 279,
@@ -111,10 +116,11 @@
     "water": {
       "assessed": 133,
       "bands": {
-        "typical": 39,
         "efficient": 39,
-        "inefficient": 38,
-        "uncertain": 17
+        "typical": 38,
+        "inefficient": 26,
+        "uncertain": 16,
+        "check_data": 14
       },
       "confidence_levels": {
         "high": 112,
@@ -125,6 +131,17 @@
       "band_agreement_2017": 0.8421052631578947,
       "band_agreement_2017_high_confidence": 0.9107142857142857,
       "buildings_scored_2017": 133
+    },
+    "solar": {
+      "assessed": 4,
+      "bands": {
+        "indicative": 4
+      },
+      "indicative_only": true,
+      "sites": [
+        "Bobcat"
+      ],
+      "note": "Solar is generation, not consumption: generation per m2 of floor area, compared only with the other solar buildings (fewer than min_peer_group), so no percentile, band or confidence is given."
     }
   },
   "external_validity_electricity": {
