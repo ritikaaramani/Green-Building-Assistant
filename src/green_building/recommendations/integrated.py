@@ -121,6 +121,18 @@ def _per_meter_inputs(cfg: dict) -> tuple[dict, dict]:
     return preds, eps
 
 
+# M4 flags whose peer 75th percentile is 0 (any non-zero value is "above" it): not usable as evidence, counted here
+SKIPPED_ZERO_PEER: dict[str, int] = {}
+
+
+def _peer_ok(p75, meter: str, cond: str) -> bool:
+    if pd.notna(p75) and float(p75) > 0:
+        return True
+    key = f"{meter}:{cond}"
+    SKIPPED_ZERO_PEER[key] = SKIPPED_ZERO_PEER.get(key, 0) + 1
+    return False
+
+
 def build_states(cfg: dict) -> tuple[pd.DataFrame, dict[str, list[dict]]]:
     from src.green_building.models.prediction.train_meters import kwh_sites
     out = path("outputs", cfg)
@@ -208,20 +220,20 @@ def build_states(cfg: dict) -> tuple[pd.DataFrame, dict[str, list[dict]]]:
         pf = perf_by_b.get(bid)
         for _, r in (pf.iterrows() if pf is not None else []):
             m = r["meter_type"]
-            if r["flag_high_baseload"]:
+            if r["flag_high_baseload"] and _peer_ok(r["baseload_ratio_peer_p75"], m, "high_baseload"):
                 st["high_baseload"] = True
                 v, t = _pct_pair(r["baseload_ratio"], r["baseload_ratio_peer_p75"])
                 imp = (r["baseload_ratio"] - r["baseload_ratio_peer_p75"]) * r["mean_hourly"] * 8760 if kwh(m, site) else None
                 ev.append(_ev("Model 4 performance", f"{m} baseload ratio (p5 / mean)", round(r["baseload_ratio"], 3),
                               f"{m}: baseload is {v} of mean load (peer 75th percentile {t})",
                               (r["baseload_ratio"] / r["baseload_ratio_peer_p75"] - 1) * 2 + 0.4, None, m, imp) | {"condition": "high_baseload"})
-            if r["flag_high_after_hours"]:
+            if r["flag_high_after_hours"] and _peer_ok(r["night_to_day_ratio_peer_p75"], m, "high_after_hours"):
                 st["high_after_hours"] = True
                 v, t = _pct_pair(r["night_to_day_ratio"], r["night_to_day_ratio_peer_p75"])
                 ev.append(_ev("Model 4 performance", f"{m} night-to-day ratio", round(r["night_to_day_ratio"], 3),
                               f"{m}: weekday night load is {v} of daytime load (peer 75th percentile {t})",
                               (r["night_to_day_ratio"] / r["night_to_day_ratio_peer_p75"] - 1) * 2 + 0.4, None, m) | {"condition": "high_after_hours"})
-            if r["flag_weekend_operation"]:
+            if r["flag_weekend_operation"] and _peer_ok(r["weekend_to_weekday_ratio_peer_p75"], m, "weekend_operation"):
                 st["weekend_operation"] = True
                 ratio, p75 = r["weekend_to_weekday_ratio"], r["weekend_to_weekday_ratio_peer_p75"]
                 v, t = _pct_pair(ratio, p75)
@@ -255,8 +267,9 @@ def _weekend_reason(state: dict, trig: list[dict]) -> str:
     if ratios:
         m, r, p75 = max(ratios, key=lambda x: x[1] / x[2])
         v, t = _pct_pair(r, p75)
-        rel = f"{r - 1:.0%} higher than on weekdays" if r > 1 else f"{v} of weekday use"
-        return f"Weekend {m} use is {rel}, above the peer 75th percentile ({t})."
+        more = next((x for x in (f"{r - 1:.{d}%}" for d in (0, 1, 2)) if x.strip("0.%")), f"{r - 1:.3%}")  # never "0% higher"
+        rel = f"{more} higher than on weekdays" if r > 1 else f"{v} of weekday use"
+        return f"Weekend {m} use is {rel}, above the peer 75th percentile ({t} of weekday use)."
     if any(e.get("condition") == "weekend_operation" for e in trig):
         return "Anomalous weekend operation was detected (Model 3)."
     return CONDITION_EXPLANATIONS["weekend_operation"]
@@ -370,6 +383,7 @@ def run(cfg: dict | None = None) -> dict:
                                 "of that meter's normalised annual use (kWh-confirmed meters); otherwise medium. Without a kWh "
                                 "quantity the priority bands apply (>= 0.75 high, >= 0.6 medium).",
                "ranking": "priority, then energy impact (annualised kWh above expected), then number of evidence items",
+               "m4_flags_skipped_zero_peer_p75": dict(sorted(SKIPPED_ZERO_PEER.items())),
                "score_basis": "catalogue impact/urgency/feasibility/cost scores are assumptions, not measured savings"}
     with open((rep_dir / "summary.json"), "w", encoding="utf-8", newline="\n") as fh:  # LF on Windows too
         fh.write(json.dumps(summary, indent=2, default=str))
