@@ -493,18 +493,6 @@ function featureList(f) {
   return `<ul class="feat">${used}</ul>${not}<p class="caveat">From docs/FEATURE_INVENTORY.md.</p>`;
 }
 
-async function viewModelOld(el, key, t) {   // previous layout, kept only for tabs not yet moved to TAB below
-  const M = METHOD[key];
-  el.innerHTML = `<div class="grid">
-    <div class="card s12"><h1>${esc(M.title)}</h1><div class="method">${M.text.map(p => `<p>${esc(p)}</p>`).join("")}</div>${diagram(M.boxes, 2)}
-      <p class="small"><a href="${esc(t.model_card)}" target="_blank" rel="noopener">Model card</a></p></div>
-    <div class="card s12" id="mt-metrics"></div>
-    <div class="card s7"><h2>Quality gates</h2>${gatesTable(t.gates)}</div>
-    <div class="card s5"><h2>Features</h2>${featureList(t.features)}</div>
-  </div>`;
-  ({ m1: metricsM1, m2: metricsM2, m3: metricsM3, m4: metricsM4 })[key](document.getElementById("mt-metrics"), t);
-}
-
 // ------------------------------------------------------------------ model tab scaffold
 // Every model tab: 1. What it does (plain words) · 2. See it working (charts on the chosen building + meter) ·
 // 3. How good is it (≤ 3 headline numbers: sentence, model-vs-simple-guess chart, technical name with tooltip) ·
@@ -635,7 +623,6 @@ function technical(key, t) {
 
 async function viewModel(el, key) {
   const t = await modelTab(key);
-  if (!TAB[key]) return viewModelOld(el, key, t);
   const T = TAB[key], ctx = await tabContext();
   writeHash();
   el.innerHTML = `<div class="card intro"><span class="tag">${esc(T.tag)}</span><h1>${esc(T.title)}</h1>
@@ -1088,6 +1075,84 @@ TAB.m3 = {
       fmt: v => pct(v, 1), axis: "Normal hours flagged (false alarms, lower is better)" });
     hbar("c-m3-g3", { labels: ms, sets: DET.map(([d, l, k]) => ({ label: l, data: ms.map(m => f1(m, d)), kind: k })),
       fmt: v => nfix(v, 2), axis: "F1 score (1 = perfect)", weak: ms.map(m => DET.slice(1).some(([d]) => f1(m, d) >= f1(m, m3))) });
+  },
+};
+
+// ================================================================== TAB M4: PERFORMANCE
+const FORM = { "1P": "flat: use does not depend on the outdoor temperature", "3PH": "use rises as it gets colder (heating)", "3PC": "use rises as it gets warmer (cooling)", "5P": "use rises when it is cold and when it is warm (heating and cooling)" };
+
+TAB.m4 = {
+  tag: "Model 4", title: "Performance",
+  intro: ["It learns how each meter's daily use depends on the outdoor temperature: a flat part that is always there (baseload) and extra use for heating below a balance temperature or cooling above one.",
+          "With that baseline it separates weather-driven use from everything else and compares operating habits, such as night-time and weekend use, with similar buildings."],
+  async see(el, { b, mi }) {
+    const p = b.performance.find(r => r.meter_type === state.meter), u = mi.unit || "native units", C = COLOR();
+    if (!p) { el.innerHTML = notAvail(`No performance model for ${state.meter} in this building: it needs at least 180 valid days in 2016${state.meter === "solar" ? ", and solar is generation" : ""}.`); return; }
+    const pctOr = v => isNum(v) ? pct(v, 0) : "—";
+    const heat = isNum(p.heating_share) ? p.heating_share : 0, cool = isNum(p.cooling_share) ? p.cooling_share : 0, rest = Math.max(0, 1 - heat - cool);
+    const kp = [["Night use vs day use", p.night_to_day_ratio, p.night_to_day_ratio_peer_p75, p.flag_high_after_hours, "night-time (after-hours) use"],
+                ["Weekend use vs weekday use", p.weekend_to_weekday_ratio, p.weekend_to_weekday_ratio_peer_p75, p.flag_weekend_operation, "weekend use"],
+                ["Baseload vs average use", p.baseload_ratio, p.baseload_ratio_peer_p75, p.flag_high_baseload, "always-on baseload"]];
+    const flagged = kp.filter(k => k[3]).map(k => k[4]);
+    el.innerHTML = `<div class="card s12"><p class="hl-s">${esc(b.building_id)}'s ${esc(state.meter)} follows this pattern: <b>${esc(FORM[p.model_form] || p.model_form)}</b> <span class="small muted">(${esc(p.model_form)} change-point model)</span>.
+        ${isNum(p.heating_balance_c) ? `Heating use starts below about <b>${nf(p.heating_balance_c, 0)} °C</b>.` : ""} ${isNum(p.cooling_balance_c) ? `Cooling use starts above about <b>${nf(p.cooling_balance_c, 0)} °C</b>.` : ""}
+        On 2017 H2 days it is off by ${pct(p.test_cvrmse, 0)} of normal use, against ${pct(p.test_baseline_cvrmse, 0)} for a flat average${p.model_reliable ? "" : `; <b>not reliable</b> for this building (error above 30% on 2017 H1), so it is not used for recommendations`}.</p></div>
+      <div class="card s7"><h3>Daily use against outdoor temperature</h3>
+        ${legendHtml([[`One day, 2016 (${u}/day)`, C.guess], ["One day, 2017", alpha(C.guess, .45)], ["Model 4 line, weekdays", C.model, "line"], ...(p.weekend_offset_daily ? [["weekends", C.model, "dash"]] : []), ["Balance temperature", C.ink, "dash"]])}
+        <div class="chart"><canvas id="c-m4-cp" role="img" aria-label="Daily use against daily mean outdoor temperature with the fitted change-point line"></canvas></div></div>
+      <div class="card s5"><h3>Where a normal year's use goes</h3>
+        <div class="stack" role="img" aria-label="Not weather-driven ${pctOr(rest)}, heating ${pctOr(heat)}, cooling ${pctOr(cool)}">
+          ${[[rest, "--ink-3", "Not weather-driven"], [heat, "--s2", "Heating"], [cool, "--s1", "Cooling"]].filter(x => x[0] > 0.004).map(([v, c, l]) => `<div style="width:${(100 * v).toFixed(1)}%;background:var(${c})" title="${l} ${pct(v, 0)}">${v >= .12 ? pct(v, 0) : ""}</div>`).join("")}</div>
+        ${legendHtml([[`Not weather-driven (baseload, incl. the weekend difference) ${pctOr(rest)}`, css("--ink-3")], [`Heating ${pctOr(heat)}`, css("--s2")], [`Cooling ${pctOr(cool)}`, css("--s1")]])}
+        <p class="caveat">Modelled use over a year of typical temperatures for the site (weather-normalised), split by the change-point line.</p>
+        <h3 style="margin-top:18px">Operating habits vs similar buildings</h3>
+        ${kp.map(([l, v, p75, f]) => { const mx = Math.max(isNum(v) ? v : 0, isNum(p75) ? p75 : 0) * 1.25 || 1;
+          return `<div class="kbar"><span>${esc(l)}${f ? ` ${pill("high", "medium")}` : ""}</span><div class="track" role="img" aria-label="${esc(l)} ${nfix(v, 2)}, peer 75th percentile ${nfix(p75, 2)}">
+            <div class="fill" style="width:${isNum(v) ? (100 * v / mx).toFixed(1) : 0}%"></div>${isNum(p75) ? `<div class="p75" style="left:${(100 * p75 / mx).toFixed(1)}%"></div>` : ""}</div>
+            <span class="n">${nfix(v, 2)} <span class="muted">· peers ${nfix(p75, 2)}</span></span></div>`; }).join("")}
+        ${legendHtml([["This building", C.model], ["3 in 4 similar buildings are at or below this line (75th percentile)", css("--ink-2"), "dash"]])}
+        <p class="sub small">${flagged.length ? `Flagged: ${esc(flagged.join(", "))} is higher than for 3 in 4 similar buildings.` : "No habit is above the 75th percentile of similar buildings."}</p></div>`;
+    const d = await once(`daily:${b.building_id}`, () => api(`/api/building/${encodeURIComponent(b.building_id)}/daily`));
+    const col = `${state.meter}_total`, rows = d.rows.filter(r => isNum(r[col]) && isNum(r.temp_mean_c));
+    const pts = y => rows.filter(r => r.date.startsWith(y)).map(r => ({ x: r.temp_mean_c, y: r[col] }));
+    const Ts = rows.map(r => r.temp_mean_c), t0 = Math.floor(Math.min(...Ts)), t1 = Math.ceil(Math.max(...Ts));
+    const line = wk => { const out = []; for (let T = t0; T <= t1; T += 0.5) {
+      let y = p.baseload_daily + (wk ? p.weekend_offset_daily || 0 : 0);
+      if (isNum(p.heating_balance_c)) y += p.heating_slope_per_c_day * Math.max(0, p.heating_balance_c - T);
+      if (isNum(p.cooling_balance_c)) y += p.cooling_slope_per_c_day * Math.max(0, T - p.cooling_balance_c);
+      out.push({ x: T, y }); } return out; };
+    const bal = { id: "bal", afterDatasetsDraw(c) {
+      const { ctx, chartArea: a, scales: { x } } = c;
+      [[p.heating_balance_c, "heating below"], [p.cooling_balance_c, "cooling above"]].forEach(([v, l]) => { if (!isNum(v)) return;
+        const px = x.getPixelForValue(v); ctx.save(); ctx.strokeStyle = css("--ink"); ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(px, a.top); ctx.lineTo(px, a.bottom); ctx.stroke();
+        ctx.setLineDash([]); ctx.fillStyle = css("--ink"); ctx.font = "600 11px Inter, system-ui, sans-serif"; ctx.textAlign = px > a.right - 110 ? "right" : "left";
+        ctx.fillText(`${l} ${nf(v, 0)} °C`, px + (ctx.textAlign === "right" ? -4 : 4), a.top + 11); ctx.restore(); }); } };
+    chart("c-m4-cp", { type: "scatter", plugins: [bal],
+      data: { datasets: [
+        { label: "2016", data: pts("2016"), backgroundColor: C.guess, pointRadius: 2.2, order: 3 },
+        { label: "2017", data: pts("2017"), backgroundColor: alpha(C.guess, .45), pointRadius: 2.2, order: 4 },
+        { type: "line", label: "Model 4, weekdays", data: line(false), borderColor: C.model, borderWidth: 2.6, pointRadius: 0, order: 1 },
+        ...(p.weekend_offset_daily ? [{ type: "line", label: "Model 4, weekends", data: line(true), borderColor: C.model, borderWidth: 1.8, borderDash: [6, 4], pointRadius: 0, order: 2 }] : [])] },
+      options: { plugins: { tooltip: { callbacks: { label: c => `${c.dataset.label}: ${nf(c.raw.y, 0)} ${u}/day at ${nf(c.raw.x, 1)} °C` } } },
+        scales: { x: { type: "linear", title: { display: true, text: "Daily mean outdoor temperature (°C)" } }, y: { beginAtZero: true, title: { display: true, text: `${state.meter} per day (${u})` } } } } });
+  },
+  good(el, t) {
+    const Cp = t.metrics.changepoint || {}, C = COLOR();
+    const ms = METERS.filter(m => Cp[m] && isNum(Cp[m].median_test_cvrmse));
+    const e = Cp.electricity || {};
+    const weak = ms.map(m => !(Cp[m].median_test_cvrmse < Cp[m].median_test_baseline_cvrmse));
+    const exc = new Set((t.gates || []).filter(g => g.known_exception).map(g => (METERS.find(m => g.id.includes(`_${m}_`)) || "")));
+    el.innerHTML =
+      headline("c-m4-g1", `Knowing the outdoor temperature, Model 4 predicts a typical electricity day to within <b>${pct(e.median_test_cvrmse, 0)}</b> of normal use (2017 H2 days it never saw); a flat average with a weekend adjustment is off by ${pct(e.median_test_baseline_cvrmse, 0)}.`,
+        "Median test CV(RMSE) per building vs the 1P baseline, by meter", "cvrmse",
+        legendHtml([["Model 4", C.model], ["Simple guess: flat average (1P)", C.guess]]))
+      + headline("c-m4-g2", `For <b>${pct(e["share_reliable_val_cvrmse_le_0.30"], 0)}</b> of electricity buildings the temperature model is reliable (error at most 30% on 2017 H1), so its weather and baseload findings are used in the recommendations.`,
+        "Share of buildings with validation CV(RMSE) ≤ 30% (reliable), by meter", "reliable", legendHtml([["Model 4", C.model]]))
+      + `<div class="card s12"><p class="caveat">Weak = the temperature model does not beat the flat average for that meter${exc.size ? `; ${[...exc].filter(Boolean).map(esc).join(" and ")} ${exc.size > 1 ? "are" : "is a"} documented known exception${exc.size > 1 ? "s" : ""}: their use hardly depends on the weather` : ""}. Errors are relative to normal use, so meters in different units can be compared. Solar is indicative only.</p></div>`;
+    hbar("c-m4-g1", { labels: ms, sets: [{ label: "Model 4", data: ms.map(m => Cp[m].median_test_cvrmse) }, { label: "Flat average (1P)", data: ms.map(m => Cp[m].median_test_baseline_cvrmse), kind: "guess" }],
+      fmt: v => pct(v, 0), axis: "Typical daily error, % of normal use (lower is better)", weak });
+    hbar("c-m4-g2", { labels: ms, sets: [{ label: "Reliable buildings", data: ms.map(m => Cp[m]["share_reliable_val_cvrmse_le_0.30"]) }],
+      fmt: v => pct(v, 0), axis: "Buildings where the temperature model is reliable", max: 1 });
   },
 };
 
