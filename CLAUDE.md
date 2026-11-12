@@ -39,6 +39,7 @@ components feeding a recommendation engine and a dashboard:
 | `feature/intervention-recommendation` | Saawan | Integrated parquet, feature splits, recommendation engine |
 | `feature/docker-containerization`, `feature/part4-cicd` | — | Phase 2 Part 4: Docker (`deployment/docker/Dockerfile.api`, `docker-compose.yml`, `docs/DOCKER_DEMO.md`), GHCR publish (`cd.yml`), Ruff lint in CI. Merged into `phase2-inference` (PRs #2, #3, #4) |
 | `all-meters-site` (from `phase2-inference` `d97e180`, 2026-11-12) | Ritika | All four models on every BDG2 meter, per-meter Registry entries + gates, site restructured into 5 views. Pushed; Vercel preview only, not merged |
+| `site-model-tabs` (from `all-meters-site` `15a6efc`, 2026-11-13) | Saakshi | Model tabs redesigned for non-ML viewers: What it does / See it working / How good is it / Technical details, footer glossary. Not merged |
 | `main` | shared | Production branch on Vercel. PR #5 (`phase2-inference`, merged 2026-11-12 06:16), PR #6 (Saawan, `fix/render-dvc-data`: `deployment/docker/start.sh`), then `phase2-inference` again via PR #7 (Render entrypoint + Vercel) |
 
 Remotes: Git → GitHub `ritikaaramani/Green-Building-Assistant`; DVC → DagsHub
@@ -468,3 +469,17 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   `recommendations` stage (8.6 s); only `reason` changed (4,378 of 4,649 rows), all other columns identical; 6,127 sentences, 0 without a
   meter. `dvc commit -f recommendations track` (track not rerun), `dvc push recommendations`. Suite on this Windows machine with DVC data:
   349 passed, 0 skipped, ALL CHECKS PASSED (`junit.xml`).
+- 2026-11-13 — Branch `site-model-tabs` (from `all-meters-site`): the four model tabs of `dashboard/site.js` redesigned (owner's list). Each tab:
+  plain "What it does", "See it working" on the building/meter picked at the top (URL `#<tab>/<building>/<meter>`, default the
+  portfolio's demo building), "How good is it" (≤ 3 sentences + bar charts by meter, model in `--accent`, simple guesses in
+  `--guess` grey, technical name with a tooltip), "Technical details" collapsed (method, metric tables, gates, features incl. columns
+  not used, model card); footer glossary. New read-only endpoints in `api/site.py`: `GET /api/site/m1/{id}` (peer intensities +
+  2016 vs 2017 percentiles from efficiency.parquet) and `GET /api/site/m3/injection/{id}?type=` (the pipeline's `inject()` with the
+  config seed on the building's 2017 H2 readings, scored by `serving.inference.score_anomaly` untouched vs planted; nothing stored).
+  Checked with the reduced Vercel data + DagsHub reads: live forecast = stored (Eagle_education_Lino 2017-10-11 13:00, t+1 h
+  197.0165, t+24 h 202.9843 kWh); live anomaly check of the default week reproduces 11/11 stored episodes; level-shift example
+  flags 29 of 72 planted hours. M1 stability/band charts call no meter weak (no simple guess exists; the electricity gate bar is
+  a reference line). M4 use split = stored heating/cooling shares + rest "not weather-driven" (stored baseload_share also excludes
+  the weekend offset, so the three stored shares do not add to 100%). Top 50 recommendations by priority: all 50 are "Optimize HVAC
+  schedules, including weekends" (tied at 0.889); diversification shown to the owner, not changed yet. Suite (macOS, no full DVC
+  data): 311 passed, 22 skipped, ALL CHECKS PASSED; the 2 new site smoke tests (`data`) run against DagsHub: pass.
