@@ -1,6 +1,7 @@
+
 # ==============================================================================
 # Green Building Assistant - Production API Dockerfile
-# Base Image: Python 3.11 Slim (Debian Bookworm) - Native ARM64 / aarch64 & x86_64
+# Base Image: Python 3.11 Slim (Debian Bookworm)
 # ==============================================================================
 
 FROM python:3.11-slim AS base
@@ -10,11 +11,6 @@ LABEL maintainer="Green Building Assistant Team" \
       version="1.0.0"
 
 # Python runtime and application environment variables
-# - PYTHONPATH: Exposes both /app and /app/src so that imports like
-#   `import src.green_building...` and `import green_building...` work seamlessly
-#   without requiring an editable/packaged installation.
-# - GBA_ROOT: Configures application root path to /app for configuration resolution.
-# - WANDB_MODE: Default to 'disabled' unless overridden by runtime credentials.
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
@@ -26,33 +22,31 @@ ENV PYTHONUNBUFFERED=1 \
     WANDB_MODE="disabled" \
     GBA_MODEL_ALIAS="production"
 
-# Install necessary system dependencies:
-# - libgomp1: GNU OpenMP runtime library (mandatory for XGBoost/OpenMP multi-threading)
-# - curl: Lightweight HTTP client for Docker container liveness health checks
+# Install system dependencies
+# git: Required by DVC to detect the repository
+# curl: Used by Docker health checks
+# libgomp1: Required for XGBoost/OpenMP
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
+    git \
     libgomp1 \
  && apt-get clean \
  && rm -rf /var/lib/apt/lists/*
 
-# Create dedicated non-root application user and group for security (UID/GID 1000)
+# Create dedicated non-root application user
 RUN groupadd -g 1000 appgroup && \
     useradd -u 1000 -g appgroup -s /bin/bash -m -d /app appuser
 
-# Set working directory to /app
 WORKDIR /app
 
-# Copy dependency specification first to leverage Docker layer caching
+# Copy dependency specification
 COPY --chown=appuser:appgroup pyproject.toml /app/
 
-# Install Python dependencies from pyproject.toml
-# Note: In pyproject.toml, [tool.setuptools] packages = [] is specified.
-# Running `pip install .[dev]` installs all dependencies (numpy, pandas, xgboost, etc.)
-# and dev utilities (pytest, httpx) into the Python environment without packaging the source.
+# Install Python dependencies
 RUN pip install --upgrade pip && \
     pip install --no-cache-dir ".[dev]"
 
-# Copy application source code, configurations, dashboard assets, and reports
+# Copy application source and resources
 COPY --chown=appuser:appgroup src/ /app/src/
 COPY --chown=appuser:appgroup configs/ /app/configs/
 COPY --chown=appuser:appgroup dashboard/ /app/dashboard/
@@ -61,25 +55,35 @@ COPY --chown=appuser:appgroup models/ /app/models/
 COPY --chown=appuser:appgroup docs/ /app/docs/
 COPY --chown=appuser:appgroup scripts/ /app/scripts/
 COPY --chown=appuser:appgroup tests/ /app/tests/
+
+# Copy DVC pipeline and shared remote configuration
 COPY --chown=appuser:appgroup dvc.yaml dvc.lock /app/
+COPY --chown=appuser:appgroup .dvc/config /app/.dvc/config
 
-# Prepare runtime directories with appropriate permissions for non-root execution
-# artifacts/models/registry: W&B model registry download cache (must be writable at runtime by appuser)
-# data: Mount point for optional local DVC datasets
-RUN mkdir -p /app/artifacts/models/registry /app/data && \
-    chown -R appuser:appgroup /app/artifacts /app/data && \
-    chmod -R 775 /app/artifacts /app/data
+# Copy startup script
+COPY --chown=appuser:appgroup deployment/docker/start.sh /app/deployment/docker/start.sh
 
-# Switch to unprivileged user (UID 1000)
+# Prepare runtime directories and initialise lightweight Git repository
+RUN mkdir -p /app/artifacts/models/registry /app/data /app/.dvc && \
+    git init /app && \
+    chown -R appuser:appgroup \
+        /app/artifacts \
+        /app/data \
+        /app/.dvc \
+        /app/deployment \
+        /app/.git && \
+    chmod -R 775 /app/artifacts /app/data /app/.dvc && \
+    chmod +x /app/deployment/docker/start.sh
+
+# Switch to non-root user
 USER appuser
 
 # Expose API port
 EXPOSE 8000
 
-# Docker healthcheck to verify container application liveness (NOT dataset/model readiness)
-# Endpoint /docs ensures the FastAPI ASGI server and Uvicorn process are active and responsive.
+# Docker health check (API liveness)
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
     CMD curl -f http://localhost:8000/docs || exit 1
 
-# Start the FastAPI application with Uvicorn
-CMD ["uvicorn", "src.green_building.api.app:app", "--host", "0.0.0.0", "--port", "8000"]
+# Retrieve DVC datasets and launch FastAPI
+CMD ["/app/deployment/docker/start.sh"]
