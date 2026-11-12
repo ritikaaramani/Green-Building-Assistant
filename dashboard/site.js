@@ -553,13 +553,13 @@ const refLinePlugin = {
 };
 
 // Horizontal bars per meter (or per item): model in the accent colour, simple guesses in grey. Readable at phone width.
-function hbar(id, { labels, sets, fmt = v => nfix(v, 2), axis, max, weak = [], ref }) {
+function hbar(id, { labels, sets, fmt = v => nfix(v, 2), axis, max, weak = [], weakText = "weak", ref }) {
   const C = COLOR(), el = document.getElementById(id);
   if (!el) return;
   el.parentElement.style.height = `${Math.max(120, labels.length * (12 * sets.length + 14) + 56)}px`;
   chart(id, {
     type: "bar", plugins: [refLinePlugin],
-    data: { labels: labels.map((l, i) => weak[i] ? `${l} · weak` : l),
+    data: { labels: labels.map((l, i) => weak[i] ? `${l} · ${weakText}` : l),
             datasets: sets.map(s => ({ label: s.label, data: s.data, backgroundColor: C[s.kind || "model"], borderRadius: 3, barPercentage: .92, categoryPercentage: .78 })) },
     options: { indexAxis: "y",
       plugins: { refline: ref || {}, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${isNum(c.raw) ? fmt(c.raw) : "not available"}` } } },
@@ -834,6 +834,107 @@ function driverBars(D) {
     return `<div class="row" role="listitem" title="${esc(d.feature)}: ${nfix(v, 4)} ± ${nfix(d.importance_std, 4)}"><span class="lab"><code>${esc(d.feature)}</code></span><div class="track"><div class="fill" style="width:${w.toFixed(1)}%"></div></div><span class="n">${v >= 0.0005 ? nfix(v, 3) : "≈ 0"}</span></div>`; }).join("")}</div>
     <p class="caveat">≈ 0 (including small negatives) = shuffling the column does not hurt the model. Weather drives use within a building over time (the change-point models above), not differences between buildings.</p>`;
 }
+
+// ================================================================== TAB M2: PREDICTION
+const DEMO_WEEK = "2017-10-09";   // a Monday in the 2017 H2 test period; the live forecast defaults to the Wednesday 13:00 of the shown week
+const hourLabel = s => { const d = new Date(s.replace(" ", "T")); return isNaN(d) ? s : d.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); };
+const tickHours = labels => ({ maxRotation: 0, autoSkip: false, callback(v) { const l = labels[v] || ""; return l.endsWith(" 00:00") ? new Date(l.slice(0, 10) + "T12:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric" }) : null; } });
+
+TAB.m2 = {
+  tag: "Model 2", title: "Prediction",
+  intro: ["It forecasts how much each meter will use in the next hour and at the same hour tomorrow, from the building's recent readings, its other meters, the weather and the calendar.",
+          "A forecast is only worth having if it beats the simplest guess, “use will be the same as the last reading” (persistence), so every number below is shown next to that guess."],
+  async see(el, { b, mi }) {
+    const u = mi.unit || "native units", C = COLOR(), h = state.horizon;
+    const start = state.start || DEMO_WEEK;
+    el.innerHTML = `<div class="card s12">
+      <div class="controls">
+        <div><div class="muted small">Forecast made</div><div class="seg" role="group" aria-label="Horizon">
+          <button data-h="1" aria-pressed="${h === 1}">1 hour ahead</button><button data-h="24" aria-pressed="${h === 24}">1 day ahead</button></div></div>
+        <label>Week starting<input type="date" id="m2-start" min="2016-01-08" max="2017-12-25" value="${esc(start.slice(0, 10))}"></label>
+        <button class="act" id="m2-go">Show week</button>
+      </div>
+      ${legendHtml([[`Actual use (${u})`, C.ink, "line"], [`Model 2 forecast, ${h === 1 ? "1 hour" : "1 day"} ahead`, C.model, "line"], [`Simple guess: ${h === 1 ? "last hour's" : "yesterday's same-hour"} reading`, C.guess, "dash"], ["Live forecast (run below)", C.model]])}
+      <div class="chart"><canvas id="c-m2-week" role="img" aria-label="Hourly actual use, forecast and simple guess for one week"></canvas></div>
+      <p class="sub small" id="m2-acc" style="margin-top:8px"></p></div>
+      <div class="card s12 panel-run"><h3>Run a live forecast</h3>
+        <p class="sub small">Sends this building's stored readings and weather up to the forecast time to the live service (<code>POST /api/v1/predict/energy</code>) and puts its answer on the chart next to the stored forecast for the same hour.</p>
+        <div class="controls"><label>Hour to forecast<input type="datetime-local" id="m2-t" step="3600"></label><button class="act" id="m2-run">Run live forecast</button></div>
+        <div class="result" id="m2-out"></div></div>`;
+    el.querySelectorAll(".seg button").forEach(x => x.addEventListener("click", () => { state.horizon = Number(x.dataset.h); viewModel(document.getElementById("v-m2"), "m2"); }));
+    document.getElementById("m2-go").onclick = () => { state.start = document.getElementById("m2-start").value || null; TAB.m2.see(el, { b, mi }); };
+    const q = new URLSearchParams({ meter: state.meter, horizon: h, days: 7, start });
+    const s = await api(`/api/site/series/${encodeURIComponent(b.building_id)}?${q}`);
+    const labels = s.rows.map(r => r.timestamp), has = s.prediction_available && s.rows.some(r => isNum(r.xgboost));
+    const live = Array(labels.length).fill(null);
+    const draw = () => chart("c-m2-week", { type: "line",
+      data: { labels, datasets: [
+        { label: "Actual", data: s.rows.map(r => r.actual), borderColor: C.ink, borderWidth: 1.6, pointRadius: 0 },
+        ...(has ? [{ label: "Forecast", data: s.rows.map(r => r.xgboost), borderColor: C.model, borderWidth: 2.2, pointRadius: 0 },
+                   { label: "Simple guess", data: s.rows.map(r => r.persistence), borderColor: C.guess, borderWidth: 1.4, borderDash: [5, 4], pointRadius: 0 }] : []),
+        { label: "Live forecast", data: live, borderColor: css("--panel"), backgroundColor: C.model, pointRadius: live.map(v => isNum(v) ? 7 : 0), pointStyle: "rectRot", showLine: false }] },
+      options: { interaction: { mode: "index", intersect: false },
+        plugins: { tooltip: { filter: c => isNum(c.raw), callbacks: { title: c => hourLabel(c[0].label), label: c => `${c.dataset.label}: ${nf(c.raw, 1)} ${u}` } } },
+        scales: { x: { ticks: tickHours(labels), grid: { display: false } }, y: { beginAtZero: true, title: { display: true, text: `${state.meter} per hour (${u})` } } } } });
+    draw();
+    const a = (b.accuracy[state.meter] || {})[`m2_h${h}`], acc = document.getElementById("m2-acc");
+    if (!has) acc.textContent = `No stored ${state.meter} forecast for this building in this deployment.`;
+    else if (a && mi.kwh_confirmed) acc.innerHTML = `Over the whole 2017 H2 test period, this building's forecast is off by <b>${nf(a.xgboost_mae, 1)} kWh</b> per hour on average; the simple guess is off by ${nf(a.persistence_mae, 1)} kWh.`;
+    else if (a) acc.innerHTML = `Over the whole 2017 H2 test period, this building's forecast is off by <b>${pct(a.xgboost_nmae, 1)}</b> of its average use; the simple guess is off by ${pct(a.persistence_nmae, 1)} (this unit is not confirmed as kWh, so errors are shown relative to normal use).`;
+    // live forecast: electricity, the hour defaults to the Wednesday 13:00 of the shown week
+    const t0 = new Date(s.start.slice(0, 10) + "T13:00"); t0.setDate(t0.getDate() + 2);
+    const pad = n => String(n).padStart(2, "0");
+    const tIn = document.getElementById("m2-t"), out = document.getElementById("m2-out"), btn = document.getElementById("m2-run");
+    tIn.value = `${t0.getFullYear()}-${pad(t0.getMonth() + 1)}-${pad(t0.getDate())}T13:00`;
+    if (state.meter !== "electricity") { btn.disabled = true; out.innerHTML = `<p class="notice">The live forecast on this page runs the electricity model; pick the electricity meter above. The service also serves the other meters' models, but they need every other meter's readings as inputs.</p>`; return; }
+    btn.onclick = async () => {
+      const t = tIn.value.replace("T", " ");
+      btn.disabled = true; out.innerHTML = `<span class="muted">Running…</span>`;
+      try {
+        const fi = await api(`/api/site/forecast-input/${encodeURIComponent(b.building_id)}?target=${encodeURIComponent(t)}&horizon=${h}`);
+        const r = await api("/api/v1/predict/energy", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(fi.predict) });
+        const i = labels.indexOf(t.slice(0, 13) + ":00");
+        if (i >= 0) { live.fill(null); live[i] = r.prediction_kwh; draw(); }
+        const st = fi.stored, diff = st ? Math.abs(r.prediction_kwh - st.prediction_kwh) : null;
+        out.innerHTML = `<p class="hl-s" style="margin:0">Live forecast for ${esc(hourLabel(t))}, made ${h === 1 ? "1 hour" : "1 day"} earlier: <b>${nf(r.prediction_kwh, 1)} kWh</b>.
+          ${st ? `The stored forecast for that hour is ${nf(st.prediction_kwh, 1)} kWh: ${diff < 0.05 ? "<b>the same</b>" : `a difference of ${nf(diff, 2)} kWh`}. Actual use was ${nf(st.actual_kwh, 1)} kWh; the simple guess was ${nf(r.baselines.persistence_kwh, 1)} kWh.` : "No stored forecast for that hour to compare with."}
+          ${i < 0 ? `<span class="muted">(That hour is outside the week shown.)</span>` : ""}</p>
+          <p class="tech">${esc(r.model.name)} ${esc(r.model.version || r.model.source)}${r.missing_inputs.length ? ` · missing inputs: ${esc(r.missing_inputs.join(", "))}` : ""}</p>`;
+      } catch (e) {
+        out.innerHTML = `<p class="notice err">The live service could not answer (${esc(e.message)}).</p>`;
+      } finally { btn.disabled = false; }
+    };
+  },
+  good(el, t) {
+    const h = String(state.horizon), C = COLOR(), M = t.metrics, A = t.ablation || {};
+    const ms = METERS.filter(m => M[m] && M[m][h] && M[m][h].test);
+    const pb = m => M[m][h].test.per_building || {};
+    const nm = (m, k) => (pb(m).median_nmae || {})[k];
+    const weak = ms.map(m => !(nm(m, "xgboost") < nm(m, "persistence")));
+    const e = (M.electricity || {})[h], et = e && e.test;
+    const ahead = h === "1" ? "one hour" : "one day", guess = h === "1" ? "repeating the last hour" : "repeating the reading from 24 hours earlier";
+    const abm = METERS.filter(m => A[m] && A[m][h] && isNum(A[m][h].test_median_nmae_base));
+    const better = abm.filter(m => A[m][h].relative_change < 0).length;
+    const ea = (A.electricity || {})[h];
+    el.innerHTML =
+      (et ? headline("c-m2-g1", `Electricity forecasts ${ahead} ahead are off by <b>${nf(et.xgboost.mae, 1)} kWh</b> per building-hour on average; just ${guess} is off by ${nf(et.persistence.mae, 1)} kWh. For a typical building that is ${pct(nm("electricity", "xgboost"), 1)} of its normal use, against ${pct(nm("electricity", "persistence"), 1)} for the guess.`,
+        `MAE (kWh, electricity) · median nMAE per building, by meter, t+${h} h`, "nmae",
+        legendHtml([["Model 2", C.model], ["Simple guess (persistence)", C.guess]])) : "")
+      + headline("c-m2-g2", `The forecast beats the simple guess in <b>${pct(pb("electricity").share_buildings_xgb_beats_persistence_mae, 0)}</b> of electricity buildings (${ahead} ahead).`,
+        "Share of buildings where the model's MAE < persistence MAE, by meter", "share", legendHtml([["Model 2", C.model], ["Half of the buildings", C.ink, "dash"]]))
+      + (abm.length ? headline("c-m2-g3", `Giving the model the building's other meters, more weather and building details lowered the typical error for <b>${better} of ${abm.length}</b> meters${ea ? `; for electricity it went from ${pct(ea.test_median_nmae_base, 2)} to <b>${pct(ea.test_median_nmae_full, 2)}</b> of normal use` : ""} (${ahead} ahead). “No gain” marks meters where the extra inputs did not help.`,
+        "Feature ablation: median nMAE, current vs + cross-meter, weather and metadata features", "ablation",
+        legendHtml([["With the other meters, weather and metadata", C.model], ["Without them (current inputs)", C.guess]])) : "")
+      + `<div class="card s12"><p class="caveat">Errors are relative to each building's normal use (nMAE), so meters in different units can sit on one chart: chilled and hot water are kWh at the checked sites and native units elsewhere; steam, gas, water and irrigation are native units. Solar is indicative only. Weak = the model does not beat the simple guess on this measure. The forecasts use the weather actually observed at the target hour, so day-ahead errors are a little optimistic compared with a real weather forecast.</p></div>`;
+    hbar("c-m2-g1", { labels: ms, sets: [{ label: "Model 2", data: ms.map(m => nm(m, "xgboost")) }, { label: "Simple guess", data: ms.map(m => nm(m, "persistence")), kind: "guess" }],
+      fmt: v => pct(v, 0), axis: "Typical error, % of the building's normal use (lower is better)", weak });
+    hbar("c-m2-g2", { labels: ms, sets: [{ label: "Buildings where the model wins", data: ms.map(m => pb(m).share_buildings_xgb_beats_persistence_mae) }],
+      fmt: v => pct(v, 0), axis: "Buildings where the model beats the simple guess", max: 1, weak: ms.map(m => pb(m).share_buildings_xgb_beats_persistence_mae < 0.5), ref: { value: 0.5, label: "half" } });
+    if (abm.length) hbar("c-m2-g3", { labels: abm.map(m => m === "electricity" && A[m].sample_buildings ? `electricity (${A[m].sample_buildings}-bldg sample)` : m),
+      sets: [{ label: "With them", data: abm.map(m => A[m][h].test_median_nmae_full) }, { label: "Without them", data: abm.map(m => A[m][h].test_median_nmae_base), kind: "guess" }],
+      fmt: v => pct(v, 0), axis: "Typical error, % of normal use (lower is better)", weak: abm.map(m => !(A[m][h].relative_change < 0)), weakText: "no gain" });
+  },
+};
 
 // ================================================================== FOOTER
 async function renderFooter() {
