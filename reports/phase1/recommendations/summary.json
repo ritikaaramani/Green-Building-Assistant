@@ -1,49 +1,67 @@
 {
-  "generated": "2026-11-09T19:08:28.665234+00:00",
+  "generated": "2026-11-12T17:57:42.455905+00:00",
   "buildings": 1636,
-  "buildings_with_recommendations": 1414,
-  "recommendations": 4453,
+  "buildings_with_recommendations": 1453,
+  "recommendations": 4649,
   "by_action": {
-    "Inspect building equipment": 977,
-    "Align weekend operating schedules": 758,
-    "Upgrade lighting to LEDs": 625,
-    "Review building insulation": 606,
-    "Audit always-on equipment and baseload": 544,
-    "Optimize HVAC schedules": 474,
-    "Investigate excessive demand": 234,
-    "Review cooling plant and controls": 126,
-    "Review heating plant and controls": 109
+    "Inspect building equipment": 1098,
+    "Audit always-on equipment and baseload": 760,
+    "Optimize HVAC schedules, including weekends": 655,
+    "Upgrade lighting to LEDs": 550,
+    "Review building insulation": 536,
+    "Align weekend operating schedules": 422,
+    "Investigate excessive demand": 332,
+    "Review cooling plant and controls": 116,
+    "Review heating plant and controls": 104,
+    "Optimize HVAC schedules": 76
   },
   "by_severity": {
-    "medium": 2396,
-    "high": 1988,
-    "low": 69
+    "medium": 3467,
+    "high": 1111,
+    "low": 71
   },
   "recommendations_citing_each_model": {
-    "Model 1 efficiency": 1211,
-    "Model 2 prediction + Model 4 performance": 87,
-    "Model 3 anomaly": 2101,
-    "Model 4 performance": 1350
+    "Model 1 efficiency": 1046,
+    "Model 2 prediction + Model 4 performance": 195,
+    "Model 3 anomaly": 2297,
+    "Model 4 performance": 1678
   },
-  "recommendations_combining_2plus_models": 293,
+  "recommendations_combining_2plus_models": 532,
   "buildings_with_evidence_from_n_models": {
-    "0": 222,
-    "1": 544,
-    "2": 585,
-    "3": 279,
-    "4": 6
+    "0": 183,
+    "1": 462,
+    "2": 615,
+    "3": 352,
+    "4": 24
+  },
+  "evidence_items_by_meter": {
+    "electricity": 3161,
+    "chilledwater": 1259,
+    "steam": 839,
+    "gas": 363,
+    "hotwater": 362,
+    "water": 287,
+    "irrigation": 34
   },
   "conditions": {
-    "nighttime_anomaly": 212,
-    "spike_events": 882,
-    "level_shift": 218,
-    "weekend_operation": 818,
-    "high_after_hours": 373,
-    "high_baseload": 376,
+    "nighttime_anomaly": 397,
+    "spike_events": 941,
+    "level_shift": 297,
+    "weekend_operation": 1081,
+    "high_after_hours": 566,
+    "high_baseload": 495,
     "weather_sensitive_heating": 148,
     "weather_sensitive_cooling": 155
   },
-  "inefficient_buildings": 630,
-  "high_energy_buildings": 39,
+  "inefficient_buildings": 556,
+  "high_energy_buildings": 83,
+  "merged_hvac_weekend": 655,
+  "with_energy_impact": 3335,
+  "severity_rule": "priority >= 0.75 is high only if some evidence's annualised kWh above expected is >= 1% of that meter's normalised annual use (kWh-confirmed meters); otherwise medium. Without a kWh quantity the priority bands apply (>= 0.75 high, >= 0.6 medium).",
+  "ranking": "priority, then energy impact (annualised kWh above expected), then number of evidence items",
+  "m4_flags_skipped_zero_peer_p75": {
+    "gas:high_baseload": 25,
+    "water:high_baseload": 12
+  },
   "score_basis": "catalogue impact/urgency/feasibility/cost scores are assumptions, not measured savings"
 }

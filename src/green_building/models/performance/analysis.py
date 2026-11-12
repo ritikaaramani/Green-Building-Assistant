@@ -232,7 +232,7 @@ def random_forest_drivers(daily, buildings, sp, pc, model_dir, rep_dir) -> dict:
     va = parts["validation"].sample(n=min(60_000, len(parts["validation"])), random_state=pc["seed"])
     pi = permutation_importance(rf, va[feats], va["target"], n_repeats=3, random_state=pc["seed"], n_jobs=-1)
     imp = pd.DataFrame({"feature": feats, "importance_mean": pi.importances_mean, "importance_std": pi.importances_std}).sort_values("importance_mean", ascending=False)
-    imp.to_csv(rep_dir / "rf_driver_importance.csv", index=False)
+    imp.to_csv(rep_dir / "rf_driver_importance.csv", index=False, lineterminator="\n")  # LF on Windows too
     res["drivers_permutation_importance_validation"] = imp.head(10).set_index("feature")["importance_mean"].round(4).to_dict()
     return res
 

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-09T17:11:30.696881+00:00",
+  "generated": "2026-11-12T17:55:13.978573+00:00",
   "changepoint": {
     "chilledwater": {
       "cards": 514,
@@ -16,6 +16,7 @@
       "median_test_baseline_cvrmse": 0.6701790025760037,
       "share_beats_baseline_test": 0.896887159533074,
       "share_reliable_val_cvrmse_le_0.30": 0.33852140077821014,
+      "indicative_only": false,
       "flags": {
         "flag_high_after_hours": 124,
         "flag_weekend_operation": 123,
@@ -38,6 +39,7 @@
       "median_test_baseline_cvrmse": 0.23269017063084788,
       "share_beats_baseline_test": 0.6190476190476191,
       "share_reliable_val_cvrmse_le_0.30": 0.749832327297116,
+      "indicative_only": false,
       "flags": {
         "flag_high_after_hours": 373,
         "flag_weekend_operation": 375,
@@ -59,6 +61,7 @@
       "median_test_baseline_cvrmse": 1.1004313756767798,
       "share_beats_baseline_test": 0.7396449704142012,
       "share_reliable_val_cvrmse_le_0.30": 0.05325443786982249,
+      "indicative_only": false,
       "flags": {
         "flag_high_after_hours": 43,
         "flag_weekend_operation": 45,
@@ -81,6 +84,7 @@
       "median_test_baseline_cvrmse": 1.0337665515560255,
       "share_beats_baseline_test": 0.6488095238095238,
       "share_reliable_val_cvrmse_le_0.30": 0.2916666666666667,
+      "indicative_only": false,
       "flags": {
         "flag_high_after_hours": 42,
         "flag_weekend_operation": 41,
@@ -102,9 +106,31 @@
       "median_test_baseline_cvrmse": 1.4574958316387283,
       "share_beats_baseline_test": 0.08571428571428572,
       "share_reliable_val_cvrmse_le_0.30": 0.0,
+      "indicative_only": false,
       "flags": {
         "flag_high_after_hours": 3,
         "flag_weekend_operation": 3,
+        "flag_high_baseload": 0,
+        "flag_weather_sensitive": 0
+      }
+    },
+    "solar": {
+      "cards": 4,
+      "forms": {
+        "3PC": 3,
+        "5P": 1
+      },
+      "median_train_cvrmse": 0.4161049376989908,
+      "median_validation_cvrmse": 0.9258598168290153,
+      "median_test_cvrmse": 0.4646079550659825,
+      "median_validation_baseline_cvrmse": 0.9899920838191975,
+      "median_test_baseline_cvrmse": 0.518739997780608,
+      "share_beats_baseline_test": 0.75,
+      "share_reliable_val_cvrmse_le_0.30": 0.0,
+      "indicative_only": true,
+      "flags": {
+        "flag_high_after_hours": 0,
+        "flag_weekend_operation": 0,
         "flag_high_baseload": 0,
         "flag_weather_sensitive": 0
       }
@@ -124,6 +150,7 @@
       "median_test_baseline_cvrmse": 0.7230660272129262,
       "share_beats_baseline_test": 0.8181818181818182,
       "share_reliable_val_cvrmse_le_0.30": 0.6151515151515151,
+      "indicative_only": false,
       "flags": {
         "flag_high_after_hours": 81,
         "flag_weekend_operation": 81,
@@ -146,6 +173,7 @@
       "median_test_baseline_cvrmse": 0.6519104725759535,
       "share_beats_baseline_test": 0.2773722627737226,
       "share_reliable_val_cvrmse_le_0.30": 0.0364963503649635,
+      "indicative_only": false,
       "flags": {
         "flag_high_after_hours": 30,
         "flag_weekend_operation": 32,

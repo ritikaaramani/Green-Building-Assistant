@@ -155,6 +155,8 @@ def exception_partition_problems(root: Path | str | None = None, config: Path | 
     cp = json.loads((r / pf).read_text())["changepoint"]
     where = listed(pf, ["changepoint"])
     for meter, m in sorted(cp.items()):
+        if m.get("indicative_only"):  # solar generation: shown as indicative, never gated or flagged
+            continue
         beats = m["median_test_cvrmse"] < m["median_test_baseline_cvrmse"]
         want = "gate" if beats else "exception"
         if where.get(meter) != want:
