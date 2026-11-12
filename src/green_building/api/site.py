@@ -397,8 +397,18 @@ def footer() -> dict:
     o = a.overview()
     v = _json(REPORTS / "data" / "validation.json")
     t = _json(REPORTS / "tracking.json")
+    ks = _kwh_sites()
+
+    def unit_label(m: str) -> dict:  # same rule as unit_for (meter picker) and the M2 kWh-confirmed metrics
+        s = ks.get(m)
+        if m == "solar" or s is None:
+            return {"unit_label": "kWh", "kwh_sites": None}
+        if s:
+            return {"unit_label": "kWh at checked sites, native elsewhere", "kwh_sites": sorted(s)}
+        return {"unit_label": "native", "kwh_sites": []}
+
     return a.clean({"checks": [{"id": k, "passed": c.get("passed")} for k, c in v.get("checks", {}).items()],
-                    "meters": o["meters"],
+                    "meters": [dict(m) | unit_label(m["meter"]) for m in o["meters"]],
                     "wandb": [{"component": k, "url": r.get("url"), "registry": r.get("registry")} for k, r in t.get("runs", {}).items() if r.get("url")]})
 
 

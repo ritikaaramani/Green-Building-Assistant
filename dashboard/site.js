@@ -600,9 +600,9 @@ async function renderFooter() {
   const pass = f.checks.filter(c => c.passed).length;
   document.getElementById("foot").innerHTML = `<div class="card"><h2>Data and reproducibility</h2>
     <div class="grid" style="margin-top:8px">
-      <div class="s5"><h3>Data checks: ${pass} of ${f.checks.length} pass</h3><div class="checks">${f.checks.map(c => `<span class="${c.passed ? "ok" : "no"}">${esc(c.id.replace(/_/g, " "))}</span>`).join("")}</div></div>
-      <div class="s4"><h3>Meter coverage</h3><div class="tablewrap"><table><thead><tr><th>Meter</th><th>Unit</th><th class="num">Buildings</th><th class="num">Sites</th><th class="num">Observed 2017 H2</th></tr></thead><tbody>
-        ${f.meters.map(m => `<tr><td>${esc(m.meter)}</td><td class="small muted">${esc(m.unit === "kWh" ? "kWh" : "native")}</td><td class="num">${nf(m.buildings, 0)}</td><td class="num">${nf(m.sites, 0)}</td><td class="num">${pct(m.coverage_test, 0)}</td></tr>`).join("")}</tbody></table></div></div>
+      <div class="s4"><h3>Data checks: ${pass} of ${f.checks.length} pass</h3><div class="checks">${f.checks.map(c => `<span class="${c.passed ? "ok" : "no"}">${esc(c.id.replace(/_/g, " "))}</span>`).join("")}</div></div>
+      <div class="s5"><h3>Meter coverage</h3><div class="tablewrap"><table><thead><tr><th>Meter</th><th>Unit</th><th class="num">Buildings</th><th class="num">Sites</th><th class="num">Observed 2017 H2</th></tr></thead><tbody>
+        ${f.meters.map(m => `<tr><td>${esc(m.meter)}</td><td class="small muted"${m.kwh_sites && m.kwh_sites.length ? ` title="kWh at ${esc(m.kwh_sites.join(", "))}"` : ""}>${(m.unit_label || (m.unit === "kWh" ? "kWh" : "native")).split(", ").map(x => `<span style="white-space:nowrap">${esc(x)}</span>`).join(",<br>")}</td><td class="num">${nf(m.buildings, 0)}</td><td class="num">${nf(m.sites, 0)}</td><td class="num">${pct(m.coverage_test, 0)}</td></tr>`).join("")}</tbody></table></div></div>
       <div class="s3"><h3>Runs (Weights &amp; Biases)</h3><ul style="margin:0;padding-left:16px;font-size:13px">${f.wandb.map(w => `<li><a href="${esc(w.url)}" target="_blank" rel="noopener">${esc(w.component)}</a></li>`).join("") || "<li class='muted'>No runs recorded.</li>"}</ul>
         <p class="caveat">Split: train 2016, validation 2017 H1, test 2017 H2. Code, data versions (DVC) and runs are linked from the repository.</p></div>
     </div></div>`;
