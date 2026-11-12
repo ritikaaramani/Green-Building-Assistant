@@ -385,6 +385,9 @@ def model_tab(key: str) -> dict:
                               "transition_suppression": v.get("transition_suppression")} for m, v in anomaly_metrics().items()}
     else:
         out["metrics"] = _json(REPORTS / "performance" / "metrics.json")
+        f = REPORTS / "performance" / "rf_driver_importance.csv"
+        if f.exists():  # permutation importance on validation = drop in R² when the column is shuffled
+            out["rf_drivers"] = pd.read_csv(f).to_dict("records")
     return a.clean(out)
 
 

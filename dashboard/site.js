@@ -523,17 +523,19 @@ function metricsM1(el, t) {
 function metricsM2(el, t) {
   const M = t.metrics, A = t.ablation || {};
   const rows = [];
+  const vs = (x, p, q) => `${x} <span class="muted">vs ${p} / ${q}</span>`;
   METERS.filter(m => M[m]).forEach(m => ["1", "24"].forEach(h => {
     const x = (M[m][h] || {}).test; if (!x) return;
     const pb = x.per_building || {};
     const kwh = m === "electricity" ? x : (x.kwh_confirmed && x.kwh_confirmed.xgboost ? x.kwh_confirmed : null);
-    const nm = pb.median_nmae || {};
+    const nm = pb.median_nmae || {}, cv = pb.median_cvrmse || {};
     const weak = !(nm.xgboost < nm.persistence);
+    const mae = kwh ? `${vs(nf(kwh.xgboost.mae, 2), nf(kwh.persistence.mae, 2), nf(kwh.seasonal_naive.mae, 2))} <span class="small muted">kWh${m === "electricity" ? "" : `, ${nf(x.kwh_confirmed.series, 0)} series`}</span>`
+      : `${vs(pct(nm.xgboost, 1), pct(nm.persistence, 1), pct(nm.seasonal_naive, 1))} <span class="small muted">of mean</span>`;
     rows.push(`<tr class="${weak ? "weak" : ""}"><td>${esc(m)}${m === "solar" ? " " + pill("indicative", "uncertain") : ""}${weakTag(weak)}</td><td>t+${h} h</td>
-      <td class="num">${kwh ? `${nf(kwh.xgboost.mae, 2)} <span class="muted">vs ${nf(kwh.persistence.mae, 2)}</span>` : "—"}</td>
-      <td class="num">${pct(nm.xgboost, 1)} <span class="muted">vs ${pct(nm.persistence, 1)} / ${pct(nm.seasonal_naive, 1)}</span></td>
-      <td class="num">${pct((pb.median_cvrmse || {}).xgboost, 1)} <span class="muted">vs ${pct((pb.median_cvrmse || {}).persistence, 1)}</span></td>
-      <td class="num">${pct(pb.share_buildings_xgb_beats_persistence_mae, 0)}</td><td class="num">${nf(x.buildings, 0)}</td></tr>`);
+      <td class="num">${mae}</td>
+      <td class="num">${vs(pct(cv.xgboost, 1), pct(cv.persistence, 1), pct(cv.seasonal_naive, 1))}</td>
+      <td class="num">${pct(pb.share_buildings_xgb_beats_persistence_mae, 0)} <span class="muted">/ ${pct(pb.share_buildings_xgb_beats_seasonal_mae, 0)}</span></td><td class="num">${nf(x.buildings, 0)}</td></tr>`);
   }));
   const ab = [];
   const gs = (a, k) => a.gain_share_by_group && isNum(a.gain_share_by_group[k]) ? pct(a.gain_share_by_group[k], 0) : "—";
@@ -542,8 +544,8 @@ function metricsM2(el, t) {
     ab.push(`<tr><td>${esc(m)}${m === "electricity" && v.sample_buildings ? ` <span class="muted small">(${nf(v.sample_buildings, 0)}-building sample)</span>` : ""}</td><td>t+${h} h</td><td class="num">${pct(a.test_median_nmae_base, 2)}</td><td class="num">${pct(a.test_median_nmae_full, 2)}</td>
       <td class="num">${isNum(ch) ? `${ch > 0 ? "+" : ""}${pct(ch, 1)} <span class="small ${better ? "" : "muted"}">${better ? "▼ better" : ch > 0 ? "▲ worse" : "same"}</span>` : "—"}</td>
       <td class="num">${gs(a, "cross-meter")}</td><td class="num">${gs(a, "weather")}</td><td class="num">${gs(a, "metadata")}${a.gain_share_by_group && a.gain_share_by_group["solar clear-sky"] ? ` <span class="muted small">+ clear-sky ${pct(a.gain_share_by_group["solar clear-sky"], 0)}</span>` : ""}</td></tr>`); }); });
-  el.innerHTML = `<h2>Metrics by meter (2017 H2 test)</h2><p class="sub">MAE in kWh only where the unit is confirmed (pooled over those series); the normalised MAE is the median over buildings of MAE ÷ mean use. Baselines: persistence / seasonal naive.</p>
-    <div class="tablewrap"><table><thead><tr><th>Meter</th><th>Horizon</th><th class="num">MAE kWh vs persistence</th><th class="num">Median nMAE vs persistence / seasonal</th><th class="num">Median CV(RMSE) vs persistence</th><th class="num">Buildings beating persistence</th><th class="num">Buildings</th></tr></thead><tbody>${rows.join("") || `<tr><td colspan="7" class="muted">No metrics yet.</td></tr>`}</tbody></table></div>
+  el.innerHTML = `<h2>Metrics by meter (2017 H2 test)</h2><p class="sub">Each cell: Model 2 <span class="muted">vs persistence / seasonal naive</span>. MAE is in kWh where the unit is confirmed (electricity; chilled and hot water at the checked sites, pooled over those series); elsewhere it is normalised: the median over buildings of MAE ÷ the building's mean use. CV(RMSE) is the median over buildings. Weak = the median normalised MAE does not beat persistence.</p>
+    <div class="tablewrap"><table><thead><tr><th>Meter</th><th>Horizon</th><th class="num">MAE</th><th class="num">Median CV(RMSE)</th><th class="num">Buildings beating persistence / seasonal</th><th class="num">Buildings</th></tr></thead><tbody>${rows.join("") || `<tr><td colspan="6" class="muted">No metrics yet.</td></tr>`}</tbody></table></div>
     <h3 style="margin-top:14px">Feature ablation: current feature set vs new features</h3>
     <p class="sub">Current = the electricity model's features (own lags and 24-h statistics, 5 weather variables, calendar, 6 static columns). New = current + the building's other meters (cross-meter), precipitation and wind direction (weather), metadata with ≥ 10 % coverage plus missing flags and the meter set (metadata). Same rows, split and settings; only the features differ. Metric: median per-building nMAE on the 2017 H2 test. The gain-share columns say how much of the new model's split gain goes to each new group; they describe the model, the nMAE change is the measured effect.</p>
     <div class="tablewrap"><table><thead><tr><th>Meter</th><th>Horizon</th><th class="num">Current features</th><th class="num">+ new features</th><th class="num">Change</th><th class="num">Gain: cross-meter</th><th class="num">Gain: weather</th><th class="num">Gain: metadata</th></tr></thead><tbody>${ab.join("") || `<tr><td colspan="8" class="muted">Ablation not run yet.</td></tr>`}</tbody></table></div>
@@ -553,18 +555,23 @@ function metricsM2(el, t) {
 
 function metricsM3(el, t) {
   const M = t.metrics;
-  const NAMES = { "iforest_residual (Model 3)": "Model 3", "time_of_week (baseline)": "Time-of-week MAD baseline", "zscore_raw (baseline)": "Raw z-score baseline" };
-  const blocks = Object.entries(M).map(([m, v]) => {
-    const inj = v.injection; if (!inj) return "";
-    const types = Object.keys(Object.values(inj.window_detection_rate)[0] || {});
-    const model = inj.hour_level["iforest_residual (Model 3)"] || {};
-    const weak = Object.entries(inj.hour_level).some(([k, b]) => k !== "iforest_residual (Model 3)" && b.f1 >= model.f1);
-    return `<h3 style="margin-top:14px">${esc(m)}${weakTag(weak)} <span class="muted small">· ${nf(v.detectors, 0)} detectors · ${nf(inj.buildings, 0)} buildings, ${nf(inj.injected_windows, 0)} injected windows</span></h3>
-      <div class="tablewrap"><table><thead><tr><th>Detector</th><th class="num">Hour F1</th><th class="num">Precision</th><th class="num">Recall</th><th class="num">Flag rate, clean hours</th>${types.map(x => `<th class="num">${esc(x.replace(/_/g, " "))}</th>`).join("")}</tr></thead><tbody>
-      ${Object.entries(inj.hour_level).map(([k, b]) => `<tr><td>${esc(NAMES[k] || k)}</td><td class="num"><b>${pct(b.f1, 1)}</b></td><td class="num">${pct(b.precision, 1)}</td><td class="num">${pct(b.recall, 1)}</td><td class="num">${pct(b.flag_rate_clean_hours, 2)}</td>${types.map(x => `<td class="num">${pct((inj.window_detection_rate[k] || {})[x], 0)}</td>`).join("")}</tr>`).join("")}
-      </tbody></table></div>${v.transition_suppression ? `<p class="small">Transition suppression: hour F1 ${pct(v.transition_suppression.f1_before, 1)} before → ${pct(v.transition_suppression.f1_after, 1)} after (${esc(v.transition_suppression.kept ? "kept" : "not kept")}).</p>` : ""}`;
-  }).join("");
-  el.innerHTML = `<h2>Metrics by meter (synthetic injection)</h2><p class="sub">Window columns = share of injected windows of each type with at least one flagged hour. Precision is a lower bound: genuine anomalies in the test series count as false positives.</p>${blocks || `<p class="muted">No metrics yet.</p>`}`;
+  const DET = [["iforest_residual (Model 3)", "Model 3"], ["time_of_week (baseline)", "Time-of-week MAD"], ["zscore_raw (baseline)", "Raw z-score"]];
+  const TYPES = ["spike", "level_shift", "elevated_baseload", "weekend_operation"];
+  const rows = [], notes = [];
+  METERS.filter(m => M[m] && M[m].injection).forEach(m => {
+    const v = M[m], inj = v.injection, hl = inj.hour_level, wd = inj.window_detection_rate || {};
+    const f1 = (hl["iforest_residual (Model 3)"] || {}).f1;
+    const weak = DET.slice(1).some(([k]) => hl[k] && hl[k].f1 >= f1);
+    DET.forEach(([k, name], i) => { const b = hl[k] || {}, isM = i === 0;
+      rows.push(`<tr class="${weak ? "weak" : ""}${i === 2 ? " grp-end" : ""}">${i === 0 ? `<td rowspan="3">${esc(m)}${m === "solar" ? " " + pill("indicative", "uncertain") : ""}${weakTag(weak)}<div class="small muted">${nf(inj.buildings, 0)} buildings · ${nf(inj.injected_windows, 0)} windows</div></td>` : ""}
+        <td class="${isM ? "" : "muted"}" style="white-space:nowrap">${esc(name)}</td><td class="num">${isM ? `<b>${pct(b.f1, 1)}</b>` : pct(b.f1, 1)}</td><td class="num">${pct(b.flag_rate_clean_hours, 1)}</td>
+        ${TYPES.map(x => `<td class="num">${pct((wd[k] || {})[x], 0)}</td>`).join("")}</tr>`); });
+    if (v.transition_suppression) { const ts = v.transition_suppression;
+      notes.push(`${esc(m)} ${pct(ts.f1_before, 1)} → ${pct(ts.f1_after, 1)} (${ts.kept ? "kept" : "not kept"})`); }
+  });
+  el.innerHTML = `<h2>Metrics by meter (synthetic injection, 2017 H2 test)</h2><p class="sub">Known anomalies of four types are injected into real test series. Hour F1 scores flagged hours against injected hours. The clean-hour flag rate is the share of non-injected hours flagged: the false-alarm load, lower is better. Window columns = share of injected windows of each type with at least one flagged hour. Weak = a baseline reaches Model 3's hour F1. Precision is a lower bound: genuine anomalies in the test series count as false positives.</p>
+    <div class="tablewrap"><table class="grouped"><thead><tr><th>Meter</th><th>Detector</th><th class="num">Hour F1</th><th class="num">Flag rate, clean hours</th>${TYPES.map(x => `<th class="num">Window: ${esc(x.replace(/_/g, " "))}</th>`).join("")}</tr></thead><tbody>${rows.join("") || `<tr><td colspan="8" class="muted">No metrics yet.</td></tr>`}</tbody></table></div>
+    ${notes.length ? `<p class="small" style="margin-top:10px">Transition suppression, hour F1 before → after (kept only if F1 does not drop): ${notes.join(" · ")}.</p>` : ""}`;
 }
 
 function metricsM4(el, t) {
@@ -574,7 +581,17 @@ function metricsM4(el, t) {
     ${METERS.filter(m => C[m]).map(m => { const v = C[m], weak = !(v.median_test_cvrmse < v.median_test_baseline_cvrmse);
       return `<tr class="${weak ? "weak" : ""}"><td>${esc(m)}${m === "solar" ? " " + pill("indicative only", "uncertain") : ""}${weakTag(weak)}</td><td class="num">${nf(v.cards, 0)}</td><td class="num">${pct(v.median_test_cvrmse, 1)}</td><td class="num">${pct(v.median_test_baseline_cvrmse, 1)}</td><td class="num">${pct(v.share_beats_baseline_test, 0)}</td><td class="num">${pct(v["share_reliable_val_cvrmse_le_0.30"], 0)}</td></tr>`; }).join("")}
     </tbody></table></div>
-    ${rf ? `<p class="small" style="margin-top:10px">Cross-building drivers (Random Forest on daily electricity intensity, test): R² ${nfix(rf.test.rf.r2, 3)} vs ${nfix(rf.test.peer_mean_baseline.r2, 3)} for the peer-mean baseline.</p>` : ""}`;
+    ${rf ? `<h3 style="margin-top:16px">Drivers of electricity intensity across buildings (Random Forest)</h3>
+      <p class="sub">Daily electricity use per m² (log) from building and weather columns. Test R² ${nfix(rf.test.rf.r2, 3)} vs ${nfix(rf.test.peer_mean_baseline.r2, 3)} for the peer-mean baseline; median absolute error ${pct(rf.test.rf.median_abs_pct_error, 0)} vs ${pct(rf.test.peer_mean_baseline.median_abs_pct_error, 0)}. Bars: permutation importance on 2017 H1 = drop in R² when the column is shuffled (mean of 3 repeats). It describes the model's associations, not causes.</p>
+      ${driverBars(t.rf_drivers || [])}` : ""}`;
+}
+
+function driverBars(D) {
+  if (!D.length) return `<p class="muted small">Driver importances not available.</p>`;
+  const max = Math.max(...D.map(d => d.importance_mean), 1e-9);
+  return `<div class="bars" role="list">${D.map(d => { const v = d.importance_mean, w = v > 0 ? 100 * v / max : 0;
+    return `<div class="row" role="listitem" title="${esc(d.feature)}: ${nfix(v, 4)} ± ${nfix(d.importance_std, 4)}"><span class="lab"><code>${esc(d.feature)}</code></span><div class="track"><div class="fill" style="width:${w.toFixed(1)}%"></div></div><span class="n">${v >= 0.0005 ? nfix(v, 3) : "≈ 0"}</span></div>`; }).join("")}</div>
+    <p class="caveat">≈ 0 (including small negatives) = shuffling the column does not hurt the model. Weather drives use within a building over time (the change-point models above), not differences between buildings.</p>`;
 }
 
 // ================================================================== FOOTER
