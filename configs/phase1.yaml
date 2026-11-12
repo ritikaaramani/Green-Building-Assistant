@@ -43,6 +43,7 @@ data:
 efficiency:
   bands: [33.333, 66.667]       # efficiency percentile cut points
   min_peer_group: 10
+  check_data_ratio: 5.0          # intensity > 5x the peer median -> band 'check_data' (likely metering/area error)
   bootstrap: 200
   seed: 42
 

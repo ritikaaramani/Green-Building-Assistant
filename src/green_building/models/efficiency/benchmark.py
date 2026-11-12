@@ -92,6 +92,27 @@ def intensities(daily: pd.DataFrame, meter: str, period: tuple, buildings: pd.Da
     return pd.DataFrame(rows)
 
 
+def solar_indicative(daily: pd.DataFrame, buildings: pd.DataFrame, train: tuple, year2: tuple, min_cov: float, cfg: dict) -> pd.DataFrame:
+    """Solar generation per m2 (kWh/m2/yr) for the few solar buildings, labelled indicative only (no peer percentile)."""
+    if "solar_total" not in daily:
+        return pd.DataFrame()
+    t16 = intensities(daily, "solar", train, buildings, min_cov).dropna(subset=["intensity"])
+    if t16.empty:
+        return pd.DataFrame()
+    t17 = intensities(daily, "solar", year2, buildings, min_cov).set_index("building_id")["intensity"] if len(daily) else pd.Series(dtype=float)
+    med = float(t16["intensity"].median())
+    sites = t16["building_id"].map(buildings["site_id"])
+    return pd.DataFrame({
+        "building_id": t16["building_id"], "meter_type": "solar", "unit": cfg["units"]["solar"], "site_id": sites,
+        "primaryspaceusage": t16["building_id"].map(buildings["primaryspaceusage"]),
+        "peer_group": "solar buildings (" + sites + "), indicative only", "peer_n": len(t16),
+        "train_coverage": t16["coverage"].round(4), "intensity_per_sqm_yr": t16["intensity"], "peer_median_intensity": med,
+        "intensity_vs_peer_median": t16["intensity"] / med if med > 0 else np.nan,
+        "efficiency_percentile": np.nan, "efficiency_band_raw": None, "confidence": np.nan, "percentile_ci_low": np.nan,
+        "percentile_ci_high": np.nan, "intensity_2017": t16["building_id"].map(t17), "efficiency_percentile_2017": np.nan,
+        "global_percentile_baseline": np.nan, "confidence_level": "n/a", "efficiency_band": "indicative", "band_2017": None})
+
+
 def run(cfg: dict | None = None) -> dict:
     cfg = cfg or load_config()
     ec = cfg["efficiency"]
@@ -161,12 +182,19 @@ def run(cfg: dict | None = None) -> dict:
     out = pd.DataFrame(outputs)
     out["confidence_level"] = np.select([out["confidence"] >= 0.9, out["confidence"] >= 0.7], ["high", "medium"], "low")
     out["efficiency_band"] = np.where(out["confidence_level"] == "low", "uncertain", out["efficiency_band_raw"])
+    # far outside the peer group (strictly above check_data_ratio x the peer median): far more often a metering or
+    # floor-area error than a real difference -> "check_data", not ranked as inefficient. efficiency_band_raw (and so
+    # the stability / band-agreement evaluation) is unchanged.
+    out["efficiency_band"] = np.where(out["intensity_vs_peer_median"] > ec.get("check_data_ratio", np.inf), "check_data", out["efficiency_band"])
+    solar = solar_indicative(daily, buildings, train, year2, min_cov, cfg)
+    if len(solar):
+        out = pd.concat([out, solar], ignore_index=True)
     out["band_2017"] = np.where(out["efficiency_percentile_2017"].notna(), band_of(out["efficiency_percentile_2017"].fillna(0).to_numpy(), ec["bands"]), None)
     out.to_parquet(out_dir / "efficiency.parquet", index=False)
     pd.DataFrame(peers_rows).to_parquet(model_dir / "peer_distributions.parquet", index=False)
 
     # ---- evaluation
-    for meter, g in out.groupby("meter_type"):
+    for meter, g in out[out["meter_type"] != "solar"].groupby("meter_type"):
         both = g.dropna(subset=["efficiency_percentile_2017"])
         conf_hi = both[both["confidence_level"] == "high"]
         evaluation["meters"][meter] = {
@@ -177,6 +205,12 @@ def run(cfg: dict | None = None) -> dict:
             "band_agreement_2017_high_confidence": float((conf_hi["efficiency_band_raw"] == conf_hi["band_2017"]).mean()) if len(conf_hi) else None,
             "buildings_scored_2017": int(len(both)),
         }
+    if len(solar):
+        evaluation["meters"]["solar"] = {
+            "assessed": int(len(solar)), "bands": {"indicative": int(len(solar))}, "indicative_only": True,
+            "sites": sorted(solar["site_id"].unique()),
+            "note": "Solar is generation, not consumption: generation per m2 of floor area, compared only with the other solar "
+                    "buildings (fewer than min_peer_group), so no percentile, band or confidence is given."}
     ext = {}
     el = out[out["meter_type"] == "electricity"].set_index("building_id")
     for name, col, transform, expect in (("energystar_score_hog", "energystarscore", lambda s: s, "positive"),
@@ -191,7 +225,8 @@ def run(cfg: dict | None = None) -> dict:
     evaluation["note"] = ("Labels are used only as external checks, never for fitting. ENERGY STAR: higher = better "
                           "(expect positive correlation with efficiency percentile). Rating A=1..G=7: lower = better "
                           "(expect negative correlation).")
-    (rep_dir / "metrics.json").write_text(json.dumps(evaluation, indent=2, default=str))
+    with open((rep_dir / "metrics.json"), "w", encoding="utf-8", newline="\n") as fh:  # LF on Windows too
+        fh.write(json.dumps(evaluation, indent=2, default=str))
     return evaluation
 
 
