@@ -428,7 +428,7 @@ stages:
       size: 9127
     - path: reports/phase1/recommendations/summary.json
       hash: md5
-      md5: 20b9f4bd8bab9fbfc896a32bd9dfdf58
+      md5: 884901e74a8740438b84d826d23c70ac
       size: 2189
     - path: src/green_building/tracking
       hash: md5
