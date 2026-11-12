@@ -278,6 +278,18 @@ docker compose down
 docker compose down -v
 ```
 
+### 9. Deploying on Render
+Render builds `deployment/docker/Dockerfile.api` directly and ignores `docker-compose.yml`, so nothing is bind-mounted.
+`render.yaml` (Blueprint) sets the Dockerfile path, build context, health check (`/docs`) and env vars.
+1. In Render: **New → Blueprint**, pick this repo and branch.
+2. Set the two secret env vars it asks for: `DAGSHUB_USER` (DagsHub username) and `DAGSHUB_TOKEN` (DagsHub access token).
+   The DVC remote is private, so without them the API starts with no data (`/api/health` → `incomplete`, `/api/v1` → 503).
+3. On start, `deployment/docker/entrypoint.sh` runs `dvc pull dvc.yaml` (~2.7 GB: unified tables, model outputs, models)
+   if the files are missing, deletes the token from disk, then starts Uvicorn on Render's `$PORT`. Render's disk is
+   ephemeral, so the pull repeats after every deploy, restart or wake from sleep.
+4. Plan: measured locally, the server uses ~175 MB after start and ~1.0 GB after the live demo requests, so the 512 MB
+   plans (free, starter) run out of memory; `render.yaml` uses `standard` (2 GB).
+
 ---
 
 ## ✅ Testing & quality gates
