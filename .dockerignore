@@ -63,3 +63,7 @@ artifacts/models/registry/
 *.log
 docker-config-inspection.txt
 
+
+# DVC local credentials and temporary files
+.dvc/config.local
+.dvc/tmp/
