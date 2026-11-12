@@ -1,0 +1,114 @@
+{
+  "anomaly_chilledwater": {
+    "status": "logged",
+    "run_id": "mb7f8utf",
+    "url": "https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/mb7f8utf",
+    "registry": "wandb-registry-model/gba-anomaly-chilledwater",
+    "model_artifact": "anomaly_chilledwater-model:v0",
+    "promotion": "production -> v0 (scripts/promote.py, all gates pass)"
+  },
+  "anomaly_gas": {
+    "status": "logged",
+    "run_id": "xu5nmzst",
+    "url": "https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/xu5nmzst",
+    "registry": "wandb-registry-model/gba-anomaly-gas",
+    "model_artifact": "anomaly_gas-model:v0",
+    "promotion": "refused: m3_gas_injection_f1_vs_time_of_week known exception (no production alias; served from local/DVC files)"
+  },
+  "anomaly_hotwater": {
+    "status": "logged",
+    "run_id": "r57z72sn",
+    "url": "https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/r57z72sn",
+    "registry": "wandb-registry-model/gba-anomaly-hotwater",
+    "model_artifact": "anomaly_hotwater-model:v0",
+    "promotion": "production -> v0 (scripts/promote.py, all gates pass)"
+  },
+  "anomaly_irrigation": {
+    "status": "logged",
+    "run_id": "t03i4lv5",
+    "url": "https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/t03i4lv5",
+    "registry": "wandb-registry-model/gba-anomaly-irrigation",
+    "model_artifact": "anomaly_irrigation-model:v0",
+    "promotion": "refused: m3_irrigation_injection_f1_vs_time_of_week known exception (no production alias; served from local/DVC files)"
+  },
+  "anomaly_solar": {
+    "status": "logged",
+    "run_id": "qc83ntwz",
+    "url": "https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/qc83ntwz",
+    "registry": "wandb-registry-model/gba-anomaly-solar",
+    "model_artifact": "anomaly_solar-model:v0",
+    "promotion": "refused: m3_solar_injection_f1_vs_time_of_week known exception (no production alias; served from local/DVC files)"
+  },
+  "anomaly_steam": {
+    "status": "logged",
+    "run_id": "c3tm3k97",
+    "url": "https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/c3tm3k97",
+    "registry": "wandb-registry-model/gba-anomaly-steam",
+    "model_artifact": "anomaly_steam-model:v0",
+    "promotion": "production -> v0 (scripts/promote.py, all gates pass)"
+  },
+  "anomaly_water": {
+    "status": "logged",
+    "run_id": "4hlqqgo5",
+    "url": "https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/4hlqqgo5",
+    "registry": "wandb-registry-model/gba-anomaly-water",
+    "model_artifact": "anomaly_water-model:v0",
+    "promotion": "refused: m3_water_injection_f1_vs_time_of_week known exception (no production alias; served from local/DVC files)"
+  },
+  "prediction_chilledwater": {
+    "status": "logged",
+    "run_id": "bd26i1dw",
+    "url": "https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/bd26i1dw",
+    "registry": "wandb-registry-model/gba-prediction-chilledwater",
+    "model_artifact": "prediction_chilledwater-model:v0",
+    "promotion": "production -> v0 (scripts/promote.py, all gates pass)"
+  },
+  "prediction_gas": {
+    "status": "logged",
+    "run_id": "uw55gqpa",
+    "url": "https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/uw55gqpa",
+    "registry": "wandb-registry-model/gba-prediction-gas",
+    "model_artifact": "prediction_gas-model:v0",
+    "promotion": "production -> v0 (scripts/promote.py, all gates pass)"
+  },
+  "prediction_hotwater": {
+    "status": "logged",
+    "run_id": "pxjk6w1g",
+    "url": "https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/pxjk6w1g",
+    "registry": "wandb-registry-model/gba-prediction-hotwater",
+    "model_artifact": "prediction_hotwater-model:v0",
+    "promotion": "refused: m2_hotwater_h1/h24 known exceptions (no production alias; served from local/DVC files)"
+  },
+  "prediction_irrigation": {
+    "status": "logged",
+    "run_id": "34hhqion",
+    "url": "https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/34hhqion",
+    "registry": "wandb-registry-model/gba-prediction-irrigation",
+    "model_artifact": "prediction_irrigation-model:v0",
+    "promotion": "refused: m2_irrigation_h1/h24 known exceptions (no production alias; served from local/DVC files)"
+  },
+  "prediction_solar": {
+    "status": "logged",
+    "run_id": "j8i3bmh8",
+    "url": "https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/j8i3bmh8",
+    "registry": "wandb-registry-model/gba-prediction-solar",
+    "model_artifact": "prediction_solar-model:v0",
+    "promotion": "refused: m2_solar_h24 known exception (no production alias; served from local/DVC files)"
+  },
+  "prediction_steam": {
+    "status": "logged",
+    "run_id": "secxs7qi",
+    "url": "https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/secxs7qi",
+    "registry": "wandb-registry-model/gba-prediction-steam",
+    "model_artifact": "prediction_steam-model:v0",
+    "promotion": "production -> v0 (scripts/promote.py, all gates pass)"
+  },
+  "prediction_water": {
+    "status": "logged",
+    "run_id": "5zw4w0r5",
+    "url": "https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/5zw4w0r5",
+    "registry": "wandb-registry-model/gba-prediction-water",
+    "model_artifact": "prediction_water-model:v0",
+    "promotion": "production -> v0 (scripts/promote.py, all gates pass)"
+  }
+}
