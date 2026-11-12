@@ -703,16 +703,17 @@ TAB.m1 = {
     const M = t.metrics.meters || {}, ext = t.metrics.external_validity_electricity || {};
     const ms = METERS.filter(m => M[m] && isNum(M[m].stability_spearman_2016_vs_2017));
     const spBar = gateBar(t, "m1_electricity_stability_spearman"), baBar = gateBar(t, "m1_electricity_band_agreement_2017");
-    const el1 = M.electricity || {}, es = ext.energystar_score_hog, lr = ext.rating_letter_uk_ie;
+    const sel = M[state.meter] && isNum(M[state.meter].stability_spearman_2016_vs_2017) ? state.meter : "electricity";
+    const el1 = M[sel] || {}, es = ext.energystar_score_hog, lr = ext.rating_letter_uk_ie;
     const C = COLOR();
     el.innerHTML =
-      headline("c-m1-g1", `Rankings barely move from one year to the next: for electricity the 2016 and 2017 orders agree with a rank correlation of <b>${nfix(el1.stability_spearman_2016_vs_2017, 2)}</b> (1 = the same order).`,
+      headline("c-m1-g1", `Rankings barely move from one year to the next: for ${esc(sel)} the 2016 and 2017 orders agree with a rank correlation of <b>${nfix(el1.stability_spearman_2016_vs_2017, 2)}</b> (1 = the same order).`,
         "Spearman ρ, 2016 vs 2017 percentile, by meter", "spearman",
         legendHtml([["Model 1", C.model], [`Electricity quality gate (${nfix(spBar, 2)}); no simple guess exists for this check`, C.ink, "dash"]]))
-      + headline("c-m1-g2", `<b>${pct(el1.band_agreement_2017, 0)}</b> of electricity buildings are in the same band (efficient, typical or inefficient) in 2017 as in 2016.`,
+      + headline("c-m1-g2", `<b>${pct(el1.band_agreement_2017, 0)}</b> of ${esc(sel)} buildings are in the same band (efficient, typical or inefficient) in 2017 as in 2016.`,
         "Band agreement 2017, by meter", "band",
         legendHtml([["Model 1", C.model], [`Electricity quality gate (${pct(baBar, 0)})`, C.ink, "dash"]]))
-      + (es ? headline("c-m1-g3", `Checked against ENERGY STAR scores (${nf(es.n, 0)} buildings at one site, never used for fitting), comparing each building with its peers agrees better (<b>${nfix(es.spearman_peer_percentile, 2)}</b>) than one ranking of all buildings (${nfix(es.spearman_global_baseline, 2)}).`,
+      + (es ? headline("c-m1-g3", `Checked for electricity against ENERGY STAR scores (${nf(es.n, 0)} buildings at one site, never used for fitting), comparing each building with its peers agrees better (<b>${nfix(es.spearman_peer_percentile, 2)}</b>) than one ranking of all buildings (${nfix(es.spearman_global_baseline, 2)}).`,
         "Spearman ρ with external ratings, sign-adjusted (higher = agrees more)", "spearman",
         legendHtml([["Model 1 (compared with peers)", C.model], ["Simple guess: one ranking without peers", C.guess]])) : "");
     // no simple guess exists for year-to-year stability, so no meter is called weak here; the dashed line is the
@@ -899,17 +900,20 @@ TAB.m2 = {
     const nm = (m, k) => (pb(m).median_nmae || {})[k];
     const weak = ms.map(m => !(nm(m, "xgboost") < nm(m, "persistence")));
     const e = (M.electricity || {})[h], et = e && e.test;
+    const sel = ms.includes(state.meter) ? state.meter : "electricity";
     const ahead = h === "1" ? "one hour" : "one day", guess = h === "1" ? "repeating the last hour" : "repeating the reading from 24 hours earlier";
     const abm = METERS.filter(m => A[m] && A[m][h] && isNum(A[m][h].test_median_nmae_base));
     const better = abm.filter(m => A[m][h].relative_change < 0).length;
-    const ea = (A.electricity || {})[h];
+    const asel = A[state.meter] && A[state.meter][h] ? state.meter : "electricity", ea = (A[asel] || {})[h];
     el.innerHTML =
-      (et ? headline("c-m2-g1", `Electricity forecasts ${ahead} ahead are off by <b>${nf(et.xgboost.mae, 1)} kWh</b> per building-hour on average; just ${guess} is off by ${nf(et.persistence.mae, 1)} kWh. For a typical building that is ${pct(nm("electricity", "xgboost"), 1)} of its normal use, against ${pct(nm("electricity", "persistence"), 1)} for the guess.`,
+      (sel !== "electricity" ? headline("c-m2-g1", `${esc(sel[0].toUpperCase() + sel.slice(1))} forecasts ${ahead} ahead are off by <b>${pct(nm(sel, "xgboost"), 1)}</b> of normal use for a typical building; just ${guess} is off by ${pct(nm(sel, "persistence"), 1)}.`,
+        `Median nMAE per building, by meter, t+${h} h`, "nmae", legendHtml([["Model 2", C.model], ["Simple guess (persistence)", C.guess]]))
+      : et ? headline("c-m2-g1", `Electricity forecasts ${ahead} ahead are off by <b>${nf(et.xgboost.mae, 1)} kWh</b> per building-hour on average; just ${guess} is off by ${nf(et.persistence.mae, 1)} kWh. For a typical building that is ${pct(nm("electricity", "xgboost"), 1)} of its normal use, against ${pct(nm("electricity", "persistence"), 1)} for the guess.`,
         `MAE (kWh, electricity) · median nMAE per building, by meter, t+${h} h`, "nmae",
         legendHtml([["Model 2", C.model], ["Simple guess (persistence)", C.guess]])) : "")
-      + headline("c-m2-g2", `The forecast beats the simple guess in <b>${pct(pb("electricity").share_buildings_xgb_beats_persistence_mae, 0)}</b> of electricity buildings (${ahead} ahead).`,
+      + headline("c-m2-g2", `The forecast beats the simple guess in <b>${pct(pb(sel).share_buildings_xgb_beats_persistence_mae, 0)}</b> of ${esc(sel)} buildings (${ahead} ahead).`,
         "Share of buildings where the model's MAE < persistence MAE, by meter", "share", legendHtml([["Model 2", C.model], ["Half of the buildings", C.ink, "dash"]]))
-      + (abm.length ? headline("c-m2-g3", `Giving the model the building's other meters, more weather and building details lowered the typical error for <b>${better} of ${abm.length}</b> meters${ea ? `; for electricity it went from ${pct(ea.test_median_nmae_base, 2)} to <b>${pct(ea.test_median_nmae_full, 2)}</b> of normal use` : ""} (${ahead} ahead). “No gain” marks meters where the extra inputs did not help.`,
+      + (abm.length ? headline("c-m2-g3", `Giving the model the building's other meters, more weather and building details lowered the typical error for <b>${better} of ${abm.length}</b> meters${ea ? `; for ${esc(asel)} it went from ${pct(ea.test_median_nmae_base, 2)} to <b>${pct(ea.test_median_nmae_full, 2)}</b> of normal use` : ""} (${ahead} ahead). “No gain” marks meters where the extra inputs did not help.`,
         "Feature ablation: median nMAE, current vs + cross-meter, weather and metadata features", "ablation",
         legendHtml([["With the other meters, weather and metadata", C.model], ["Without them (current inputs)", C.guess]])) : "")
       + `<div class="card s12"><p class="caveat">Errors are relative to each building's normal use (nMAE), so meters in different units can sit on one chart: chilled and hot water are kWh at the checked sites and native units elsewhere; steam, gas, water and irrigation are native units. Solar is indicative only. Weak = the model does not beat the simple guess on this measure. The forecasts use the weather actually observed at the target hour, so day-ahead errors are a little optimistic compared with a real weather forecast.</p></div>`;
@@ -1139,14 +1143,14 @@ TAB.m4 = {
   good(el, t) {
     const Cp = t.metrics.changepoint || {}, C = COLOR();
     const ms = METERS.filter(m => Cp[m] && isNum(Cp[m].median_test_cvrmse));
-    const e = Cp.electricity || {};
+    const sel = ms.includes(state.meter) ? state.meter : "electricity", e = Cp[sel] || {};
     const weak = ms.map(m => !(Cp[m].median_test_cvrmse < Cp[m].median_test_baseline_cvrmse));
     const exc = new Set((t.gates || []).filter(g => g.known_exception).map(g => (METERS.find(m => g.id.includes(`_${m}_`)) || "")));
     el.innerHTML =
-      headline("c-m4-g1", `Knowing the outdoor temperature, Model 4 predicts a typical electricity day to within <b>${pct(e.median_test_cvrmse, 0)}</b> of normal use (2017 H2 days it never saw); a flat average with a weekend adjustment is off by ${pct(e.median_test_baseline_cvrmse, 0)}.`,
+      headline("c-m4-g1", `Knowing the outdoor temperature, Model 4 predicts a typical ${esc(sel)} day to within <b>${pct(e.median_test_cvrmse, 0)}</b> of normal use (2017 H2 days it never saw); a flat average with a weekend adjustment is off by ${pct(e.median_test_baseline_cvrmse, 0)}.`,
         "Median test CV(RMSE) per building vs the 1P baseline, by meter", "cvrmse",
         legendHtml([["Model 4", C.model], ["Simple guess: flat average (1P)", C.guess]]))
-      + headline("c-m4-g2", `For <b>${pct(e["share_reliable_val_cvrmse_le_0.30"], 0)}</b> of electricity buildings the temperature model is reliable (error at most 30% on 2017 H1), so its weather and baseload findings are used in the recommendations.`,
+      + headline("c-m4-g2", `For <b>${pct(e["share_reliable_val_cvrmse_le_0.30"], 0)}</b> of ${esc(sel)} buildings the temperature model is reliable (error at most 30% on 2017 H1), so its weather and baseload findings are used in the recommendations.`,
         "Share of buildings with validation CV(RMSE) ≤ 30% (reliable), by meter", "reliable", legendHtml([["Model 4", C.model]]))
       + `<div class="card s12"><p class="caveat">Weak = the temperature model does not beat the flat average for that meter${exc.size ? `; ${[...exc].filter(Boolean).map(esc).join(" and ")} ${exc.size > 1 ? "are" : "is a"} documented known exception${exc.size > 1 ? "s" : ""}: their use hardly depends on the weather` : ""}. Errors are relative to normal use, so meters in different units can be compared. Solar is indicative only.</p></div>`;
     hbar("c-m4-g1", { labels: ms, sets: [{ label: "Model 4", data: ms.map(m => Cp[m].median_test_cvrmse) }, { label: "Flat average (1P)", data: ms.map(m => Cp[m].median_test_baseline_cvrmse), kind: "guess" }],
