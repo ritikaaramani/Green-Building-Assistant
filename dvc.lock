@@ -279,12 +279,12 @@ stages:
       nfiles: 2
     - path: src/green_building/models/anomaly/detector.py
       hash: md5
-      md5: 8e8edeb36556508a52d8fb52a019b5e1
-      size: 6770
+      md5: 3520df72c7a9b8c75c519c7b3266336b
+      size: 9512
     - path: src/green_building/models/anomaly/train.py
       hash: md5
-      md5: 52bcb9b875e4af659d0c57b403c7e3bb
-      size: 13305
+      md5: 69e38b8f4263f1c8d902d6f147e54102
+      size: 17933
     params:
       configs/phase1.yaml:
         anomaly:
@@ -297,18 +297,18 @@ stages:
     outs:
     - path: artifacts/models/phase1/anomaly
       hash: md5
-      md5: 6e92cb2abe244fc17703b55c7ecf17ee.dir
-      size: 1129708794
-      nfiles: 1515
+      md5: f70db2a22c6111c330e35102db94d83e.dir
+      size: 1129765964
+      nfiles: 1516
     - path: data/outputs/anomaly
       hash: md5
-      md5: 1b35b13dd26778d6bcbce2ec61eeade1.dir
-      size: 327844501
+      md5: f6ed433b4ec68f944055e4d49a0ab2fd.dir
+      size: 326802914
       nfiles: 2
     - path: reports/phase1/anomaly/metrics.json
       hash: md5
-      md5: b11edd426c72779ef9baefe201883618
-      size: 4575
+      md5: f6ae35fde7da7da0c216c1ee7e43550d
+      size: 5561
   performance:
     cmd: python -m src.green_building.models.performance.analysis
     deps:

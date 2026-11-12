@@ -1,0 +1,1 @@
+{"applied": true, "gap_hours": 1, "rule": "isolated flagged hours at the two largest hour-to-hour changes of the 2016 weekday median profile (each with the following hour) are unflagged; applied only if injected hour-level F1 does not drop", "hours": {"Bear_assembly_Angel": [7, 8, 19, 20]}}

@@ -1,7 +1,7 @@
 {
 "generated":{
-"date":"2026-11-10",
-"git_sha":"d7f8927aa5d81c0b0a92c57118e474e7d7894580",
+"date":"2026-11-12",
+"git_sha":"7cbf24a4359c41ed1a700a04bb7a77e390ad707a",
 "script":"tests/fixtures/v1_parity/make_fixture.py"
 },
 "building":{
@@ -33542,7 +33542,6 @@ false,
 false,
 false,
 false,
-true,
 false,
 false,
 false,
@@ -33554,7 +33553,8 @@ false,
 false,
 false,
 false,
-true,
+false,
+false,
 false,
 false,
 false,
@@ -33616,7 +33616,6 @@ true
 "none",
 "none",
 "none",
-"medium",
 "none",
 "none",
 "none",
@@ -33628,7 +33627,8 @@ true
 "none",
 "none",
 "none",
-"low",
+"none",
+"none",
 "none",
 "none",
 "none",
@@ -33862,10 +33862,11 @@ true
 "prediction/xgb_h1.json":"a7c57e1eee093649c78635231509fc5b",
 "prediction/xgb_h24.json":"fd6bcb0506c7cc5ec883d354320dc451",
 "anomaly/detectors/Bear_assembly_Angel.joblib":"14f78e779e763dd18a061f737b4c19ad",
+"anomaly/transition_hours.json":"ede7484d1586b646979fa424802517b1",
 "data/processed/unified/buildings.parquet":"ac44c5bb5ba26cebc8112b14b0ba689a",
 "data/processed/unified/weather_hourly.parquet":"49a9504636362bdd7fb811f599b2a657",
 "data/outputs/prediction/predictions_h1.parquet":"de27befa3788d135380a65e0d5c510d3",
 "data/outputs/prediction/predictions_h24.parquet":"a0b6ea6a07f28f1b06eb970cc3a33318",
-"data/outputs/anomaly/anomaly_scores.parquet":"369b0ee11347fbdd572b123c84bad571"
+"data/outputs/anomaly/anomaly_scores.parquet":"6962452b4f854d698e4a9131ca7f354d"
 }
 }
