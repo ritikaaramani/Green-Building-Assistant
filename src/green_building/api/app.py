@@ -23,6 +23,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from src.green_building import remote_data as rd
 from src.green_building.config import ROOT, load_config, path
 
 CFG = load_config()
@@ -122,12 +123,13 @@ def _window(start: Optional[str], days: int, default_end: pd.Timestamp) -> tuple
 # ------------------------------------------------------------------ routes
 @app.get("/api/health")
 def health() -> dict:
-    files = {"unified": (UNIFIED / "buildings.parquet").exists(),
-             "efficiency": (OUTPUTS / "efficiency" / "efficiency.parquet").exists(),
-             "prediction": (OUTPUTS / "prediction" / "predictions_h1.parquet").exists(),
-             "anomaly": (OUTPUTS / "anomaly" / "episodes.parquet").exists(),
-             "performance": (OUTPUTS / "performance" / "performance.parquet").exists(),
-             "recommendations": (OUTPUTS / "recommendations" / "recommendations.parquet").exists()}
+    # local file, or (when DagsHub credentials are set) the DVC remote - see remote_data.py
+    files = {"unified": rd.available(UNIFIED / "buildings.parquet"),
+             "efficiency": rd.available(OUTPUTS / "efficiency" / "efficiency.parquet"),
+             "prediction": rd.available(OUTPUTS / "prediction" / "predictions_h1.parquet"),
+             "anomaly": rd.available(OUTPUTS / "anomaly" / "episodes.parquet"),
+             "performance": rd.available(OUTPUTS / "performance" / "performance.parquet"),
+             "recommendations": rd.available(OUTPUTS / "recommendations" / "recommendations.parquet")}
     return {"status": "ok" if all(files.values()) else "incomplete", "outputs": files}
 
 
@@ -208,11 +210,10 @@ def building_daily(building_id: str) -> dict:
 def building_hourly(building_id: str, start: Optional[str] = None, days: int = 7) -> dict:
     meta = _require(building_id)
     s, e = _window(start, days, pd.Timestamp("2018-01-01"))
-    panel = ds.dataset(UNIFIED / "panel_hourly", format="parquet", partitioning="hive")
     keep = [m for m in METERS if bool(meta.get(f"has_{m}"))]
-    t = panel.to_table(columns=["timestamp", "airTemperature"] + keep + [f"obs_{m}" for m in keep],
-                       filter=(ds.field("site_id") == meta["site_id"]) & (ds.field("building_id") == building_id)
-                       & (ds.field("timestamp") >= s) & (ds.field("timestamp") < e)).to_pandas().sort_values("timestamp")
+    t = rd.building_rows(UNIFIED / "panel_hourly", building_id, columns=["timestamp", "airTemperature"] + keep + [f"obs_{m}" for m in keep],
+                         filter=(ds.field("timestamp") >= s) & (ds.field("timestamp") < e),
+                         partition={"site_id": meta["site_id"]}).to_pandas().sort_values("timestamp")
     t["timestamp"] = t["timestamp"].dt.strftime("%Y-%m-%d %H:00")
     return clean({"meters": keep, "units": {m: CFG["units"][m] for m in keep}, "start": str(s), "end": str(e), "rows": records(t)})
 
@@ -221,9 +222,9 @@ def building_hourly(building_id: str, start: Optional[str] = None, days: int = 7
 def building_prediction(building_id: str, horizon: int = Query(1, enum=[1, 24]), start: Optional[str] = None, days: int = 7) -> dict:
     _require(building_id)
     s, e = _window(start, days, pd.Timestamp("2018-01-01"))
-    d = ds.dataset(OUTPUTS / "prediction" / f"predictions_h{horizon}.parquet", format="parquet")
-    t = d.to_table(columns=["timestamp", "split", "actual", "xgboost", "persistence", "seasonal_naive"],
-                   filter=(ds.field("building_id") == building_id) & (ds.field("timestamp") >= s) & (ds.field("timestamp") < e)).to_pandas()
+    t = rd.building_rows(OUTPUTS / "prediction" / f"predictions_h{horizon}.parquet", building_id,
+                         columns=["timestamp", "split", "actual", "xgboost", "persistence", "seasonal_naive"],
+                         filter=(ds.field("timestamp") >= s) & (ds.field("timestamp") < e)).to_pandas()
     t = t[t["split"] != "train_crossfit"].sort_values("timestamp")
     pb = REPORTS / "prediction" / f"per_building_h{horizon}_test.csv"
     bm = {}
@@ -245,9 +246,9 @@ def building_anomalies(building_id: str, start: Optional[str] = None, days: int 
         top = eps.sort_values("peak_score", ascending=False).iloc[0]
         start = str((top["start"] - pd.Timedelta(days=days / 2)).normalize())
     s, e = _window(start, days, pd.Timestamp("2018-01-01"))
-    d = ds.dataset(OUTPUTS / "anomaly" / "anomaly_scores.parquet", format="parquet")
-    t = d.to_table(columns=["timestamp", "actual", "forecast", "anomaly_score", "is_anomaly", "severity", "flag_time_of_week", "flag_zscore_raw"],
-                   filter=(ds.field("building_id") == building_id) & (ds.field("timestamp") >= s) & (ds.field("timestamp") < e)).to_pandas().sort_values("timestamp")
+    t = rd.building_rows(OUTPUTS / "anomaly" / "anomaly_scores.parquet", building_id,
+                         columns=["timestamp", "actual", "forecast", "anomaly_score", "is_anomaly", "severity", "flag_time_of_week", "flag_zscore_raw"],
+                         filter=(ds.field("timestamp") >= s) & (ds.field("timestamp") < e)).to_pandas().sort_values("timestamp")
     t["timestamp"] = t["timestamp"].dt.strftime("%Y-%m-%d %H:00")
     return clean({"start": str(s), "end": str(e), "rows": records(t), "episodes": records(eps.sort_values("start"))})
 

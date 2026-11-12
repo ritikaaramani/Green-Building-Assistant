@@ -310,14 +310,14 @@ full deployment.
 4. Measured with `vercel build` (CLI 65.14.0) and the built function run under Vercel's Python runtime:
    - A cold start takes ~11 s (5.4 s of it installs packages). Warm requests take 0.01–0.6 s.
    - `/tmp` use is 316 of 500 MB.
-5. Available: `/`, `/present`, `/docs`, `/dashboard/*`, `/reports/*`,
-   `/api/{health,overview,buildings,efficiency,performance,recommendations,evaluation}`, `/api/building/{id}` and `/daily`,
-   `/api/phase1/summary`, `/api/demo/{buildings,config,changepoint}`, `/api/v1/models` and `POST /api/v1/predict/energy`.
-   The predictions use local model files, because W&B is not installed.
-   These return 503 "not available in this deployment": `/api/building/{id}/{hourly,prediction,anomalies}` and
-   `/api/demo/predict`. They need `panel_hourly`, `meter_readings` and the stored predictions/scores (0.13–0.77 GB each).
-   Model 3 has no detectors here (1.1 GB), so `/api/demo/anomaly` returns 404 and `/api/v1/score/anomaly` returns 503.
-   `/api/health` reports `incomplete`.
+5. Everything works, including the per-building hourly, prediction and anomaly views, the live demo and
+   `POST /api/v1/score/anomaly`. The large tables (`panel_hourly`, `meter_readings`, stored predictions and anomaly scores,
+   the Model 3 detectors) are not in the function. `src/green_building/remote_data.py` reads only the requested building's
+   rows from DagsHub at request time. It uses partial reads through DagsHub's S3 API, resolves each file through
+   `dvc.lock`, and uses the same `DAGSHUB_*` variables, which must also be available at runtime.
+   - The first view of a building takes ~2–6 s; a repeat view while the function is warm takes ~0.1 s.
+   - On Render and local runs the files are on disk, and local files are always used first.
+   - `GBA_REMOTE_DATA=0` turns remote reads off; those endpoints then return 503 "not available in this deployment".
 6. CLI alternative: `npx vercel deploy` from the repo root. `.vercelignore` keeps the local data, `.venv` and
    `.dvc/config.local` (your token) out of the upload.
 

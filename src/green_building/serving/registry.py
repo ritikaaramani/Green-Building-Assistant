@@ -126,6 +126,12 @@ def model_file(component: str, relpath: str) -> Path:
             raise FileNotFoundError(f"{src.name} (W&B {src.version}) has no file {relpath!r}") from None
         target.parent.mkdir(parents=True, exist_ok=True)
         entry.download(root=str(Path(src.root)))
+    if not target.exists() and src.source == "local":
+        try:  # not on disk (e.g. Vercel): the DVC remote, if credentials are set (remote_data.py)
+            from src.green_building import remote_data
+            return remote_data.local_file(target)
+        except FileNotFoundError:
+            pass
     if not target.exists():
         # This text reaches API clients (503 detail), so it names the file but not the server directory.
         log.warning("%s model file %s not found in %s", component, relpath, src.root)

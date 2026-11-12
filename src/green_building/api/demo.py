@@ -21,6 +21,7 @@ import pyarrow.dataset as ds
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
+from src.green_building import remote_data as rd
 from src.green_building.config import load_config, path, splits
 from src.green_building.features import timeseries as fts
 from src.green_building.models.anomaly import detector as m3
@@ -70,8 +71,8 @@ def _model(h: int):
 @lru_cache(maxsize=24)
 def _design(bid: str, h: int) -> m2.Design:
     meta = _meta(bid)
-    t = ds.dataset(UNIFIED / "meter_readings", format="parquet", partitioning="hive").to_table(
-        columns=["timestamp", "value"], filter=(ds.field("meter_type") == "electricity") & (ds.field("building_id") == bid)).to_pandas()
+    t = rd.building_rows(UNIFIED / "meter_readings", bid, columns=["timestamp", "value"],
+                         partition={"meter_type": "electricity"}).to_pandas()
     if t.empty:
         raise HTTPException(404, f"{bid} has no electricity meter (Model 2 forecasts electricity only)")
     y = t.set_index("timestamp")["value"].sort_index().astype("float32").rename(bid).to_frame()
@@ -94,9 +95,9 @@ def _importance() -> dict[int, dict[str, float]]:
 
 def _stored_prediction(bid: str, ts: pd.Timestamp, h: int) -> Optional[dict]:
     f = OUTPUTS / "prediction" / f"predictions_h{h}.parquet"
-    if not f.exists():
+    if not rd.available(f):
         return None
-    t = ds.dataset(f).to_table(columns=["split", "xgboost"], filter=(ds.field("building_id") == bid) & (ds.field("timestamp") == ts)).to_pandas()
+    t = rd.building_rows(f, bid, columns=["split", "xgboost"], filter=ds.field("timestamp") == ts).to_pandas()
     return None if t.empty else {"split": str(t["split"].iat[0]), "xgboost_kwh": float(t["xgboost"].iat[0])}
 
 
@@ -265,11 +266,10 @@ def anomaly(building_id: str, start: Optional[str] = None, days: int = Query(14,
             gap_hours: int = Query(1, ge=0, le=24), split: str = Query("test", enum=["validation", "test"])) -> dict:
     _meta(building_id)
     f = MODELS / "anomaly" / "detectors" / f"{building_id}.joblib"
-    if not f.exists():
+    if not rd.available(f):
         raise HTTPException(404, f"No Model 3 detector for {building_id} (needs an electricity meter with enough 2016 data)")
-    det = joblib.load(f)
-    allrows = ds.dataset(OUTPUTS / "anomaly" / "anomaly_scores.parquet").to_table(
-        filter=ds.field("building_id") == building_id).to_pandas().sort_values("timestamp")
+    det = joblib.load(rd.local_file(f))
+    allrows = rd.building_rows(OUTPUTS / "anomaly" / "anomaly_scores.parquet", building_id).to_pandas().sort_values("timestamp")
     allrows["building_id"] = allrows["building_id"].astype(str)
     s = allrows
     published = int(s.loc[s["split"] == split, "is_anomaly"].sum())
@@ -374,7 +374,7 @@ def changepoint(building_id: str, meter: str = "electricity", temp_c: Optional[f
 def demo_buildings() -> dict:
     """Selector data: every building with which models cover it (so the UI can offer complete examples first)."""
     b = _buildings()
-    dets = {p.stem for p in (MODELS / "anomaly" / "detectors").glob("*.joblib")}
+    dets = rd.names(MODELS / "anomaly" / "detectors", ".joblib")
     perf = pd.read_parquet(OUTPUTS / "performance" / "performance.parquet", columns=["building_id", "meter_type", "model_form", "model_reliable"])
     el_perf = perf[perf["meter_type"] == "electricity"].set_index("building_id")
     eff = pd.read_parquet(OUTPUTS / "efficiency" / "efficiency.parquet", columns=["building_id", "meter_type", "efficiency_band"])
