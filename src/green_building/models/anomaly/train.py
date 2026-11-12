@@ -12,7 +12,15 @@ and two baselines fitted on 2016 (raw-consumption z-score, time-of-week median/M
 scored on the same hours. Injected hours are labelled test fixtures, not dataset labels;
 genuine anomalies in the test period count as false positives, so precision is a lower bound.
 
-Usage: python -m src.green_building.models.anomaly.train
+Per meter: `--meter <m>` runs the same pipeline on that meter's Model 2 residuals (train_meters.py outputs) and writes
+to data/outputs/anomaly_meters/<m>/, artifacts/models/phase1/anomaly_meters/<m>/ and reports/phase1/anomaly_meters/.
+Electricity (the default) keeps its Phase 1 paths, seed and protocol.
+
+Post-processing (quality fixes): hours flagged only by the z-score rule are capped at "low" severity (detector.score);
+single-hour flags at a building's usual schedule-transition hours (learned on 2016, transition_hours.json) are
+suppressed only if the injection test shows that hour-level F1 does not drop; both F1 values are reported.
+
+Usage: python -m src.green_building.models.anomaly.train [--meter steam]
 """
 from __future__ import annotations
 
@@ -28,7 +36,8 @@ from xgboost import XGBRegressor
 
 from src.green_building.config import load_config, path, splits
 from src.green_building.features import timeseries as fts
-from src.green_building.models.anomaly.detector import FEATURES, episodes, fit_building, score
+from src.green_building.models.anomaly.detector import (FEATURES, episodes, fit_building, postprocess, score, suppress_transitions,
+                                                        transition_hours)
 from src.green_building.models.prediction import train as m2
 
 
@@ -54,7 +63,7 @@ def _fit_score(bid, train_g, eval_g, cfg, model_dir):
     for c in ("actual", "forecast", "residual_norm", "anomaly_score", "zscore"):
         if c in scored:
             scored[c] = scored[c].astype("float32")
-    return bid, scored, baselines_fit(train_g)
+    return bid, scored, baselines_fit(train_g) | {"transition_hours": transition_hours(train_g)}
 
 
 def baselines_fit(train: pd.DataFrame) -> dict:
@@ -126,16 +135,29 @@ def prf(flag: np.ndarray, truth: np.ndarray) -> dict:
             "flag_rate_clean_hours": float(flag[~truth].mean()) if (~truth).any() else 0.0}
 
 
-def run(cfg: dict | None = None) -> dict:
+def dirs(cfg: dict, meter: str):
+    """(outputs, models, reports, predictions_h1) for a meter; electricity keeps the Phase 1 locations."""
+    if meter == "electricity":
+        return (path("outputs", cfg) / "anomaly", path("models", cfg) / "anomaly", path("reports", cfg) / "anomaly",
+                path("outputs", cfg) / "prediction" / "predictions_h1.parquet")
+    return (path("outputs", cfg) / "anomaly_meters" / meter, path("models", cfg) / "anomaly_meters" / meter,
+            path("reports", cfg) / "anomaly_meters" / meter, path("outputs", cfg) / "prediction_meters" / meter / "predictions_h1.parquet")
+
+
+def _write_json(p, obj, indent=2) -> None:
+    with open(p, "w", encoding="utf-8", newline="\n") as fh:  # LF on Windows too
+        fh.write(json.dumps(obj, indent=indent, default=str))
+
+
+def run(cfg: dict | None = None, meter: str = "electricity") -> dict:
     cfg = cfg or load_config()
     t0 = time.time()
     ac = cfg["anomaly"]
     rng = np.random.default_rng(ac["seed"])
-    out_dir, model_dir, rep_dir = path("outputs", cfg) / "anomaly", path("models", cfg) / "anomaly", path("reports", cfg) / "anomaly"
+    out_dir, model_dir, rep_dir, pred_file = dirs(cfg, meter)
     for p in (out_dir, model_dir, rep_dir):
         p.mkdir(parents=True, exist_ok=True)
-    preds = pd.read_parquet(path("outputs", cfg) / "prediction" / "predictions_h1.parquet",
-                            columns=["building_id", "timestamp", "split", "actual", "xgboost"])
+    preds = pd.read_parquet(pred_file, columns=["building_id", "timestamp", "split", "actual", "xgboost"])
     train = preds[preds["split"] == "train_crossfit"]
     evalrows = preds[preds["split"].isin(["validation", "test"])]
     del preds
@@ -154,8 +176,8 @@ def run(cfg: dict | None = None) -> dict:
             scored_parts.append(sc)
     del train, evalrows, eval_groups
     detector_ids = sorted(base_params)
-    (model_dir / "detectors" / "index.json").write_text(json.dumps(
-        {"buildings": detector_ids, "features": FEATURES, "config": cfg["anomaly"]}, indent=1))
+    _write_json(model_dir / "detectors" / "index.json", {"buildings": detector_ids, "features": FEATURES, "config": cfg["anomaly"]}, indent=1)
+    trans = {b: base_params[b]["transition_hours"] for b in detector_ids}
     print(f"fitted {len(detector_ids)} detectors and scored 2017 in {time.time() - t0:.0f}s", flush=True)
     scored = pd.concat(scored_parts, ignore_index=True)
     del scored_parts
@@ -164,6 +186,14 @@ def run(cfg: dict | None = None) -> dict:
     scored["split"] = pd.Categorical(np.where(scored["timestamp"] >= sp["test"].start, "test", "validation"))
     bf = pd.concat([baselines_flags(g, base_params[b], ac["zscore_threshold"]) for b, g in scored.groupby("building_id", observed=True)])
     scored = scored.join(bf)
+    # injection first: it decides whether transition suppression is applied to the real outputs
+    inj = injection_eval(cfg, detector_ids, base_params, rng, meter, trans)
+    rule = {"applied": bool(inj["transition_suppression"]["kept"]), "gap_hours": ac["episode_gap_hours"],
+            "rule": "isolated flagged hours at the two largest hour-to-hour changes of the 2016 weekday median profile "
+                    "(each with the following hour) are unflagged; applied only if injected hour-level F1 does not drop",
+            "hours": trans}
+    _write_json(model_dir / "transition_hours.json", rule, indent=None)
+    scored = postprocess(scored, rule, ac["episode_gap_hours"])
     m2.write_sorted(scored, out_dir / "anomaly_scores.parquet")
     eps = episodes(scored, ac["episode_gap_hours"])
     eps["split"] = np.where(eps["start"] >= sp["test"].start, "test", "validation")
@@ -175,44 +205,65 @@ def run(cfg: dict | None = None) -> dict:
         real[name] = {"buildings": int(g["building_id"].nunique()), "hours": int(len(g)),
                       "flag_rate": float(g["is_anomaly"].mean()), "flag_rate_iforest": float(g["flag_iforest"].mean()),
                       "flag_rate_zscore": float(g["flag_zscore"].mean()),
+                      "suppressed_transition_hours": int(g["suppressed_transition"].sum()),
                       "flag_rate_baseline_zscore_raw": float(g["flag_zscore_raw"].mean()),
                       "flag_rate_baseline_time_of_week": float(g["flag_time_of_week"].mean()),
                       "episodes": int(len(e)), "episodes_by_type": e["type"].value_counts().to_dict(),
                       "episodes_by_severity": e["severity"].value_counts().to_dict(),
                       "monthly_flag_rate": {str(k): round(float(v), 4) for k, v in g.groupby(g["timestamp"].dt.to_period("M"))["is_anomaly"].mean().items()}}
 
-    inj = injection_eval(cfg, detector_ids, base_params, rng)
-    result = {"generated": datetime.now(timezone.utc).isoformat(), "detectors": len(detector_ids),
+    result = {"generated": datetime.now(timezone.utc).isoformat(), "meter": meter, "detectors": len(detector_ids),
               "buildings_with_crossfit_residuals": n_train_buildings, "real_data": real, "injection": inj,
               "method_note": ("Unsupervised: no ground-truth labels exist in BDG2. Real-data figures are flag rates, not accuracy. "
                               "Injection metrics measure detection of known synthetic anomalies; precision is a lower bound."),
-              "seconds": round(time.time() - t0, 1)}
-    (rep_dir / "metrics.json").write_text(json.dumps(result, indent=2, default=str))
+              "transition_suppression": inj["transition_suppression"], "seconds": round(time.time() - t0, 1)}
+    _write_json(rep_dir / "metrics.json", result)
+    if meter != "electricity":  # one combined file for the site and the gates
+        allp = rep_dir.parent / "metrics.json"
+        allm = json.loads(allp.read_text(encoding="utf-8")) if allp.exists() else {"meters": {}}
+        allm["meters"][meter] = result
+        allm["meters"] = dict(sorted(allm["meters"].items()))
+        _write_json(allp, allm)
     return result
 
 
-def injection_eval(cfg, detector_ids, base_params, rng) -> dict:
+def _forecast_design(cfg, meter: str, y: pd.DataFrame, chosen: list[str]):
+    """Model 2 (h=1) design + model for the injected series: train.py's for electricity, train_meters.py's otherwise."""
+    unified = path("unified", cfg)
+    model = XGBRegressor()
+    if meter == "electricity":
+        buildings = pd.read_parquet(unified / "buildings.parquet")
+        sites = buildings.set_index("building_id").loc[chosen, "site_id"]
+        weather = {v: fts.site_weather_wide(unified, v, sites, y.index) for v in m2.WEATHER}
+        model.load_model(path("models", cfg) / "prediction" / "xgb_h1.json")
+        return m2.build_design(1, y, weather, fts.building_static(buildings, chosen)), model
+    from src.green_building.models.prediction import train_meters as tm
+    _, weather, static, others, _ = tm.load_inputs(unified, meter, "full", cfg, chosen)
+    d = tm.build_design_x(1, meter, "full", y, weather, static, others)
+    model.load_model(path("models", cfg) / "prediction_meters" / meter / "xgb_h1.json")
+    names = json.loads((path("models", cfg) / "prediction_meters" / meter / "features_h1.json").read_text())
+    if d.feature_names != names:
+        raise ValueError(f"{meter}: rebuilt features differ from the saved model's")
+    return d, model
+
+
+def injection_eval(cfg, detector_ids, base_params, rng, meter: str = "electricity", trans: dict | None = None) -> dict:
     ac = cfg["anomaly"]
     sp = splits(cfg)
     unified = path("unified", cfg)
-    y_all = fts.load_meter_wide(unified, "electricity")
+    y_all = fts.load_meter_wide(unified, meter)
     test_mask = (y_all.index >= sp["test"].start)
     cover = y_all.loc[test_mask].notna().mean()
     cands = sorted(b for b in detector_ids if cover.get(b, 0) > 0.9)
     chosen = list(rng.choice(cands, size=min(ac["injection_buildings"], len(cands)), replace=False))
-    model_dir = path("models", cfg) / "anomaly"
+    model_dir = dirs(cfg, meter)[1]
     detectors = {b: load_detector(model_dir, b) for b in chosen}   # only the sampled buildings
     y = y_all[chosen].copy()
     del y_all
     labels = {}
     for b in chosen:
         y[b], labels[b] = inject(y[b], detectors[b].scale, sp["test"].start, rng)
-    buildings = pd.read_parquet(unified / "buildings.parquet")
-    sites = buildings.set_index("building_id").loc[chosen, "site_id"]
-    weather = {v: fts.site_weather_wide(unified, v, sites, y.index) for v in m2.WEATHER}
-    d = m2.build_design(1, y, weather, fts.building_static(buildings, chosen))
-    model = XGBRegressor()
-    model.load_model(path("models", cfg) / "prediction" / "xgb_h1.json")
+    d, model = _forecast_design(cfg, meter, y, chosen)
     ok = m2.eligible(d, (y.index >= sp["validation"].start))  # include validation as warm-up context for rolling features
     ti, bi = np.nonzero(ok)
     frame = pd.DataFrame({"building_id": np.array(chosen)[bi], "timestamp": y.index[ti], "actual": d.y[ti, bi].astype(float),
@@ -229,8 +280,12 @@ def injection_eval(cfg, detector_ids, base_params, rng) -> dict:
             truth_type[hit] = lab["type"]
             windows.append((b, lab["type"], hit))
     truth = (truth_type != "").to_numpy()
-    detectors_cols = {"iforest_residual (Model 3)": "is_anomaly", "zscore_raw (baseline)": "flag_zscore_raw",
-                      "time_of_week (baseline)": "flag_time_of_week"}
+    sup = suppress_transitions(scored, trans or {}, ac["episode_gap_hours"]).to_numpy()
+    scored["is_anomaly_suppressed"] = scored["is_anomaly"].to_numpy() & ~sup
+    before, after = prf(scored["is_anomaly"].to_numpy(), truth), prf(scored["is_anomaly_suppressed"].to_numpy(), truth)
+    kept = bool(after["f1"] >= before["f1"])
+    detectors_cols = {"iforest_residual (Model 3)": "is_anomaly_suppressed" if kept else "is_anomaly",
+                      "zscore_raw (baseline)": "flag_zscore_raw", "time_of_week (baseline)": "flag_time_of_week"}
     res = {"buildings": len(chosen), "injected_windows": len(windows), "labelled_hours": int(truth.sum()), "scored_hours": int(len(scored)),
            "hour_level": {}, "window_detection_rate": {}, "hour_recall_by_type": {}}
     for name, col in detectors_cols.items():
@@ -246,8 +301,16 @@ def injection_eval(cfg, detector_ids, base_params, rng) -> dict:
         res["window_detection_rate"][name] = det
         res["hour_recall_by_type"][name] = rec
     res["windows_by_type"] = pd.Series([w[1] for w in windows]).value_counts().to_dict()
+    res["transition_suppression"] = {"f1_before": before["f1"], "f1_after": after["f1"], "precision_before": before["precision"],
+                                     "precision_after": after["precision"], "recall_before": before["recall"], "recall_after": after["recall"],
+                                     "suppressed_hours": int(sup.sum()), "kept": kept,
+                                     "rule": "kept only if hour-level F1 on the injected test does not drop"}
     return res
 
 
 if __name__ == "__main__":
-    print(json.dumps(run(), indent=1, default=str)[:6000])
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--meter", action="append", default=None)
+    for m in ap.parse_args().meter or ["electricity"]:
+        print(json.dumps(run(meter=m), indent=1, default=str)[:3000], flush=True)

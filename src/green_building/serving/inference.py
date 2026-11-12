@@ -146,7 +146,7 @@ def score_anomaly(building_id: str, start: pd.Timestamp, end: pd.Timestamp, read
         frame = pd.DataFrame({"building_id": building_id, "timestamp": both.index, "actual": both["actual"].to_numpy(dtype="float32"),
                               "xgboost": both["xgboost"].to_numpy(dtype="float32")})
 
-    scored = m3.score(det, frame, {"anomaly": ac})
+    scored = m3.postprocess(m3.score(det, frame, {"anomaly": ac}), registry.anomaly_transitions(), gap)
     scored = scored[(scored["timestamp"] >= start) & (scored["timestamp"] <= end)].reset_index(drop=True)
     if scored.empty:
         raise InferenceError(422, "no hour inside the window could be scored (readings or forecasts missing there)")

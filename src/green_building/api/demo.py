@@ -11,6 +11,7 @@ Read-only. Nothing here trains, refits or writes anything:
 """
 from __future__ import annotations
 
+import json
 from functools import lru_cache
 from typing import Optional
 
@@ -260,6 +261,15 @@ def whatif(q: WhatIf) -> dict:
 
 
 # ------------------------------------------------------------------ Model 3: re-threshold stored scores
+@lru_cache(maxsize=1)
+def _transitions() -> Optional[dict]:
+    try:
+        return json.loads(rd.local_file(MODELS / "anomaly" / "transition_hours.json").read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return None
+
+
+
 @router.get("/anomaly")
 def anomaly(building_id: str, start: Optional[str] = None, days: int = Query(14, ge=1, le=62),
             score_threshold: float = Query(0.0, ge=-0.3, le=0.3), z_threshold: float = Query(3.5, ge=1.0, le=10.0),
@@ -278,7 +288,9 @@ def anomaly(building_id: str, start: Optional[str] = None, days: int = Query(14,
     s["is_anomaly"] = flag_if | flag_z
     sev = np.where((s["anomaly_score"] >= det.score_p999) | (s["zscore"].abs() > 6), "high",
                    np.where((s["anomaly_score"] >= det.score_p995) | (s["zscore"].abs() > 4.5), "medium", "low"))
+    sev = np.where(flag_if, sev, "low")  # z-score-only hours capped at "low" (as detector.score)
     s["severity"] = np.where(s["is_anomaly"], sev, "none")
+    s = m3.postprocess(s, _transitions(), gap_hours)  # same transition suppression as the pipeline
     eps = m3.episodes(s, gap_hours)  # like the pipeline: validation+test together, then split by episode start
     test_start = splits(CFG)["test"].start
     if len(eps):

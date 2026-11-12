@@ -162,6 +162,22 @@ def anomaly_index() -> dict[str, Any]:
     return json.loads(model_file("anomaly", "detectors/index.json").read_text(encoding="utf-8"))
 
 
+@lru_cache(maxsize=1)
+def anomaly_transitions() -> Optional[dict[str, Any]]:
+    """transition_hours.json (Model 3 post-processing rule). Older Registry versions do not contain it; the file then
+    comes from the local/DVC anomaly model folder. None when it exists nowhere (no suppression)."""
+    try:
+        return json.loads(model_file("anomaly", "transition_hours.json").read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        pass
+    from src.green_building import remote_data
+    try:
+        p = remote_data.local_file(path("models", load_config()) / "anomaly" / "transition_hours.json")
+        return json.loads(p.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return None
+
+
 def has_detector(building_id: str) -> bool:
     try:
         return building_id in set(anomaly_index().get("buildings", []))

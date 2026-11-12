@@ -92,8 +92,57 @@ def score(det: BuildingDetector, rows: pd.DataFrame, cfg: dict) -> pd.DataFrame:
     out["is_anomaly"] = out["flag_iforest"] | out["flag_zscore"]
     sev = np.where((out["anomaly_score"] >= det.score_p999) | (out["zscore"].abs() > 6), "high",
                    np.where((out["anomaly_score"] >= det.score_p995) | (out["zscore"].abs() > 4.5), "medium", "low"))
+    # hours flagged only by the z-score rule (Isolation Forest score <= 0, inside the fitted boundary) are capped at
+    # "low": an episode made only of such hours is never medium/high (quality fix, option A)
+    sev = np.where(out["flag_iforest"], sev, "low")
     out["severity"] = np.where(out["is_anomaly"], sev, "none")
     return out
+
+
+def transition_hours(train: pd.DataFrame, n: int = 2) -> list[int]:
+    """A building's usual schedule-transition hours, learned on 2016: the n hours of the day with the largest absolute
+    change of the weekday median profile (hour h vs h-1), each with the following hour (Model 2 lags by one hour, so a
+    start/stop shows up as a one-hour residual at h or h+1)."""
+    t = train[train["timestamp"].dt.dayofweek < 5]
+    prof = t.groupby(t["timestamp"].dt.hour)["actual"].median().reindex(range(24))
+    if prof.notna().sum() < 20:
+        return []
+    prof = prof.interpolate(limit_direction="both")
+    d = (prof - prof.shift(1, fill_value=prof.iloc[-1])).abs()
+    top = d.sort_values(ascending=False).index[:n]
+    return sorted({int(h) for h0 in top for h in (h0, (h0 + 1) % 24)})
+
+
+def postprocess(scored: pd.DataFrame, transitions: dict | None, gap_hours: int = 1) -> pd.DataFrame:
+    """The published post-processing after score(): when transition_hours.json says "applied", isolated flagged hours at
+    a building's transition hours are unflagged (severity "none"). Used by the pipeline, the inference service, the demo
+    and the tests, so all of them give the same flags."""
+    out = scored.copy()
+    sup = (suppress_transitions(out, transitions.get("hours", {}), gap_hours) if transitions and transitions.get("applied")
+           else pd.Series(False, index=out.index))
+    out["suppressed_transition"] = sup.to_numpy()
+    if sup.any():
+        out.loc[sup.to_numpy(), "is_anomaly"] = False
+        out.loc[sup.to_numpy(), "severity"] = "none"
+    return out
+
+
+def suppress_transitions(scored: pd.DataFrame, hours: dict[str, list[int]], gap_hours: int = 1) -> pd.Series:
+    """Boolean mask of flagged hours to suppress: isolated (no other flagged hour within gap_hours + 1 h, so they would
+    form a one-hour episode) and at one of the building's transition hours."""
+    sup = pd.Series(False, index=scored.index)
+    for bid, g in scored[scored["is_anomaly"]].groupby("building_id", observed=True):
+        hrs = set(hours.get(str(bid), []))
+        if not hrs:
+            continue
+        ts = g["timestamp"].sort_values()
+        lim = pd.Timedelta(hours=gap_hours + 1)
+        prev_gap = ts.diff().fillna(pd.Timedelta(days=999))
+        next_gap = (-ts.diff(-1)).fillna(pd.Timedelta(days=999))
+        isolated = (prev_gap > lim) & (next_gap > lim)
+        at = ts.dt.hour.isin(hrs)
+        sup.loc[ts.index[isolated & at]] = True
+    return sup
 
 
 SEV_RANK = {"none": 0, "low": 1, "medium": 2, "high": 3}
