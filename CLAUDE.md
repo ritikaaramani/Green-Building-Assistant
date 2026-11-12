@@ -67,7 +67,10 @@ The model3 branch had switched DVC to DagsHub's S3 endpoint; the HTTPS URL was k
   `record_property`, so `--junitxml` captures them.
 - Legacy tests: 50 tests that could only skip live in `legacy/tests/` (not collected; `testpaths = ["tests"]`), see
   `legacy/tests/README.md`. Run explicitly with `python -m pytest legacy/tests` (→ 50 skipped without their data).
-- `pyproject.toml` added; legacy `requirements-mlflow.txt`, `requirements-model1.txt` kept.
+- `pyproject.toml` added; legacy `requirements-mlflow.txt`, `requirements-model1.txt` kept. Since 2026-11-12 the base
+  dependencies are serving-only (what Vercel installs); `matplotlib`, `wandb`, `dvc` are the `pipeline` extra, which `dev`
+  includes (`pip install ".[dev]"` unchanged) and Docker installs (`.[pipeline]`). On Linux xgboost is `xgboost-cpu==2.1.4`
+  (no CUDA/nccl); macOS/Windows keep `xgboost==2.1.4`.
 - Integrated pipeline: `dvc.yaml` (11 stages, params in `configs/phase1.yaml`), all locked in `dvc.lock`.
   Model 3 needs ~15 min and is memory-bound (N_JOBS=4); close other apps if free RAM < 2 GB.
 - **Tests: one command** (Part 1, 2026-11-10): `python scripts/run_quality_checks.py` (Windows: `.venv\Scripts\python.exe
@@ -165,7 +168,7 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
 | Tracking | `tracking/{wandb_utils,track_phase1}.py` → W&B; entity/project from `configs/phase1.yaml` `tracking.wandb` (entity TODO for the team; `WANDB_ENTITY` overrides). See `docs/TRACKING.md` | 5 runs + 2 backfills logged 2026-11-10; models in Registry `gba-*:production`. IDs in `reports/phase1/tracking.json`. MLflow/DVCLive = read-only history |
 | Quality gates (Part 1) | `configs/quality_gates.yaml`, `src/green_building/quality_gates.py`, `tests/gates/` | 14 gates over committed metrics only (M2 MAE < persistence h1/h24; M3 injected F1 > time-of-week and raw z-score; M4 median test CV(RMSE) < 1P for electricity, chilledwater, steam, hotwater, gas; M1 electricity Spearman ≥ 0.90, band agreement ≥ 0.85, ENERGY STAR peer > global; legacy CBECS final > LogReg > majority macro-F1) + regression guard (5% relative vs references at `a15aaf9`). Known exceptions: M4 water, irrigation; M1 rating letter. `GBA_METRICS_ROOT` points the loader at another folder |
 | CI | `.github/workflows/ci.yml` | ubuntu-24.04, Python 3.12 (since PR #4), `pip install ".[dev]"`, `ruff check src tests scripts --select F`, then `python scripts/run_quality_checks.py` with `WANDB_MODE=disabled` (pytest + quality gates), no DVC data (data/model tests skip). Push branches: main, phase1-integration, phase2-inference, part1-model-testing, feature/part4-cicd |
-| CD / Docker (Part 4) | `.github/workflows/cd.yml`, `deployment/docker/Dockerfile.api`, `docker-compose.yml`, `.env.example`, `docs/DOCKER_DEMO.md` | API image published to GHCR; Phase 1 model artifacts mounted into the container. Added by PRs #2–#4. Render (2026-11-12): `render.yaml` Blueprint + `deployment/docker/entrypoint.sh` (pulls `dvc pull dvc.yaml` from DagsHub with `DAGSHUB_USER`/`DAGSHUB_TOKEN` when the outputs are missing, then Uvicorn on `$PORT`); image installs `.` without the dev extra. Image not built locally (Docker not running); DVC pull without Git checked in a scratch dir. Memory measured locally: ~175 MB idle, ~1.0 GB peak after the live demo → needs ≥1 GB plan (`standard`) |
+| CD / Docker (Part 4) | `.github/workflows/cd.yml`, `deployment/docker/Dockerfile.api`, `docker-compose.yml`, `.env.example`, `docs/DOCKER_DEMO.md` | API image published to GHCR; Phase 1 model artifacts mounted into the container. Added by PRs #2–#4. Render (2026-11-12): `render.yaml` Blueprint + `deployment/docker/entrypoint.sh` (pulls `dvc pull dvc.yaml` from DagsHub with `DAGSHUB_USER`/`DAGSHUB_TOKEN` when the outputs are missing, then Uvicorn on `$PORT`); image installs `.[pipeline]` (dvc for the pull) without the dev extra. Image not built locally (Docker not running); DVC pull without Git checked in a scratch dir. Memory measured locally: ~175 MB idle, ~1.0 GB peak after the live demo → needs ≥1 GB plan (`standard`). Vercel (2026-11-12, reduced data): `vercel.json` (build command only; a custom install command caps the function at 225 MB), `deployment/vercel/fetch_data.py`, `.vercelignore`; native install from `pyproject.toml` base deps; README §10 lists which endpoints work there and which return 503 |
 
 ## Agreed target architecture (pending team sign-off)
 
@@ -389,3 +392,26 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   600 s start period; `.dockerignore` excludes `.dvc/config.local`; README "Deploying on Render". Checked: `dvc pull efficiency`
   in a Git-less copy with `core.no_scm` fetched 4 files; `sh -n` on the entrypoint. Measured local memory of the API process:
   175 MB after start, 664 MB after demo predict h1, ~1.0 GB peak after h24 + anomaly + change-point. Image not built (Docker off).
+- 2026-11-12 — Vercel build failed with `FASTAPI_ENTRYPOINT_NOT_FOUND` (it found both `api/app.py` and the deprecated
+  `inference_api.py`). Added `[tool.vercel] entrypoint = "src.green_building.api.app:app"` to `pyproject.toml`.
+- 2026-11-12 — Vercel deployment (owner-requested; reduced data, because the function limit is 500 MB). Verified with a real
+  `vercel build` (CLI 65.14.0, builder `@vercel/python` 31.0.1, uv 0.11.3) in WSL Ubuntu. A first version used a custom install
+  command (`requirements-vercel.txt` + pruning); `vercel build` showed that a custom install command caps the function at 225 MB
+  (bundle 446.9 MB → `LAMBDA_SIZE_EXCEEDED`). So the install is now Vercel's native one from `pyproject.toml`, and those files were
+  removed before any commit. `pyproject.toml`: base deps serving-only, new `pipeline` extra (matplotlib, wandb, dvc), `dev` includes it;
+  `xgboost-cpu==2.1.4` on Linux, `xgboost==2.1.4` elsewhere (resolved for Linux/macOS/Windows with `uv pip compile`).
+  Dockerfile installs `.[pipeline]`. `vercel.json`: build command `python3 deployment/vercel/fetch_data.py` (10 DVC outs, 54.6 MB, md5
+  from `dvc.lock`, HTTPS with `DAGSHUB_USER`/`DAGSHUB_TOKEN`). `.vercelignore` (data, venv, `.dvc/config.local`).
+  Build result: total 488.15 MB; 225.26 MB bundled, the rest installed into `/tmp/_vc_deps` at cold start.
+  Locally the builder targets manylinux 2.17 and force-bundles pandas/pyarrow (2_28-only wheels) → 277 MB → fails. On Vercel's
+  build image it reads the image's glibc instead; for the local test, the cached builder copy was patched to glibc 2.34 (AL2023).
+  The built `fastapi.func` (1,985 files), run under Vercel's `vercel_runtime` with system Python 3.12.3: cold start 11.4 s (runtime
+  install 5.4 s), `/tmp` 316 MB. 200 on `/`, `/present`, `/docs`, dashboard, reports, overview, buildings, building, daily, efficiency,
+  performance, recommendations, evaluation, phase1 summary, demo buildings/config/changepoint, v1 models.
+  `POST /api/v1/predict/energy` = stored 490.6877 kWh (xgboost-cpu). 503 hourly/prediction/anomalies/demo predict/v1 score anomaly;
+  404 demo anomaly.
+  `app.py` maps `FileNotFoundError` to 503 "not available in this deployment" (was 500). 503 details no longer carry server paths:
+  `registry.model_file` names only the file (directory logged), `api/v1/routes._serve` only the file name.
+  Tests: `tests/unit/test_deploy_vercel.py` (4) + 2 no-path assertions in `test_v1_api.py`. `junit.xml` regenerated on this
+  Windows machine with data: 236 passed, ALL CHECKS PASSED. Not yet deployed on vercel.com itself (needs the owner's account).
+  Seen, not changed: `dvc status` shows `performance` dep `models/performance/analysis.py` changed by 9f842ee (lint, one line), no rerun.

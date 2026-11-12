@@ -49,7 +49,8 @@ cat deployment/docker/Dockerfile.api
    - `apt-get clean && rm -rf /var/lib/apt/lists/*`: Keeps the layer size minimal.
 3. **`RUN groupadd -g 1000 appgroup && useradd -u 1000 -g appgroup ...`**:
    Security best practice: Runs as unprivileged `appuser` (UID 1000) instead of root, mitigating container breakout vulnerabilities.
-4. **`COPY pyproject.toml /app/` followed by `pip install --no-cache-dir ".[dev]"`**:
+4. **`COPY pyproject.toml /app/` followed by `pip install --no-cache-dir ".[pipeline]"`**:
+   The base dependencies plus the `pipeline` extra (DVC for the entrypoint's data pull, W&B for the Registry); the `dev` extra (pytest, ruff) is left out.
    **Docker Layer Caching:** Copying dependency definitions *before* copying the application source prevents code changes from invalidating expensive pip install layers.
    Because `pyproject.toml` uses `[tool.setuptools] packages = []`, dependencies are installed into Python site-packages without packaging the flat repository code.
 5. **`ENV PYTHONPATH="/app:/app/src"`**:

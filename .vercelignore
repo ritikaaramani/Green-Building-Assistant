@@ -1,0 +1,22 @@
+# Not uploaded to Vercel. Keeps `vercel deploy` from this folder under the 100 MB (Hobby) upload limit
+# and keeps local secrets out. The data the API needs is fetched at build time (deployment/vercel/fetch_data.py).
+.dvc/config.local
+.dvc/cache/
+.dvc/tmp/
+.env
+.venv/
+.dvc-venv/
+__pycache__/
+*.egg-info/
+/data/
+/artifacts/
+/mlruns/
+/wandb/
+/dvclive/
+/dataset-sai/
+/notebooks/
+/legacy/
+/tests/
+/frontend/
+/examples/
+/data pipeline/

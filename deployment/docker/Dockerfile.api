@@ -45,11 +45,12 @@ WORKDIR /app
 # Copy dependency specification first to leverage Docker layer caching
 COPY --chown=appuser:appgroup pyproject.toml /app/
 
-# Install runtime dependencies from pyproject.toml (numpy, pandas, xgboost, fastapi, dvc, ...).
+# Install runtime dependencies from pyproject.toml (numpy, pandas, xgboost, fastapi, ...) plus the
+# `pipeline` extra, because entrypoint.sh needs dvc to pull the data (it also brings wandb for the Registry).
 # Note: In pyproject.toml, [tool.setuptools] packages = [] is specified, so nothing is packaged.
 # The dev extra (pytest, httpx, ruff) is not needed to serve and is left out of the image.
 RUN pip install --upgrade pip && \
-    pip install --no-cache-dir "."
+    pip install --no-cache-dir ".[pipeline]"
 
 # Copy application source code, configurations, dashboard assets, and reports
 COPY --chown=appuser:appgroup src/ /app/src/

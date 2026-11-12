@@ -3,22 +3,22 @@ name = "green-building-assistant"
 version = "1.0.0"
 description = "AI-Based Green Building Assistant on the Building Data Genome Project 2 (BDG2)"
 requires-python = ">=3.10,<3.13"
-# Single environment for the whole project (Phase 1). Versions are the ones verified in .venv.
+# Base = what the API needs to serve (this is all Vercel installs). The pipeline tools (W&B, DVC, plots)
+# are in the `pipeline` extra; `dev` includes it, so `pip install ".[dev]"` installs everything as before.
 dependencies = [
     "pandas==2.3.3",
     "numpy==2.0.2",
     "pyarrow==21.0.0",
     "scikit-learn==1.6.1",
     "scipy==1.13.1",
-    "xgboost==2.1.4",
+    # On Linux the xgboost wheel pulls in CUDA (nvidia-nccl-cu12, ~200 MB) that the CPU-only models never use
+    # and that does not fit a Vercel function; xgboost-cpu is the same release and the same `xgboost` module.
+    "xgboost==2.1.4; sys_platform != 'linux'",
+    "xgboost-cpu==2.1.4; sys_platform == 'linux'",
     "joblib==1.5.3",
     "PyYAML==6.0.3",
-    "matplotlib==3.9.4",
     "fastapi==0.128.8",
     "uvicorn==0.39.0",
-    "wandb==0.31.0",
-    "dvc==3.67.1",
-
 ]
 
 [build-system]
@@ -30,8 +30,21 @@ build-backend = "setuptools.build_meta"
 # so no package is built. Without this, setuptools rejects the flat layout (src/, data/, dashboard/ ...).
 packages = []
 
+[tool.vercel]
+# Vercel only looks for app.py/main.py/... at the root, src/ or app/; point it at the real app.
+# The legacy inference_api.py (deprecated, port 8002) is mounted inside this app at /model2-legacy.
+entrypoint = "src.green_building.api.app:app"
+
 [project.optional-dependencies]
+# Pipeline/tracking tools: DVC (data, also used by the Docker entrypoint), W&B (runs, Registry, promote.py),
+# matplotlib (training/EDA figures). Not needed to serve the API.
+pipeline = [
+    "matplotlib==3.9.4",
+    "wandb==0.31.0",
+    "dvc==3.67.1",
+]
 dev = [
+    "green-building-assistant[pipeline]",
     "pytest==8.3.5",
     "httpx==0.28.1",
     "ruff==0.14.5",
