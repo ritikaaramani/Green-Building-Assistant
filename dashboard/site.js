@@ -536,13 +536,18 @@ function metricsM2(el, t) {
       <td class="num">${pct(pb.share_buildings_xgb_beats_persistence_mae, 0)}</td><td class="num">${nf(x.buildings, 0)}</td></tr>`);
   }));
   const ab = [];
-  Object.entries(A).forEach(([m, v]) => ["1", "24"].forEach(h => { const a = v[h]; if (!a) return;
-    ab.push(`<tr><td>${esc(m)}${m === "electricity" && v.sample_buildings ? ` <span class="muted small">(${nf(v.sample_buildings, 0)}-building sample)</span>` : ""}</td><td>t+${h} h</td><td class="num">${pct(a.test_median_nmae_base, 2)}</td><td class="num">${pct(a.test_median_nmae_full, 2)}</td><td class="num">${isNum(a.relative_change) ? (a.relative_change > 0 ? "+" : "") + pct(a.relative_change, 1) : "—"}</td></tr>`); }));
+  const gs = (a, k) => a.gain_share_by_group && isNum(a.gain_share_by_group[k]) ? pct(a.gain_share_by_group[k], 0) : "—";
+  METERS.filter(m => A[m]).forEach(m => { const v = A[m]; ["1", "24"].forEach(h => { const a = v[h]; if (!a) return;
+    const ch = a.relative_change, better = isNum(ch) && ch < 0;
+    ab.push(`<tr><td>${esc(m)}${m === "electricity" && v.sample_buildings ? ` <span class="muted small">(${nf(v.sample_buildings, 0)}-building sample)</span>` : ""}</td><td>t+${h} h</td><td class="num">${pct(a.test_median_nmae_base, 2)}</td><td class="num">${pct(a.test_median_nmae_full, 2)}</td>
+      <td class="num">${isNum(ch) ? `${ch > 0 ? "+" : ""}${pct(ch, 1)} <span class="small ${better ? "" : "muted"}">${better ? "▼ better" : ch > 0 ? "▲ worse" : "same"}</span>` : "—"}</td>
+      <td class="num">${gs(a, "cross-meter")}</td><td class="num">${gs(a, "weather")}</td><td class="num">${gs(a, "metadata")}${a.gain_share_by_group && a.gain_share_by_group["solar clear-sky"] ? ` <span class="muted small">+ clear-sky ${pct(a.gain_share_by_group["solar clear-sky"], 0)}</span>` : ""}</td></tr>`); }); });
   el.innerHTML = `<h2>Metrics by meter (2017 H2 test)</h2><p class="sub">MAE in kWh only where the unit is confirmed (pooled over those series); the normalised MAE is the median over buildings of MAE ÷ mean use. Baselines: persistence / seasonal naive.</p>
     <div class="tablewrap"><table><thead><tr><th>Meter</th><th>Horizon</th><th class="num">MAE kWh vs persistence</th><th class="num">Median nMAE vs persistence / seasonal</th><th class="num">Median CV(RMSE) vs persistence</th><th class="num">Buildings beating persistence</th><th class="num">Buildings</th></tr></thead><tbody>${rows.join("") || `<tr><td colspan="7" class="muted">No metrics yet.</td></tr>`}</tbody></table></div>
     <h3 style="margin-top:14px">Feature ablation: current feature set vs new features</h3>
-    <p class="sub">Same rows, same split, same settings; only the features differ (median nMAE on the test split; negative change = new features help).</p>
-    <div class="tablewrap"><table><thead><tr><th>Meter</th><th>Horizon</th><th class="num">Current features</th><th class="num">+ new features</th><th class="num">Change</th></tr></thead><tbody>${ab.join("") || `<tr><td colspan="5" class="muted">Ablation not run yet.</td></tr>`}</tbody></table></div>
+    <p class="sub">Current = the electricity model's features (own lags and 24-h statistics, 5 weather variables, calendar, 6 static columns). New = current + the building's other meters (cross-meter), precipitation and wind direction (weather), metadata with ≥ 10 % coverage plus missing flags and the meter set (metadata). Same rows, split and settings; only the features differ. Metric: median per-building nMAE on the 2017 H2 test. The gain-share columns say how much of the new model's split gain goes to each new group; they describe the model, the nMAE change is the measured effect.</p>
+    <div class="tablewrap"><table><thead><tr><th>Meter</th><th>Horizon</th><th class="num">Current features</th><th class="num">+ new features</th><th class="num">Change</th><th class="num">Gain: cross-meter</th><th class="num">Gain: weather</th><th class="num">Gain: metadata</th></tr></thead><tbody>${ab.join("") || `<tr><td colspan="8" class="muted">Ablation not run yet.</td></tr>`}</tbody></table></div>
+    <p class="caveat">Electricity: the ablation runs on a fixed 500-building sample and its full model is not saved, so no gain shares; the published electricity model keeps its current features.</p>
     <p class="caveat">Weather inputs are the observed values at the target hour, so day-ahead errors are optimistic compared with a real weather forecast.</p>`;
 }
 

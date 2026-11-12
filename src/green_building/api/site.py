@@ -108,10 +108,37 @@ def prediction_metrics() -> dict:
     return out
 
 
+def feature_group(name: str) -> str:
+    """Which group a Model 2 feature belongs to: 'current' (train.py's set) or one of the new groups of train_meters.py."""
+    from src.green_building.models.prediction import train as m2
+    if name.startswith("x_"):
+        return "cross-meter"
+    if name in ("precipDepth1HR", "precipDepth6HR", "precip_trace", "wind_dir_sin", "wind_dir_cos"):
+        return "weather"
+    if name.startswith("solar_envelope"):
+        return "solar clear-sky"
+    if name in m2.STATIC or name in m2.CALENDAR or name == "log_scale" or name in m2.WEATHER or name.startswith(("lag_", "roll_", "temp_")):
+        return "current"
+    return "metadata"
+
+
 def ablation() -> dict:
+    """Per meter and horizon: test median nMAE with the current vs the full feature set, plus the share of the full
+    model's gain that goes to each new feature group (feature_importance_<m>_h<h>.csv; not saved for electricity,
+    whose full model is fitted for the ablation only)."""
     pm = _json(REPORTS / "prediction_meters" / "metrics.json").get("meters", {})
-    return {m: {h: v.get("ablation") for h, v in r["horizons"].items()} | {"sample_buildings": r.get("ablation_sample_buildings")}
-            for m, r in pm.items()}
+    out = {}
+    for m, r in pm.items():
+        out[m] = {"sample_buildings": r.get("ablation_sample_buildings")}
+        for h, v in r["horizons"].items():
+            a = dict(v.get("ablation") or {})
+            f = REPORTS / "prediction_meters" / f"feature_importance_{m}_h{h}.csv"
+            if f.exists() and a:
+                imp = pd.read_csv(f, index_col=0)["gain_share"]
+                g = imp.groupby(imp.index.map(feature_group)).sum()
+                a["gain_share_by_group"] = {k: round(float(x), 4) for k, x in g.items() if k != "current"}
+            out[m][h] = a or None
+    return out
 
 
 def anomaly_metrics() -> dict:
