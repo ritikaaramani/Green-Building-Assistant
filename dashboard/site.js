@@ -337,6 +337,56 @@ function bRecs(b) {
     : `<p class="sub">No recommendation: none of the four models raised a condition for this building.</p>`);
 }
 
+// ================================================================== TAB 2: EFFICIENCY (Model 1)
+TAB.m1 = {
+  tag: "Model 1", title: "Efficiency",
+  intro: ["It compares how much energy a building used per square metre in 2016 with similar buildings: the same type of use, and the same site when a meter's unit is not confirmed across sites.",
+          "Each building gets a percentile (the share of peers that use more) and a band: efficient, typical or inefficient; use above 5× the peer median is flagged “check data” instead."],
+  boxes: ["2016 use ÷ floor area", "Compare with peers", "Percentile + band"],
+  async see(el, { b }) {
+    const d = await once(`m1:${b.building_id}:${state.meter}`, () => api(`/api/site/m1/${encodeURIComponent(b.building_id)}?meter=${state.meter}`));
+    const unit = unitPerM2(d.unit), e = d.building, C = COLOR();
+    el.innerHTML = `<div class="card"><h3>Where this building sits among its peers</h3>
+        ${e ? `<p class="sub">${nf(e.peer_n, 0)} peers: ${esc(e.peer_group)}.</p>${legendHtml([["Peer buildings", C.guess], ["This building", C.model, "line"]])}
+          <div class="chart"><canvas id="c-m1-hist" role="img" aria-label="Histogram of peer energy use per square metre, this building marked"></canvas></div>`
+          : `<p class="sub">${esc(b.building_id)} is not assessed for ${esc(state.meter)}: fewer than half of the 2016 days have a valid daily total, or there are fewer than 10 similar buildings.</p>`}
+        <h3 style="margin-top:16px">${tip("Check data", "checkdata")}: ${plural(d.check_data_total, `${state.meter} building`)}</h3>
+        ${d.check_data.length ? `<ol class="chk">${d.check_data.map(x => `<li><button class="link" onclick="gbaSelect('${esc(x.building_id)}')">${esc(x.building_id)}</button> <span class="muted">${nf(x.ratio, 1)}× the peer median</span></li>`).join("")}</ol>` : `<p class="sub">None.</p>`}</div>`;
+    if (!e || !d.peers.length) return;
+    const vals = d.peers.map(p => p.intensity).filter(isNum).sort((x, y) => x - y);
+    const q97 = vals[Math.floor(0.97 * (vals.length - 1))];
+    const hi = Math.max(q97, Math.min(e.intensity_per_sqm_yr, vals[vals.length - 1]));
+    const nb = 20, w = hi / nb, cnt = Array(nb).fill(0);
+    d.peers.forEach(p => { if (isNum(p.intensity)) cnt[Math.min(nb - 1, Math.floor(p.intensity / w))]++; });
+    const labels = cnt.map((_, i) => i === nb - 1 ? `≥ ${nf(i * w, 0)}` : `${nf(i * w, 0)}–${nf((i + 1) * w, 0)}`);
+    const mark = { id: "mark", afterDatasetsDraw(c) {
+      const { ctx, chartArea: a, scales: { x } } = c, step = x.getPixelForValue(1) - x.getPixelForValue(0);
+      const v = Math.min(e.intensity_per_sqm_yr, hi * 0.999), px = x.getPixelForValue(0) + (v / w - 0.5) * step;
+      ctx.save(); ctx.strokeStyle = C.model; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(px, a.top + 14); ctx.lineTo(px, a.bottom); ctx.stroke();
+      ctx.fillStyle = css("--ink"); ctx.font = "600 11px Inter, system-ui, sans-serif"; ctx.textAlign = px > a.right - 120 ? "right" : "left";
+      ctx.fillText(`this building: ${nf(e.intensity_per_sqm_yr, 0)}${e.intensity_per_sqm_yr > hi ? " (off the scale) →" : ""}`, px + (ctx.textAlign === "right" ? -5 : 5), a.top + 10); ctx.restore(); } };
+    chart("c-m1-hist", { type: "bar", plugins: [mark],
+      data: { labels, datasets: [{ label: "Peers", data: cnt, backgroundColor: C.guess, barPercentage: 1, categoryPercentage: .94 }] },
+      options: { plugins: { tooltip: { callbacks: { title: c => `${c[0].label} ${unit}`, label: c => plural(c.raw, "peer building") } } },
+        scales: { x: { title: { display: true, text: `${state.meter} use per m² in 2016 (${unit})` }, grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 6 } },
+                  y: { beginAtZero: true, title: { display: true, text: "Peer buildings" }, ticks: { precision: 0 } } } } });
+  },
+  good(el, t) {
+    const M = t.metrics.meters || {}, ext = t.metrics.external_validity_electricity || {}, C = COLOR();
+    const ms = METERS.filter(m => M[m] && isNum(M[m].band_agreement_2017));
+    const sel = ms.includes(state.meter) ? state.meter : "electricity", es = ext.energystar_score_hog, lr = ext.rating_letter_uk_ie;
+    el.innerHTML = headline("c-m1-g1", `${tip(`<b>${pct((M[sel] || {}).band_agreement_2017, 0)}</b> of ${esc(sel)} buildings`, "bandagree")} are in the same band (efficient, typical or inefficient) in 2017 as in 2016.`,
+        legendHtml([["Model 1", C.model]]))
+      + (es ? headline("c-m1-g2", `On ${nf(es.n, 0)} buildings with an ENERGY STAR score (electricity, one site), the peer ranking ${tip(`agrees with the score at <b>${nfix(es.spearman_peer_percentile, 2)}</b>`, "energystar")}, against ${nfix(es.spearman_global_baseline, 2)} for one ranking of all buildings without peers.`,
+        legendHtml([["Model 1: compared with peers", C.model], ["Simple guess: one ranking without peers", C.guess]])) : "");
+    hbar("c-m1-g1", { labels: ms, sets: [{ label: "Same band in 2017", data: ms.map(m => M[m].band_agreement_2017) }], fmt: v => pct(v, 0), axis: "Buildings in the same band in 2017", max: 1 });
+    if (es) hbar("c-m1-g2", { labels: ["ENERGY STAR score"], sets: [{ label: "Compared with peers", data: [es.spearman_peer_percentile] }, { label: "Without peers", data: [es.spearman_global_baseline], kind: "guess" }],
+      axis: "Agreement with ENERGY STAR (rank correlation)", max: 1, weak: [!(es.spearman_peer_percentile > es.spearman_global_baseline)] });
+    const letterWeak = lr && !(-lr.spearman_peer_percentile > -lr.spearman_global_baseline);
+    return `band agreement has no simple guess to compare with, so no meter is marked weak there.${letterWeak ? " On UK/IE letter ratings (electricity) the peer ranking does not beat ranking without peers (a documented known exception)." : ""}`;
+  },
+};
+
 // ================================================================== routing, footer, boot
 document.getElementById("tabs").innerHTML = TABS.map(([k, l]) => `<a href="#${k}" data-v="${k}">${l}</a>`).join("");
 window.addEventListener("hashchange", () => { readHash(); show(); });

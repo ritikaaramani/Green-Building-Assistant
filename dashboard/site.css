@@ -259,3 +259,9 @@ details.tech-d h3 { margin-top: 14px; }
   .lead, .hl-s { font-size: 14px; }
 }
 .foot-line > * + *::before { content: "·"; margin-right: 18px; color: var(--ink-3); }
+ol.chk { margin: 6px 0 0; padding-left: 20px; font-size: 13px; }
+ol.chk li { margin: 3px 0; }
+button.link { background: none; border: 0; padding: 0; color: var(--s1); cursor: pointer; font-size: 13px; overflow-wrap: anywhere; text-align: left; }
+button.link:hover { text-decoration: underline; }
+.intro .diagram { max-width: 660px; }
+.foot-line > * + *::before { display: inline-block; text-decoration: none; }
