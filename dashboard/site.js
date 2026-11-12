@@ -462,6 +462,112 @@ TAB.m2 = {
   },
 };
 
+// ================================================================== TAB 4: ANOMALIES (Model 3)
+const INJECT = {   // what models/anomaly/train.py inject() plants (scale = the building's 2016 mean hourly use)
+  spike: ["Spike", "use raised by 1.5 × the 2016 average hour for 2 hours"],
+  level_shift: ["Level shift", "use multiplied by 1.4 for 3 days"],
+  elevated_baseload: ["Night baseload", "0.6 × the 2016 average hour added to every night hour (00–06) for 5 nights"],
+  weekend_operation: ["Weekend operation", "Saturday 08:00–18:00 replaced by Friday's daytime use"],
+};
+const M3 = "iforest_residual (Model 3)", RULES = [["time_of_week (baseline)", "unusual for this hour of the week"], ["zscore_raw (baseline)", "unusually high or low reading"]];
+
+TAB.m3 = {
+  tag: "Model 3", title: "Anomalies",
+  intro: ["It flags hours where a meter's use departs from what Model 2 expected and groups them into episodes such as a spike, a drop, a level shift or weekend operation.",
+          "The dataset has no labelled anomalies, so it is tested by planting known anomalies into real readings and checking which ones it finds."],
+  boxes: ["Actual − Model 2 forecast", "Isolation Forest + z-score", "Episodes with a type"],
+  async see(el, { b, mi }) {
+    const u = mi.unit || "native units", C = COLOR();
+    el.innerHTML = `<div class="card"><h3>${tip("Episodes", "episodes")} found on this building</h3>
+        <div class="controls"><label>Week starting<input type="date" id="m3-start" min="2016-01-08" max="2017-12-25"></label><button class="act" id="m3-go">Show week</button>
+          <button class="act" id="m3-run">Run live check</button></div>
+        ${legendHtml([[`Actual (${u})`, C.ink, "line"], ["Episode found by Model 3", alpha(C.model, .28)], ["Live check: flagged hour", C.model]])}
+        <div class="chart"><canvas id="c-m3-week" role="img" aria-label="Hourly use with anomaly episodes shaded and labelled"></canvas></div>
+        <div class="result" id="m3-out"></div></div>
+      <div class="card"><h3>Example: a planted anomaly</h3>
+        <div class="seg typesel" role="group" aria-label="Anomaly type">${Object.entries(INJECT).map(([k, [l]]) => `<button data-k="${k}" aria-pressed="${k === state.inject}">${l}</button>`).join("")}</div>
+        <p class="hl-s" id="m3-inj-sum">Planting…</p>
+        ${legendHtml([["Real reading", C.guess, "line"], ["With the planted anomaly", C.ink, "line"], ["Planted hours", alpha(css("--warning"), .3)], ["Flagged by Model 3", C.model]])}
+        <div class="chart"><canvas id="c-m3-inj" role="img" aria-label="Readings before and after planting an anomaly, with the hours Model 3 flagged"></canvas></div></div>
+      <p class="caveat">Genuine anomalies already in the readings count as false alarms in these tests, so the measured precision is a lower bound.</p>`;
+    const q = new URLSearchParams({ meter: state.meter, horizon: 1, days: 7 });
+    if (state.start) q.set("start", state.start);
+    const s = await api(`/api/site/series/${encodeURIComponent(b.building_id)}?${q}`);
+    document.getElementById("m3-start").value = s.start.slice(0, 10);
+    document.getElementById("m3-go").onclick = () => { state.start = document.getElementById("m3-start").value || null; TAB.m3.see(el, { b, mi }); };
+    const labels = s.rows.map(r => r.timestamp), live = Array(labels.length).fill(null);
+    const draw = () => chart("c-m3-week", { type: "line", plugins: [spanPlugin],
+      data: { labels, datasets: [
+        { label: "Actual", data: s.rows.map(r => r.actual), borderColor: C.ink, borderWidth: 1.6, pointRadius: 0 },
+        { label: "Live check: flagged", data: live, backgroundColor: C.model, borderColor: css("--panel"), pointRadius: live.map(v => isNum(v) ? 4.5 : 0), showLine: false }] },
+      options: { interaction: { mode: "index", intersect: false }, layout: { padding: { top: 30 } },
+        plugins: { spans: { items: episodeSpans(s.episodes, true) }, tooltip: { filter: c => isNum(c.raw), callbacks: { title: c => hourLabel(c[0].label), label: c => `${c.dataset.label}: ${nf(c.raw, 1)} ${u}` } } },
+        scales: { x: { ticks: tickHours(labels), grid: { display: false } }, y: { beginAtZero: true, title: { display: true, text: `${state.meter} per hour (${u})` } } } } });
+    draw();
+    const run = document.getElementById("m3-run"), out = document.getElementById("m3-out");
+    if (!s.episodes_total && !mi.anomaly) out.innerHTML = `<p class="sub">No Model 3 detector for ${esc(state.meter)} in this building.</p>`;
+    if (state.meter !== "electricity") { run.disabled = true; out.innerHTML += `<p class="notice">The live check here runs the electricity detector; pick electricity in the meter picker.</p>`; }
+    else run.onclick = async () => {
+      run.disabled = true; out.innerHTML = `<span class="muted">Scoring ${labels.length} hours…</span>`;
+      try {
+        const fi = await api(`/api/site/forecast-input/${encodeURIComponent(b.building_id)}?target=${encodeURIComponent(labels[labels.length - 1])}&horizon=1&window_hours=${labels.length}`);
+        const r = await api("/api/v1/score/anomaly", post(fi.anomaly));
+        live.fill(null);
+        r.hours.forEach(x => { const i = labels.indexOf(hourKey(x.timestamp)); if (i >= 0 && x.is_anomaly) live[i] = x.actual_kwh; });
+        draw();
+        const key = e => `${hourKey(e.start)}|${hourKey(e.end)}|${e.type}`, stored = new Set(s.episodes.map(key));
+        const same = r.episodes.filter(e => stored.has(key(e))).length;
+        out.innerHTML = `<p class="hl-s" style="margin:0">Live check: ${plural(r.flagged_hours, "flagged hour")} in ${plural(r.episodes.length, "episode")}; ${same} of ${r.episodes.length} identical to the stored episodes.</p>`;
+      } catch (e) { out.innerHTML = `<p class="notice err">The live service could not answer (${esc(e.message)}).</p>`; }
+      finally { run.disabled = false; }
+    };
+    const showInj = async kind => {
+      state.inject = kind;
+      el.querySelectorAll(".typesel button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.k === kind)));
+      const sum = document.getElementById("m3-inj-sum");
+      sum.textContent = "Planting and scoring…";
+      let d;
+      try { d = await once(`inj:${b.building_id}:${state.meter}:${kind}`, () => api(`/api/site/m3/injection/${encodeURIComponent(b.building_id)}?meter=${state.meter}&type=${kind}`)); }
+      catch (e) { sum.innerHTML = `${esc(e.message)}.`; chart("c-m3-inj", { type: "line", data: { labels: [], datasets: [] } }); return; }
+      const L = d.rows.map(r => r.timestamp), fa = new Set(d.after.hours.filter(x => x.flag).map(x => x.timestamp));
+      sum.innerHTML = `Planted: ${esc(INJECT[kind][0].toLowerCase())}, ${esc(INJECT[kind][1])}. Model 3 flagged <b>${d.caught_hours} of the ${d.planted_hours} planted hours</b>.`;
+      const runs = []; let r0 = null;
+      L.forEach((x, i) => { const p = d.rows[i].planted; if (p && r0 === null) r0 = x; if ((!p || i === L.length - 1) && r0 !== null) { runs.push({ start: r0, end: p ? x : L[i - 1], color: alpha(css("--warning"), .18) }); r0 = null; } });
+      chart("c-m3-inj", { type: "line", plugins: [spanPlugin],
+        data: { labels: L, datasets: [
+          { label: "Real reading", data: d.rows.map(r => r.original), borderColor: C.guess, borderWidth: 1.4, pointRadius: 0 },
+          { label: "With the planted anomaly", data: d.rows.map(r => r.injected), borderColor: C.ink, borderWidth: 1.6, pointRadius: 0 },
+          { label: "Flagged by Model 3", data: d.rows.map(r => fa.has(r.timestamp) ? r.injected : null), backgroundColor: C.model, borderColor: css("--panel"), pointRadius: 4.5, showLine: false }] },
+        options: { interaction: { mode: "index", intersect: false },
+          plugins: { spans: { items: runs }, tooltip: { filter: c => isNum(c.raw), callbacks: { title: c => hourLabel(c[0].label), label: c => `${c.dataset.label}: ${nf(c.raw, 1)} ${d.unit}` } } },
+          scales: { x: { ticks: tickHours(L), grid: { display: false } }, y: { beginAtZero: true, title: { display: true, text: `${state.meter} per hour (${d.unit})` } } } } });
+    };
+    el.querySelectorAll(".typesel button").forEach(x => x.addEventListener("click", () => showInj(x.dataset.k)));
+    showInj(state.inject);
+  },
+  good(el, t) {
+    const M = t.metrics, C = COLOR();
+    const ms = METERS.filter(m => M[m] && M[m].injection && M[m].injection.window_detection_rate);
+    // share of planted windows caught = the per-type rates weighted by the number of windows of each type
+    const caught = (m, d) => { const inj = M[m].injection, r = inj.window_detection_rate[d] || {}, n = inj.windows_by_type || {};
+      let num = 0, den = 0; Object.keys(INJECT).forEach(k => { if (isNum(r[k])) { const w = isNum(n[k]) ? n[k] : 1; num += r[k] * w; den += w; } }); return den ? num / den : null; };
+    const fa = (m, d) => ((M[m].injection.hour_level || {})[d] || {}).flag_rate_clean_hours;
+    const best = m => RULES.reduce((a, r) => (caught(m, r[0]) ?? -1) > (caught(m, a[0]) ?? -1) ? r : a);   // the simple rule that catches most
+    const sel = ms.includes(state.meter) ? state.meter : "electricity", br = best(sel);
+    const w1 = ms.map(m => !(caught(m, M3) > caught(m, best(m)[0]))), w2 = ms.map(m => !(fa(m, M3) < fa(m, best(m)[0])));
+    el.innerHTML = headline("c-m3-g1", `Of the anomalies planted into ${esc(sel)} readings, Model 3 ${tip(`caught <b>${pct(caught(sel, M3), 0)}</b>`, "caught")}; the best simple rule (${esc(br[1])}) caught ${pct(caught(sel, br[0]), 0)}.`,
+        legendHtml([["Model 3", C.model], ["Best simple rule for that meter", C.guess]]))
+      + headline("c-m3-g2", `On normal ${esc(sel)} hours Model 3 raises a ${tip(`false alarm on <b>${pct(fa(sel, M3), 1)}</b> of hours`, "falarm")}; the same simple rule does on ${pct(fa(sel, br[0]), 1)}.`,
+        legendHtml([["Model 3", C.model], ["Best simple rule for that meter", C.guess]]));
+    hbar("c-m3-g1", { labels: ms, sets: [{ label: "Model 3", data: ms.map(m => caught(m, M3)) }, { label: "Best simple rule", data: ms.map(m => caught(m, best(m)[0])), kind: "guess" }],
+      fmt: v => pct(v, 0), axis: "Planted anomalies caught", max: 1, weak: w1 });
+    hbar("c-m3-g2", { labels: ms, sets: [{ label: "Model 3", data: ms.map(m => fa(m, M3)) }, { label: "Best simple rule", data: ms.map(m => fa(m, best(m)[0])), kind: "guess" }],
+      fmt: v => pct(v, 1), axis: "Normal hours flagged (lower is better)", weak: w2 });
+    const a = ms.filter((m, i) => w1[i]), b2 = ms.filter((m, i) => w2[i]);
+    return `${a.length ? `${a.map(esc).join(", ")} ${a.length === 1 ? "does" : "do"} not catch more planted anomalies than the best simple rule` : "every meter catches more planted anomalies than the best simple rule"}${b2.length ? `; ${b2.map(esc).join(", ")} ${b2.length === 1 ? "raises" : "raise"} more false alarms than it` : ""}.`;
+  },
+};
+
 // ================================================================== routing, footer, boot
 document.getElementById("tabs").innerHTML = TABS.map(([k, l]) => `<a href="#${k}" data-v="${k}">${l}</a>`).join("");
 window.addEventListener("hashchange", () => { readHash(); show(); });
