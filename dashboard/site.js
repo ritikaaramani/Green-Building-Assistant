@@ -568,6 +568,60 @@ TAB.m3 = {
   },
 };
 
+// ================================================================== TAB 5: PERFORMANCE (Model 4)
+TAB.m4 = {
+  tag: "Model 4", title: "Performance",
+  intro: ["It learns how each meter's daily use depends on the outdoor temperature: a flat part that is always there (baseload), plus heating below a switch-on temperature and cooling above one.",
+          "That separates weather-driven use from everything else, so night, weekend and baseload habits can be compared fairly with similar buildings."],
+  boxes: ["Daily use + outdoor °C", "Change-point fit", "Baseload, heating, cooling"],
+  async see(el, { b, mi }) {
+    const p = b.performance.find(r => r.meter_type === state.meter), u = mi.unit || "native units", C = COLOR();
+    if (!p) { el.innerHTML = `<div class="card"><p class="sub">No temperature model for ${esc(state.meter)} in this building: it needs at least 180 valid days in 2016${state.meter === "solar" ? ", and solar is generation" : ""}.</p></div>`; return; }
+    el.innerHTML = `<div class="card"><h3>Daily use against outdoor temperature</h3>
+      ${legendHtml([[`One day (${u}/day)`, C.guess], ["Model 4, weekdays", C.model, "line"], ...(p.weekend_offset_daily ? [["Model 4, weekends", C.model, "dash"]] : []), ["Switch-on temperature", C.ink, "dash"]])}
+      <div class="chart"><canvas id="c-m4-cp" role="img" aria-label="Daily use against daily mean outdoor temperature with the fitted change-point line"></canvas></div>
+      ${p.model_reliable ? "" : `<p class="caveat">This model is not reliable for this building and meter (off by more than 30% on 2017 H1), so it is not used for recommendations.</p>`}</div>`;
+    const d = await once(`daily:${b.building_id}`, () => api(`/api/building/${encodeURIComponent(b.building_id)}/daily`));
+    const col = `${state.meter}_total`, rows = d.rows.filter(r => isNum(r[col]) && isNum(r.temp_mean_c));
+    const Ts = rows.map(r => r.temp_mean_c), t0 = Math.floor(Math.min(...Ts)), t1 = Math.ceil(Math.max(...Ts));
+    const line = wk => { const out = []; for (let T = t0; T <= t1; T += 0.5) {
+      let y = p.baseload_daily + (wk ? p.weekend_offset_daily || 0 : 0);
+      if (isNum(p.heating_balance_c)) y += p.heating_slope_per_c_day * Math.max(0, p.heating_balance_c - T);
+      if (isNum(p.cooling_balance_c)) y += p.cooling_slope_per_c_day * Math.max(0, T - p.cooling_balance_c);
+      out.push({ x: T, y }); } return out; };
+    const bal = { id: "bal", afterDatasetsDraw(c) {
+      const { ctx, chartArea: a, scales: { x } } = c;
+      [[p.heating_balance_c, "heating below"], [p.cooling_balance_c, "cooling above"]].forEach(([v, l]) => { if (!isNum(v)) return;
+        const px = x.getPixelForValue(v); ctx.save(); ctx.strokeStyle = css("--ink"); ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(px, a.top); ctx.lineTo(px, a.bottom); ctx.stroke();
+        ctx.setLineDash([]); ctx.fillStyle = css("--ink"); ctx.font = "600 11px Inter, system-ui, sans-serif"; ctx.textAlign = px > a.right - 110 ? "right" : "left";
+        ctx.fillText(`${l} ${nf(v, 0)} °C`, px + (ctx.textAlign === "right" ? -4 : 4), a.top + 11); ctx.restore(); }); } };
+    chart("c-m4-cp", { type: "scatter", plugins: [bal],
+      data: { datasets: [
+        { label: "Day", data: rows.map(r => ({ x: r.temp_mean_c, y: r[col] })), backgroundColor: alpha(C.guess, .75), pointRadius: 2.2, order: 3 },
+        { type: "line", label: "Model 4, weekdays", data: line(false), borderColor: C.model, borderWidth: 2.6, pointRadius: 0, order: 1 },
+        ...(p.weekend_offset_daily ? [{ type: "line", label: "Model 4, weekends", data: line(true), borderColor: C.model, borderWidth: 1.8, borderDash: [6, 4], pointRadius: 0, order: 2 }] : [])] },
+      options: { plugins: { tooltip: { callbacks: { label: c => `${c.dataset.label}: ${nf(c.raw.y, 0)} ${u}/day at ${nf(c.raw.x, 1)} °C` } } },
+        scales: { x: { type: "linear", title: { display: true, text: "Daily mean outdoor temperature (°C)" } }, y: { beginAtZero: true, title: { display: true, text: `${state.meter} per day (${u})` } } } } });
+  },
+  good(el, t) {
+    const Cp = t.metrics.changepoint || {}, C = COLOR();
+    const ms = METERS.filter(m => Cp[m] && isNum(Cp[m].median_test_cvrmse));
+    const sel = ms.includes(state.meter) ? state.meter : "electricity", e = Cp[sel] || {};
+    const weak = ms.map(m => !(Cp[m].median_test_cvrmse < Cp[m].median_test_baseline_cvrmse));
+    el.innerHTML = headline("c-m4-g1", `Knowing the outdoor temperature, Model 4 predicts a typical ${esc(sel)} day to within ${tip(`<b>${pct(e.median_test_cvrmse, 0)}</b>`, "cvrmse")} on 2017 H2 days it never saw; a flat average (with a weekend adjustment) is off by ${pct(e.median_test_baseline_cvrmse, 0)}.`,
+        legendHtml([["Model 4", C.model], ["Simple guess: flat average", C.guess]]))
+      + headline("c-m4-g2", `For ${tip(`<b>${pct(e["share_reliable_val_cvrmse_le_0.30"], 0)}</b> of ${esc(sel)} buildings`, "reliable")} the outdoor temperature explains daily use reliably (error at most 30% on 2017 H1 days).`,
+        legendHtml([["Model 4", C.model]]))
+      + `<p class="caveat">${UNIT_NOTE} Errors are % of normal use, so the meters can be compared.</p>`;
+    hbar("c-m4-g1", { labels: ms, sets: [{ label: "Model 4", data: ms.map(m => Cp[m].median_test_cvrmse) }, { label: "Flat average", data: ms.map(m => Cp[m].median_test_baseline_cvrmse), kind: "guess" }],
+      fmt: v => pct(v, 0), axis: "Typical daily error, % of normal use (lower is better)", weak });
+    hbar("c-m4-g2", { labels: ms, sets: [{ label: "Reliable buildings", data: ms.map(m => Cp[m]["share_reliable_val_cvrmse_le_0.30"]) }],
+      fmt: v => pct(v, 0), axis: "Buildings where temperature explains use reliably", max: 1 });
+    const w = ms.filter((m, i) => weak[i]), known = w.length && w.every(m => m === "water" || m === "irrigation");
+    return `${weakList(ms, weak, "a flat average")}${known ? " Their use hardly depends on the weather (documented known exceptions)." : ""}`;
+  },
+};
+
 // ================================================================== routing, footer, boot
 document.getElementById("tabs").innerHTML = TABS.map(([k, l]) => `<a href="#${k}" data-v="${k}">${l}</a>`).join("");
 window.addEventListener("hashchange", () => { readHash(); show(); });
