@@ -1,0 +1,27 @@
+# Render Blueprint for the Green Building Assistant API (dashboard, /present, /api/*, /api/v1/*).
+# Render does not read docker-compose.yml; it builds deployment/docker/Dockerfile.api directly.
+#
+# Data: the pipeline outputs and models (~2.7 GB) are in DVC on a private DagsHub repo, not in Git.
+# On first start the container pulls them (deployment/docker/entrypoint.sh) with DAGSHUB_USER /
+# DAGSHUB_TOKEN. Render's disk is ephemeral, so this repeats after every deploy, restart or wake.
+#
+# Memory, measured locally 2026-11-12 (uvicorn, DVC data present): ~175 MB after start, ~1.0 GB peak
+# after the live demo (M2 predict h1+h24, M3 anomaly, M4 change-point for one building).
+# The 512 MB plans (free, starter) are killed on the first demo request; standard has 2 GB.
+services:
+  - type: web
+    name: green-building-assistant
+    runtime: docker
+    plan: standard
+    dockerfilePath: ./deployment/docker/Dockerfile.api
+    dockerContext: .
+    healthCheckPath: /docs
+    envVars:
+      - key: WANDB_MODE
+        value: disabled          # serve the pulled local models; no W&B calls
+      - key: GBA_MODEL_SOURCE
+        value: local
+      - key: DAGSHUB_USER
+        sync: false              # set in the Render dashboard: your DagsHub username
+      - key: DAGSHUB_TOKEN
+        sync: false              # set in the Render dashboard: a DagsHub access token (read access)

@@ -9,6 +9,7 @@ never trains or modifies data. The original Model 2 demo API is mounted unchange
 from __future__ import annotations
 
 import json
+import logging
 import math
 from functools import lru_cache
 from pathlib import Path
@@ -17,9 +18,9 @@ from typing import Any, Optional
 import numpy as np
 import pandas as pd
 import pyarrow.dataset as ds
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from src.green_building.config import ROOT, load_config, path
@@ -31,6 +32,14 @@ METERS = CFG["meters"]
 
 app = FastAPI(title="Green Building Assistant", version="1.0.0")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET", "POST"], allow_headers=["*"])
+log = logging.getLogger(__name__)
+
+
+@app.exception_handler(FileNotFoundError)
+async def _missing_output(request: Request, exc: FileNotFoundError) -> JSONResponse:
+    """A pipeline output that is not in this deployment (e.g. the large tables left out on Vercel) -> 503."""
+    log.warning("missing file for %s: %s", request.url.path, exc)
+    return JSONResponse(status_code=503, content={"detail": "This data is not available in this deployment."})
 
 
 # ------------------------------------------------------------------ helpers

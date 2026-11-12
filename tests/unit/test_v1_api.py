@@ -76,6 +76,7 @@ def test_predict_without_model_files_is_503(client):
     r = client.post("/api/v1/predict/energy", json=predict_body())
     assert r.status_code == 503
     assert "Model 2 is not available" in r.json()["detail"] and "xgb_h1.json" in r.json()["detail"]
+    assert not _ABS_PATH.search(r.text), r.text  # no server paths in error details
 
 
 def test_predict_building_without_electricity_is_422(client, monkeypatch):
@@ -92,6 +93,7 @@ def test_anomaly_without_detectors_is_503(client):
             "weather": [{"timestamp": (end - i * H).isoformat(), "airTemperature": 20.0} for i in range(48 + 47)]}
     r = client.post("/api/v1/score/anomaly", json=body)
     assert r.status_code == 503 and "Model 3 is not available" in r.json()["detail"]
+    assert "detectors/index.json" in r.json()["detail"] and not _ABS_PATH.search(r.text), r.text
     r = client.post("/api/v1/score/anomaly", json={**body, "weather": None})
     assert r.status_code == 422 and "weather is required" in r.text
 

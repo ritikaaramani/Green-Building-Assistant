@@ -5,6 +5,7 @@ code is the Phase 1 training code (see serving.inference). The read-only /api/* 
 """
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Optional
 
 import numpy as np
@@ -33,8 +34,9 @@ def _serve(fn, *args):
         return fn(*args)
     except inference.InferenceError as exc:
         raise HTTPException(exc.status, str(exc)) from exc
-    except FileNotFoundError as exc:
-        raise HTTPException(503, f"model files not available: {exc}") from exc
+    except FileNotFoundError as exc:  # name the file, not its absolute server path
+        name = Path(exc.filename).name if exc.filename else "a required file"
+        raise HTTPException(503, f"model files not available: {name} is missing") from exc
 
 
 @router.post("/predict/energy", response_model=S.EnergyPredictResponse, summary="Model 2 electricity forecast for one hour",

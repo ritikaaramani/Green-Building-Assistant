@@ -127,7 +127,9 @@ def model_file(component: str, relpath: str) -> Path:
         target.parent.mkdir(parents=True, exist_ok=True)
         entry.download(root=str(Path(src.root)))
     if not target.exists():
-        raise FileNotFoundError(f"{component} model file {relpath!r} not found in {src.root} ({src.source})")
+        # This text reaches API clients (503 detail), so it names the file but not the server directory.
+        log.warning("%s model file %s not found in %s", component, relpath, src.root)
+        raise FileNotFoundError(f"{component} model file {relpath!r} not found ({src.source} model files)")
     return target
 
 

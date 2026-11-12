@@ -31,14 +31,14 @@ components feeding a recommendation engine and a dashboard:
 | Branch | Owner | Content |
 |---|---|---|
 | `phase1-integration` (working branch, pushed 2026-11-10, CI green) | Ritika | Integrated pipeline M1–M4, recommendations, API/dashboard, `/present` page + interactive demo, W&B tracking; branched from `ritika_model2`. PR into `main` drafted (`docs/PR_phase1_into_main.md`, kept on this branch only), never opened; superseded by PR #5 (`phase2-inference` → `main`, which contains this branch) |
-| `phase2-inference` (branched 2026-11-10 from `phase1-integration` at `84cfe71`) | Ritika | Phase 2 Part 2: model loader (W&B Registry + local fallback), `/api/v1` inference service, `scripts/promote.py`. All Phase 2 work goes here; Part 4 (CI/CD + Docker) merged in via PRs #2–#4 (2026-11-11). PR #5 into `main` opened 2026-11-12 (fast-forward, Phase 1 + Phase 2 together), not merged yet. Backup tag of the pre-split head: `backup/phase1-integration-before-split` |
+| `phase2-inference` (branched 2026-11-10 from `phase1-integration` at `84cfe71`) | Ritika | Phase 2 Part 2: model loader (W&B Registry + local fallback), `/api/v1` inference service, `scripts/promote.py`. All Phase 2 work goes here; Part 4 (CI/CD + Docker) merged in via PRs #2–#4 (2026-11-11). PR #5 into `main` merged 2026-11-12; later commits (Render entrypoint, Vercel) merged via PR #7. Backup tag of the pre-split head: `backup/phase1-integration-before-split` |
 | `part1-model-testing` (from `phase1-integration` `84cfe71`; pushed and merged into `phase2-inference` 2026-11-10) | Saakshi | Part 1: legacy tests moved, model-level tests, quality gates, model cards, `scripts/run_quality_checks.py`. PR into `phase1-integration` drafted (`docs/PR_part1_model_testing.md`), not opened |
 | `ritika_model2` | Ritika | Model 2 (prediction), dashboard, tracking; all other branches merged in on 2026-11-09 |
 | `model1-building-efficiency` | Saakshi | Model 1 on CBECS 2018 |
 | `feature/model3-energy-anomaly` | — | Model 3 anomaly prototype |
 | `feature/intervention-recommendation` | Saawan | Integrated parquet, feature splits, recommendation engine |
 | `feature/docker-containerization`, `feature/part4-cicd` | — | Phase 2 Part 4: Docker (`deployment/docker/Dockerfile.api`, `docker-compose.yml`, `docs/DOCKER_DEMO.md`), GHCR publish (`cd.yml`), Ruff lint in CI. Merged into `phase2-inference` (PRs #2, #3, #4) |
-| `main` | shared | 4 initial commits; PR #5 from `phase2-inference` open |
+| `main` | shared | Production branch on Vercel. PR #5 (`phase2-inference`, merged 2026-11-12 06:16), PR #6 (Saawan, `fix/render-dvc-data`: `deployment/docker/start.sh`), then `phase2-inference` again via PR #7 (Render entrypoint + Vercel) |
 
 Remotes: Git → GitHub `ritikaaramani/Green-Building-Assistant`; DVC → DagsHub
 `https://dagshub.com/ritikaaramani/Green-Building-Assistant.dvc` (remote `dagshub`, default).
@@ -67,7 +67,10 @@ The model3 branch had switched DVC to DagsHub's S3 endpoint; the HTTPS URL was k
   `record_property`, so `--junitxml` captures them.
 - Legacy tests: 50 tests that could only skip live in `legacy/tests/` (not collected; `testpaths = ["tests"]`), see
   `legacy/tests/README.md`. Run explicitly with `python -m pytest legacy/tests` (→ 50 skipped without their data).
-- `pyproject.toml` added; legacy `requirements-mlflow.txt`, `requirements-model1.txt` kept.
+- `pyproject.toml` added; legacy `requirements-mlflow.txt`, `requirements-model1.txt` kept. Since 2026-11-12 the base
+  dependencies are serving-only (what Vercel installs); `matplotlib`, `wandb`, `dvc` are the `pipeline` extra, which `dev`
+  includes (`pip install ".[dev]"` unchanged) and Docker installs (`.[pipeline]`). On Linux xgboost is `xgboost-cpu==2.1.4`
+  (no CUDA/nccl); macOS/Windows keep `xgboost==2.1.4`.
 - Integrated pipeline: `dvc.yaml` (11 stages, params in `configs/phase1.yaml`), all locked in `dvc.lock`.
   Model 3 needs ~15 min and is memory-bound (N_JOBS=4); close other apps if free RAM < 2 GB.
 - **Tests: one command** (Part 1, 2026-11-10): `python scripts/run_quality_checks.py` (Windows: `.venv\Scripts\python.exe
@@ -165,7 +168,7 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
 | Tracking | `tracking/{wandb_utils,track_phase1}.py` → W&B; entity/project from `configs/phase1.yaml` `tracking.wandb` (entity TODO for the team; `WANDB_ENTITY` overrides). See `docs/TRACKING.md` | 5 runs + 2 backfills logged 2026-11-10; models in Registry `gba-*:production`. IDs in `reports/phase1/tracking.json`. MLflow/DVCLive = read-only history |
 | Quality gates (Part 1) | `configs/quality_gates.yaml`, `src/green_building/quality_gates.py`, `tests/gates/` | 14 gates over committed metrics only (M2 MAE < persistence h1/h24; M3 injected F1 > time-of-week and raw z-score; M4 median test CV(RMSE) < 1P for electricity, chilledwater, steam, hotwater, gas; M1 electricity Spearman ≥ 0.90, band agreement ≥ 0.85, ENERGY STAR peer > global; legacy CBECS final > LogReg > majority macro-F1) + regression guard (5% relative vs references at `a15aaf9`). Known exceptions: M4 water, irrigation; M1 rating letter. `GBA_METRICS_ROOT` points the loader at another folder |
 | CI | `.github/workflows/ci.yml` | ubuntu-24.04, Python 3.12 (since PR #4), `pip install ".[dev]"`, `ruff check src tests scripts --select F`, then `python scripts/run_quality_checks.py` with `WANDB_MODE=disabled` (pytest + quality gates), no DVC data (data/model tests skip). Push branches: main, phase1-integration, phase2-inference, part1-model-testing, feature/part4-cicd |
-| CD / Docker (Part 4) | `.github/workflows/cd.yml`, `deployment/docker/Dockerfile.api`, `docker-compose.yml`, `.env.example`, `docs/DOCKER_DEMO.md` | API image published to GHCR; Phase 1 model artifacts mounted into the container. Added by PRs #2–#4; not run or checked by Claude |
+| CD / Docker (Part 4) | `.github/workflows/cd.yml`, `deployment/docker/Dockerfile.api`, `docker-compose.yml`, `.env.example`, `docs/DOCKER_DEMO.md` | API image published to GHCR; Phase 1 model artifacts mounted into the container. Added by PRs #2–#4. Render (2026-11-12): `render.yaml` Blueprint + `deployment/docker/entrypoint.sh` (pulls `dvc pull dvc.yaml` from DagsHub with `DAGSHUB_USER`/`DAGSHUB_TOKEN` when the outputs are missing, then Uvicorn on `$PORT`); image installs `.[pipeline]` (dvc for the pull) without the dev extra. Image not built locally (Docker not running); DVC pull without Git checked in a scratch dir. Memory measured locally: ~175 MB idle, ~1.0 GB peak after the live demo → needs ≥1 GB plan (`standard`). Vercel (2026-11-12, reduced data): `vercel.json` (build command only; a custom install command caps the function at 225 MB), `deployment/vercel/fetch_data.py`, `.vercelignore`; native install from `pyproject.toml` base deps; README §10 lists which endpoints work there and which return 503 |
 
 ## Agreed target architecture (pending team sign-off)
 
@@ -382,3 +385,42 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   `phase2-inference` → `main` (owner-requested; fast-forward of 95 commits, no conflicts; CI on the head green, run 43087290707:
   218 passed, 14 skipped, Python 3.12). It replaces the never-opened Phase 1 PR. Branch table, CI row, environment notes
   (Python `>=3.10` now required; local `.venv` still 3.9) and owner TODOs updated. No code changed.
+- 2026-11-12 — Render deploy fixes (owner-requested): Render ignores docker-compose and nothing is mounted, and the image had no data or
+  models (DVC on private DagsHub; anonymous object fetch → 401) and hardcoded port 8000. Added `render.yaml` and
+  `deployment/docker/entrypoint.sh` (pull if missing, remove `.dvc/config.local` and `.dvc/cache` after, `--port ${PORT:-8000}`);
+  Dockerfile copies `.dvc/config`, `.dvcignore` and the entrypoint, installs `.` instead of `.[dev]`, healthcheck on `$PORT` with a
+  600 s start period; `.dockerignore` excludes `.dvc/config.local`; README "Deploying on Render". Checked: `dvc pull efficiency`
+  in a Git-less copy with `core.no_scm` fetched 4 files; `sh -n` on the entrypoint. Measured local memory of the API process:
+  175 MB after start, 664 MB after demo predict h1, ~1.0 GB peak after h24 + anomaly + change-point. Image not built (Docker off).
+- 2026-11-12 — Vercel build failed with `FASTAPI_ENTRYPOINT_NOT_FOUND` (it found both `api/app.py` and the deprecated
+  `inference_api.py`). Added `[tool.vercel] entrypoint = "src.green_building.api.app:app"` to `pyproject.toml`.
+- 2026-11-12 — Vercel deployment (owner-requested; reduced data, because the function limit is 500 MB). Verified with a real
+  `vercel build` (CLI 65.14.0, builder `@vercel/python` 31.0.1, uv 0.11.3) in WSL Ubuntu. A first version used a custom install
+  command (`requirements-vercel.txt` + pruning); `vercel build` showed that a custom install command caps the function at 225 MB
+  (bundle 446.9 MB → `LAMBDA_SIZE_EXCEEDED`). So the install is now Vercel's native one from `pyproject.toml`, and those files were
+  removed before any commit. `pyproject.toml`: base deps serving-only, new `pipeline` extra (matplotlib, wandb, dvc), `dev` includes it;
+  `xgboost-cpu==2.1.4` on Linux, `xgboost==2.1.4` elsewhere (resolved for Linux/macOS/Windows with `uv pip compile`).
+  Dockerfile installs `.[pipeline]`. `vercel.json`: build command `python3 deployment/vercel/fetch_data.py` (10 DVC outs, 54.6 MB, md5
+  from `dvc.lock`, HTTPS with `DAGSHUB_USER`/`DAGSHUB_TOKEN`). `.vercelignore` (data, venv, `.dvc/config.local`).
+  Build result: total 488.15 MB; 225.26 MB bundled, the rest installed into `/tmp/_vc_deps` at cold start.
+  Locally the builder targets manylinux 2.17 and force-bundles pandas/pyarrow (2_28-only wheels) → 277 MB → fails. On Vercel's
+  build image it reads the image's glibc instead; for the local test, the cached builder copy was patched to glibc 2.34 (AL2023).
+  The built `fastapi.func` (1,985 files), run under Vercel's `vercel_runtime` with system Python 3.12.3: cold start 11.4 s (runtime
+  install 5.4 s), `/tmp` 316 MB. 200 on `/`, `/present`, `/docs`, dashboard, reports, overview, buildings, building, daily, efficiency,
+  performance, recommendations, evaluation, phase1 summary, demo buildings/config/changepoint, v1 models.
+  `POST /api/v1/predict/energy` = stored 490.6877 kWh (xgboost-cpu). 503 hourly/prediction/anomalies/demo predict/v1 score anomaly;
+  404 demo anomaly.
+  `app.py` maps `FileNotFoundError` to 503 "not available in this deployment" (was 500). 503 details no longer carry server paths:
+  `registry.model_file` names only the file (directory logged), `api/v1/routes._serve` only the file name.
+  Tests: `tests/unit/test_deploy_vercel.py` (4) + 2 no-path assertions in `test_v1_api.py`. `junit.xml` regenerated on this
+  Windows machine with data: 236 passed, ALL CHECKS PASSED. Not yet deployed on vercel.com itself (needs the owner's account).
+  Seen, not changed: `dvc status` shows `performance` dep `models/performance/analysis.py` changed by 9f842ee (lint, one line), no rerun.
+- 2026-11-12 — Vercel: the first Preview deploy was blocked on Hobby ("commit author doesn't have permission"); commits carrying a
+  `Co-Authored-By: Claude <noreply@anthropic.com>` line count as a second author. An empty commit without it deployed; the Preview
+  build then needed `DAGSHUB_USER`/`DAGSHUB_TOKEN` enabled for the Preview environment and works (owner-confirmed).
+  **No co-author lines on commits in this repo.**
+- 2026-11-12 — Merged `origin/main` into `phase2-inference` (owner-requested; main had PR #5 at `dfc9e4a` and Saawan's PR #6). Conflicts:
+  `deployment/docker/Dockerfile.api` kept from `phase2-inference` (owner's choice): `entrypoint.sh`, `dvc pull dvc.yaml` = all outputs and
+  models, starts without credentials, `.[pipeline]`. PR #6's version ran `start.sh`, which pulls only 5 unified tables (no models/outputs)
+  and exits without credentials. `deployment/docker/start.sh` is kept in the repo but unused. `.dockerignore` taken from main (adds
+  `.dvc/tmp/`). Then PR #7 `phase2-inference` → `main`.

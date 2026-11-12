@@ -278,6 +278,49 @@ docker compose down
 docker compose down -v
 ```
 
+### 9. Deploying on Render
+Render builds `deployment/docker/Dockerfile.api` directly and ignores `docker-compose.yml`, so nothing is bind-mounted.
+`render.yaml` (Blueprint) sets the Dockerfile path, build context, health check (`/docs`) and env vars.
+1. In Render: **New → Blueprint**, pick this repo and branch.
+2. Set the two secret env vars it asks for: `DAGSHUB_USER` (DagsHub username) and `DAGSHUB_TOKEN` (DagsHub access token).
+   The DVC remote is private, so without them the API starts with no data (`/api/health` → `incomplete`, `/api/v1` → 503).
+3. On start, `deployment/docker/entrypoint.sh` runs `dvc pull dvc.yaml` (~2.7 GB: unified tables, model outputs, models)
+   if the files are missing, deletes the token from disk, then starts Uvicorn on Render's `$PORT`. Render's disk is
+   ephemeral, so the pull repeats after every deploy, restart or wake from sleep.
+4. Plan: measured locally, the server uses ~175 MB after start and ~1.0 GB after the live demo requests, so the 512 MB
+   plans (free, starter) run out of memory; `render.yaml` uses `standard` (2 GB).
+
+### 10. Deploying on Vercel (reduced data)
+A Vercel Python function is capped at 500 MB, and the full pipeline output (~2.7 GB) does not fit. So the Vercel
+deployment serves the dashboard, `/present`, the read-only views and live Model 2 inference. Render (above) remains the
+full deployment.
+1. In Vercel: **Add New → Project**, import this repo and pick the branch. Leave the framework preset on FastAPI and the
+   install/build commands on their defaults; `vercel.json` sets the build command.
+2. Add the env vars `DAGSHUB_USER` and `DAGSHUB_TOKEN` (DagsHub access token) to the project. Without them the build stops
+   and says so; set `GBA_SKIP_DATA_FETCH=1` to deploy with no data.
+3. What happens:
+   - Install: Vercel installs the base dependencies from `pyproject.toml`. W&B, DVC and matplotlib are in the `pipeline`
+     extra, which Vercel does not install. On Linux, xgboost comes as `xgboost-cpu`, because the `xgboost` wheel pulls in
+     ~200 MB of CUDA.
+   - Build: `deployment/vercel/fetch_data.py` downloads 54.6 MB of DVC objects from DagsHub over HTTPS (md5 checked
+     against `dvc.lock`). The entrypoint is `[tool.vercel]` in `pyproject.toml`.
+   - Bundle: the total is 488 MB. Vercel keeps 225 MB in the function (scipy, pydantic, fastapi, code, data). It installs
+     the rest (pandas, numpy, pyarrow, scikit-learn, xgboost-cpu, ...) into `/tmp` on a cold start.
+   - Do not add a custom install command: with one, Vercel caps the function at 225 MB and the build fails.
+4. Measured with `vercel build` (CLI 65.14.0) and the built function run under Vercel's Python runtime:
+   - A cold start takes ~11 s (5.4 s of it installs packages). Warm requests take 0.01–0.6 s.
+   - `/tmp` use is 316 of 500 MB.
+5. Available: `/`, `/present`, `/docs`, `/dashboard/*`, `/reports/*`,
+   `/api/{health,overview,buildings,efficiency,performance,recommendations,evaluation}`, `/api/building/{id}` and `/daily`,
+   `/api/phase1/summary`, `/api/demo/{buildings,config,changepoint}`, `/api/v1/models` and `POST /api/v1/predict/energy`.
+   The predictions use local model files, because W&B is not installed.
+   These return 503 "not available in this deployment": `/api/building/{id}/{hourly,prediction,anomalies}` and
+   `/api/demo/predict`. They need `panel_hourly`, `meter_readings` and the stored predictions/scores (0.13–0.77 GB each).
+   Model 3 has no detectors here (1.1 GB), so `/api/demo/anomaly` returns 404 and `/api/v1/score/anomaly` returns 503.
+   `/api/health` reports `incomplete`.
+6. CLI alternative: `npx vercel deploy` from the repo root. `.vercelignore` keeps the local data, `.venv` and
+   `.dvc/config.local` (your token) out of the upload.
+
 ---
 
 ## ✅ Testing & quality gates

@@ -1,7 +1,6 @@
-
 # ==============================================================================
 # Green Building Assistant - Production API Dockerfile
-# Base Image: Python 3.11 Slim (Debian Bookworm)
+# Base Image: Python 3.11 Slim (Debian Bookworm) - Native ARM64 / aarch64 & x86_64
 # ==============================================================================
 
 FROM python:3.11-slim AS base
@@ -11,6 +10,11 @@ LABEL maintainer="Green Building Assistant Team" \
       version="1.0.0"
 
 # Python runtime and application environment variables
+# - PYTHONPATH: Exposes both /app and /app/src so that imports like
+#   `import src.green_building...` and `import green_building...` work seamlessly
+#   without requiring an editable/packaged installation.
+# - GBA_ROOT: Configures application root path to /app for configuration resolution.
+# - WANDB_MODE: Default to 'disabled' unless overridden by runtime credentials.
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
@@ -22,31 +26,33 @@ ENV PYTHONUNBUFFERED=1 \
     WANDB_MODE="disabled" \
     GBA_MODEL_ALIAS="production"
 
-# Install system dependencies
-# git: Required by DVC to detect the repository
-# curl: Used by Docker health checks
-# libgomp1: Required for XGBoost/OpenMP
+# Install necessary system dependencies:
+# - libgomp1: GNU OpenMP runtime library (mandatory for XGBoost/OpenMP multi-threading)
+# - curl: Lightweight HTTP client for Docker container liveness health checks
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
-    git \
     libgomp1 \
  && apt-get clean \
  && rm -rf /var/lib/apt/lists/*
 
-# Create dedicated non-root application user
+# Create dedicated non-root application user and group for security (UID/GID 1000)
 RUN groupadd -g 1000 appgroup && \
     useradd -u 1000 -g appgroup -s /bin/bash -m -d /app appuser
 
+# Set working directory to /app
 WORKDIR /app
 
-# Copy dependency specification
+# Copy dependency specification first to leverage Docker layer caching
 COPY --chown=appuser:appgroup pyproject.toml /app/
 
-# Install Python dependencies
+# Install runtime dependencies from pyproject.toml (numpy, pandas, xgboost, fastapi, ...) plus the
+# `pipeline` extra, because entrypoint.sh needs dvc to pull the data (it also brings wandb for the Registry).
+# Note: In pyproject.toml, [tool.setuptools] packages = [] is specified, so nothing is packaged.
+# The dev extra (pytest, httpx, ruff) is not needed to serve and is left out of the image.
 RUN pip install --upgrade pip && \
-    pip install --no-cache-dir ".[dev]"
+    pip install --no-cache-dir ".[pipeline]"
 
-# Copy application source and resources
+# Copy application source code, configurations, dashboard assets, and reports
 COPY --chown=appuser:appgroup src/ /app/src/
 COPY --chown=appuser:appgroup configs/ /app/configs/
 COPY --chown=appuser:appgroup dashboard/ /app/dashboard/
@@ -55,35 +61,31 @@ COPY --chown=appuser:appgroup models/ /app/models/
 COPY --chown=appuser:appgroup docs/ /app/docs/
 COPY --chown=appuser:appgroup scripts/ /app/scripts/
 COPY --chown=appuser:appgroup tests/ /app/tests/
-
-# Copy DVC pipeline and shared remote configuration
-COPY --chown=appuser:appgroup dvc.yaml dvc.lock /app/
+COPY --chown=appuser:appgroup dvc.yaml dvc.lock .dvcignore /app/
+# DVC remote config only (never .dvc/config.local, which holds credentials): lets the entrypoint
+# pull the pipeline outputs from DagsHub when they are not bind-mounted (e.g. on Render).
 COPY --chown=appuser:appgroup .dvc/config /app/.dvc/config
+COPY --chown=appuser:appgroup deployment/docker/entrypoint.sh /app/entrypoint.sh
 
-# Copy startup script
-COPY --chown=appuser:appgroup deployment/docker/start.sh /app/deployment/docker/start.sh
+# Prepare runtime directories with appropriate permissions for non-root execution
+# artifacts/models/registry: W&B model registry download cache (must be writable at runtime by appuser)
+# data: Mount point for optional local DVC datasets (or filled by the entrypoint's dvc pull)
+RUN mkdir -p /app/artifacts/models/registry /app/data && \
+    chown -R appuser:appgroup /app/artifacts /app/data /app/.dvc && \
+    chmod -R 775 /app/artifacts /app/data && \
+    chmod 755 /app/entrypoint.sh
 
-# Prepare runtime directories and initialise lightweight Git repository
-RUN mkdir -p /app/artifacts/models/registry /app/data /app/.dvc && \
-    git init /app && \
-    chown -R appuser:appgroup \
-        /app/artifacts \
-        /app/data \
-        /app/.dvc \
-        /app/deployment \
-        /app/.git && \
-    chmod -R 775 /app/artifacts /app/data /app/.dvc && \
-    chmod +x /app/deployment/docker/start.sh
-
-# Switch to non-root user
+# Switch to unprivileged user (UID 1000)
 USER appuser
 
-# Expose API port
+# Default API port; platforms such as Render override it through $PORT
 EXPOSE 8000
 
-# Docker health check (API liveness)
-HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
-    CMD curl -f http://localhost:8000/docs || exit 1
+# Docker healthcheck to verify container application liveness (NOT dataset/model readiness)
+# Endpoint /docs ensures the FastAPI ASGI server and Uvicorn process are active and responsive.
+# start-period covers the first-start dvc pull (~2.7 GB) when the data is not mounted.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=600s --retries=3 \
+    CMD curl -f "http://localhost:${PORT:-8000}/docs" || exit 1
 
-# Retrieve DVC datasets and launch FastAPI
-CMD ["/app/deployment/docker/start.sh"]
+# Pull the pipeline outputs if they are missing (see entrypoint.sh), then start Uvicorn on $PORT
+CMD ["/app/entrypoint.sh"]
