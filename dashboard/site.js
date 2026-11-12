@@ -162,7 +162,7 @@ async function renderPortfolio() {
              p.least_efficient.map(r => item(r.building_id, `${nf(r.ratio, 1)}× peers`, state.meter)).join(""))}
       ${list("Suspected data errors", `All meters, &gt; 5× the peer median: check the meter before acting (${nf(p.check_data_total, 0)} in total)`,
              p.check_data.map(r => item(r.building_id, `${esc(r.meter_type)} ${nf(r.ratio, 1)}×`, r.meter_type)).join(""))}
-      ${list("Most anomaly energy", p.anomaly_energy_available ? `${esc(state.meter)} use above the Model 2 forecast in Model 3 episodes, 2017 H2` : `No Model 3 detectors for ${esc(state.meter)}`,
+      ${list("Most anomaly energy", p.anomaly_energy_available ? `${esc(state.meter)} ${state.meter === "solar" ? "generation" : "use"} above the Model 2 forecast in Model 3 episodes, 2017 H2${state.meter === "solar" ? " (indicative)" : ""}` : `No Model 3 detectors for ${esc(state.meter)}`,
              p.anomaly_energy.map(r => item(r.building_id, `${nf(r.excess, 0)} ${r.kwh_confirmed ? "kWh" : "units"} · ${plural(r.episodes, "episode")}`, state.meter)).join(""))}
       ${list("Top recommendations", "Highest priority, all meters (ranking scores are assumptions)",
              p.top_recommendations.map(r => item(r.building_id, `${esc(r.action)}`)).join(""))}
@@ -177,7 +177,10 @@ async function renderBuilding() {
   try { b = await once(`b:${id}`, () => api(`/api/site/building/${encodeURIComponent(id)}`)); }
   catch (e) { body.innerHTML = `<div class="card"><h2>${esc(id)}</h2><p class="sub">${esc(e.message)}.</p></div>`; return; }
   const meters = b.meters.map(m => m.meter);
-  if (!meters.includes(state.meter)) state.meter = meters.includes("electricity") ? "electricity" : meters[0];
+  if (!meters.includes(state.meter)) {  // the building lacks the selected meter: switch, and keep the portfolio lists on the same meter
+    state.meter = meters.includes("electricity") ? "electricity" : meters[0];
+    renderPortfolio().catch(() => {});
+  }
   writeHash();
   const md = b.metadata;
   const mi = b.meters.find(m => m.meter === state.meter) || {};
