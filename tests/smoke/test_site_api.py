@@ -81,3 +81,16 @@ def test_m1_view_peers_and_stability(client):
     assert len(d["stability"]) > 1000 and all(0 <= x <= 100 and 0 <= y <= 100 for x, y in d["stability"])
     assert client.get(f"/api/site/m1/{B}?meter=electricity").json()["building"] is None   # not assessed: no peers, scatter still there
     assert client.get(f"/api/site/m1/{bid}?meter=nope").status_code == 422
+
+
+def test_m3_injection_worked_example(client):
+    bid = client.get("/api/site/portfolio").json()["default_building"]
+    d = client.get(f"/api/site/m3/injection/{bid}?type=level_shift").json()
+    assert d["type"] == "level_shift" and d["planted_hours"] == 72 and 0 <= d["caught_hours"] <= 72
+    rows = d["rows"]
+    assert len(rows) == 168 and sum(r["planted"] for r in rows) == 72
+    for r in rows:   # only the planted hours change, by the factor of models/anomaly/train.py inject()
+        if r["original"] is not None:
+            assert abs(r["injected"] - r["original"] * (1.4 if r["planted"] else 1)) < 1e-6 * max(1, r["original"])
+    assert d["after"]["flagged"] >= d["caught_hours"] and len(d["after"]["hours"]) == 168
+    assert client.get(f"/api/site/m3/injection/{bid}?type=nope").status_code == 422

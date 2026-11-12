@@ -414,6 +414,67 @@ def m1_view(building_id: str, meter: str = "electricity") -> dict:
     return a.clean(out)
 
 
+INJECT_TYPES = ("spike", "level_shift", "elevated_baseload", "weekend_operation")
+
+
+@router.get("/m3/injection/{building_id}")
+def m3_injection(building_id: str, meter: str = "electricity", kind: str = Query("level_shift", alias="type")) -> dict:
+    """One worked example of Model 3's synthetic-injection test on a real building: the pipeline's own `inject()` (same
+    formulas, seed from configs/phase1.yaml) plants anomalies in the 2017 H2 series; the window around the requested type
+    is scored by the live service (serving.inference.score_anomaly) once with the original and once with the injected
+    readings. Nothing is stored or changed."""
+    from src.green_building.api.v1.schemas import ANOMALY_WARMUP_H, MAX_LAG_H
+    from src.green_building.config import splits
+    from src.green_building.models.anomaly.train import inject
+    from src.green_building.serving import inference, registry
+
+    if kind not in INJECT_TYPES:
+        raise HTTPException(422, f"type must be one of {list(INJECT_TYPES)}")
+    a = _app()
+    meta = a._require(building_id)
+    _meter(meter)
+    try:
+        det = registry.anomaly_detector(building_id, meter)
+    except FileNotFoundError as exc:
+        raise HTTPException(404, f"no Model 3 detector for {building_id} ({meter})") from exc
+    test_start = splits(CFG)["test"].start
+    first = test_start - pd.Timedelta(hours=ANOMALY_WARMUP_H + MAX_LAG_H + 24)
+    r = rd.building_rows(UNIFIED / "panel_hourly", building_id, columns=["timestamp", meter],
+                         filter=ds.field("timestamp") >= first, partition={"site_id": meta["site_id"]}).to_pandas()
+    y = r.set_index("timestamp")[meter].astype("float64").sort_index()
+    y = y.reindex(pd.date_range(y.index.min(), "2017-12-31 23:00", freq="h"))
+    injected, labels = inject(y, float(det.scale), test_start, np.random.default_rng(CFG["anomaly"]["seed"]))
+    lab = next((x for x in labels if x["type"] == kind), None)
+    if lab is None:
+        raise HTTPException(404, f"no {kind.replace('_', ' ')} window could be planted in this building's 2017 H2 series")
+    hrs = pd.DatetimeIndex(lab["hours"])
+    start = (hrs.min() - pd.Timedelta(hours=72)).floor("D")
+    end = min(start + pd.Timedelta(hours=167), pd.Timestamp("2017-12-31 23:00"))
+    w = pd.read_parquet(UNIFIED / "weather_hourly.parquet", filters=[("site_id", "==", meta["site_id"])]).set_index("timestamp").sort_index()
+    w = w.drop(columns=[c for c in ("site_id",) if c in w])
+
+    def run(series: pd.Series) -> dict:
+        try:
+            return inference.score_anomaly(building_id, start, end, series, w, None, None, None, meter)
+        except inference.InferenceError as exc:
+            raise HTTPException(exc.status, str(exc)) from exc
+
+    before, after = run(y), run(injected)
+    planted = set(hrs)
+    flag_after = {h["timestamp"]: h["is_anomaly"] for h in after["hours"]}
+    caught = sum(1 for t in planted if flag_after.get(t.to_pydatetime(), False))
+    idx = pd.date_range(start, end, freq="h")
+    rows = [{"timestamp": t.strftime("%Y-%m-%d %H:00"), "original": y.get(t), "injected": injected.get(t), "planted": t in planted}
+            for t in idx]
+    pick = lambda res: [{"timestamp": pd.Timestamp(h["timestamp"]).strftime("%Y-%m-%d %H:00"), "flag": h["is_anomaly"],
+                         "forecast": h["forecast_kwh"]} for h in res["hours"]]
+    return a.clean({"building_id": building_id, "meter": meter, **unit_for(meter, meta["site_id"]), "type": kind,
+                    "seed": CFG["anomaly"]["seed"], "rows": rows, "planted_hours": len(planted), "caught_hours": caught,
+                    "before": {"hours": pick(before), "flagged": before["flagged_hours"], "episodes": before["episodes"]},
+                    "after": {"hours": pick(after), "flagged": after["flagged_hours"], "episodes": after["episodes"]},
+                    "model": after["model"]})
+
+
 @router.get("/footer")
 def footer() -> dict:
     a = _app()
