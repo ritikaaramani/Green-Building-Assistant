@@ -135,7 +135,9 @@ def test_predict_energy_reproduces_stored(client, buildings, meter, h):
 def test_score_anomaly_reproduces_stored(client, buildings, meter):
     index = json.loads((MODELS / "anomaly_meters" / meter / "detectors" / "index.json").read_text())
     scores = OUTPUTS / "anomaly_meters" / meter / "anomaly_scores.parquet"
-    b = sorted(index["buildings"])[0]
+    tested = set(map(str, ds.dataset(scores).to_table(columns=["building_id"], filter=ds.field("split") == "test")
+                     .column("building_id").unique().to_pylist()))
+    b = next(x for x in sorted(index["buildings"]) if x in tested)  # first detector building scored in the test period
     stored_all = ds.dataset(scores).to_table(filter=(ds.field("building_id") == b) & (ds.field("split") == "test")).to_pandas()
     stored_all = stored_all.set_index("timestamp").sort_index()
     start = pd.Timestamp(stored_all.index[len(stored_all) // 2]).floor("D")

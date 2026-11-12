@@ -74,8 +74,8 @@ class WeatherHour(BaseModel):
     windSpeed: Optional[float] = Field(None, ge=0, le=80, description="Wind speed, m/s.")
     seaLvlPressure: Optional[float] = Field(None, ge=850, le=1100, description="Sea-level pressure, hPa.")
     # used only by the per-meter models (meter != electricity); ignored by the electricity model
-    precipDepth1HR: Optional[float] = Field(None, ge=0, le=500, description="Precipitation in the hour, mm (per-meter models only).")
-    precipDepth6HR: Optional[float] = Field(None, ge=0, le=1000, description="Precipitation over 6 hours, mm (per-meter models only).")
+    precipDepth1HR: Optional[float] = Field(None, ge=0, le=2000, description="Precipitation depth over the hour, as in BDG2's weather file (unit as recorded there; the BDG2 maximum is 597). Per-meter models only.")
+    precipDepth6HR: Optional[float] = Field(None, ge=0, le=4000, description="Precipitation depth over 6 hours, as in BDG2's weather file (BDG2 maximum 770). Per-meter models only.")
     precip_trace: Optional[float] = Field(None, ge=0, le=1, description="1 if a trace of precipitation was reported (BDG2's −1 sentinel), else 0 (per-meter models only).")
     windDirection: Optional[float] = Field(None, ge=0, le=360, description="Wind direction, degrees (per-meter models only; encoded as sin/cos).")
 
