@@ -70,9 +70,10 @@ h2 { font-size: 17px; margin: 0 0 4px; } h3 { font-size: 14px; margin: 0 0 8px; 
 .look ol { margin: 0; padding: 0; list-style: none; }
 .look li { border-top: 1px solid var(--line); }
 .look li:first-child { border-top: 0; }
-.look button.item { display: flex; width: 100%; gap: 8px; align-items: baseline; justify-content: space-between; background: none; border: 0; padding: 6px 2px; cursor: pointer; text-align: left; }
+.look button.item { display: flex; flex-wrap: wrap; width: 100%; gap: 2px 8px; align-items: baseline; justify-content: space-between; background: none; border: 0; padding: 6px 2px; cursor: pointer; text-align: left; }
 .look button.item:hover .id { text-decoration: underline; }
-.look .id { color: var(--s1); font-size: 13px; overflow-wrap: anywhere; min-width: 0; }
+.look .id { color: var(--s1); font-size: 13px; overflow-wrap: anywhere; min-width: 0; flex: 1 0 auto; max-width: 100%; }
+.look .val { margin-left: auto; }
 .look .val { font-size: 12px; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 .picker { display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; margin: 4px 0 12px; }
