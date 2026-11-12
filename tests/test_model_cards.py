@@ -12,12 +12,14 @@ ROOT = Path(__file__).resolve().parents[1]
 CARDS = ROOT / "docs" / "model_cards"
 SECTIONS = ["Purpose", "Data & split", "Method", "Baseline", "Results vs baseline", "Quality gates that protect it",
             "Intended use / not intended for", "Known limitations", "Owner & version"]
-# card file -> `model` value of its gates in configs/quality_gates.yaml (None: no gates of its own)
-CARD_MODEL = {"M1_efficiency.md": "M1", "M2_prediction.md": "M2", "M3_anomaly.md": "M3", "M4_performance.md": "M4",
-              "recommendations.md": None, "M1_legacy_cbecs.md": "Legacy M1 (CBECS)"}
+# card file -> (`model`, per_meter) of its gates in configs/quality_gates.yaml (None: no gates of its own).
+# per_meter False = the Phase 1 gates (no `meter` field); True = the per-meter gates (scripts/meter_gates.py).
+CARD_MODEL = {"M1_efficiency.md": ("M1", False), "M2_prediction.md": ("M2", False), "M3_anomaly.md": ("M3", False),
+              "M4_performance.md": ("M4", False), "recommendations.md": None, "M1_legacy_cbecs.md": ("Legacy M1 (CBECS)", False),
+              "M2_prediction_meters.md": ("M2", True), "M3_anomaly_meters.md": ("M3", True)}
 GATE_CFG = yaml.safe_load((ROOT / "configs" / "quality_gates.yaml").read_text(encoding="utf-8"))
-GATE_IDS = {g["id"]: g["model"] for g in GATE_CFG["gates"]}
-EXC_IDS = {g["id"]: g["model"] for g in GATE_CFG["known_exceptions"]}
+GATE_IDS = {g["id"]: (g["model"], "meter" in g) for g in GATE_CFG["gates"]}
+EXC_IDS = {g["id"]: (g["model"], "meter" in g) for g in GATE_CFG["known_exceptions"]}
 ID_LIKE = re.compile(r"`((?:m[1-4]|legacy_m1)_[a-z0-9_]+)`")
 
 

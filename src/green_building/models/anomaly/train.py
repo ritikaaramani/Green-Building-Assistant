@@ -239,9 +239,12 @@ def _forecast_design(cfg, meter: str, y: pd.DataFrame, chosen: list[str]):
         return m2.build_design(1, y, weather, fts.building_static(buildings, chosen)), model
     from src.green_building.models.prediction import train_meters as tm
     _, weather, static, others, _ = tm.load_inputs(unified, meter, "full", cfg, chosen)
+    names = json.loads((path("models", cfg) / "prediction_meters" / meter / "features_h1.json").read_text())
+    # the sample may miss a meter the training buildings had: that meter's features are NaN, as for any building without it
+    others = {o: others[o] if o in others else pd.DataFrame(np.nan, index=y.index, columns=y.columns, dtype="float32")
+              for o in cfg["meters"] if f"x_{o}_lag" in names}
     d = tm.build_design_x(1, meter, "full", y, weather, static, others)
     model.load_model(path("models", cfg) / "prediction_meters" / meter / "xgb_h1.json")
-    names = json.loads((path("models", cfg) / "prediction_meters" / meter / "features_h1.json").read_text())
     if d.feature_names != names:
         raise ValueError(f"{meter}: rebuilt features differ from the saved model's")
     return d, model

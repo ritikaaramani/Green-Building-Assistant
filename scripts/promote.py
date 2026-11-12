@@ -70,7 +70,7 @@ def check_gates(model_name: str, metrics_root: Optional[str | Path] = None) -> l
     failed = [r for r in results if not r.passed] + excepted
     if failed or mismatches:
         lines = [f"FAIL {r.id}: {r.message}" for r in failed] + [f"MISMATCH {p}" for p in mismatches]
-        raise GateFailure(f"{model_name} fails {len(failed)} of {len(results)} quality gates"
+        raise GateFailure(f"{model_name} fails {len(failed)} of {len(results) + len(excepted)} quality gates"
                           + (f" and {len(mismatches)} known-exception checks" if mismatches else "") + ":\n  " + "\n  ".join(lines))
     return results
 

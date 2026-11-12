@@ -283,8 +283,8 @@ stages:
       size: 9512
     - path: src/green_building/models/anomaly/train.py
       hash: md5
-      md5: 69e38b8f4263f1c8d902d6f147e54102
-      size: 17933
+      md5: b87b3767947d7ce5c8bc1d5b4d9bf583
+      size: 18239
     params:
       configs/phase1.yaml:
         anomaly:
@@ -509,3 +509,59 @@ stages:
       md5: f99065faff1381146f1c8166db183eb7.dir
       size: 1462989
       nfiles: 43
+  anomaly_meters:
+    cmd: python -m src.green_building.models.anomaly.train --meter chilledwater 
+      && python -m src.green_building.models.anomaly.train --meter steam && 
+      python -m src.green_building.models.anomaly.train --meter hotwater && 
+      python -m src.green_building.models.anomaly.train --meter gas && python -m
+      src.green_building.models.anomaly.train --meter water && python -m 
+      src.green_building.models.anomaly.train --meter irrigation && python -m 
+      src.green_building.models.anomaly.train --meter solar
+    deps:
+    - path: artifacts/models/phase1/prediction_meters
+      hash: md5
+      md5: ae55e1d1936c454a65ace1cf3a4b5ed1.dir
+      size: 29726287
+      nfiles: 28
+    - path: data/outputs/prediction_meters
+      hash: md5
+      md5: 10844a455491c483de5bdd99616b19a1.dir
+      size: 646327197
+      nfiles: 14
+    - path: src/green_building/models/anomaly/detector.py
+      hash: md5
+      md5: 3520df72c7a9b8c75c519c7b3266336b
+      size: 9512
+    - path: src/green_building/models/anomaly/train.py
+      hash: md5
+      md5: b87b3767947d7ce5c8bc1d5b4d9bf583
+      size: 18239
+    - path: src/green_building/models/prediction/train_meters.py
+      hash: md5
+      md5: 592ba4a8ab1a7d7fa6d9f70759787415
+      size: 16449
+    params:
+      configs/phase1.yaml:
+        anomaly:
+          n_estimators: 200
+          contamination: 0.02
+          zscore_threshold: 3.5
+          episode_gap_hours: 1
+          injection_buildings: 150
+          seed: 42
+    outs:
+    - path: artifacts/models/phase1/anomaly_meters
+      hash: md5
+      md5: 938385dddc88795eccbdcb3773aebc4e.dir
+      size: 951771393
+      nfiles: 1296
+    - path: data/outputs/anomaly_meters
+      hash: md5
+      md5: 79d4b0f557d8be418256dd18005012b5.dir
+      size: 266994521
+      nfiles: 14
+    - path: reports/phase1/anomaly_meters
+      hash: md5
+      md5: 8baefa1193e762f19c74cf9a50c8e744.dir
+      size: 81456
+      nfiles: 8
