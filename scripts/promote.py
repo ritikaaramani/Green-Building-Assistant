@@ -1,6 +1,7 @@
 """Move the W&B Registry ``production`` alias of a model collection to a given version, after its quality gates pass.
 
     python scripts/promote.py --model gba-prediction --version v1 [--metrics-root reports] [--alias production] [--dry-run]
+    python scripts/promote.py --model gba-prediction-steam --version v0     # per-meter models (gates with `meter: steam`)
 
 ``check_gates()`` evaluates the model's gates from ``configs/quality_gates.yaml`` (Part 1,
 ``src/green_building/quality_gates.py``) on a metrics folder laid out like ``reports/``: the committed
@@ -29,6 +30,17 @@ from src.green_building.tracking.wandb_utils import REGISTRY  # noqa: E402
 MODELS = {v: k for k, v in REGISTRY.items()}   # gba-prediction -> prediction
 # Registry collection -> `model` field of its gates in configs/quality_gates.yaml
 GATE_MODEL = {"gba-efficiency": "M1", "gba-prediction": "M2", "gba-anomaly": "M3", "gba-performance": "M4"}
+PER_METER = re.compile(r"^gba-(prediction|anomaly)-([a-z]+)$")   # per-meter collections (meter != electricity)
+
+
+def gate_target(model_name: str) -> tuple[str, Optional[str]]:
+    """(gate model tag, meter) of a collection; meter None = the Phase 1 gates (no `meter` field)."""
+    if model_name in GATE_MODEL:
+        return GATE_MODEL[model_name], None
+    m = PER_METER.match(model_name)
+    if m and m.group(2) != "electricity":
+        return {"prediction": "M2", "anomaly": "M3"}[m.group(1)], m.group(2)
+    raise GateFailure(f"no quality gates are defined for {model_name}; add them to configs/quality_gates.yaml first")
 COLLECTION = "wandb-registry-model"
 VERSION_RE = re.compile(r"^v\d+$")
 
@@ -44,17 +56,18 @@ def check_gates(model_name: str, metrics_root: Optional[str | Path] = None) -> l
     committed ``reports/`` via the config, or ``GBA_METRICS_ROOT``), plus the known-exception partition
     check for that model. Returns the gate results when all pass; raises ``GateFailure`` otherwise.
     """
-    if model_name not in GATE_MODEL:
-        raise GateFailure(f"no quality gates are defined for {model_name}; add them to configs/quality_gates.yaml first")
-    tag = GATE_MODEL[model_name]
+    tag, meter = gate_target(model_name)
     try:
-        results = [r for r in qg.evaluate_all(root=metrics_root) if r.model == tag]
-        mismatches = [p for p in qg.exception_partition_problems(root=metrics_root) if p.startswith(f"{tag} ")]
+        results = [r for r in qg.evaluate_all(root=metrics_root) if r.model == tag and r.meter == meter]
+        mismatches = [p for p in qg.exception_partition_problems(root=metrics_root)
+                      if p.startswith(f"{tag} {meter}:" if meter else f"{tag} ")]
+        # a per-meter model with a known exception (does not beat its baseline) is never promoted
+        excepted = [r for r in qg.evaluate_exceptions(root=metrics_root) if r.model == tag and r.meter == meter] if meter else []
     except qg.GateConfigError as exc:
         raise GateFailure(f"quality gates for {model_name} could not be evaluated: {exc}") from exc
-    if not results:
-        raise GateFailure(f"no quality gate in configs/quality_gates.yaml has model {tag!r} ({model_name})")
-    failed = [r for r in results if not r.passed]
+    if not results and not excepted:
+        raise GateFailure(f"no quality gate in configs/quality_gates.yaml has model {tag!r}" + (f" and meter {meter!r}" if meter else "") + f" ({model_name})")
+    failed = [r for r in results if not r.passed] + excepted
     if failed or mismatches:
         lines = [f"FAIL {r.id}: {r.message}" for r in failed] + [f"MISMATCH {p}" for p in mismatches]
         raise GateFailure(f"{model_name} fails {len(failed)} of {len(results)} quality gates"
@@ -87,12 +100,14 @@ def move_alias(model_name: str, version: str, alias_name: str, dry_run: bool) ->
 
 def main(argv: Optional[list[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--model", required=True, choices=sorted(MODELS), help="registry collection, e.g. gba-prediction")
+    ap.add_argument("--model", required=True, help="registry collection, e.g. gba-prediction or gba-prediction-steam")
     ap.add_argument("--version", required=True, help="artifact version to promote, e.g. v1")
     ap.add_argument("--metrics-root", type=Path, help="metrics folder laid out like reports/ (default: the committed reports/)")
     ap.add_argument("--alias", default="production")
     ap.add_argument("--dry-run", action="store_true", help="report what would change without saving")
     args = ap.parse_args(argv)
+    if args.model not in MODELS and not PER_METER.match(args.model):
+        ap.error(f"--model must be one of {sorted(MODELS)} or gba-prediction-<meter> / gba-anomaly-<meter>, got {args.model!r}")
     if not VERSION_RE.match(args.version):
         ap.error(f"--version must look like v3, got {args.version!r}")
     if args.metrics_root is not None and not args.metrics_root.is_dir():
