@@ -6,6 +6,7 @@ on:
       - main
       - phase1-integration
       - phase2-inference
+      - all-meters-site
       - part1-model-testing
       - feature/part4-cicd
   pull_request:
