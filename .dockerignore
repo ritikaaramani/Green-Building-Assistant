@@ -64,5 +64,6 @@ artifacts/models/registry/
 docker-config-inspection.txt
 
 
-# DVC credentials (DagsHub token) - never in the build context
+# DVC local credentials and temporary files
 .dvc/config.local
+.dvc/tmp/

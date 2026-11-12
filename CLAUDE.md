@@ -31,14 +31,14 @@ components feeding a recommendation engine and a dashboard:
 | Branch | Owner | Content |
 |---|---|---|
 | `phase1-integration` (working branch, pushed 2026-11-10, CI green) | Ritika | Integrated pipeline M1–M4, recommendations, API/dashboard, `/present` page + interactive demo, W&B tracking; branched from `ritika_model2`. PR into `main` drafted (`docs/PR_phase1_into_main.md`, kept on this branch only), never opened; superseded by PR #5 (`phase2-inference` → `main`, which contains this branch) |
-| `phase2-inference` (branched 2026-11-10 from `phase1-integration` at `84cfe71`) | Ritika | Phase 2 Part 2: model loader (W&B Registry + local fallback), `/api/v1` inference service, `scripts/promote.py`. All Phase 2 work goes here; Part 4 (CI/CD + Docker) merged in via PRs #2–#4 (2026-11-11). PR #5 into `main` opened 2026-11-12 (fast-forward, Phase 1 + Phase 2 together), not merged yet. Backup tag of the pre-split head: `backup/phase1-integration-before-split` |
+| `phase2-inference` (branched 2026-11-10 from `phase1-integration` at `84cfe71`) | Ritika | Phase 2 Part 2: model loader (W&B Registry + local fallback), `/api/v1` inference service, `scripts/promote.py`. All Phase 2 work goes here; Part 4 (CI/CD + Docker) merged in via PRs #2–#4 (2026-11-11). PR #5 into `main` merged 2026-11-12; later commits (Render entrypoint, Vercel) merged via PR #7. Backup tag of the pre-split head: `backup/phase1-integration-before-split` |
 | `part1-model-testing` (from `phase1-integration` `84cfe71`; pushed and merged into `phase2-inference` 2026-11-10) | Saakshi | Part 1: legacy tests moved, model-level tests, quality gates, model cards, `scripts/run_quality_checks.py`. PR into `phase1-integration` drafted (`docs/PR_part1_model_testing.md`), not opened |
 | `ritika_model2` | Ritika | Model 2 (prediction), dashboard, tracking; all other branches merged in on 2026-11-09 |
 | `model1-building-efficiency` | Saakshi | Model 1 on CBECS 2018 |
 | `feature/model3-energy-anomaly` | — | Model 3 anomaly prototype |
 | `feature/intervention-recommendation` | Saawan | Integrated parquet, feature splits, recommendation engine |
 | `feature/docker-containerization`, `feature/part4-cicd` | — | Phase 2 Part 4: Docker (`deployment/docker/Dockerfile.api`, `docker-compose.yml`, `docs/DOCKER_DEMO.md`), GHCR publish (`cd.yml`), Ruff lint in CI. Merged into `phase2-inference` (PRs #2, #3, #4) |
-| `main` | shared | 4 initial commits; PR #5 from `phase2-inference` open |
+| `main` | shared | Production branch on Vercel. PR #5 (`phase2-inference`, merged 2026-11-12 06:16), PR #6 (Saawan, `fix/render-dvc-data`: `deployment/docker/start.sh`), then `phase2-inference` again via PR #7 (Render entrypoint + Vercel) |
 
 Remotes: Git → GitHub `ritikaaramani/Green-Building-Assistant`; DVC → DagsHub
 `https://dagshub.com/ritikaaramani/Green-Building-Assistant.dvc` (remote `dagshub`, default).
@@ -415,3 +415,12 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   Tests: `tests/unit/test_deploy_vercel.py` (4) + 2 no-path assertions in `test_v1_api.py`. `junit.xml` regenerated on this
   Windows machine with data: 236 passed, ALL CHECKS PASSED. Not yet deployed on vercel.com itself (needs the owner's account).
   Seen, not changed: `dvc status` shows `performance` dep `models/performance/analysis.py` changed by 9f842ee (lint, one line), no rerun.
+- 2026-11-12 — Vercel: the first Preview deploy was blocked on Hobby ("commit author doesn't have permission"); commits carrying a
+  `Co-Authored-By: Claude <noreply@anthropic.com>` line count as a second author. An empty commit without it deployed; the Preview
+  build then needed `DAGSHUB_USER`/`DAGSHUB_TOKEN` enabled for the Preview environment and works (owner-confirmed).
+  **No co-author lines on commits in this repo.**
+- 2026-11-12 — Merged `origin/main` into `phase2-inference` (owner-requested; main had PR #5 at `dfc9e4a` and Saawan's PR #6). Conflicts:
+  `deployment/docker/Dockerfile.api` kept from `phase2-inference` (owner's choice): `entrypoint.sh`, `dvc pull dvc.yaml` = all outputs and
+  models, starts without credentials, `.[pipeline]`. PR #6's version ran `start.sh`, which pulls only 5 unified tables (no models/outputs)
+  and exits without credentials. `deployment/docker/start.sh` is kept in the repo but unused. `.dockerignore` taken from main (adds
+  `.dvc/tmp/`). Then PR #7 `phase2-inference` → `main`.
