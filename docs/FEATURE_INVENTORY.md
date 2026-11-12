@@ -53,7 +53,7 @@ normalised errors (MAE / series mean, CV(RMSE)).
 | date_opened | 1.3 % (21 values, none a parseable number) | — | Below the 10 % coverage threshold of `train_meters.py` |
 | numberoffloors | 27.0 % | M2 `numberoffloors` (+ `missing_numberoffloors` in full); M4 RF | — |
 | occupants | 14.1 % | M2 full `occupants_per_100sqm` + `missing_occupants` | — |
-| energystarscore | 163 non-empty, 54 numeric (3.3 %, Hog only) | M1 external check only (Spearman vs peer percentile; gate `m1_energystar_peer_beats_global`) | Never a feature or a label: it is an efficiency outcome of the same buildings |
+| energystarscore | 163 non-empty, 54 numeric (3.3 %, Hog only) | M1 external check only (Spearman vs peer percentile; gate `m1_energystar_peer_vs_global`) | Never a feature or a label: it is an efficiency outcome of the same buildings |
 | eui | 17.9 % numeric (Hog, Panther) | — | **Leakage**: energy use intensity is computed from the consumption M1 benchmarks and M2 predicts |
 | site_eui | 9.8 % (Hog) | — | **Leakage** (same reason) |
 | source_eui | 9.8 % (Hog) | — | **Leakage** (same reason) |

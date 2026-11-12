@@ -334,6 +334,12 @@ from src.green_building.api.v1.routes import router as v1_router  # noqa: E402
 
 app.include_router(v1_router)
 
+# restructured site (dashboard/index.html): Building view + one tab per model, per meter
+from src.green_building.api.site import cards_router, router as site_router  # noqa: E402
+
+app.include_router(site_router)
+app.include_router(cards_router)
+
 
 # ------------------------------------------------------------------ static + legacy
 try:  # original Model 2 demo API (loads its own model lazily); kept for continuity

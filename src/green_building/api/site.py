@@ -1,0 +1,414 @@
+"""Read-only endpoints for the restructured site (dashboard/index.html): one Building view + one tab per model.
+
+Everything here is read from pipeline outputs, committed reports and docs; nothing is computed that a model did
+not produce, except presentation aggregates (counts, sums of a single meter's episode energy, sorting).
+
+Per-meter files: electricity uses the published Phase 1 outputs (data/outputs/{prediction,anomaly}); the other
+meters use data/outputs/prediction_meters/<meter>/ and data/outputs/anomaly_meters/<meter>/ when they exist.
+Large tables are read per building (remote_data.building_rows), so the same code works on Vercel.
+"""
+from __future__ import annotations
+
+import json
+import re
+from functools import lru_cache
+from pathlib import Path
+from typing import Optional
+
+import numpy as np
+import pandas as pd
+import pyarrow.dataset as ds
+from fastapi import APIRouter, HTTPException, Query
+from fastapi.responses import PlainTextResponse
+
+from src.green_building import remote_data as rd
+from src.green_building.config import ROOT, load_config, path
+
+CFG = load_config()
+UNIFIED, OUTPUTS, REPORTS = path("unified", CFG), path("outputs", CFG), path("reports", CFG)
+METERS: list[str] = CFG["meters"]
+CHECK_DATA_RATIO = 5.0  # mirrors efficiency.check_data_ratio (M1 "check data" band)
+router = APIRouter(prefix="/api/site", tags=["site"])
+cards_router = APIRouter(tags=["site"])
+
+
+def _app():  # late import: app.py imports this module
+    from src.green_building.api import app as a
+    return a
+
+
+def _json(p: Path) -> dict:
+    try:
+        return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _meter(meter: str) -> str:
+    if meter not in METERS:
+        raise HTTPException(422, f"meter must be one of {METERS}")
+    return meter
+
+
+# ------------------------------------------------------------------ units
+@lru_cache(maxsize=1)
+def _kwh_sites() -> dict[str, set[str] | None]:
+    from src.green_building.models.prediction.train_meters import kwh_sites
+    return {m: kwh_sites(m) for m in METERS}
+
+
+def unit_for(meter: str, site: str) -> dict:
+    """Display unit of one building's meter: kWh only where confirmed (DATA_CARD / units check)."""
+    s = _kwh_sites().get(meter)
+    kwh = meter == "solar" or s is None or site in s
+    return {"unit": "kWh" if kwh else "native units", "kwh_confirmed": bool(kwh)}
+
+
+# ------------------------------------------------------------------ per-meter file locations
+def prediction_file(meter: str, h: int) -> Path:
+    return (OUTPUTS / "prediction" / f"predictions_h{h}.parquet" if meter == "electricity"
+            else OUTPUTS / "prediction_meters" / meter / f"predictions_h{h}.parquet")
+
+
+def prediction_per_building(meter: str, h: int) -> Path:
+    return (REPORTS / "prediction" / f"per_building_h{h}_test.csv" if meter == "electricity"
+            else REPORTS / "prediction_meters" / f"per_building_{meter}_h{h}_test.csv")
+
+
+def anomaly_dir(meter: str) -> Path:
+    return OUTPUTS / "anomaly" if meter == "electricity" else OUTPUTS / "anomaly_meters" / meter
+
+
+@lru_cache(maxsize=16)
+def _episodes(meter: str) -> pd.DataFrame:
+    p = anomaly_dir(meter) / "episodes.parquet"
+    if not rd.available(p):
+        return pd.DataFrame(columns=["building_id", "start", "end", "duration_h", "type", "severity", "peak_score", "excess_kwh", "split"])
+    return pd.read_parquet(rd.local_file(p) if not p.exists() else p)
+
+
+@lru_cache(maxsize=32)
+def _per_building(meter: str, h: int) -> pd.DataFrame:
+    p = prediction_per_building(meter, h)
+    return pd.read_csv(p).set_index("building_id") if p.exists() else pd.DataFrame()
+
+
+def prediction_metrics() -> dict:
+    """{meter: {h: test block}} for every trained meter (electricity from the Phase 1 metrics)."""
+    out: dict = {}
+    el = _json(REPORTS / "prediction" / "metrics.json")
+    if el:
+        out["electricity"] = {h: {"test": v["splits"]["test"], "validation": v["splits"].get("validation")} for h, v in el["horizons"].items()}
+    pm = _json(REPORTS / "prediction_meters" / "metrics.json").get("meters", {})
+    for m, r in pm.items():
+        if not r.get("published"):
+            continue
+        out[m] = {h: {"test": v["full"]["splits"]["test"], "validation": v["full"]["splits"].get("validation")}
+                  for h, v in r["horizons"].items() if "splits" in v.get("full", {})}
+    return out
+
+
+def ablation() -> dict:
+    pm = _json(REPORTS / "prediction_meters" / "metrics.json").get("meters", {})
+    return {m: {h: v.get("ablation") for h, v in r["horizons"].items()} | {"sample_buildings": r.get("ablation_sample_buildings")}
+            for m, r in pm.items()}
+
+
+def anomaly_metrics() -> dict:
+    out = {}
+    el = _json(REPORTS / "anomaly" / "metrics.json")
+    if el:
+        out["electricity"] = el
+    out.update(_json(REPORTS / "anomaly_meters" / "metrics.json").get("meters", {}))
+    return out
+
+
+# ------------------------------------------------------------------ portfolio
+@router.get("/portfolio")
+def portfolio(meter: str = "electricity", n: int = 8) -> dict:
+    _meter(meter)
+    a = _app()
+    b, av = a.buildings(), a.availability()
+    eff, rec = a.efficiency(), a.recommendations()
+    n = int(np.clip(n, 3, 25))
+    e = eff[eff["meter_type"] == meter]
+    check = eff[eff["efficiency_band"] == "check_data"].sort_values("intensity_vs_peer_median", ascending=False)
+    least = e[e["efficiency_band"] == "inefficient"].sort_values("intensity_vs_peer_median", ascending=False)
+    eps = _episodes(meter)
+    eps = eps[(eps["split"] == "test") & (eps["excess_kwh"] > 0)] if len(eps) else eps
+    energy = (eps.groupby("building_id", observed=True).agg(excess=("excess_kwh", "sum"), episodes=("excess_kwh", "size"))
+              .sort_values("excess", ascending=False).head(n).reset_index()) if len(eps) else pd.DataFrame()
+    top = rec.sort_values(["priority_score", *(["energy_impact"] if "energy_impact" in rec else []), "rank"],
+                          ascending=[False, *([False] if "energy_impact" in rec else []), True]).head(n)
+    sites = b["site_id"]
+    return a.clean({
+        "strip": {"buildings": len(b), "sites": int(sites.nunique()), "series": int(av["installed"].sum()),
+                  "meters": len(METERS), "recommendations": len(rec), "buildings_with_recommendations": int(rec["building_id"].nunique()),
+                  "high_severity": int((rec["severity"] == "high").sum()),
+                  "assessed": int(len(e)), "check_data": int(len(check)),
+                  "test_episodes": int(len(_episodes(meter)[_episodes(meter)["split"] == "test"])) if len(_episodes(meter)) else None},
+        "meter": meter, "unit_note": "kWh" if meter in ("electricity", "solar") else "native units; kWh only where confirmed",
+        "least_efficient": [{"building_id": r.building_id, "site_id": r.site_id, "ratio": r.intensity_vs_peer_median,
+                             "percentile": r.efficiency_percentile, "peer_group": r.peer_group} for r in least.head(n).itertuples()],
+        "check_data": [{"building_id": r.building_id, "meter_type": r.meter_type, "ratio": r.intensity_vs_peer_median,
+                        "peer_group": r.peer_group} for r in check.head(n).itertuples()],
+        "check_data_total": int(len(check)),
+        "anomaly_energy": [{"building_id": r.building_id, "excess": r.excess, "episodes": int(r.episodes),
+                            **unit_for(meter, sites.get(r.building_id, ""))} for r in energy.itertuples()] if len(energy) else [],
+        "anomaly_energy_available": bool(len(_episodes(meter))),
+        "top_recommendations": [{"building_id": r.building_id, "action": r.action, "severity": r.severity,
+                                 "priority": r.priority_score, "models": r.models} for r in top.itertuples()],
+        "default_building": default_building(),
+    })
+
+
+@lru_cache(maxsize=1)
+def default_building() -> str:
+    """A building that shows every section: several meters, all four models, a high recommendation (deterministic)."""
+    a = _app()
+    b, rec, eff, perf = a.buildings(), a.recommendations(), a.efficiency(), a.performance()
+    n_m = b[[f"has_{m}" for m in METERS]].sum(axis=1)
+    ok_e = set(eff.loc[(eff["meter_type"] == "electricity") & eff["efficiency_band"].isin(["inefficient", "typical"]), "building_id"])
+    ok_p = set(perf.loc[(perf["meter_type"] == "electricity") & perf["model_reliable"], "building_id"])
+    eps = _episodes("electricity")
+    ok_a = set(eps.loc[eps["split"] == "test", "building_id"].astype(str))
+    multi = rec[rec["models"].apply(len) >= 2]
+    cand = [bid for bid in multi.sort_values("priority_score", ascending=False)["building_id"].unique()
+            if bid in ok_e and bid in ok_p and bid in ok_a and n_m.get(bid, 0) >= 3]
+    return cand[0] if cand else str(rec.sort_values("priority_score", ascending=False)["building_id"].iloc[0])
+
+
+# ------------------------------------------------------------------ building
+@router.get("/building/{building_id}")
+def building(building_id: str) -> dict:
+    a = _app()
+    meta = a._require(building_id)
+    site = meta["site_id"]
+    av = a.availability()
+    av = av[(av["building_id"] == building_id) & av["installed"]]
+    pm = prediction_metrics()
+    meters = []
+    for m in [m for m in METERS if m in set(av["meter_type"])]:
+        r = av[av["meter_type"] == m].iloc[0]
+        meters.append({"meter": m, **unit_for(m, site), "coverage_test": r["coverage_test"],
+                       "prediction": m in pm, "anomaly": bool(len(_episodes(m))) or m == "electricity"})
+    eff, perf = a.efficiency(), a.performance()
+    rec = a.recommendations()
+    yb = meta.get("yearbuilt")
+    return a.clean({
+        "building_id": building_id,
+        "metadata": {"site_id": site, "usage": meta.get("primaryspaceusage"), "sub_usage": meta.get("sub_primaryspaceusage"),
+                     "sqm": meta.get("sqm"), "yearbuilt": int(yb) if pd.notna(yb) else None,
+                     "floors": int(meta["numberoffloors"]) if pd.notna(meta.get("numberoffloors")) else None,
+                     "timezone": meta.get("timezone")},
+        "meters": meters,
+        "efficiency": a.records(eff[eff["building_id"] == building_id]),
+        "performance": a.records(perf[perf["building_id"] == building_id]),
+        "recommendations": a.records(rec[rec["building_id"] == building_id].sort_values("rank")),
+        "accuracy": {m: building_accuracy(building_id, m) for m in [x["meter"] for x in meters]},
+    })
+
+
+def building_accuracy(building_id: str, meter: str) -> dict:
+    """The per-building numbers behind the one-line accuracy notes (test split, vs the baselines)."""
+    out: dict = {}
+    for h in (1, 24):
+        p = _per_building(meter, h)
+        if building_id in p.index:
+            r = p.loc[building_id]
+            out[f"m2_h{h}"] = {k: r.get(k) for k in ("xgboost_mae", "persistence_mae", "seasonal_naive_mae", "xgboost_nmae",
+                                                     "persistence_nmae", "seasonal_naive_nmae", "xgboost_cvrmse", "rows")}
+    return out
+
+
+@router.get("/series/{building_id}")
+def series(building_id: str, meter: str = "electricity", horizon: int = Query(1, enum=[1, 24]),
+           start: Optional[str] = None, days: int = 14) -> dict:
+    """Actual vs Model 2 forecast for one meter, with outdoor temperature and the Model 3 episodes of the window."""
+    a = _app()
+    meta = a._require(building_id)
+    _meter(meter)
+    eps = _episodes(meter)
+    eps = eps[eps["building_id"] == building_id] if len(eps) else eps
+    if start is None:
+        test = eps[eps["split"] == "test"] if len(eps) else eps
+        if len(test):
+            top = test.sort_values("peak_score", ascending=False).iloc[0]
+            start = str((pd.Timestamp(top["start"]) - pd.Timedelta(days=days / 2)).normalize())
+        else:
+            start = "2017-12-01"
+    s, e = a._window(start, days, pd.Timestamp("2018-01-01"))
+    flt = (ds.field("timestamp") >= s) & (ds.field("timestamp") < e)
+    pf = prediction_file(meter, horizon)
+    rows = pd.DataFrame(columns=["timestamp", "actual", "xgboost", "persistence", "seasonal_naive"])
+    if rd.available(pf):
+        t = rd.building_rows(pf, building_id, columns=["timestamp", "split", "actual", "xgboost", "persistence", "seasonal_naive"], filter=flt).to_pandas()
+        rows = t[t["split"] != "train_crossfit"].drop(columns="split")
+    temp = rd.building_rows(UNIFIED / "panel_hourly", building_id, columns=["timestamp", "airTemperature", meter],
+                            filter=flt, partition={"site_id": meta["site_id"]}).to_pandas()
+    grid = pd.DataFrame({"timestamp": pd.date_range(s, e - pd.Timedelta(hours=1), freq="h")})
+    out = grid.merge(temp.rename(columns={meter: "reading"}), on="timestamp", how="left").merge(rows, on="timestamp", how="left")
+    out["actual"] = out["actual"].fillna(out["reading"])  # outside the scored rows, show the reading itself
+    out = out.drop(columns="reading")
+    out["timestamp"] = out["timestamp"].dt.strftime("%Y-%m-%d %H:00")
+    win = eps[(eps["end"] >= s) & (eps["start"] < e)] if len(eps) else eps
+    return a.clean({"meter": meter, "horizon": horizon, **unit_for(meter, meta["site_id"]), "start": str(s), "end": str(e),
+                    "prediction_available": rd.available(pf), "rows": a.records(out),
+                    "episodes": a.records(win.sort_values("start")) if len(win) else [],
+                    "episodes_total": int(len(eps)), "episodes_test": int((eps["split"] == "test").sum()) if len(eps) else 0})
+
+
+# ------------------------------------------------------------------ model tabs
+MODEL_KEYS = {"m1": ("M1", "efficiency", "M1_efficiency.md"), "m2": ("M2", "prediction", "M2_prediction.md"),
+              "m3": ("M3", "anomaly", "M3_anomaly.md"), "m4": ("M4", "performance", "M4_performance.md")}
+
+
+@lru_cache(maxsize=1)
+def inventory() -> list[dict]:
+    """Rows of docs/FEATURE_INVENTORY.md tables 2-4 (metadata, weather, derived) as {section, column, coverage, used, why}."""
+    p = ROOT / "docs" / "FEATURE_INVENTORY.md"
+    if not p.exists():
+        return []
+    rows, section = [], None
+    for line in p.read_text(encoding="utf-8").splitlines():
+        if line.startswith("## "):
+            section = line[3:].strip()
+            continue
+        if not line.startswith("|") or set(line) <= set("|-: "):
+            continue
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        if cells[0] in ("Column", "Feature", "Meter"):
+            continue
+        rows.append({"section": section, "cells": cells})
+    return rows
+
+
+def _segment(users: str, tag: str) -> str:
+    """The part of a 'Used by' cell about one model ('M1 peer group; M2 usage_code' -> 'peer group' for M1)."""
+    parts = [p.strip() for p in re.split(r";(?![^()]*\))", users.replace("`", ""))]  # not inside parentheses
+    starts = [p for p in parts if re.match(tag, p)] or [p for p in parts if re.search(tag, p)]
+    mine = [re.sub(r"^" + tag + r"\s*", "", p).strip() for p in starts]
+    mine = [m or "model input, as recorded" for m in mine]
+    return "; ".join(mine) if mine else users.replace("`", "")
+
+
+def features_for(model: str) -> dict:
+    """Features of one model from the inventory: used (with the 'as what' text) and the documented exclusions."""
+    tag = {"M1": r"\bM1\b", "M2": r"\bM2\b", "M3": r"\bM3\b", "M4": r"\bM4\b"}[model]
+    used, excluded = [], []
+    for r in inventory():
+        c, sec = r["cells"], r["section"] or ""
+        if sec.startswith("1."):
+            continue
+        if sec.startswith("4."):
+            name, users, what = c[0], c[1], c[2]
+            if re.search(tag, users):
+                used.append({"column": name.replace("`", ""), "source": "derived", "as": what.replace("`", "")})
+            continue
+        name, cov, users, why = c[0], c[1], c[2], c[3] if len(c) > 3 else ""
+        src = "metadata" if sec.startswith("2.") else "weather"
+        if re.search(tag, users):
+            used.append({"column": name, "source": src, "coverage": cov, "as": _segment(users, tag)})
+        elif why and why != "—" and model in ("M1", "M2"):
+            excluded.append({"column": name, "source": src, "why": why.replace("**", "")})
+    return {"used": used, "not_used": excluded}
+
+
+def gates_for(model: str) -> list[dict]:
+    from src.green_building import quality_gates as qg
+    try:
+        res = qg.evaluate_all() + [r for r in qg.evaluate_exceptions()]
+    except Exception as exc:  # noqa: BLE001 - shown as unavailable
+        return [{"id": "unavailable", "passed": None, "message": str(exc)}]
+    cfg = qg.load_config()
+    exc_ids = {g["id"] for g in cfg.get("known_exceptions", [])}
+    return [{"id": r.id, "label": r.label, "value": r.value, "baseline": r.baseline, "baseline_label": r.baseline_label,
+             "rule": r.rule, "passed": r.passed, "known_exception": r.id in exc_ids, "message": r.message}
+            for r in res if r.model == model]
+
+
+@router.get("/model/{key}")
+def model_tab(key: str) -> dict:
+    if key not in MODEL_KEYS:
+        raise HTTPException(404, "model must be m1, m2, m3 or m4")
+    model, comp, card = MODEL_KEYS[key]
+    a = _app()
+    out: dict = {"model": model, "features": features_for(model), "gates": gates_for(model),
+                 "model_card": f"/model-cards/{card}", "units": CFG["units"]}
+    if key == "m1":
+        out["metrics"] = _json(REPORTS / "efficiency" / "metrics.json")
+    elif key == "m2":
+        out["metrics"] = prediction_metrics()
+        out["ablation"] = ablation()
+    elif key == "m3":
+        out["metrics"] = {m: {"injection": v.get("injection"), "real_data": v.get("real_data"), "detectors": v.get("detectors"),
+                              "transition_suppression": v.get("transition_suppression")} for m, v in anomaly_metrics().items()}
+    else:
+        out["metrics"] = _json(REPORTS / "performance" / "metrics.json")
+    return a.clean(out)
+
+
+@router.get("/footer")
+def footer() -> dict:
+    a = _app()
+    o = a.overview()
+    v = _json(REPORTS / "data" / "validation.json")
+    t = _json(REPORTS / "tracking.json")
+    return a.clean({"checks": [{"id": k, "passed": c.get("passed")} for k, c in v.get("checks", {}).items()],
+                    "meters": o["meters"],
+                    "wandb": [{"component": k, "url": r.get("url"), "registry": r.get("registry")} for k, r in t.get("runs", {}).items() if r.get("url")]})
+
+
+@cards_router.get("/model-cards/{name}", include_in_schema=False)
+def model_card(name: str) -> PlainTextResponse:
+    p = ROOT / "docs" / "model_cards" / name
+    if not re.fullmatch(r"[A-Za-z0-9_]+\.md", name) or not p.exists():
+        raise HTTPException(404, "unknown model card")
+    return PlainTextResponse(p.read_text(encoding="utf-8"), media_type="text/plain; charset=utf-8")
+
+
+# ------------------------------------------------------------------ "Run a forecast" panel
+V1_WEATHER = ["airTemperature", "dewTemperature", "cloudCoverage", "windSpeed", "seaLvlPressure"]
+
+
+@router.get("/forecast-input/{building_id}")
+def forecast_input(building_id: str, target: str = "2017-10-11 13:00", horizon: int = Query(1, enum=[1, 24]),
+                   window_hours: int = Query(48, ge=1, le=168)) -> dict:
+    """Request bodies for POST /api/v1/predict/energy and /api/v1/score/anomaly, built from the stored readings and
+    weather of this building, plus the stored Model 2 prediction for the same hour (to compare with the live call)."""
+    from src.green_building.api.v1.schemas import ANOMALY_WARMUP_H, MAX_LAG_H
+    a = _app()
+    meta = a._require(building_id)
+    t = pd.Timestamp(target).floor("h")
+    w_start = t - pd.Timedelta(hours=window_hours - 1)
+    first = min(t - pd.Timedelta(hours=horizon + MAX_LAG_H), w_start - pd.Timedelta(hours=ANOMALY_WARMUP_H + MAX_LAG_H))
+    r = rd.building_rows(UNIFIED / "panel_hourly", building_id, columns=["timestamp", "electricity"],
+                         filter=(ds.field("timestamp") >= first) & (ds.field("timestamp") <= t),
+                         partition={"site_id": meta["site_id"]}).to_pandas().sort_values("timestamp")
+    w = pd.read_parquet(UNIFIED / "weather_hourly.parquet", columns=["site_id", "timestamp", *V1_WEATHER],
+                        filters=[("site_id", "==", meta["site_id"])])
+    w = w[(w["timestamp"] >= w_start - pd.Timedelta(hours=ANOMALY_WARMUP_H + 23)) & (w["timestamp"] <= t)].sort_values("timestamp")
+
+    def iso(ts) -> str:
+        return pd.Timestamp(ts).strftime("%Y-%m-%dT%H:00:00")
+
+    def wrows(df: pd.DataFrame) -> list[dict]:
+        return [{"timestamp": iso(x.timestamp), **{v: (None if pd.isna(getattr(x, v)) else float(getattr(x, v))) for v in V1_WEATHER}}
+                for x in df.itertuples()]
+
+    def readings(until: pd.Timestamp) -> list[dict]:
+        sub = r[r["timestamp"] <= until]
+        return [{"timestamp": iso(x.timestamp), "kwh": None if pd.isna(x.electricity) else float(x.electricity)} for x in sub.itertuples()]
+
+    issue = t - pd.Timedelta(hours=horizon)
+    predict = {"building_id": building_id, "horizon_hours": horizon, "target_timestamp": iso(t),
+               "readings": readings(issue), "weather": wrows(w[w["timestamp"] >= t - pd.Timedelta(hours=23)])}
+    anomaly = {"building_id": building_id, "window_start": iso(w_start), "window_end": iso(t), "readings": readings(t), "weather": wrows(w)}
+    stored = None
+    pf = prediction_file("electricity", horizon)
+    if rd.available(pf):
+        s = rd.building_rows(pf, building_id, columns=["timestamp", "split", "actual", "xgboost"], filter=ds.field("timestamp") == t).to_pandas()
+        s = s[s["split"] != "train_crossfit"]
+        if len(s):
+            stored = {"actual_kwh": s["actual"].iloc[0], "prediction_kwh": s["xgboost"].iloc[0]}
+    return a.clean({"meter": "electricity", "predict": predict, "anomaly": anomaly, "stored": stored})
