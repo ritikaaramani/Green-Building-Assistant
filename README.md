@@ -290,10 +290,9 @@ Render builds `deployment/docker/Dockerfile.api` directly and ignores `docker-co
 4. Plan: measured locally, the server uses ~175 MB after start and ~1.0 GB after the live demo requests, so the 512 MB
    plans (free, starter) run out of memory; `render.yaml` uses `standard` (2 GB).
 
-### 10. Deploying on Vercel (reduced data)
-A Vercel Python function is capped at 500 MB, and the full pipeline output (~2.7 GB) does not fit. So the Vercel
-deployment serves the dashboard, `/present`, the read-only views and live Model 2 inference. Render (above) remains the
-full deployment.
+### 10. Deploying on Vercel
+A Vercel Python function is capped at 500 MB, and the full pipeline output (~2.7 GB) does not fit. So the function ships
+the small tables (54.6 MB) and reads the large ones per building from DagsHub when they are requested (item 5).
 1. In Vercel: **Add New → Project**, import this repo and pick the branch. Leave the framework preset on FastAPI and the
    install/build commands on their defaults; `vercel.json` sets the build command.
 2. Add the env vars `DAGSHUB_USER` and `DAGSHUB_TOKEN` (DagsHub access token) to the project. Without them the build stops
