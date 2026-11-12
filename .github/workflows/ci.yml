@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - phase1-integration
+      - phase2-inference
+      - part1-model-testing
+      - feature/part4-cicd
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    env:
+      WANDB_MODE: disabled
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install ".[dev]"
+
+      - name: Run Ruff lint checks
+        run: ruff check src tests scripts --select F
+
+      - name: Run tests and model quality gates
+        run: python scripts/run_quality_checks.py

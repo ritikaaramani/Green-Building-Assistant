@@ -1,0 +1,111 @@
+"""Move the W&B Registry ``production`` alias of a model collection to a given version, after its quality gates pass.
+
+    python scripts/promote.py --model gba-prediction --version v1 [--metrics-root reports] [--alias production] [--dry-run]
+
+``check_gates()`` evaluates the model's gates from ``configs/quality_gates.yaml`` (Part 1,
+``src/green_building/quality_gates.py``) on a metrics folder laid out like ``reports/``: the committed
+metrics by default, or ``--metrics-root`` for a candidate's metrics (same as ``run_quality_checks.py``).
+A gate passes when the model beats its baseline and is not more than the configured tolerance worse than
+its recorded reference. Any failing gate, a model without gates, or a metrics file the config cannot read
+refuses the promotion before W&B is touched (exit code 2), so an unchecked model never ends up behind
+``/api/v1``.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+from typing import Any, Optional
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from src.green_building import quality_gates as qg  # noqa: E402
+from src.green_building.tracking.wandb_utils import REGISTRY  # noqa: E402
+
+MODELS = {v: k for k, v in REGISTRY.items()}   # gba-prediction -> prediction
+# Registry collection -> `model` field of its gates in configs/quality_gates.yaml
+GATE_MODEL = {"gba-efficiency": "M1", "gba-prediction": "M2", "gba-anomaly": "M3", "gba-performance": "M4"}
+COLLECTION = "wandb-registry-model"
+VERSION_RE = re.compile(r"^v\d+$")
+
+
+class GateFailure(RuntimeError):
+    """The candidate does not pass its quality gates (or they cannot be evaluated); promotion refused."""
+
+
+def check_gates(model_name: str, metrics_root: Optional[str | Path] = None) -> list[qg.GateResult]:
+    """Quality gates a model version must pass before it may take the production alias.
+
+    Evaluates every gate whose ``model`` is this collection's (M1–M4) on ``metrics_root`` (default: the
+    committed ``reports/`` via the config, or ``GBA_METRICS_ROOT``), plus the known-exception partition
+    check for that model. Returns the gate results when all pass; raises ``GateFailure`` otherwise.
+    """
+    if model_name not in GATE_MODEL:
+        raise GateFailure(f"no quality gates are defined for {model_name}; add them to configs/quality_gates.yaml first")
+    tag = GATE_MODEL[model_name]
+    try:
+        results = [r for r in qg.evaluate_all(root=metrics_root) if r.model == tag]
+        mismatches = [p for p in qg.exception_partition_problems(root=metrics_root) if p.startswith(f"{tag} ")]
+    except qg.GateConfigError as exc:
+        raise GateFailure(f"quality gates for {model_name} could not be evaluated: {exc}") from exc
+    if not results:
+        raise GateFailure(f"no quality gate in configs/quality_gates.yaml has model {tag!r} ({model_name})")
+    failed = [r for r in results if not r.passed]
+    if failed or mismatches:
+        lines = [f"FAIL {r.id}: {r.message}" for r in failed] + [f"MISMATCH {p}" for p in mismatches]
+        raise GateFailure(f"{model_name} fails {len(failed)} of {len(results)} quality gates"
+                          + (f" and {len(mismatches)} known-exception checks" if mismatches else "") + ":\n  " + "\n  ".join(lines))
+    return results
+
+
+def move_alias(model_name: str, version: str, alias_name: str, dry_run: bool) -> dict[str, Any]:
+    """Point ``alias_name`` at ``version`` in the registry collection (only reachable after check_gates passes)."""
+    import wandb
+    api = wandb.Api(timeout=60)
+    target = api.artifact(f"{COLLECTION}/{model_name}:{version}")
+    previous = None
+    try:
+        current = api.artifact(f"{COLLECTION}/{model_name}:{alias_name}")
+        previous = str(current.version)
+    except Exception:
+        current = None
+    result = {"model": model_name, "alias": alias_name, "from_version": previous, "to_version": str(target.version), "dry_run": dry_run}
+    if dry_run or previous == str(target.version):
+        return result
+    if current is not None and alias_name in current.aliases:
+        current.aliases.remove(alias_name)
+        current.save()
+    if alias_name not in target.aliases:
+        target.aliases.append(alias_name)
+        target.save()
+    return result
+
+
+def main(argv: Optional[list[str]] = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--model", required=True, choices=sorted(MODELS), help="registry collection, e.g. gba-prediction")
+    ap.add_argument("--version", required=True, help="artifact version to promote, e.g. v1")
+    ap.add_argument("--metrics-root", type=Path, help="metrics folder laid out like reports/ (default: the committed reports/)")
+    ap.add_argument("--alias", default="production")
+    ap.add_argument("--dry-run", action="store_true", help="report what would change without saving")
+    args = ap.parse_args(argv)
+    if not VERSION_RE.match(args.version):
+        ap.error(f"--version must look like v3, got {args.version!r}")
+    if args.metrics_root is not None and not args.metrics_root.is_dir():
+        raise FileNotFoundError(f"--metrics-root {args.metrics_root} is not a folder")
+    try:
+        results = check_gates(args.model, args.metrics_root)
+    except GateFailure as exc:
+        print(f"refused: {exc}", file=sys.stderr)
+        return 2
+    print(qg.format_table(results))
+    print(json.dumps(move_alias(args.model, args.version, args.alias, args.dry_run)))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

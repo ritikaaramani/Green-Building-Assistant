@@ -1,0 +1,49 @@
+{
+  "generated": "2026-11-09T19:08:28.665234+00:00",
+  "buildings": 1636,
+  "buildings_with_recommendations": 1414,
+  "recommendations": 4453,
+  "by_action": {
+    "Inspect building equipment": 977,
+    "Align weekend operating schedules": 758,
+    "Upgrade lighting to LEDs": 625,
+    "Review building insulation": 606,
+    "Audit always-on equipment and baseload": 544,
+    "Optimize HVAC schedules": 474,
+    "Investigate excessive demand": 234,
+    "Review cooling plant and controls": 126,
+    "Review heating plant and controls": 109
+  },
+  "by_severity": {
+    "medium": 2396,
+    "high": 1988,
+    "low": 69
+  },
+  "recommendations_citing_each_model": {
+    "Model 1 efficiency": 1211,
+    "Model 2 prediction + Model 4 performance": 87,
+    "Model 3 anomaly": 2101,
+    "Model 4 performance": 1350
+  },
+  "recommendations_combining_2plus_models": 293,
+  "buildings_with_evidence_from_n_models": {
+    "0": 222,
+    "1": 544,
+    "2": 585,
+    "3": 279,
+    "4": 6
+  },
+  "conditions": {
+    "nighttime_anomaly": 212,
+    "spike_events": 882,
+    "level_shift": 218,
+    "weekend_operation": 818,
+    "high_after_hours": 373,
+    "high_baseload": 376,
+    "weather_sensitive_heating": 148,
+    "weather_sensitive_cooling": 155
+  },
+  "inefficient_buildings": 630,
+  "high_energy_buildings": 39,
+  "score_basis": "catalogue impact/urgency/feasibility/cost scores are assumptions, not measured savings"
+}

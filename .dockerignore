@@ -1,0 +1,65 @@
+# ==============================================================================
+# .dockerignore - Docker Build Context Exclusion Rules
+# ==============================================================================
+
+# Version control & CI/CD workflows
+.git
+.gitignore
+.gitattributes
+.github
+
+# Python bytecode and virtual environments
+.venv
+venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Local IDE and editor configurations
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/*
+
+# Local secrets and environment files (prevent accidental image credential baking)
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Machine Learning tracking and experiment artifacts
+wandb/
+mlruns/
+.dvc/cache
+.dvc/tmp
+
+# Large raw datasets and local staging directories (tracked via DVC / bind-mounted)
+data/raw/
+data/interim/
+data/external/
+dataset-sai/
+data pipeline/
+
+# Local runtime model caches (provisioned/mounted dynamically)
+artifacts/models/phase1/
+artifacts/models/registry/
+
+# Local logs and inspection dumps
+*.log
+docker-config-inspection.txt
+

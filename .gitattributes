@@ -1,0 +1,36 @@
+# Line endings: every text file is stored and checked out with LF on every OS.
+# dvc.lock records md5s of files on disk; with core.autocrlf=true (Git for Windows default)
+# a CRLF checkout changes those md5s and `dvc status` reports stages as modified.
+* text=auto eol=lf
+
+# Windows scripts keep CRLF (none tracked today)
+*.bat   text eol=crlf
+*.cmd   text eol=crlf
+*.ps1   text eol=crlf
+
+# Binary: never converted, never diffed as text.
+# Tracked today: *.png (32), *.pkl (1), models/energy_prediction/xgboost_model.json (1).
+*.png      binary
+*.jpg      binary
+*.jpeg     binary
+*.gif      binary
+*.ico      binary
+*.pdf      binary
+*.parquet  binary
+*.pkl      binary
+*.joblib   binary
+*.ubj      binary
+*.bin      binary
+*.npy      binary
+*.npz      binary
+*.h5       binary
+*.onnx     binary
+*.zip      binary
+*.gz       binary
+*.xlsx     binary
+*.xls      binary
+*.woff     binary
+*.woff2    binary
+# Serialized model files that happen to be JSON (XGBoost save_model); byte-exact.
+models/**/xgboost_model.json  binary
+models/**/xgb_*.json          binary

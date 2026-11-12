@@ -1,3 +1,8 @@
 # Add patterns of files dvc should ignore, which could improve
 # the performance. Learn more at
 # https://dvc.org/doc/user-guide/dvcignore
+
+# Python bytecode is generated locally and never in Git; hashing it made directory deps
+# (src/green_building/recommendations, src/green_building/tracking) differ in every fresh clone.
+__pycache__/
+*.pyc

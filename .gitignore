@@ -12,5 +12,37 @@ venv/
 # Local DVC virtual environment
 .dvc-venv/
 
-# Local DVC environment
-.dvc-venv/
+# Local MLflow tracking store
+mlruns/
+
+# Local DVC configuration backups
+.dvc/config.backup
+.dvc/config.local.backup
+.dvc/config.local.save
+
+# Model 3 generated artifacts
+artifacts/models/anomaly/
+data/processed/anomaly/
+reports/figures/model3/
+
+# Local datasets (track DVC pointer files separately)
+data/raw/bdg2/
+dataset-sai/*.csv
+dataset-sai/*.txt
+
+# Phase 1 generated outputs (tracked as DVC stage outputs, not in git)
+data/processed/unified/
+data/outputs/
+artifacts/models/phase1/
+# Weights & Biases local run cache
+wandb/
+
+# Local clone of the upstream BDG2 repository (commit 9b97ccbe90096aff42ed4fd6493bf7ae692d7118).
+# Its 19 data files are tracked by DVC as data/raw/bdg2/ (md5-identical); not tracked by Git.
+/data/raw/building-data-genome-project-2/
+
+# W&B Registry download cache of the inference service (src/green_building/serving/registry.py)
+artifacts/models/registry/
+
+# Build metadata created by `uv pip install ".[dev]"`
+*.egg-info/

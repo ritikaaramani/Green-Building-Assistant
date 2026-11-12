@@ -1,0 +1,341 @@
+"""Unified local platform: FastAPI backend + the dashboard (dashboard/index.html).
+
+Run:  uvicorn src.green_building.api.app:app --port 8000   then open http://127.0.0.1:8000/
+
+The API only reads pipeline outputs (data/processed/unified, data/outputs, reports/phase1); it
+never trains or modifies data. The original Model 2 demo API is mounted unchanged under
+/model2-legacy and its page is kept at /dashboard/model2_phase1.html.
+"""
+from __future__ import annotations
+
+import json
+import math
+from functools import lru_cache
+from pathlib import Path
+from typing import Any, Optional
+
+import numpy as np
+import pandas as pd
+import pyarrow.dataset as ds
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+
+from src.green_building.config import ROOT, load_config, path
+
+CFG = load_config()
+UNIFIED, OUTPUTS, REPORTS = path("unified", CFG), path("outputs", CFG), path("reports", CFG)
+DASHBOARD = ROOT / "dashboard"
+METERS = CFG["meters"]
+
+app = FastAPI(title="Green Building Assistant", version="1.0.0")
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET", "POST"], allow_headers=["*"])
+
+
+# ------------------------------------------------------------------ helpers
+def clean(obj: Any) -> Any:
+    """JSON-safe conversion (NaN/inf -> None, numpy/pandas scalars -> python)."""
+    if isinstance(obj, dict):
+        return {str(k): clean(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [clean(v) for v in obj]
+    if isinstance(obj, (np.integer,)):
+        return int(obj)
+    if isinstance(obj, (np.floating, float)):
+        return None if (math.isnan(obj) or math.isinf(obj)) else float(obj)
+    if isinstance(obj, (pd.Timestamp, np.datetime64)):
+        return str(pd.Timestamp(obj))
+    if isinstance(obj, np.bool_):
+        return bool(obj)
+    if obj is pd.NA or obj is pd.NaT:
+        return None
+    return obj
+
+
+def records(df: pd.DataFrame) -> list[dict]:
+    return clean(df.to_dict(orient="records"))
+
+
+def _json(p: Path) -> dict:
+    return json.loads(p.read_text()) if p.exists() else {}
+
+
+@lru_cache(maxsize=1)
+def buildings() -> pd.DataFrame:
+    return pd.read_parquet(UNIFIED / "buildings.parquet").set_index("building_id")
+
+
+@lru_cache(maxsize=1)
+def availability() -> pd.DataFrame:
+    return pd.read_parquet(UNIFIED / "meter_availability.parquet")
+
+
+@lru_cache(maxsize=1)
+def efficiency() -> pd.DataFrame:
+    return pd.read_parquet(OUTPUTS / "efficiency" / "efficiency.parquet")
+
+
+@lru_cache(maxsize=1)
+def performance() -> pd.DataFrame:
+    return pd.read_parquet(OUTPUTS / "performance" / "performance.parquet")
+
+
+@lru_cache(maxsize=1)
+def episodes() -> pd.DataFrame:
+    return pd.read_parquet(OUTPUTS / "anomaly" / "episodes.parquet")
+
+
+@lru_cache(maxsize=1)
+def recommendations() -> pd.DataFrame:
+    r = pd.read_parquet(OUTPUTS / "recommendations" / "recommendations.parquet")
+    for c in ["matched_conditions", "evidence", "models", "triggered_by"]:
+        r[c] = r[c].apply(json.loads)
+    return r
+
+
+def _require(building_id: str) -> pd.Series:
+    b = buildings()
+    if building_id not in b.index:
+        raise HTTPException(404, f"Unknown building_id {building_id}")
+    return b.loc[building_id]
+
+
+def _window(start: Optional[str], days: int, default_end: pd.Timestamp) -> tuple[pd.Timestamp, pd.Timestamp]:
+    days = int(np.clip(days, 1, 62))
+    if start:
+        s = pd.Timestamp(start)
+    else:
+        s = default_end - pd.Timedelta(days=days)
+    return s, s + pd.Timedelta(days=days)
+
+
+# ------------------------------------------------------------------ routes
+@app.get("/api/health")
+def health() -> dict:
+    files = {"unified": (UNIFIED / "buildings.parquet").exists(),
+             "efficiency": (OUTPUTS / "efficiency" / "efficiency.parquet").exists(),
+             "prediction": (OUTPUTS / "prediction" / "predictions_h1.parquet").exists(),
+             "anomaly": (OUTPUTS / "anomaly" / "episodes.parquet").exists(),
+             "performance": (OUTPUTS / "performance" / "performance.parquet").exists(),
+             "recommendations": (OUTPUTS / "recommendations" / "recommendations.parquet").exists()}
+    return {"status": "ok" if all(files.values()) else "incomplete", "outputs": files}
+
+
+@app.get("/api/overview")
+def overview() -> dict:
+    b, a = buildings(), availability()
+    inst = a[a["installed"]].merge(b[["site_id"]], left_on="building_id", right_index=True)
+    per_site = inst.pivot_table(index="site_id", columns="meter_type", values="building_id", aggfunc="count").reindex(columns=METERS).fillna(0).astype(int)
+    per_site.insert(0, "buildings", b.groupby("site_id").size())
+    per_site.insert(1, "timezone", b.groupby("site_id")["timezone"].first())
+    cov = inst.groupby("meter_type")[["coverage_train", "coverage_validation", "coverage_test"]].mean().reindex(METERS)
+    rec = recommendations()
+    return clean({
+        "buildings": len(b), "sites": int(b["site_id"].nunique()), "series": int(a["installed"].sum()),
+        "hours": 17544, "period": ["2016-01-01", "2017-12-31"],
+        "usage": b["primaryspaceusage"].fillna("Missing").value_counts().to_dict(),
+        "meters": [{"meter": m, "unit": CFG["units"][m], "buildings": int((inst["meter_type"] == m).sum()),
+                    "sites": int(inst.loc[inst["meter_type"] == m, "site_id"].nunique()),
+                    "coverage_train": cov.loc[m, "coverage_train"], "coverage_validation": cov.loc[m, "coverage_validation"],
+                    "coverage_test": cov.loc[m, "coverage_test"]} for m in METERS],
+        "sites_table": per_site.reset_index().to_dict(orient="records"),
+        "recommendations": {"total": len(rec), "buildings": int(rec["building_id"].nunique()),
+                            "by_severity": rec["severity"].value_counts().to_dict()},
+        "validation": _json(REPORTS / "data" / "validation.json").get("passed"),
+    })
+
+
+@app.get("/api/buildings")
+def building_list(site: Optional[str] = None, usage: Optional[str] = None) -> list[dict]:
+    b = buildings().reset_index()
+    if site:
+        b = b[b["site_id"] == site]
+    if usage:
+        b = b[b["primaryspaceusage"] == usage]
+    meters = b[[f"has_{m}" for m in METERS]].apply(lambda r: [m for m in METERS if r[f"has_{m}"]], axis=1)
+    e = efficiency()
+    el = e[e["meter_type"] == "electricity"].set_index("building_id")
+    rec = recommendations().groupby("building_id", observed=True).agg(recs=("action", "size"), top=("severity", lambda s: "high" if (s == "high").any() else "medium" if (s == "medium").any() else "low"))
+    out = pd.DataFrame({"building_id": b["building_id"], "site_id": b["site_id"], "usage": b["primaryspaceusage"],
+                        "sqm": b["sqm"], "meters": meters})
+    out["efficiency_band"] = out["building_id"].map(el["efficiency_band"])
+    out["efficiency_percentile"] = out["building_id"].map(el["efficiency_percentile"])
+    out["recommendations"] = out["building_id"].map(rec["recs"]).fillna(0).astype(int)
+    out["top_severity"] = out["building_id"].map(rec["top"])
+    return records(out.sort_values("building_id"))
+
+
+@app.get("/api/building/{building_id}")
+def building_detail(building_id: str) -> dict:
+    meta = _require(building_id)
+    a = availability()
+    keep = ["site_id", "primaryspaceusage", "sub_primaryspaceusage", "sqm", "yearbuilt", "numberoffloors", "timezone", "lat", "lng", "heatingtype"]
+    eps = episodes()
+    eps = eps[eps["building_id"] == building_id].sort_values("start")
+    rec = recommendations()
+    return clean({
+        "building_id": building_id, "metadata": {k: meta.get(k) for k in keep},
+        "availability": records(a[(a["building_id"] == building_id) & a["installed"]].drop(columns=["installed"])),
+        "efficiency": records(efficiency()[efficiency()["building_id"] == building_id]),
+        "performance": records(performance()[performance()["building_id"] == building_id]),
+        "episodes": records(eps),
+        "recommendations": records(rec[rec["building_id"] == building_id].sort_values("rank")),
+    })
+
+
+@app.get("/api/building/{building_id}/daily")
+def building_daily(building_id: str) -> dict:
+    _require(building_id)
+    cols = ["date", "temp_mean_c", "hdd", "cdd"] + [f"{m}_total" for m in METERS] + [f"{m}_hours" for m in METERS]
+    d = pd.read_parquet(UNIFIED / "building_daily.parquet", columns=["building_id"] + cols, filters=[("building_id", "==", building_id)])
+    keep = [m for m in METERS if d[f"{m}_hours"].sum() > 0]
+    d["date"] = d["date"].dt.strftime("%Y-%m-%d")
+    return clean({"meters": keep, "units": {m: CFG["units"][m] for m in keep},
+                  "rows": records(d[["date", "temp_mean_c"] + [f"{m}_total" for m in keep]])})
+
+
+@app.get("/api/building/{building_id}/hourly")
+def building_hourly(building_id: str, start: Optional[str] = None, days: int = 7) -> dict:
+    meta = _require(building_id)
+    s, e = _window(start, days, pd.Timestamp("2018-01-01"))
+    panel = ds.dataset(UNIFIED / "panel_hourly", format="parquet", partitioning="hive")
+    keep = [m for m in METERS if bool(meta.get(f"has_{m}"))]
+    t = panel.to_table(columns=["timestamp", "airTemperature"] + keep + [f"obs_{m}" for m in keep],
+                       filter=(ds.field("site_id") == meta["site_id"]) & (ds.field("building_id") == building_id)
+                       & (ds.field("timestamp") >= s) & (ds.field("timestamp") < e)).to_pandas().sort_values("timestamp")
+    t["timestamp"] = t["timestamp"].dt.strftime("%Y-%m-%d %H:00")
+    return clean({"meters": keep, "units": {m: CFG["units"][m] for m in keep}, "start": str(s), "end": str(e), "rows": records(t)})
+
+
+@app.get("/api/building/{building_id}/prediction")
+def building_prediction(building_id: str, horizon: int = Query(1, enum=[1, 24]), start: Optional[str] = None, days: int = 7) -> dict:
+    _require(building_id)
+    s, e = _window(start, days, pd.Timestamp("2018-01-01"))
+    d = ds.dataset(OUTPUTS / "prediction" / f"predictions_h{horizon}.parquet", format="parquet")
+    t = d.to_table(columns=["timestamp", "split", "actual", "xgboost", "persistence", "seasonal_naive"],
+                   filter=(ds.field("building_id") == building_id) & (ds.field("timestamp") >= s) & (ds.field("timestamp") < e)).to_pandas()
+    t = t[t["split"] != "train_crossfit"].sort_values("timestamp")
+    pb = REPORTS / "prediction" / f"per_building_h{horizon}_test.csv"
+    bm = {}
+    if pb.exists():
+        p = pd.read_csv(pb)
+        p = p[p["building_id"] == building_id]
+        if len(p):
+            bm = p.iloc[0].to_dict()
+    t["timestamp"] = t["timestamp"].dt.strftime("%Y-%m-%d %H:00")
+    return clean({"horizon": horizon, "start": str(s), "end": str(e), "rows": records(t), "test_metrics": bm})
+
+
+@app.get("/api/building/{building_id}/anomalies")
+def building_anomalies(building_id: str, start: Optional[str] = None, days: int = 14) -> dict:
+    _require(building_id)
+    eps = episodes()
+    eps = eps[eps["building_id"] == building_id]
+    if start is None and len(eps):
+        top = eps.sort_values("peak_score", ascending=False).iloc[0]
+        start = str((top["start"] - pd.Timedelta(days=days / 2)).normalize())
+    s, e = _window(start, days, pd.Timestamp("2018-01-01"))
+    d = ds.dataset(OUTPUTS / "anomaly" / "anomaly_scores.parquet", format="parquet")
+    t = d.to_table(columns=["timestamp", "actual", "forecast", "anomaly_score", "is_anomaly", "severity", "flag_time_of_week", "flag_zscore_raw"],
+                   filter=(ds.field("building_id") == building_id) & (ds.field("timestamp") >= s) & (ds.field("timestamp") < e)).to_pandas().sort_values("timestamp")
+    t["timestamp"] = t["timestamp"].dt.strftime("%Y-%m-%d %H:00")
+    return clean({"start": str(s), "end": str(e), "rows": records(t), "episodes": records(eps.sort_values("start"))})
+
+
+@app.get("/api/efficiency")
+def efficiency_view(meter: str = "electricity") -> dict:
+    e = efficiency()
+    e = e[e["meter_type"] == meter]
+    peers = pd.read_parquet(path("models", CFG) / "efficiency" / "peer_distributions.parquet")
+    return clean({"meter": meter, "unit": CFG["units"].get(meter), "bands": e["efficiency_band"].value_counts().to_dict(),
+                  "rows": records(e[["building_id", "site_id", "primaryspaceusage", "peer_group", "peer_n", "intensity_per_sqm_yr",
+                                     "peer_median_intensity", "efficiency_percentile", "efficiency_band", "confidence", "confidence_level",
+                                     "train_coverage", "efficiency_percentile_2017"]].sort_values("efficiency_percentile")),
+                  "peer_groups": records(peers[peers["meter_type"] == meter].sort_values("n", ascending=False)),
+                  "metrics": _json(REPORTS / "efficiency" / "metrics.json")})
+
+
+@app.get("/api/performance")
+def performance_view(meter: str = "electricity") -> dict:
+    p = performance()
+    p = p[p["meter_type"] == meter]
+    drivers = pd.read_csv(REPORTS / "performance" / "rf_driver_importance.csv") if (REPORTS / "performance" / "rf_driver_importance.csv").exists() else pd.DataFrame()
+    cols = ["building_id", "site_id", "primaryspaceusage", "model_form", "baseload_daily", "heating_slope_per_c_day", "cooling_slope_per_c_day",
+            "heating_share", "cooling_share", "night_to_day_ratio", "weekend_to_weekday_ratio", "load_factor", "baseload_ratio",
+            "validation_cvrmse", "test_cvrmse", "test_baseline_cvrmse", "model_reliable",
+            "flag_high_after_hours", "flag_weekend_operation", "flag_high_baseload", "flag_weather_sensitive"]
+    return clean({"meter": meter, "unit": CFG["units"].get(meter), "rows": records(p[[c for c in cols if c in p]]),
+                  "forms": p["model_form"].value_counts().to_dict(), "drivers": records(drivers),
+                  "metrics": _json(REPORTS / "performance" / "metrics.json")})
+
+
+@app.get("/api/recommendations")
+def recommendation_list(severity: Optional[str] = None, action: Optional[str] = None, model: Optional[str] = None, limit: int = 200) -> dict:
+    r = recommendations()
+    if severity:
+        r = r[r["severity"] == severity]
+    if action:
+        r = r[r["action_id"] == action]
+    if model:
+        r = r[r["models"].apply(lambda ms: any(model in m for m in ms))]
+    r = r.sort_values("priority_score", ascending=False)
+    return clean({"total": len(r), "rows": records(r.head(int(np.clip(limit, 1, 2000)))),
+                  "actions": recommendations()[["action_id", "action"]].drop_duplicates().to_dict(orient="records"),
+                  "summary": _json(REPORTS / "recommendations" / "summary.json")})
+
+
+@app.get("/api/evaluation")
+def evaluation() -> dict:
+    return clean({
+        "data_validation": _json(REPORTS / "data" / "validation.json"),
+        "ingest": _json(REPORTS / "data" / "ingest.json"),
+        "efficiency": _json(REPORTS / "efficiency" / "metrics.json"),
+        "prediction": _json(REPORTS / "prediction" / "metrics.json"),
+        "anomaly": _json(REPORTS / "anomaly" / "metrics.json"),
+        "performance": _json(REPORTS / "performance" / "metrics.json"),
+        "recommendations": _json(REPORTS / "recommendations" / "summary.json"),
+        "tracking": _json(REPORTS / "tracking.json"),
+        "legacy": {"model2_original": _json(ROOT / "reports" / "model2_results.json").get("models"),
+                   "model1_cbecs": _json(ROOT / "reports" / "model1" / "models" / "final_metrics.json").get("test_all_buildings")},
+    })
+
+
+@app.get("/api/phase1/summary")
+def phase1_summary() -> dict:
+    """Everything the /present page shows, read from existing reports, docs, dvc.yaml/lock, config and git."""
+    from src.green_building.api.phase1_summary import build_summary
+    return clean(build_summary())
+
+
+@app.get("/present", include_in_schema=False)
+def present() -> FileResponse:
+    return FileResponse(DASHBOARD / "present.html")
+
+
+# interactive "Try the models" endpoints for /present (read-only inference / re-thresholding)
+from src.green_building.api.demo import router as demo_router  # noqa: E402
+
+app.include_router(demo_router)
+
+# versioned inference API (Phase 2 Part 2): Model 2 forecasts and Model 3 scores on caller-supplied series,
+# models from the W&B Registry (local fallback). See src/green_building/serving and api/v1.
+from src.green_building.api.v1.routes import router as v1_router  # noqa: E402
+
+app.include_router(v1_router)
+
+
+# ------------------------------------------------------------------ static + legacy
+try:  # original Model 2 demo API (loads its own model lazily); kept for continuity
+    from src.green_building.models.energy_prediction.inference_api import app as legacy_app
+    app.mount("/model2-legacy", legacy_app)
+except Exception as exc:  # legacy inputs missing must not break the platform
+    print(f"legacy Model 2 API not mounted: {exc}")
+
+app.mount("/dashboard", StaticFiles(directory=DASHBOARD, html=True), name="dashboard")
+app.mount("/reports", StaticFiles(directory=ROOT / "reports"), name="reports")
+
+
+@app.get("/", include_in_schema=False)
+def index() -> FileResponse:
+    return FileResponse(DASHBOARD / "index.html")

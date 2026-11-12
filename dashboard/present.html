@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phase 1 Review</title>
+  <link rel="stylesheet" href="/dashboard/present.css">
+  <script>
+    // apply the saved theme before first paint (per-viewer preference only)
+    try { const t = localStorage.getItem("gba-present-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+</head>
+<body>
+  <nav class="side" aria-label="Sections">
+    <h1>Green Building Assistant</h1>
+    <div class="sub">Phase 1 review</div>
+    <ol id="nav"></ol>
+    <button class="theme" id="theme" type="button">Dark theme</button>
+  </nav>
+  <main id="main" aria-live="polite"></main>
+  <div id="error"></div>
+  <script src="/dashboard/vendor/chart.umd.min.js"></script>
+  <script src="/dashboard/present.js"></script>
+  <script src="/dashboard/demo.js"></script>
+</body>
+</html>

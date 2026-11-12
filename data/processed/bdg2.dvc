@@ -1,0 +1,6 @@
+outs:
+- md5: 723404552d382d565a4003e99ec96ba8.dir
+  size: 1095378252
+  nfiles: 12
+  hash: md5
+  path: bdg2

@@ -1,0 +1,5 @@
+outs:
+- md5: aba16df1e4dac185c69bb28a23dd7bff
+  size: 564784086
+  hash: md5
+  path: bdg2_integrated.parquet

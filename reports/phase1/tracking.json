@@ -1,0 +1,55 @@
+{
+  "runs": {
+    "efficiency": {
+      "status": "logged",
+      "run_id": "krintimk",
+      "url": "https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/krintimk",
+      "registry": "wandb-registry-model/gba-efficiency:production",
+      "model_artifact": "efficiency-model:v0"
+    },
+    "prediction": {
+      "status": "logged",
+      "run_id": "6wmyo776",
+      "url": "https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/6wmyo776",
+      "registry": "wandb-registry-model/gba-prediction:production",
+      "model_artifact": "prediction-model:v0"
+    },
+    "anomaly": {
+      "status": "logged",
+      "run_id": "vnlnaz5s",
+      "url": "https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/vnlnaz5s",
+      "registry": "wandb-registry-model/gba-anomaly:production",
+      "model_artifact": "anomaly-model:v0"
+    },
+    "performance": {
+      "status": "logged",
+      "run_id": "d3cajdbb",
+      "url": "https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/d3cajdbb",
+      "registry": "wandb-registry-model/gba-performance:production",
+      "model_artifact": "performance-model:v0"
+    },
+    "recommendations": {
+      "status": "logged",
+      "run_id": "wnfhcp35",
+      "url": "https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/wnfhcp35"
+    }
+  },
+  "backfill": {
+    "efficiency": {
+      "status": "logged",
+      "run_id": "a5h67tmi",
+      "url": "https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/a5h67tmi",
+      "legacy_model_dir_present": false
+    },
+    "prediction": {
+      "status": "logged",
+      "run_id": "jo4by29p",
+      "url": "https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/jo4by29p",
+      "legacy_model_dir_present": true
+    }
+  },
+  "project": "green-building-assistant",
+  "git_sha": "eab08f9bf043ee2e5bcb87ecfe47f9e7d296ce2f",
+  "logged_at": "2026-11-09T19:08:43+00:00",
+  "note": "W&B is the only active tracker; MLflow mlruns/ and dvclive/ are preserved read-only history."
+}

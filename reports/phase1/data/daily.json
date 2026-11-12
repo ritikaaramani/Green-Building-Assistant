@@ -1,0 +1,19 @@
+{
+  "stage": "daily",
+  "generated": "2026-11-09T15:11:50.394884+00:00",
+  "rows": 1195916,
+  "buildings": 1636,
+  "days": 731,
+  "daily_min_hours": 20,
+  "valid_daily_totals": {
+    "electricity": 1045550,
+    "chilledwater": 369714,
+    "steam": 235059,
+    "hotwater": 123882,
+    "gas": 122497,
+    "water": 98811,
+    "irrigation": 23487,
+    "solar": 2883
+  },
+  "seconds": 44.9
+}

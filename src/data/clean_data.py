@@ -226,7 +226,7 @@ def _build_report(
         lines += [
             f"  {i}. {step}",
             f"     Rows affected: {affected}",
-            f"     Rationale:",
+            "     Rationale:",
             wrapped,
             "",
         ]

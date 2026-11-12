@@ -1,0 +1,197 @@
+{
+  "generated": "2026-11-09T15:14:16.409692+00:00",
+  "passed": true,
+  "checks": {
+    "buildings_unique": {
+      "passed": true,
+      "rows": 1636,
+      "metadata_rows": 1636
+    },
+    "weather_grid": {
+      "passed": true,
+      "rows": 333336,
+      "sites": 19,
+      "hours": 17544,
+      "observed_rows": 331166
+    },
+    "readings_electricity": {
+      "passed": true,
+      "rows": 27684432,
+      "buildings": 1578,
+      "expected_rows": 27684432,
+      "duplicate_keys": 0,
+      "status_consistent": true,
+      "negative_values": 0,
+      "missing_pct": 8.929
+    },
+    "readings_chilledwater": {
+      "passed": true,
+      "rows": 9736920,
+      "buildings": 555,
+      "expected_rows": 9736920,
+      "duplicate_keys": 0,
+      "status_consistent": true,
+      "negative_values": 0,
+      "missing_pct": 7.766
+    },
+    "readings_steam": {
+      "passed": true,
+      "rows": 6491280,
+      "buildings": 370,
+      "expected_rows": 6491280,
+      "duplicate_keys": 0,
+      "status_consistent": true,
+      "negative_values": 0,
+      "missing_pct": 12.182
+    },
+    "readings_hotwater": {
+      "passed": true,
+      "rows": 3245640,
+      "buildings": 185,
+      "expected_rows": 3245640,
+      "duplicate_keys": 0,
+      "status_consistent": true,
+      "negative_values": 0,
+      "missing_pct": 7.425
+    },
+    "readings_gas": {
+      "passed": true,
+      "rows": 3105288,
+      "buildings": 177,
+      "expected_rows": 3105288,
+      "duplicate_keys": 0,
+      "status_consistent": true,
+      "negative_values": 0,
+      "missing_pct": 4.77
+    },
+    "readings_water": {
+      "passed": true,
+      "rows": 2561424,
+      "buildings": 146,
+      "expected_rows": 2561424,
+      "duplicate_keys": 0,
+      "status_consistent": true,
+      "negative_values": 0,
+      "missing_pct": 6.938
+    },
+    "readings_irrigation": {
+      "passed": true,
+      "rows": 649128,
+      "buildings": 37,
+      "expected_rows": 649128,
+      "duplicate_keys": 0,
+      "status_consistent": true,
+      "negative_values": 0,
+      "missing_pct": 11.891
+    },
+    "readings_solar": {
+      "passed": true,
+      "rows": 87720,
+      "buildings": 5,
+      "expected_rows": 87720,
+      "duplicate_keys": 0,
+      "status_consistent": true,
+      "negative_values": 0,
+      "missing_pct": 21.723
+    },
+    "availability_grid": {
+      "passed": true,
+      "rows": 13088,
+      "installed_series": 3053
+    },
+    "panel_grid": {
+      "passed": true,
+      "rows": 28701984,
+      "expected_rows": 28701984,
+      "duplicate_keys": 0
+    },
+    "panel_units_never_summed": {
+      "passed": true,
+      "meter_columns": [
+        "electricity",
+        "chilledwater",
+        "steam",
+        "hotwater",
+        "gas",
+        "water",
+        "irrigation",
+        "solar"
+      ],
+      "suspicious_columns": []
+    },
+    "missing_not_zero_filled": {
+      "passed": true,
+      "panel_electricity_nulls": 2471853,
+      "readings_electricity_nulls": 2471853
+    },
+    "daily_grid": {
+      "passed": true,
+      "rows": 1195916,
+      "days": 731,
+      "coverage_gate_respected": true
+    },
+    "matches_bdg2_integrated_reference": {
+      "passed": true,
+      "rows": 53561832,
+      "mismatches": 0,
+      "per_meter": {
+        "electricity": {
+          "rows_ours": 27684432,
+          "rows_reference": 27684432,
+          "only_ours": 0,
+          "only_reference": 0,
+          "value_mismatches": 0
+        },
+        "chilledwater": {
+          "rows_ours": 9736920,
+          "rows_reference": 9736920,
+          "only_ours": 0,
+          "only_reference": 0,
+          "value_mismatches": 0
+        },
+        "steam": {
+          "rows_ours": 6491280,
+          "rows_reference": 6491280,
+          "only_ours": 0,
+          "only_reference": 0,
+          "value_mismatches": 0
+        },
+        "hotwater": {
+          "rows_ours": 3245640,
+          "rows_reference": 3245640,
+          "only_ours": 0,
+          "only_reference": 0,
+          "value_mismatches": 0
+        },
+        "gas": {
+          "rows_ours": 3105288,
+          "rows_reference": 3105288,
+          "only_ours": 0,
+          "only_reference": 0,
+          "value_mismatches": 0
+        },
+        "water": {
+          "rows_ours": 2561424,
+          "rows_reference": 2561424,
+          "only_ours": 0,
+          "only_reference": 0,
+          "value_mismatches": 0
+        },
+        "irrigation": {
+          "rows_ours": 649128,
+          "rows_reference": 649128,
+          "only_ours": 0,
+          "only_reference": 0,
+          "value_mismatches": 0
+        },
+        "solar": {
+          "rows_ours": 87720,
+          "rows_reference": 87720,
+          "only_ours": 0,
+          "only_reference": 0,
+          "value_mismatches": 0
+        }
+      }
+    }
+  }
+}

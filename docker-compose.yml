@@ -1,0 +1,47 @@
+# ==============================================================================
+# Docker Compose Specification for Green Building Assistant API
+# ==============================================================================
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: deployment/docker/Dockerfile.api
+    image: green-building-assistant-api:latest
+    container_name: gba-api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONUNBUFFERED=1
+      - GBA_ROOT=/app
+      - WANDB_MODE=${WANDB_MODE:-disabled}
+      - WANDB_API_KEY=${WANDB_API_KEY:-}
+      - GBA_MODEL_ALIAS=${GBA_MODEL_ALIAS:-production}
+    volumes:
+      # Named volume for W&B model registry cache: persists across restarts & writable by UID 1000
+      - registry-cache:/app/artifacts/models/registry
+      # Read-only configuration mount: protects configuration schemas
+      - ./configs:/app/configs:ro
+      # Read-only reports mount: exposes pipeline reports and metrics
+      - ./reports:/app/reports:ro
+      # Read-only dashboard static assets: allows live serving of frontend views
+      - ./dashboard:/app/dashboard:ro
+      # Read-only documentation mount: provides docs consumed by /present and summary endpoints
+      - ./docs:/app/docs:ro
+      # Read-only models directory: provides local fallback model weights if present
+      - ./models:/app/models:ro
+      # Read-only data directory: protects source datasets against unintended container writes
+      - ./data:/app/data:ro
+      # Read-only Phase 1 model artifacts retrieved through DVC
+      - ./artifacts/models/phase1:/app/artifacts/models/phase1:ro
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/docs"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  registry-cache:
+    name: gba-registry-cache
