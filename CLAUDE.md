@@ -30,14 +30,15 @@ components feeding a recommendation engine and a dashboard:
 
 | Branch | Owner | Content |
 |---|---|---|
-| `phase1-integration` (working branch, pushed 2026-11-10, CI green) | Ritika | Integrated pipeline M1–M4, recommendations, API/dashboard, `/present` page + interactive demo, W&B tracking; branched from `ritika_model2`. PR into `main` drafted (`docs/PR_phase1_into_main.md`, kept on this branch only), not opened |
-| `phase2-inference` (branched 2026-11-10 from `phase1-integration` at `84cfe71`) | Ritika | Phase 2 Part 2: model loader (W&B Registry + local fallback), `/api/v1` inference service, `scripts/promote.py`. All Phase 2 work goes here; rebase onto `main` once Phase 1 merges and open its PR from there. Backup tag of the pre-split head: `backup/phase1-integration-before-split` |
+| `phase1-integration` (working branch, pushed 2026-11-10, CI green) | Ritika | Integrated pipeline M1–M4, recommendations, API/dashboard, `/present` page + interactive demo, W&B tracking; branched from `ritika_model2`. PR into `main` drafted (`docs/PR_phase1_into_main.md`, kept on this branch only), never opened; superseded by PR #5 (`phase2-inference` → `main`, which contains this branch) |
+| `phase2-inference` (branched 2026-11-10 from `phase1-integration` at `84cfe71`) | Ritika | Phase 2 Part 2: model loader (W&B Registry + local fallback), `/api/v1` inference service, `scripts/promote.py`. All Phase 2 work goes here; Part 4 (CI/CD + Docker) merged in via PRs #2–#4 (2026-11-11). PR #5 into `main` opened 2026-11-12 (fast-forward, Phase 1 + Phase 2 together), not merged yet. Backup tag of the pre-split head: `backup/phase1-integration-before-split` |
 | `part1-model-testing` (from `phase1-integration` `84cfe71`; pushed and merged into `phase2-inference` 2026-11-10) | Saakshi | Part 1: legacy tests moved, model-level tests, quality gates, model cards, `scripts/run_quality_checks.py`. PR into `phase1-integration` drafted (`docs/PR_part1_model_testing.md`), not opened |
 | `ritika_model2` | Ritika | Model 2 (prediction), dashboard, tracking; all other branches merged in on 2026-11-09 |
 | `model1-building-efficiency` | Saakshi | Model 1 on CBECS 2018 |
 | `feature/model3-energy-anomaly` | — | Model 3 anomaly prototype |
 | `feature/intervention-recommendation` | Saawan | Integrated parquet, feature splits, recommendation engine |
-| `main` | shared | — |
+| `feature/docker-containerization`, `feature/part4-cicd` | — | Phase 2 Part 4: Docker (`deployment/docker/Dockerfile.api`, `docker-compose.yml`, `docs/DOCKER_DEMO.md`), GHCR publish (`cd.yml`), Ruff lint in CI. Merged into `phase2-inference` (PRs #2, #3, #4) |
+| `main` | shared | 4 initial commits; PR #5 from `phase2-inference` open |
 
 Remotes: Git → GitHub `ritikaaramani/Green-Building-Assistant`; DVC → DagsHub
 `https://dagshub.com/ritikaaramani/Green-Building-Assistant.dvc` (remote `dagshub`, default).
@@ -45,6 +46,9 @@ The model3 branch had switched DVC to DagsHub's S3 endpoint; the HTTPS URL was k
 
 ## Environment
 
+- Since PRs #3/#4 (2026-11-11) `pyproject.toml` requires Python `>=3.10,<3.13` and `wandb==0.31.0`; CI uses 3.12. The
+  Windows `.venv` below is still Python 3.9 + wandb 0.26.1 and must be rebuilt on 3.10–3.12 to install `.[dev]`.
+  `[tool.ruff] target-version` is still `py39` (mismatch, not fixed).
 - Windows, PowerShell. Python venv at `.venv` (Python 3.9). `dvc` is only in the venv:
   use `.venv\Scripts\dvc.exe` or activate with `.\.venv\Scripts\Activate.ps1`.
 - `.venv` now has `xgboost`, `pytest`, `wandb` 0.26.1 (checked 2026-11-10). Run with `.venv/Scripts/python.exe`,
@@ -76,7 +80,8 @@ The model3 branch had switched DVC to DagsHub's S3 endpoint; the HTTPS URL was k
   file with `python scripts/run_quality_checks.py --junitxml reports/phase1/tests/junit.xml` (sanitized automatically) and
   commit it together with any change that adds or removes tests. Last measured 2026-11-11 on `phase2-inference`: this
   Windows machine, Python 3.9, DVC data pulled → 232 passed, 0 skipped, 14/14 gates PASS (that run wrote the committed
-  `junit.xml`); CI (ubuntu-24.04, Python 3.9, no DVC data) → 218 passed, 14 skipped (all `data`: 5 real-artifact, 7 Phase 1
+  `junit.xml`); CI (ubuntu-24.04, Python 3.9, no DVC data) → 218 passed, 14 skipped; same counts on Python 3.12 after
+  PR #4 (run 43087290707, 2026-11-11) (all `data`: 5 real-artifact, 7 Phase 1
   smoke, 2 legacy Model 2 inference). The 7 v1 parity tests run in CI from `tests/fixtures/v1_parity/`. Older counts in the
   change log are historical. `phase1-integration` has no Part 1 tests: its CI shows 79 passed, 58 skipped (2026-11-11).
 - Line endings: `.gitattributes` forces LF and `dvc.lock` hashes depend on it. When writing files from Python use
@@ -159,7 +164,8 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
 | **Inference service `/api/v1`** (Phase 2 Part 2) | `api/v1/{schemas,routes}.py`, `serving/{registry,inference}.py` | `POST /predict/energy` (M2 t+1h/t+24h from caller-supplied readings + weather; builds the row with `m2.build_design`, same `eligible` rule), `POST /score/anomaly` (M3 scores/flags/episodes for a window, forecasts computed with M2 or supplied), `GET /models` (per model: `name`, Registry `version`, `source` registry/local, `gates` status on the committed metrics; no paths or env details, the local-fallback reason is logged). Parity test vs stored outputs: predictions at 3 test hours × 2 horizons within 1e-3, 72-h anomaly window: scores within 1e-3, flags and severities identical; runs in CI from the committed fixture `tests/fixtures/v1_parity/` (Bear_assembly_Angel, 4.9 MB, regenerate with `python -m tests.fixtures.v1_parity.make_fixture`) when the DVC data is absent. Errors: 422 message, 404 unknown building / no detector, 503 model or `buildings.parquet` missing. Promotion: `scripts/promote.py --model gba-* --version vN [--metrics-root] [--dry-run]` runs that model's gates from `configs/quality_gates.yaml` (M1→efficiency, M2→prediction, M3→anomaly, M4→performance) and refuses (exit 2, before W&B) on any failure |
 | Tracking | `tracking/{wandb_utils,track_phase1}.py` → W&B; entity/project from `configs/phase1.yaml` `tracking.wandb` (entity TODO for the team; `WANDB_ENTITY` overrides). See `docs/TRACKING.md` | 5 runs + 2 backfills logged 2026-11-10; models in Registry `gba-*:production`. IDs in `reports/phase1/tracking.json`. MLflow/DVCLive = read-only history |
 | Quality gates (Part 1) | `configs/quality_gates.yaml`, `src/green_building/quality_gates.py`, `tests/gates/` | 14 gates over committed metrics only (M2 MAE < persistence h1/h24; M3 injected F1 > time-of-week and raw z-score; M4 median test CV(RMSE) < 1P for electricity, chilledwater, steam, hotwater, gas; M1 electricity Spearman ≥ 0.90, band agreement ≥ 0.85, ENERGY STAR peer > global; legacy CBECS final > LogReg > majority macro-F1) + regression guard (5% relative vs references at `a15aaf9`). Known exceptions: M4 water, irrigation; M1 rating letter. `GBA_METRICS_ROOT` points the loader at another folder |
-| CI | `.github/workflows/ci.yml` | ubuntu-24.04 (pinned: ubuntu-latest = 26.04 has no Python 3.9), Python 3.9, `pip install ".[dev]"`, `python scripts/run_quality_checks.py` with `WANDB_MODE=disabled` (pytest + quality gates), no DVC data (data/model tests skip). Push branches: main, phase1-integration, part1-model-testing |
+| CI | `.github/workflows/ci.yml` | ubuntu-24.04, Python 3.12 (since PR #4), `pip install ".[dev]"`, `ruff check src tests scripts --select F`, then `python scripts/run_quality_checks.py` with `WANDB_MODE=disabled` (pytest + quality gates), no DVC data (data/model tests skip). Push branches: main, phase1-integration, phase2-inference, part1-model-testing, feature/part4-cicd |
+| CD / Docker (Part 4) | `.github/workflows/cd.yml`, `deployment/docker/Dockerfile.api`, `docker-compose.yml`, `.env.example`, `docs/DOCKER_DEMO.md` | API image published to GHCR; Phase 1 model artifacts mounted into the container. Added by PRs #2–#4; not run or checked by Claude |
 
 ## Agreed target architecture (pending team sign-off)
 
@@ -187,7 +193,7 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   1,363–1,372, band agreement 0.886–0.890 across 40–70% and 20–24 h → proposal: keep.
 - W&B team entity and CI secrets; fate of CBECS Model 1 and ENB2012 pipeline; owner of the recovered integration code.
 - Owner/team TODOs (not for Claude): DATA_CARD approval date, approver, license confirmation (the only "Open" item on
-  `/present`); Rvk1110 pushes the two ENB2012 DVC objects (Saakshi's four CBECS objects pushed 2026-11-10); team sign-off on the architecture; open the PR into `main`.
+  `/present`); Rvk1110 pushes the two ENB2012 DVC objects (Saakshi's four CBECS objects pushed 2026-11-10); team sign-off on the architecture; review and merge PR #5 (`phase2-inference` → `main`, opened 2026-11-12).
 - Architecture text above says `configs/splits.yaml`; the implemented split lives in `configs/phase1.yaml` (`splits:`).
 - `/api/v1` trusts whatever the `production` alias points at; `scripts/promote.py` moves the alias only after the model's Part 1
   gates pass (`check_gates()`, `docs/TRACKING.md` "Promoting a version"). Part 3 scope not recorded in the repo. Part 4 notes
@@ -372,3 +378,7 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   (`git rm`; the draft lives only on `phase1-integration`). `/present` on this branch now lists the draft, its open questions and its
   before-merge checklist as "not available" (`phase1_summary.py` already handled the missing file; checked with `build_summary()`).
   The reference in `docs/PR_part1_model_testing.md` (PR #1's text) was left as it is.
+- 2026-11-12 — Pulled `phase2-inference` (fast-forward, 11 commits: Part 4 Docker + CI/CD, PRs #2–#4). Opened PR #5
+  `phase2-inference` → `main` (owner-requested; fast-forward of 95 commits, no conflicts; CI on the head green, run 43087290707:
+  218 passed, 14 skipped, Python 3.12). It replaces the never-opened Phase 1 PR. Branch table, CI row, environment notes
+  (Python `>=3.10` now required; local `.venv` still 3.9) and owner TODOs updated. No code changed.
