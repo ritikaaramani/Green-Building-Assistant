@@ -309,9 +309,22 @@ def features_for(model: str) -> dict:
         src = "metadata" if sec.startswith("2.") else "weather"
         if re.search(tag, users):
             used.append({"column": name, "source": src, "coverage": cov, "as": _segment(users, tag)})
-        elif why and why != "—" and model in ("M1", "M2"):
-            excluded.append({"column": name, "source": src, "why": why.replace("**", "")})
+        elif name in ("building_id", "timestamp, site_id"):
+            continue  # join keys
+        else:  # every column this model does not read: the inventory's reason, else why this model has no use for it
+            documented = why.replace("**", "").replace("`", "") if why and why != "—" else ""
+            others = re.findall(r"\bM[1-4]\b|\bRec\b", users)
+            elsewhere = f" Used by {', '.join(sorted(set(others)))}." if others else ""
+            excluded.append({"column": name, "source": src, "why": (documented or NOT_USED_DEFAULT[model]) + elsewhere})
     return {"used": used, "not_used": excluded}
+
+
+NOT_USED_DEFAULT = {
+    "M1": "M1 compares use per m² within peer groups (site × primary use); this column does not define a peer group.",
+    "M2": "Not a Model 2 input.",
+    "M3": "Model 3 scores Model 2's residuals; building and weather information reaches it only through that forecast.",
+    "M4": "M4 fits daily use against outdoor temperature; its Random Forest uses only a few static columns.",
+}
 
 
 def gates_for(model: str) -> list[dict]:
