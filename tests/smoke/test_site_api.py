@@ -94,3 +94,12 @@ def test_m3_injection_worked_example(client):
             assert abs(r["injected"] - r["original"] * (1.4 if r["planted"] else 1)) < 1e-6 * max(1, r["original"])
     assert d["after"]["flagged"] >= d["caught_hours"] and len(d["after"]["hours"]) == 168
     assert client.get(f"/api/site/m3/injection/{bid}?type=nope").status_code == 422
+
+
+def test_suggested_buildings_one_per_action(client):
+    p = client.get("/api/site/portfolio").json()
+    s = p["suggested"]
+    assert len(s) == 5 and len({x["action"] for x in s}) == 5 and len({x["building_id"] for x in s}) == 5
+    assert [x["priority"] for x in s] == sorted((x["priority"] for x in s), reverse=True)
+    f = client.get("/api/site/footer").json()
+    assert f["repository"].startswith("https://github.com/") and (f["wandb_project"] or "").startswith("https://wandb.ai/")

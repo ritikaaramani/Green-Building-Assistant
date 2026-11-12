@@ -27,6 +27,7 @@ from src.green_building.config import ROOT, load_config, path
 CFG = load_config()
 UNIFIED, OUTPUTS, REPORTS = path("unified", CFG), path("outputs", CFG), path("reports", CFG)
 METERS: list[str] = CFG["meters"]
+REPO_URL = "https://github.com/ritikaaramani/Green-Building-Assistant"  # git remote `origin` (Vercel has no .git to read it from)
 CHECK_DATA_RATIO = 5.0  # mirrors efficiency.check_data_ratio (M1 "check data" band)
 router = APIRouter(prefix="/api/site", tags=["site"])
 cards_router = APIRouter(tags=["site"])
@@ -186,7 +187,27 @@ def portfolio(meter: str = "electricity", n: int = 8) -> dict:
         "top_recommendations": [{"building_id": r.building_id, "action": r.action, "severity": r.severity,
                                  "priority": r.priority_score, "models": r.models} for r in top.itertuples()],
         "default_building": default_building(),
+        "suggested": suggested(rec),
     })
+
+
+def suggested(rec: pd.DataFrame, n: int = 5) -> list[dict]:
+    """The n highest-priority recommendations, at most one per action and one per building, so the list is not n copies of
+    the same action (the top 50 by priority are all one action, tied). Order: priority, then energy impact, then rank.
+    Display only: priority scores and ranks are unchanged."""
+    keys = ["priority_score", *(["energy_impact_kwh_yr"] if "energy_impact_kwh_yr" in rec else []), "rank"]
+    r = rec.sort_values(keys, ascending=[False] * (len(keys) - 1) + [True])
+    out, actions, buildings = [], set(), set()
+    for x in r.itertuples():
+        if x.action in actions or x.building_id in buildings:
+            continue
+        actions.add(x.action)
+        buildings.add(x.building_id)
+        out.append({"building_id": x.building_id, "action": x.action, "reason": x.reason, "severity": x.severity,
+                    "priority": x.priority_score})
+        if len(out) == n:
+            break
+    return out
 
 
 @lru_cache(maxsize=1)
@@ -409,6 +430,9 @@ def m1_view(building_id: str, meter: str = "electricity") -> dict:
         out["building"] = a.records(me)[0]
         out["peers"] = [{"building_id": p.building_id, "intensity": p.intensity_per_sqm_yr, "percentile": p.efficiency_percentile,
                          "band": p.efficiency_band, "band_raw": p.efficiency_band_raw} for p in peers.itertuples()]
+    chk = e[e["efficiency_band"] == "check_data"].sort_values("intensity_vs_peer_median", ascending=False)
+    out["check_data"] = [{"building_id": r.building_id, "ratio": r.intensity_vs_peer_median} for r in chk.head(5).itertuples()]
+    out["check_data_total"] = int(len(chk))
     st = e.dropna(subset=["efficiency_percentile", "efficiency_percentile_2017"])
     out["stability"] = [[round(float(x), 1), round(float(y), 1)] for x, y in zip(st["efficiency_percentile"], st["efficiency_percentile_2017"])]
     return a.clean(out)
@@ -491,7 +515,10 @@ def footer() -> dict:
             return {"unit_label": "kWh at checked sites, native elsewhere", "kwh_sites": sorted(s)}
         return {"unit_label": "native", "kwh_sites": []}
 
+    runs = [r.get("url") for r in t.get("runs", {}).values() if r.get("url")]
+    project = re.sub(r"/runs/[^/]+/?$", "", runs[0]) if runs else None   # https://wandb.ai/<entity>/<project>
     return a.clean({"checks": [{"id": k, "passed": c.get("passed")} for k, c in v.get("checks", {}).items()],
+                    "wandb_project": project, "repository": REPO_URL,
                     "meters": [dict(m) | unit_label(m["meter"]) for m in o["meters"]],
                     "wandb": [{"component": k, "url": r.get("url"), "registry": r.get("registry")} for k, r in t.get("runs", {}).items() if r.get("url")]})
 

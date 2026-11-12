@@ -191,7 +191,7 @@ h2.part { font-size: 19px; margin: 22px 0 10px; letter-spacing: -.01em; }
 .hl-s b { font-variant-numeric: tabular-nums; }
 .chart.bars-c { height: 200px; }
 p.tech { margin: 8px 0 0; font-size: 12px; color: var(--ink-3); }
-.term { position: relative; display: inline-flex; align-items: center; gap: 4px; cursor: help; border-bottom: 1px dotted var(--ink-3); }
+.term { position: relative; display: inline; cursor: help; border-bottom: 1px dotted var(--ink-3); }
 .term .i { display: inline-grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--ink-3); font-size: 9px; font-weight: 700; font-style: normal; }
 .term:hover::after, .term:focus::after { content: attr(data-tip); position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 5; width: max-content; max-width: min(320px, 80vw);
   padding: 8px 10px; border-radius: 8px; background: var(--head); color: var(--head-ink); font-size: 12px; line-height: 1.45; box-shadow: 0 4px 14px rgba(0,0,0,.18); white-space: normal; }
@@ -216,12 +216,39 @@ details.tech-d[open] > summary { margin-bottom: 12px; }
 .typesel { margin-bottom: 8px; }
 .seg button:disabled { color: var(--ink-3); cursor: not-allowed; text-decoration: line-through; }
 
+/* shared building + meter picker (under the header, all tabs) */
+.gpick { background: var(--panel); border-bottom: 1px solid var(--line); color: var(--ink); }
+.gpick-in { max-width: 1240px; margin: auto; padding: 8px 16px; display: flex; gap: 8px 14px; align-items: center; flex-wrap: wrap; }
+.gpick .bsel { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-3); font-weight: 600; flex: 1 1 260px; max-width: 380px; min-width: 0; }
+.gpick .bsel input { flex: 1; min-width: 0; padding: 7px 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--panel); font-size: 13px; }
+.strip4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+.stack-v { display: grid; gap: 12px; }
+ol.sugg { margin: 0; padding: 0; list-style: none; }
+ol.sugg li { border-top: 1px solid var(--line); }
+ol.sugg li:first-child { border-top: 0; }
+ol.sugg button.item { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 14rem) minmax(0, 1fr); gap: 2px 12px; width: 100%; text-align: left; background: none; border: 0; padding: 8px 4px; cursor: pointer; font-size: 13px; }
+ol.sugg button.item:hover .id { text-decoration: underline; }
+ol.sugg button.item.on { background: var(--accent-soft); border-radius: 6px; }
+ol.sugg .id { color: var(--s1); overflow-wrap: anywhere; }
+ol.sugg .act { font-weight: 600; }
+ol.sugg .why { color: var(--ink-2); }
+ul.kpi-list { margin: 10px 0 0; padding-left: 18px; font-size: 14px; }
+ul.kpi-list li { margin: 3px 0; }
+.rec li span.ev { flex: 0 0 auto; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--ink-2); white-space: nowrap; }
+.weak-line { margin-top: 12px; font-size: 14px; }
+ul.gates { margin: 0 0 12px; padding: 0; list-style: none; font-size: 13px; }
+ul.gates li { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--line); }
+details.tech-d h3 { margin-top: 14px; }
+.foot-line { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--ink-2); padding: 14px 0; border-top: 1px solid var(--line); }
+
 @media (max-width: 1000px) {
   .strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .look { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .s3, .s4, .s5, .s6, .s7, .s8 { grid-column: span 12; }
 }
 @media (max-width: 560px) {
+  .strip4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  ol.sugg button.item { grid-template-columns: minmax(0, 1fr); }
   .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .look { grid-template-columns: minmax(0, 1fr); }
   .tile .v { font-size: 19px; }
@@ -231,3 +258,4 @@ details.tech-d[open] > summary { margin-bottom: 12px; }
   .kbar .track { grid-column: 1 / -1; grid-row: 2; }
   .lead, .hl-s { font-size: 14px; }
 }
+.foot-line > * + *::before { content: "·"; margin-right: 18px; color: var(--ink-3); }
