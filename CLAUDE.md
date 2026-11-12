@@ -38,6 +38,7 @@ components feeding a recommendation engine and a dashboard:
 | `feature/model3-energy-anomaly` | — | Model 3 anomaly prototype |
 | `feature/intervention-recommendation` | Saawan | Integrated parquet, feature splits, recommendation engine |
 | `feature/docker-containerization`, `feature/part4-cicd` | — | Phase 2 Part 4: Docker (`deployment/docker/Dockerfile.api`, `docker-compose.yml`, `docs/DOCKER_DEMO.md`), GHCR publish (`cd.yml`), Ruff lint in CI. Merged into `phase2-inference` (PRs #2, #3, #4) |
+| `all-meters-site` (from `phase2-inference` `d97e180`, 2026-11-12) | Ritika | All four models on every BDG2 meter, per-meter Registry entries + gates, site restructured into 5 views. Pushed; Vercel preview only, not merged |
 | `main` | shared | Production branch on Vercel. PR #5 (`phase2-inference`, merged 2026-11-12 06:16), PR #6 (Saawan, `fix/render-dvc-data`: `deployment/docker/start.sh`), then `phase2-inference` again via PR #7 (Render entrypoint + Vercel) |
 
 Remotes: Git → GitHub `ritikaaramani/Green-Building-Assistant`; DVC → DagsHub
@@ -156,11 +157,12 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
 | Model 1 efficiency (legacy) | `src/green_building/models/efficiency/model1_*` | CBECS, LR+XGB soft vote: test acc 0.808, macro-F1 0.793; 0.873 acc at 77.6% coverage. Cannot score BDG2 (needs survey features) |
 | Model 2 prediction (legacy) | `src/green_building/models/energy_prediction/` | XGBoost t+1h test MAE 23.79 / RMSE 152.93 / R² 0.695 vs Dummy MAE 149.42. Trained on first 1M rows = 156 of 1,578 buildings |
 | Model 3 anomaly (legacy prototype) | `src/models/train_anomaly_detector_v3.py`, `configs/anomaly_detection.yaml` | Only 5 Robin buildings |
-| **M1 efficiency (integrated)** | `models/efficiency/benchmark.py` | Peer benchmark, no invented labels. Electricity: 1,371 assessed, Spearman 2016 vs 2017 0.958, band agreement 0.887 |
+| **M1 efficiency (integrated)** | `models/efficiency/benchmark.py` | Peer benchmark, no invented labels. Electricity: 1,371 assessed, Spearman 2016 vs 2017 0.958, band agreement 0.887. Band `check_data` above 5× the peer median (133 series, 119 buildings); solar generation per m² `indicative` (4) |
+| **M2 per meter** | `models/prediction/train_meters.py` (stage `prediction_meters`) | One XGBoost per meter × horizon, "full" features (other meters, precipitation, wind, metadata). Test median nMAE vs persistence: beats it for chilledwater, steam, gas, water (h1+h24) and solar h1; hotwater, irrigation, solar h24 do not (known exceptions). Electricity is ablation-only (500-building sample): h24 0.1142 → 0.1047 with the new features |
 | **M2 prediction (integrated)** | `models/prediction/train.py` | Trained on 1,528 buildings. Test t+1h MAE 5.77 / RMSE 19.88 / R² 0.994 (persistence MAE 7.08, seasonal-naive 17.23, dummy 144.99). t+24h MAE 11.88 / R² 0.958 (persistence 15.13) |
-| **M3 anomaly (integrated)** | `models/anomaly/{detector,train}.py` | 1,514 detectors on M2 residuals. Synthetic injection (150 bldgs, 489 windows): hour-F1 0.294 vs raw z-score 0.162 / time-of-week 0.185; window detection spike 0.94, level shift 0.83, baseload 0.88, weekend 0.77. Real test flag rate 3.74%, 73,737 episodes (10,850 high) |
+| **M3 anomaly (integrated)** | `models/anomaly/{detector,train}.py` | 1,514 detectors on M2 residuals (unchanged since Phase 1). Since 2026-11-12: z-only hours capped at low; transition suppression kept (injected hour F1 0.294 → 0.3035, raw z-score 0.162 / time-of-week 0.185). Real test flag rate 3.49%, 59,017 episodes (7,999 high). Per meter (`--meter`, stage `anomaly_meters`): F1 chilledwater 0.141, steam 0.096, hotwater 0.093 beat both baselines; gas, water, irrigation, solar lose to time-of-week (known exceptions) |
 | **M4 performance (integrated)** | `models/performance/analysis.py` | Change-point cards: electricity 1,491 cards, median test CV(RMSE) 0.186 |
-| **Recommendations (integrated)** | `recommendations/integrated.py` | 4,453 recs for 1,414 of 1,636 buildings (1,988 high / 2,396 medium / 69 low); 293 combine ≥2 models. Priority scores are catalogue assumptions, not measured savings |
+| **Recommendations (integrated)** | `recommendations/integrated.py` | Since 2026-11-12 evidence from every meter: 4,649 recs for 1,453 buildings (1,111 high / 3,467 medium / 71 low; high needs annualised kWh above expected ≥ 1% of the meter's use); 532 combine ≥2 models; ranking priority → `energy_impact_kwh_yr` → evidence count. Priority scores are catalogue assumptions, not measured savings |
 | API / Dashboard | `api/app.py`, `dashboard/index.html` | Read-only over `data/outputs` (missing large tables are read per building from DagsHub via `remote_data.py` when `DAGSHUB_*` is set, e.g. on Vercel). `models/energy_prediction/inference_api.py` (:8002, mounted at `/model2-legacy`) is **deprecated** since 2026-11-10 in favour of `/api/v1/predict/energy`; kept for `dashboard/model2_phase1.html`, to move to `legacy/` later |
 | Phase 1 presentation | `/present` (`dashboard/present.{html,css,js}`, vendored Chart.js 4.4.1 in `dashboard/vendor/`) + `/api/phase1/summary` (`api/phase1_summary.py`) | Renders only from repo files (reports, metrics, docs, git, `dvc.yaml/lock`, `tracking.json`, `reports/phase1/tests/junit.xml`); no hardcoded numbers; missing values listed as "not available"/"Pending". Limitations text in `docs/MODEL_LIMITATIONS.md`. Start `.venv\Scripts\python.exe -m uvicorn src.green_building.api.app:app --port 8000`, open http://127.0.0.1:8000/present (`?building=<id>#demo` opens a building in the demo) |
 | Interactive demo ("Try the models" on `/present`) | `api/demo.py` (`/api/demo/{buildings,config,predict,whatif,anomaly,changepoint}`), `dashboard/demo.js` | Read-only. Live M2 inference rebuilds the feature row with the pipeline's own code and saved `xgb_h*.json` (SHAP contributions limited to `best_iteration`); M3/M1 controls re-threshold stored outputs; M4 evaluates stored change-point params. Checked on 25 random buildings: M2 48/48 equal stored predictions, M3 defaults 48/48 reproduce published flags+episodes, M4 24/24 reproduce test CV(RMSE) |
@@ -438,3 +440,23 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   first view 2.0–6.4 s, repeat 0.1 s. 33 responses (4 buildings × hourly ×2, prediction h1/h24, anomalies, demo predict, demo anomaly
   ×2, plus demo buildings) are identical to the local full-data run. `tests/unit/test_remote_data.py` (5, offline fake remote). Suite:
   241 passed, ALL CHECKS PASSED; ruff F clean. No new dependencies.
+- 2026-11-12 — Branch `all-meters-site` (owner-approved training, from `phase2-inference` `d97e180`). Goal 1, all models on every
+  meter: `models/prediction/train_meters.py` (7 meters + electricity ablation, DVC stage `prediction_meters`), M3 `--meter` (stage
+  `anomaly_meters`), M1 `check_data` band (> 5× peer median) and solar `indicative`, M4 solar profile (indicative, never flagged),
+  recommendations from every meter. Electricity M2 not retrained; electricity M3 detectors byte-identical (only post-processing:
+  z-only hours capped at low, transition suppression kept because injected F1 rose 0.2938 → 0.3035). Per-meter M3 needed one
+  fix (injection sample missing a meter → NaN cross-meter columns). Recommendations: M4 flags with a peer p75 of 0 are skipped
+  (was ZeroDivisionError; gas 25, water 12). `docs/FEATURE_INVENTORY.md`, `docs/model_cards/{M2_prediction_meters,M3_anomaly_meters}.md`.
+- 2026-11-12 — Per-meter serving: `/api/v1` `meter` (default electricity) + `other_readings` + extra weather fields; components
+  `prediction_<m>`/`anomaly_<m>` = Registry `gba-prediction-<m>`/`gba-anomaly-<m>` (electricity's `gba-prediction`/`gba-anomaly`
+  untouched). `scripts/meter_gates.py` generates the per-meter gates/known exceptions (33 gates in total; 9 per-meter known exceptions);
+  `promote.py` accepts per-meter collections and refuses a meter with a known exception. W&B (`tracking/track_meters.py`,
+  `reports/phase1/tracking_meters.json`): production → v0 for prediction chilledwater/steam/gas/water and anomaly
+  chilledwater/steam/hotwater; the rest refused. Extra disk (DVC/DagsHub): 1.89 GB (prediction_meters outputs 617 MB + models
+  29 MB, anomaly_meters outputs 255 MB + models 911 MB); pushed. Vercel still fetches electricity models only; the rest loads on
+  demand through `remote_data.py`.
+- 2026-11-12 — Goal 2 site: `dashboard/index.html` + `site.{css,js}` (5 views: Building, M1–M4, footer), `api/site.py`;
+  the old page moved to `legacy/dashboard/index_phase1.html`; `/present` unchanged.
+- 2026-11-12 — `dvc commit` without reruns: `prediction` (records the one-line lint change of `train.py` from 9f842ee; dvc.lock
+  had two md5s for it, which `fetch_data.py` rejects), `anomaly` (non-electricity code path changed only), `track` (dep hashes).
+  Suite on this Windows machine with DVC data: 349 passed, 0 skipped, 33/33 gates, ALL CHECKS PASSED (`junit.xml`).
