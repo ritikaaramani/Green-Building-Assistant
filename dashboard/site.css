@@ -219,8 +219,13 @@ details.tech-d[open] > summary { margin-bottom: 12px; }
 /* shared building + meter picker (under the header, all tabs) */
 .gpick { background: var(--panel); border-bottom: 1px solid var(--line); color: var(--ink); }
 .gpick-in { max-width: 1240px; margin: auto; padding: 8px 16px; display: flex; gap: 8px 14px; align-items: center; flex-wrap: wrap; }
-.gpick .bsel { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-3); font-weight: 600; flex: 1 1 260px; max-width: 380px; min-width: 0; }
+.gpick .bsel { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-3); font-weight: 600; flex: 1 1 300px; max-width: 480px; min-width: 0; }
 .gpick .bsel input { flex: 1; min-width: 0; padding: 7px 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--panel); font-size: 13px; }
+.gpick .fsel { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-3); font-weight: 600; min-width: 0; }
+.gpick select { min-width: 0; max-width: 100%; padding: 7px 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--panel); color: var(--ink); font-size: 13px; }
+.gpick .bsel select { flex: 1; }
+.gpick #g-search { flex: 0 1 170px; min-width: 0; padding: 7px 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--panel); font-size: 13px; }
+.chip:disabled { opacity: .45; cursor: not-allowed; border-style: dashed; }
 .strip4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
 .stack-v { display: grid; gap: 12px; }
 ol.sugg { margin: 0; padding: 0; list-style: none; }

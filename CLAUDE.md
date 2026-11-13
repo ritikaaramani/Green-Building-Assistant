@@ -493,3 +493,8 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   % buildings beating persistence, stability scatter, glossary, per-tab footers, gate ids, the Building-page "Run a forecast" panel.
   API: `/api/site/portfolio` adds `suggested`; `/api/site/m1` adds `check_data` + `check_data_total`; `/api/site/footer` adds
   `wandb_project` + `repository`. Commits by Saakshi-babu do not deploy on Ritika's Vercel Hobby project (author must have access).
+- 2026-11-13 — Site picker on top of the site rebuild (owner-requested): the shared picker has Site / Usage / Building dropdowns (building list
+  filtered by site and usage, grouped by usage, each entry lists its meters; the open building stays selected) plus the type-to-search box,
+  and a meter tab for all 8 meters (meters the building has no BDG2 meter for are disabled, "no meter", tooltip says why).
+  `dashboard/site.{js,css}` only. Earlier local versions of these two changes were made on the pre-rebuild site and not pushed
+  (kept on branch `backup/all-meters-site-local-2026-11-13`).

@@ -72,7 +72,7 @@ const tip = (text, key) => `<span class="term" tabindex="0" data-tip="${esc(TIPS
 
 // ------------------------------------------------------------------ state + routing (#<view>/<building>/<meter>)
 const TABS = [["building", "Building"], ["m1", "Efficiency"], ["m2", "Prediction"], ["m3", "Anomalies"], ["m4", "Performance"]];
-const state = { view: "building", building: null, meter: "electricity", horizon: 1, start: null, inject: "level_shift", cache: {} };
+const state = { view: "building", building: null, meter: "electricity", horizon: 1, start: null, inject: "level_shift", pickSite: "", pickUsage: "", cache: {} };
 function readHash() {
   const [v, b, m] = location.hash.replace(/^#/, "").split("/").map(decodeURIComponent);
   state.view = TABS.some(([k]) => k === v) ? v : "building";
@@ -173,16 +173,44 @@ async function loadContext() {
 }
 function renderPicker({ b }) {
   const el = document.getElementById("gpick");
+  const has = Object.fromEntries(b.meters.map(m => [m.meter, m]));
   el.innerHTML = `<div class="gpick-in">
-      <label class="bsel"><span>Building</span><input type="search" id="g-search" list="g-list" value="${esc(b.building_id)}" aria-label="Building" autocomplete="off"></label>
+      <label class="fsel"><span>Site</span><select id="g-site" aria-label="Filter buildings by site"><option value="">All sites</option></select></label>
+      <label class="fsel"><span>Usage</span><select id="g-usage" aria-label="Filter buildings by usage"><option value="">All usages</option></select></label>
+      <label class="bsel"><span>Building</span><select id="g-select" aria-label="Building"><option value="${esc(b.building_id)}">${esc(b.building_id)}</option></select></label>
+      <input type="search" id="g-search" list="g-list" placeholder="…or type an id" aria-label="Search a building" autocomplete="off">
       <datalist id="g-list"></datalist>
-      <div class="chips" role="group" aria-label="Meter">${b.meters.map(m => `<button class="chip" aria-pressed="${m.meter === state.meter}" data-meter="${esc(m.meter)}">
-        <span class="dot" style="background:var(${METER_COLOR[m.meter]})"></span>${esc(m.meter)}<span class="u">${esc(m.unit)}</span></button>`).join("")}</div>
+      <div class="chips" role="group" aria-label="Meter">${METERS.map(name => has[name]  // every meter has a tab; ones this building lacks are disabled
+        ? `<button class="chip" aria-pressed="${name === state.meter}" data-meter="${esc(name)}">
+        <span class="dot" style="background:var(${METER_COLOR[name]})"></span>${esc(name)}<span class="u">${esc(has[name].unit)}</span></button>`
+        : `<button class="chip" disabled aria-pressed="false" title="${esc(b.building_id)} has no ${esc(name)} meter in BDG2, so there is no data to show">
+        <span class="dot" style="background:var(${METER_COLOR[name]})"></span>${esc(name)}<span class="u">no meter</span></button>`).join("")}</div>
       <span class="muted small" id="g-msg"></span></div>`;
+  const siteSel = document.getElementById("g-site"), useSel = document.getElementById("g-usage"), bSel = document.getElementById("g-select");
+  const usageOf = x => x.usage ?? "Usage not recorded";
+  // Building dropdown: filtered by the Site / Usage dropdowns, grouped by usage, each entry with its meters
+  const fill = bl => {
+    const rows = bl.filter(x => (!state.pickSite || x.site_id === state.pickSite) && (!state.pickUsage || usageOf(x) === state.pickUsage));
+    const groups = {};
+    rows.forEach(x => (groups[usageOf(x)] ||= []).push(x));
+    const cur = rows.some(x => x.building_id === state.building) ? "" : `<option value="${esc(state.building)}">${esc(state.building)} (not in this filter)</option>`;
+    bSel.innerHTML = cur + (rows.length ? Object.keys(groups).sort().map(g => `<optgroup label="${esc(g)} (${groups[g].length})">${groups[g].map(x =>
+      `<option value="${esc(x.building_id)}">${esc(x.building_id)} · ${esc((x.meters || []).join(", "))}</option>`).join("")}</optgroup>`).join("")
+      : `<option value="" disabled>No building matches these filters</option>`);
+    bSel.value = state.building;
+  };
   buildingList().then(bl => {
     state.cache.ids = new Set(bl.map(x => x.building_id));
     document.getElementById("g-list").innerHTML = bl.map(x => `<option value="${esc(x.building_id)}">${esc(x.site_id)} · ${esc(x.usage ?? "")}</option>`).join("");
+    const uniq = f => [...new Set(bl.map(f))].sort();
+    siteSel.innerHTML += uniq(x => x.site_id).map(v => `<option>${esc(v)}</option>`).join("");
+    useSel.innerHTML += uniq(usageOf).map(v => `<option>${esc(v)}</option>`).join("");
+    siteSel.value = state.pickSite || ""; useSel.value = state.pickUsage || "";
+    fill(bl);
+    siteSel.addEventListener("change", () => { state.pickSite = siteSel.value; fill(bl); });
+    useSel.addEventListener("change", () => { state.pickUsage = useSel.value; fill(bl); });
   }).catch(() => {});
+  bSel.addEventListener("change", () => { if (bSel.value && bSel.value !== state.building) selectBuilding(bSel.value); });
   const input = document.getElementById("g-search");
   const go = () => {
     const v = input.value.trim();
@@ -193,7 +221,7 @@ function renderPicker({ b }) {
   };
   input.addEventListener("change", go);
   input.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
-  el.querySelectorAll(".chip[data-meter]").forEach(c => c.addEventListener("click", () => { state.meter = c.dataset.meter; state.start = null; show(); }));
+  el.querySelectorAll(".chip[data-meter]:not([disabled])").forEach(c => c.addEventListener("click", () => { state.meter = c.dataset.meter; state.start = null; show(); }));
 }
 function selectBuilding(id, meter) {
   state.building = id; state.start = null;
