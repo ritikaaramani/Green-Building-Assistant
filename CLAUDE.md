@@ -523,3 +523,10 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   not; `main` = production, `all-meters-site` unmerged), called the Dockerfile multi-arch/multi-stage (single stage; `cd.yml`
   sets no `platforms`), and described `remote_data.py` and the restructured site as production (both only on
   `phase2-inference`/`all-meters-site`). A "Branch layout" table was added at the top. Other content unchanged.
+- 2026-11-13 (committed 2026-11-23) â€” `scripts/train_variant.py` + `tests/unit/test_train_variant.py`: trains a hyperparameter
+  variant of a per-meter M2 ("full" features, same data/split/seed) into `--out`; `--log` logs a W&B run (tag `variant`,
+  `track(charts=False)`) and links it into `gba-prediction-<meter>` with no alias. W&B Registry checked 2026-11-23 (read-only):
+  it was run with `--log` 4 times on 2026-11-13: `gba-prediction-water` v1 (depth6-lr0.1, run ik5nkv8i), v2 (depth10-lr0.03,
+  ve1rrjs6); `gba-prediction-gas` v1 (depth6-lr0.1, 55q0e7wl), v2 (depth10-lr0.03, r2cavlgo). None has `production` (still v0
+  for both), but v2 carries W&B's automatic `latest` alias, so `GBA_MODEL_ALIAS=latest` would serve a variant. No versions
+  created or deleted.
