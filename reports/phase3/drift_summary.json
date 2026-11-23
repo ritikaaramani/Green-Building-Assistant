@@ -1,0 +1,2056 @@
+{
+ "seasonal": {
+  "false_alarms": {
+   "validation_H1_calibration": {
+    "chilledwater": {
+     "weeks": 25,
+     "data_drift_weeks": 0,
+     "prediction_drift_weeks": 0,
+     "performance_drift_weeks": 0,
+     "data_quality_weeks": 0,
+     "data_quality_alerts": 0,
+     "data_quality_buildings": 0,
+     "psi_band_rule": {
+      "feature_moderate": 24,
+      "feature_significant": 12,
+      "prediction_moderate": 0,
+      "prediction_significant": 0
+     }
+    },
+    "electricity": {
+     "weeks": 25,
+     "data_drift_weeks": 0,
+     "prediction_drift_weeks": 0,
+     "performance_drift_weeks": 0,
+     "data_quality_weeks": 0,
+     "data_quality_alerts": 0,
+     "data_quality_buildings": 0,
+     "psi_band_rule": {
+      "feature_moderate": 21,
+      "feature_significant": 13,
+      "prediction_moderate": 0,
+      "prediction_significant": 0
+     }
+    },
+    "gas": {
+     "weeks": 25,
+     "data_drift_weeks": 0,
+     "prediction_drift_weeks": 0,
+     "performance_drift_weeks": 0,
+     "data_quality_weeks": 0,
+     "data_quality_alerts": 0,
+     "data_quality_buildings": 0,
+     "psi_band_rule": {
+      "feature_moderate": 25,
+      "feature_significant": 25,
+      "prediction_moderate": 15,
+      "prediction_significant": 13
+     }
+    },
+    "hotwater": {
+     "weeks": 25,
+     "data_drift_weeks": 0,
+     "prediction_drift_weeks": 0,
+     "performance_drift_weeks": 0,
+     "data_quality_weeks": 0,
+     "data_quality_alerts": 0,
+     "data_quality_buildings": 0,
+     "psi_band_rule": {
+      "feature_moderate": 23,
+      "feature_significant": 17,
+      "prediction_moderate": 9,
+      "prediction_significant": 0
+     }
+    },
+    "irrigation": {
+     "weeks": 25,
+     "data_drift_weeks": 0,
+     "prediction_drift_weeks": 0,
+     "performance_drift_weeks": 0,
+     "data_quality_weeks": 0,
+     "data_quality_alerts": 0,
+     "data_quality_buildings": 0,
+     "psi_band_rule": {
+      "feature_moderate": 25,
+      "feature_significant": 24,
+      "prediction_moderate": 25,
+      "prediction_significant": 18
+     }
+    },
+    "solar": {
+     "weeks": 25,
+     "data_drift_weeks": 0,
+     "prediction_drift_weeks": 0,
+     "performance_drift_weeks": 0,
+     "data_quality_weeks": 0,
+     "data_quality_alerts": 0,
+     "data_quality_buildings": 0,
+     "psi_band_rule": {
+      "feature_moderate": 25,
+      "feature_significant": 25,
+      "prediction_moderate": 23,
+      "prediction_significant": 16
+     }
+    },
+    "steam": {
+     "weeks": 25,
+     "data_drift_weeks": 0,
+     "prediction_drift_weeks": 0,
+     "performance_drift_weeks": 0,
+     "data_quality_weeks": 0,
+     "data_quality_alerts": 0,
+     "data_quality_buildings": 0,
+     "psi_band_rule": {
+      "feature_moderate": 25,
+      "feature_significant": 19,
+      "prediction_moderate": 5,
+      "prediction_significant": 2
+     }
+    },
+    "water": {
+     "weeks": 25,
+     "data_drift_weeks": 0,
+     "prediction_drift_weeks": 0,
+     "performance_drift_weeks": 0,
+     "data_quality_weeks": 0,
+     "data_quality_alerts": 0,
+     "data_quality_buildings": 0,
+     "psi_band_rule": {
+      "feature_moderate": 25,
+      "feature_significant": 22,
+      "prediction_moderate": 16,
+      "prediction_significant": 2
+     }
+    }
+   },
+   "test_H2_headline": {
+    "chilledwater": {
+     "weeks": 26,
+     "data_drift_weeks": 9,
+     "prediction_drift_weeks": 3,
+     "performance_drift_weeks": 1,
+     "data_quality_weeks": 26,
+     "data_quality_alerts": 2108,
+     "data_quality_buildings": 436,
+     "psi_band_rule": {
+      "feature_moderate": 24,
+      "feature_significant": 10,
+      "prediction_moderate": 3,
+      "prediction_significant": 1
+     }
+    },
+    "electricity": {
+     "weeks": 26,
+     "data_drift_weeks": 3,
+     "prediction_drift_weeks": 0,
+     "performance_drift_weeks": 0,
+     "data_quality_weeks": 26,
+     "data_quality_alerts": 2133,
+     "data_quality_buildings": 792,
+     "psi_band_rule": {
+      "feature_moderate": 22,
+      "feature_significant": 7,
+      "prediction_moderate": 0,
+      "prediction_significant": 0
+     }
+    },
+    "gas": {
+     "weeks": 26,
+     "data_drift_weeks": 0,
+     "prediction_drift_weeks": 0,
+     "performance_drift_weeks": 0,
+     "data_quality_weeks": 26,
+     "data_quality_alerts": 505,
+     "data_quality_buildings": 114,
+     "psi_band_rule": {
+      "feature_moderate": 26,
+      "feature_significant": 24,
+      "prediction_moderate": 0,
+      "prediction_significant": 0
+     }
+    },
+    "hotwater": {
+     "weeks": 26,
+     "data_drift_weeks": 3,
+     "prediction_drift_weeks": 0,
+     "performance_drift_weeks": 0,
+     "data_quality_weeks": 26,
+     "data_quality_alerts": 805,
+     "data_quality_buildings": 138,
+     "psi_band_rule": {
+      "feature_moderate": 25,
+      "feature_significant": 18,
+      "prediction_moderate": 11,
+      "prediction_significant": 0
+     }
+    },
+    "irrigation": {
+     "weeks": 26,
+     "data_drift_weeks": 2,
+     "prediction_drift_weeks": 0,
+     "performance_drift_weeks": 2,
+     "data_quality_weeks": 26,
+     "data_quality_alerts": 121,
+     "data_quality_buildings": 24,
+     "psi_band_rule": {
+      "feature_moderate": 26,
+      "feature_significant": 25,
+      "prediction_moderate": 20,
+      "prediction_significant": 4
+     }
+    },
+    "solar": {
+     "weeks": 26,
+     "data_drift_weeks": 5,
+     "prediction_drift_weeks": 0,
+     "performance_drift_weeks": 0,
+     "data_quality_weeks": 5,
+     "data_quality_alerts": 5,
+     "data_quality_buildings": 3,
+     "psi_band_rule": {
+      "feature_moderate": 26,
+      "feature_significant": 26,
+      "prediction_moderate": 26,
+      "prediction_significant": 25
+     }
+    },
+    "steam": {
+     "weeks": 26,
+     "data_drift_weeks": 1,
+     "prediction_drift_weeks": 0,
+     "performance_drift_weeks": 0,
+     "data_quality_weeks": 26,
+     "data_quality_alerts": 1212,
+     "data_quality_buildings": 302,
+     "psi_band_rule": {
+      "feature_moderate": 26,
+      "feature_significant": 25,
+      "prediction_moderate": 5,
+      "prediction_significant": 1
+     }
+    },
+    "water": {
+     "weeks": 26,
+     "data_drift_weeks": 1,
+     "prediction_drift_weeks": 2,
+     "performance_drift_weeks": 2,
+     "data_quality_weeks": 26,
+     "data_quality_alerts": 591,
+     "data_quality_buildings": 122,
+     "psi_band_rule": {
+      "feature_moderate": 26,
+      "feature_significant": 23,
+      "prediction_moderate": 6,
+      "prediction_significant": 3
+     }
+    }
+   }
+  },
+  "scenarios": {
+   "none": {
+    "drift_start": null,
+    "by_meter": {
+     "electricity": {
+      "detected": true,
+      "first_alert_week": "2017-07-03",
+      "delay_days": null,
+      "detectors_fired": [
+       "data_quality",
+       "data_drift"
+      ],
+      "max_error_ratio": 1.0596,
+      "max_error_increase_vs_none": 0.0
+     },
+     "chilledwater": {
+      "detected": true,
+      "first_alert_week": "2017-07-03",
+      "delay_days": null,
+      "detectors_fired": [
+       "data_quality",
+       "data_drift",
+       "prediction_drift",
+       "performance_drift"
+      ],
+      "max_error_ratio": 1.9918,
+      "max_error_increase_vs_none": 0.0
+     },
+     "steam": {
+      "detected": true,
+      "first_alert_week": "2017-07-03",
+      "delay_days": null,
+      "detectors_fired": [
+       "data_quality",
+       "data_drift"
+      ],
+      "max_error_ratio": 1.6787,
+      "max_error_increase_vs_none": 0.0
+     },
+     "hotwater": {
+      "detected": true,
+      "first_alert_week": "2017-07-03",
+      "delay_days": null,
+      "detectors_fired": [
+       "data_quality",
+       "data_drift"
+      ],
+      "max_error_ratio": 1.4911,
+      "max_error_increase_vs_none": 0.0
+     },
+     "gas": {
+      "detected": true,
+      "first_alert_week": "2017-07-03",
+      "delay_days": null,
+      "detectors_fired": [
+       "data_quality"
+      ],
+      "max_error_ratio": 1.3161,
+      "max_error_increase_vs_none": 0.0
+     },
+     "water": {
+      "detected": true,
+      "first_alert_week": "2017-07-03",
+      "delay_days": null,
+      "detectors_fired": [
+       "data_quality",
+       "data_drift",
+       "prediction_drift",
+       "performance_drift"
+      ],
+      "max_error_ratio": 2.9651,
+      "max_error_increase_vs_none": 0.0
+     },
+     "irrigation": {
+      "detected": true,
+      "first_alert_week": "2017-07-03",
+      "delay_days": null,
+      "detectors_fired": [
+       "data_quality",
+       "performance_drift",
+       "data_drift"
+      ],
+      "max_error_ratio": 3.0911,
+      "max_error_increase_vs_none": 0.0
+     },
+     "solar": {
+      "detected": true,
+      "first_alert_week": "2017-07-24",
+      "delay_days": null,
+      "detectors_fired": [
+       "data_drift",
+       "data_quality"
+      ],
+      "max_error_ratio": 2.1935,
+      "max_error_increase_vs_none": 0.0
+     }
+    }
+   },
+   "heatwave": {
+    "drift_start": "2017-07-17",
+    "by_meter": {
+     "electricity": {
+      "detected": true,
+      "first_alert_week": "2017-07-17",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_drift"
+      ],
+      "max_error_ratio": 1.0596,
+      "max_error_increase_vs_none": 0.0114
+     },
+     "chilledwater": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "max_error_ratio": 1.9918,
+      "max_error_increase_vs_none": 0.0214
+     },
+     "steam": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "max_error_ratio": 1.6787,
+      "max_error_increase_vs_none": 0.0187
+     },
+     "hotwater": {
+      "detected": true,
+      "first_alert_week": "2017-07-17",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_drift"
+      ],
+      "max_error_ratio": 1.4911,
+      "max_error_increase_vs_none": 0.0049
+     },
+     "gas": {
+      "detected": true,
+      "first_alert_week": "2017-07-24",
+      "delay_days": 7,
+      "detectors_fired": [
+       "data_drift"
+      ],
+      "max_error_ratio": 1.3161,
+      "max_error_increase_vs_none": 0.0085
+     },
+     "water": {
+      "detected": true,
+      "first_alert_week": "2017-07-24",
+      "delay_days": 7,
+      "detectors_fired": [
+       "data_drift"
+      ],
+      "max_error_ratio": 2.9651,
+      "max_error_increase_vs_none": 0.1365
+     },
+     "irrigation": {
+      "detected": true,
+      "first_alert_week": "2017-07-24",
+      "delay_days": 7,
+      "detectors_fired": [
+       "data_drift"
+      ],
+      "max_error_ratio": 3.0911,
+      "max_error_increase_vs_none": 0.0766
+     },
+     "solar": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "max_error_ratio": 2.1935,
+      "max_error_increase_vs_none": 0.1821
+     }
+    }
+   },
+   "sensor_fault": {
+    "drift_start": "2017-08-14",
+    "by_meter": {
+     "electricity": {
+      "detected": true,
+      "first_alert_week": "2017-08-14",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_quality"
+      ],
+      "max_error_ratio": 1.059,
+      "max_error_increase_vs_none": 0.0
+     },
+     "chilledwater": {
+      "detected": true,
+      "first_alert_week": "2017-08-14",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_quality"
+      ],
+      "max_error_ratio": 1.9918,
+      "max_error_increase_vs_none": 0.0
+     },
+     "steam": {
+      "detected": true,
+      "first_alert_week": "2017-08-21",
+      "delay_days": 7,
+      "detectors_fired": [
+       "data_quality"
+      ],
+      "max_error_ratio": 1.6787,
+      "max_error_increase_vs_none": 0.0
+     },
+     "hotwater": {
+      "detected": true,
+      "first_alert_week": "2017-08-21",
+      "delay_days": 7,
+      "detectors_fired": [
+       "data_quality"
+      ],
+      "max_error_ratio": 1.4911,
+      "max_error_increase_vs_none": 0.0
+     },
+     "gas": {
+      "detected": true,
+      "first_alert_week": "2017-08-21",
+      "delay_days": 7,
+      "detectors_fired": [
+       "data_quality"
+      ],
+      "max_error_ratio": 1.3331,
+      "max_error_increase_vs_none": 0.0129
+     },
+     "water": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "max_error_ratio": 2.9651,
+      "max_error_increase_vs_none": 0.0
+     },
+     "irrigation": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "max_error_ratio": 3.0911,
+      "max_error_increase_vs_none": 0.0
+     },
+     "solar": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "max_error_ratio": 2.1935,
+      "max_error_increase_vs_none": 0.0
+     }
+    },
+    "faulty_building_data_quality": {
+     "chilledwater:Fox_education_Kim": [
+      {
+       "week": "2017-07-10",
+       "check": "missing_run",
+       "hours": 3,
+       "threshold": 1
+      },
+      {
+       "week": "2017-07-17",
+       "check": "missing_run",
+       "hours": 2,
+       "threshold": 1
+      },
+      {
+       "week": "2017-07-24",
+       "check": "missing_run",
+       "hours": 1,
+       "threshold": 1
+      },
+      {
+       "week": "2017-08-14",
+       "check": "zero_run",
+       "hours": 168,
+       "threshold": 12
+      },
+      {
+       "week": "2017-08-21",
+       "check": "missing_run",
+       "hours": 168,
+       "threshold": 1
+      },
+      {
+       "week": "2017-08-28",
+       "check": "missing_run",
+       "hours": 168,
+       "threshold": 1
+      },
+      {
+       "week": "2017-12-25",
+       "check": "zero_run",
+       "hours": 13,
+       "threshold": 12
+      }
+     ],
+     "electricity:Lamb_assembly_Rosa": [
+      {
+       "week": "2017-08-14",
+       "check": "zero_run",
+       "hours": 168,
+       "threshold": 1
+      },
+      {
+       "week": "2017-08-21",
+       "check": "missing_run",
+       "hours": 168,
+       "threshold": 1
+      },
+      {
+       "week": "2017-08-28",
+       "check": "missing_run",
+       "hours": 168,
+       "threshold": 1
+      }
+     ],
+     "gas:Lamb_assembly_Dudley": [
+      {
+       "week": "2017-07-24",
+       "check": "stuck_value",
+       "hours": 4,
+       "threshold": 4
+      },
+      {
+       "week": "2017-08-21",
+       "check": "missing_run",
+       "hours": 168,
+       "threshold": 1
+      },
+      {
+       "week": "2017-08-28",
+       "check": "missing_run",
+       "hours": 168,
+       "threshold": 1
+      },
+      {
+       "week": "2017-09-11",
+       "check": "stuck_value",
+       "hours": 4,
+       "threshold": 4
+      },
+      {
+       "week": "2017-10-02",
+       "check": "stuck_value",
+       "hours": 5,
+       "threshold": 4
+      }
+     ],
+     "hotwater:Eagle_lodging_Blake": [
+      {
+       "week": "2017-08-21",
+       "check": "missing_run",
+       "hours": 168,
+       "threshold": 1
+      },
+      {
+       "week": "2017-08-28",
+       "check": "missing_run",
+       "hours": 168,
+       "threshold": 1
+      }
+     ],
+     "steam:Hog_office_Guadalupe": [
+      {
+       "week": "2017-07-03",
+       "check": "zero_run",
+       "hours": 111,
+       "threshold": 89
+      },
+      {
+       "week": "2017-07-10",
+       "check": "zero_run",
+       "hours": 122,
+       "threshold": 89
+      },
+      {
+       "week": "2017-07-17",
+       "check": "zero_run",
+       "hours": 168,
+       "threshold": 89
+      },
+      {
+       "week": "2017-07-24",
+       "check": "zero_run",
+       "hours": 105,
+       "threshold": 89
+      },
+      {
+       "week": "2017-07-31",
+       "check": "zero_run",
+       "hours": 129,
+       "threshold": 89
+      },
+      {
+       "week": "2017-08-07",
+       "check": "zero_run",
+       "hours": 168,
+       "threshold": 89
+      },
+      {
+       "week": "2017-08-14",
+       "check": "zero_run",
+       "hours": 168,
+       "threshold": 89
+      },
+      {
+       "week": "2017-08-21",
+       "check": "missing_run",
+       "hours": 168,
+       "threshold": 1
+      },
+      {
+       "week": "2017-08-28",
+       "check": "missing_run",
+       "hours": 168,
+       "threshold": 1
+      },
+      {
+       "week": "2017-09-04",
+       "check": "zero_run",
+       "hours": 168,
+       "threshold": 89
+      },
+      {
+       "week": "2017-09-11",
+       "check": "zero_run",
+       "hours": 168,
+       "threshold": 89
+      },
+      {
+       "week": "2017-09-18",
+       "check": "zero_run",
+       "hours": 168,
+       "threshold": 89
+      },
+      {
+       "week": "2017-09-25",
+       "check": "zero_run",
+       "hours": 168,
+       "threshold": 89
+      }
+     ]
+    }
+   },
+   "new_equipment": {
+    "drift_start": "2017-09-04",
+    "by_meter": {
+     "electricity": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "max_error_ratio": 1.0647,
+      "max_error_increase_vs_none": 0.0049
+     },
+     "chilledwater": {
+      "detected": true,
+      "first_alert_week": "2017-09-18",
+      "delay_days": 14,
+      "detectors_fired": [
+       "data_drift"
+      ],
+      "max_error_ratio": 1.9918,
+      "max_error_increase_vs_none": 0.0029
+     },
+     "steam": {
+      "detected": true,
+      "first_alert_week": "2017-11-06",
+      "delay_days": 63,
+      "detectors_fired": [
+       "prediction_drift"
+      ],
+      "max_error_ratio": 1.6787,
+      "max_error_increase_vs_none": 0.0
+     },
+     "hotwater": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "max_error_ratio": 1.4911,
+      "max_error_increase_vs_none": 0.0
+     },
+     "gas": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "max_error_ratio": 1.2412,
+      "max_error_increase_vs_none": 0.0
+     },
+     "water": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "max_error_ratio": 2.9651,
+      "max_error_increase_vs_none": 0.0048
+     },
+     "irrigation": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "max_error_ratio": 1.6929,
+      "max_error_increase_vs_none": 0.0531
+     },
+     "solar": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "max_error_ratio": 2.1935,
+      "max_error_increase_vs_none": 0.0
+     }
+    }
+   },
+   "schedule_change": {
+    "drift_start": "2017-10-02",
+    "by_meter": {
+     "electricity": {
+      "detected": true,
+      "first_alert_week": "2017-10-16",
+      "delay_days": 14,
+      "detectors_fired": [
+       "data_quality"
+      ],
+      "max_error_ratio": 1.0536,
+      "max_error_increase_vs_none": 0.0017
+     },
+     "chilledwater": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "max_error_ratio": 1.9642,
+      "max_error_increase_vs_none": 0.0002
+     },
+     "steam": {
+      "detected": true,
+      "first_alert_week": "2017-10-30",
+      "delay_days": 28,
+      "detectors_fired": [
+       "data_quality"
+      ],
+      "max_error_ratio": 1.6015,
+      "max_error_increase_vs_none": 0.0058
+     },
+     "hotwater": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "max_error_ratio": 1.3129,
+      "max_error_increase_vs_none": 0.0
+     },
+     "gas": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "max_error_ratio": 1.2369,
+      "max_error_increase_vs_none": 0.0003
+     },
+     "water": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "max_error_ratio": 2.9651,
+      "max_error_increase_vs_none": 0.005
+     },
+     "irrigation": {
+      "detected": true,
+      "first_alert_week": "2017-10-02",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_quality"
+      ],
+      "max_error_ratio": 1.3551,
+      "max_error_increase_vs_none": 0.0932
+     },
+     "solar": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "max_error_ratio": 2.1935,
+      "max_error_increase_vs_none": 0.0
+     }
+    }
+   }
+  }
+ },
+ "full_year": {
+  "false_alarms": {
+   "validation_H1_calibration": {
+    "chilledwater": {
+     "weeks": 25,
+     "data_drift_weeks": 0,
+     "prediction_drift_weeks": 0,
+     "performance_drift_weeks": 0,
+     "data_quality_weeks": 0,
+     "data_quality_alerts": 0,
+     "data_quality_buildings": 0,
+     "psi_band_rule": {
+      "feature_moderate": 25,
+      "feature_significant": 25,
+      "prediction_moderate": 23,
+      "prediction_significant": 17
+     }
+    },
+    "electricity": {
+     "weeks": 25,
+     "data_drift_weeks": 0,
+     "prediction_drift_weeks": 0,
+     "performance_drift_weeks": 0,
+     "data_quality_weeks": 0,
+     "data_quality_alerts": 0,
+     "data_quality_buildings": 0,
+     "psi_band_rule": {
+      "feature_moderate": 25,
+      "feature_significant": 24,
+      "prediction_moderate": 0,
+      "prediction_significant": 0
+     }
+    },
+    "gas": {
+     "weeks": 25,
+     "data_drift_weeks": 0,
+     "prediction_drift_weeks": 0,
+     "performance_drift_weeks": 0,
+     "data_quality_weeks": 0,
+     "data_quality_alerts": 0,
+     "data_quality_buildings": 0,
+     "psi_band_rule": {
+      "feature_moderate": 25,
+      "feature_significant": 25,
+      "prediction_moderate": 20,
+      "prediction_significant": 14
+     }
+    },
+    "hotwater": {
+     "weeks": 25,
+     "data_drift_weeks": 0,
+     "prediction_drift_weeks": 0,
+     "performance_drift_weeks": 0,
+     "data_quality_weeks": 0,
+     "data_quality_alerts": 0,
+     "data_quality_buildings": 0,
+     "psi_band_rule": {
+      "feature_moderate": 25,
+      "feature_significant": 25,
+      "prediction_moderate": 19,
+      "prediction_significant": 12
+     }
+    },
+    "irrigation": {
+     "weeks": 25,
+     "data_drift_weeks": 0,
+     "prediction_drift_weeks": 0,
+     "performance_drift_weeks": 0,
+     "data_quality_weeks": 0,
+     "data_quality_alerts": 0,
+     "data_quality_buildings": 0,
+     "psi_band_rule": {
+      "feature_moderate": 25,
+      "feature_significant": 25,
+      "prediction_moderate": 22,
+      "prediction_significant": 10
+     }
+    },
+    "solar": {
+     "weeks": 25,
+     "data_drift_weeks": 0,
+     "prediction_drift_weeks": 0,
+     "performance_drift_weeks": 0,
+     "data_quality_weeks": 0,
+     "data_quality_alerts": 0,
+     "data_quality_buildings": 0,
+     "psi_band_rule": {
+      "feature_moderate": 25,
+      "feature_significant": 25,
+      "prediction_moderate": 23,
+      "prediction_significant": 20
+     }
+    },
+    "steam": {
+     "weeks": 25,
+     "data_drift_weeks": 0,
+     "prediction_drift_weeks": 0,
+     "performance_drift_weeks": 0,
+     "data_quality_weeks": 0,
+     "data_quality_alerts": 0,
+     "data_quality_buildings": 0,
+     "psi_band_rule": {
+      "feature_moderate": 25,
+      "feature_significant": 25,
+      "prediction_moderate": 25,
+      "prediction_significant": 18
+     }
+    },
+    "water": {
+     "weeks": 25,
+     "data_drift_weeks": 0,
+     "prediction_drift_weeks": 0,
+     "performance_drift_weeks": 0,
+     "data_quality_weeks": 0,
+     "data_quality_alerts": 0,
+     "data_quality_buildings": 0,
+     "psi_band_rule": {
+      "feature_moderate": 25,
+      "feature_significant": 25,
+      "prediction_moderate": 10,
+      "prediction_significant": 7
+     }
+    }
+   },
+   "test_H2_headline": {
+    "chilledwater": {
+     "weeks": 26,
+     "data_drift_weeks": 5,
+     "prediction_drift_weeks": 0,
+     "performance_drift_weeks": 1,
+     "data_quality_weeks": 26,
+     "data_quality_alerts": 2108,
+     "data_quality_buildings": 436,
+     "psi_band_rule": {
+      "feature_moderate": 26,
+      "feature_significant": 26,
+      "prediction_moderate": 24,
+      "prediction_significant": 20
+     }
+    },
+    "electricity": {
+     "weeks": 26,
+     "data_drift_weeks": 9,
+     "prediction_drift_weeks": 2,
+     "performance_drift_weeks": 0,
+     "data_quality_weeks": 26,
+     "data_quality_alerts": 2133,
+     "data_quality_buildings": 792,
+     "psi_band_rule": {
+      "feature_moderate": 26,
+      "feature_significant": 26,
+      "prediction_moderate": 1,
+      "prediction_significant": 1
+     }
+    },
+    "gas": {
+     "weeks": 26,
+     "data_drift_weeks": 0,
+     "prediction_drift_weeks": 0,
+     "performance_drift_weeks": 0,
+     "data_quality_weeks": 26,
+     "data_quality_alerts": 505,
+     "data_quality_buildings": 114,
+     "psi_band_rule": {
+      "feature_moderate": 26,
+      "feature_significant": 26,
+      "prediction_moderate": 17,
+      "prediction_significant": 7
+     }
+    },
+    "hotwater": {
+     "weeks": 26,
+     "data_drift_weeks": 13,
+     "prediction_drift_weeks": 0,
+     "performance_drift_weeks": 0,
+     "data_quality_weeks": 26,
+     "data_quality_alerts": 805,
+     "data_quality_buildings": 138,
+     "psi_band_rule": {
+      "feature_moderate": 26,
+      "feature_significant": 26,
+      "prediction_moderate": 24,
+      "prediction_significant": 14
+     }
+    },
+    "irrigation": {
+     "weeks": 26,
+     "data_drift_weeks": 6,
+     "prediction_drift_weeks": 0,
+     "performance_drift_weeks": 2,
+     "data_quality_weeks": 26,
+     "data_quality_alerts": 121,
+     "data_quality_buildings": 24,
+     "psi_band_rule": {
+      "feature_moderate": 26,
+      "feature_significant": 26,
+      "prediction_moderate": 17,
+      "prediction_significant": 9
+     }
+    },
+    "solar": {
+     "weeks": 26,
+     "data_drift_weeks": 3,
+     "prediction_drift_weeks": 0,
+     "performance_drift_weeks": 0,
+     "data_quality_weeks": 5,
+     "data_quality_alerts": 5,
+     "data_quality_buildings": 3,
+     "psi_band_rule": {
+      "feature_moderate": 26,
+      "feature_significant": 26,
+      "prediction_moderate": 26,
+      "prediction_significant": 23
+     }
+    },
+    "steam": {
+     "weeks": 26,
+     "data_drift_weeks": 3,
+     "prediction_drift_weeks": 1,
+     "performance_drift_weeks": 0,
+     "data_quality_weeks": 26,
+     "data_quality_alerts": 1212,
+     "data_quality_buildings": 302,
+     "psi_band_rule": {
+      "feature_moderate": 26,
+      "feature_significant": 26,
+      "prediction_moderate": 25,
+      "prediction_significant": 23
+     }
+    },
+    "water": {
+     "weeks": 26,
+     "data_drift_weeks": 11,
+     "prediction_drift_weeks": 2,
+     "performance_drift_weeks": 2,
+     "data_quality_weeks": 26,
+     "data_quality_alerts": 591,
+     "data_quality_buildings": 122,
+     "psi_band_rule": {
+      "feature_moderate": 26,
+      "feature_significant": 26,
+      "prediction_moderate": 6,
+      "prediction_significant": 3
+     }
+    }
+   }
+  },
+  "scenarios": {
+   "none": {
+    "drift_start": null,
+    "by_meter": {
+     "electricity": {
+      "detected": true,
+      "first_alert_week": "2017-07-03",
+      "delay_days": null,
+      "detectors_fired": [
+       "data_drift",
+       "data_quality",
+       "prediction_drift"
+      ],
+      "max_error_ratio": 1.0596,
+      "max_error_increase_vs_none": 0.0
+     },
+     "chilledwater": {
+      "detected": true,
+      "first_alert_week": "2017-07-03",
+      "delay_days": null,
+      "detectors_fired": [
+       "data_quality",
+       "data_drift",
+       "performance_drift"
+      ],
+      "max_error_ratio": 1.9918,
+      "max_error_increase_vs_none": 0.0
+     },
+     "steam": {
+      "detected": true,
+      "first_alert_week": "2017-07-03",
+      "delay_days": null,
+      "detectors_fired": [
+       "data_quality",
+       "data_drift",
+       "prediction_drift"
+      ],
+      "max_error_ratio": 1.6787,
+      "max_error_increase_vs_none": 0.0
+     },
+     "hotwater": {
+      "detected": true,
+      "first_alert_week": "2017-07-03",
+      "delay_days": null,
+      "detectors_fired": [
+       "data_drift",
+       "data_quality"
+      ],
+      "max_error_ratio": 1.4911,
+      "max_error_increase_vs_none": 0.0
+     },
+     "gas": {
+      "detected": true,
+      "first_alert_week": "2017-07-03",
+      "delay_days": null,
+      "detectors_fired": [
+       "data_quality"
+      ],
+      "max_error_ratio": 1.3161,
+      "max_error_increase_vs_none": 0.0
+     },
+     "water": {
+      "detected": true,
+      "first_alert_week": "2017-07-03",
+      "delay_days": null,
+      "detectors_fired": [
+       "data_drift",
+       "data_quality",
+       "prediction_drift",
+       "performance_drift"
+      ],
+      "max_error_ratio": 2.9651,
+      "max_error_increase_vs_none": 0.0
+     },
+     "irrigation": {
+      "detected": true,
+      "first_alert_week": "2017-07-03",
+      "delay_days": null,
+      "detectors_fired": [
+       "data_quality",
+       "data_drift",
+       "performance_drift"
+      ],
+      "max_error_ratio": 3.0911,
+      "max_error_increase_vs_none": 0.0
+     },
+     "solar": {
+      "detected": true,
+      "first_alert_week": "2017-07-24",
+      "delay_days": null,
+      "detectors_fired": [
+       "data_drift",
+       "data_quality"
+      ],
+      "max_error_ratio": 2.1935,
+      "max_error_increase_vs_none": 0.0
+     }
+    }
+   },
+   "heatwave": {
+    "drift_start": "2017-07-17",
+    "by_meter": {
+     "electricity": {
+      "detected": true,
+      "first_alert_week": "2017-07-17",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_drift"
+      ],
+      "max_error_ratio": 1.0596,
+      "max_error_increase_vs_none": 0.0114
+     },
+     "chilledwater": {
+      "detected": true,
+      "first_alert_week": "2017-07-17",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_drift"
+      ],
+      "max_error_ratio": 1.9918,
+      "max_error_increase_vs_none": 0.0214
+     },
+     "steam": {
+      "detected": true,
+      "first_alert_week": "2017-07-17",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_drift"
+      ],
+      "max_error_ratio": 1.6787,
+      "max_error_increase_vs_none": 0.0187
+     },
+     "hotwater": {
+      "detected": true,
+      "first_alert_week": "2017-07-17",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_drift"
+      ],
+      "max_error_ratio": 1.4911,
+      "max_error_increase_vs_none": 0.0049
+     },
+     "gas": {
+      "detected": true,
+      "first_alert_week": "2017-07-17",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_drift"
+      ],
+      "max_error_ratio": 1.3161,
+      "max_error_increase_vs_none": 0.0085
+     },
+     "water": {
+      "detected": true,
+      "first_alert_week": "2017-07-17",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_drift"
+      ],
+      "max_error_ratio": 2.9651,
+      "max_error_increase_vs_none": 0.1365
+     },
+     "irrigation": {
+      "detected": true,
+      "first_alert_week": "2017-07-17",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_drift"
+      ],
+      "max_error_ratio": 3.0911,
+      "max_error_increase_vs_none": 0.0766
+     },
+     "solar": {
+      "detected": true,
+      "first_alert_week": "2017-07-17",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_drift"
+      ],
+      "max_error_ratio": 2.1935,
+      "max_error_increase_vs_none": 0.1821
+     }
+    }
+   },
+   "sensor_fault": {
+    "drift_start": "2017-08-14",
+    "by_meter": {
+     "electricity": {
+      "detected": true,
+      "first_alert_week": "2017-08-14",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_quality"
+      ],
+      "max_error_ratio": 1.059,
+      "max_error_increase_vs_none": 0.0
+     },
+     "chilledwater": {
+      "detected": true,
+      "first_alert_week": "2017-08-14",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_quality"
+      ],
+      "max_error_ratio": 1.9918,
+      "max_error_increase_vs_none": 0.0
+     },
+     "steam": {
+      "detected": true,
+      "first_alert_week": "2017-08-21",
+      "delay_days": 7,
+      "detectors_fired": [
+       "data_quality"
+      ],
+      "max_error_ratio": 1.6787,
+      "max_error_increase_vs_none": 0.0
+     },
+     "hotwater": {
+      "detected": true,
+      "first_alert_week": "2017-08-21",
+      "delay_days": 7,
+      "detectors_fired": [
+       "data_quality"
+      ],
+      "max_error_ratio": 1.4911,
+      "max_error_increase_vs_none": 0.0
+     },
+     "gas": {
+      "detected": true,
+      "first_alert_week": "2017-08-21",
+      "delay_days": 7,
+      "detectors_fired": [
+       "data_quality"
+      ],
+      "max_error_ratio": 1.3331,
+      "max_error_increase_vs_none": 0.0129
+     },
+     "water": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "max_error_ratio": 2.9651,
+      "max_error_increase_vs_none": 0.0
+     },
+     "irrigation": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "max_error_ratio": 3.0911,
+      "max_error_increase_vs_none": 0.0
+     },
+     "solar": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "max_error_ratio": 2.1935,
+      "max_error_increase_vs_none": 0.0
+     }
+    },
+    "faulty_building_data_quality": {
+     "chilledwater:Fox_education_Kim": [
+      {
+       "week": "2017-07-10",
+       "check": "missing_run",
+       "hours": 3,
+       "threshold": 1
+      },
+      {
+       "week": "2017-07-17",
+       "check": "missing_run",
+       "hours": 2,
+       "threshold": 1
+      },
+      {
+       "week": "2017-07-24",
+       "check": "missing_run",
+       "hours": 1,
+       "threshold": 1
+      },
+      {
+       "week": "2017-08-14",
+       "check": "zero_run",
+       "hours": 168,
+       "threshold": 12
+      },
+      {
+       "week": "2017-08-21",
+       "check": "missing_run",
+       "hours": 168,
+       "threshold": 1
+      },
+      {
+       "week": "2017-08-28",
+       "check": "missing_run",
+       "hours": 168,
+       "threshold": 1
+      },
+      {
+       "week": "2017-12-25",
+       "check": "zero_run",
+       "hours": 13,
+       "threshold": 12
+      }
+     ],
+     "electricity:Lamb_assembly_Rosa": [
+      {
+       "week": "2017-08-14",
+       "check": "zero_run",
+       "hours": 168,
+       "threshold": 1
+      },
+      {
+       "week": "2017-08-21",
+       "check": "missing_run",
+       "hours": 168,
+       "threshold": 1
+      },
+      {
+       "week": "2017-08-28",
+       "check": "missing_run",
+       "hours": 168,
+       "threshold": 1
+      }
+     ],
+     "gas:Lamb_assembly_Dudley": [
+      {
+       "week": "2017-07-24",
+       "check": "stuck_value",
+       "hours": 4,
+       "threshold": 4
+      },
+      {
+       "week": "2017-08-21",
+       "check": "missing_run",
+       "hours": 168,
+       "threshold": 1
+      },
+      {
+       "week": "2017-08-28",
+       "check": "missing_run",
+       "hours": 168,
+       "threshold": 1
+      },
+      {
+       "week": "2017-09-11",
+       "check": "stuck_value",
+       "hours": 4,
+       "threshold": 4
+      },
+      {
+       "week": "2017-10-02",
+       "check": "stuck_value",
+       "hours": 5,
+       "threshold": 4
+      }
+     ],
+     "hotwater:Eagle_lodging_Blake": [
+      {
+       "week": "2017-08-21",
+       "check": "missing_run",
+       "hours": 168,
+       "threshold": 1
+      },
+      {
+       "week": "2017-08-28",
+       "check": "missing_run",
+       "hours": 168,
+       "threshold": 1
+      }
+     ],
+     "steam:Hog_office_Guadalupe": [
+      {
+       "week": "2017-07-03",
+       "check": "zero_run",
+       "hours": 111,
+       "threshold": 89
+      },
+      {
+       "week": "2017-07-10",
+       "check": "zero_run",
+       "hours": 122,
+       "threshold": 89
+      },
+      {
+       "week": "2017-07-17",
+       "check": "zero_run",
+       "hours": 168,
+       "threshold": 89
+      },
+      {
+       "week": "2017-07-24",
+       "check": "zero_run",
+       "hours": 105,
+       "threshold": 89
+      },
+      {
+       "week": "2017-07-31",
+       "check": "zero_run",
+       "hours": 129,
+       "threshold": 89
+      },
+      {
+       "week": "2017-08-07",
+       "check": "zero_run",
+       "hours": 168,
+       "threshold": 89
+      },
+      {
+       "week": "2017-08-14",
+       "check": "zero_run",
+       "hours": 168,
+       "threshold": 89
+      },
+      {
+       "week": "2017-08-21",
+       "check": "missing_run",
+       "hours": 168,
+       "threshold": 1
+      },
+      {
+       "week": "2017-08-28",
+       "check": "missing_run",
+       "hours": 168,
+       "threshold": 1
+      },
+      {
+       "week": "2017-09-04",
+       "check": "zero_run",
+       "hours": 168,
+       "threshold": 89
+      },
+      {
+       "week": "2017-09-11",
+       "check": "zero_run",
+       "hours": 168,
+       "threshold": 89
+      },
+      {
+       "week": "2017-09-18",
+       "check": "zero_run",
+       "hours": 168,
+       "threshold": 89
+      },
+      {
+       "week": "2017-09-25",
+       "check": "zero_run",
+       "hours": 168,
+       "threshold": 89
+      }
+     ]
+    }
+   },
+   "new_equipment": {
+    "drift_start": "2017-09-04",
+    "by_meter": {
+     "electricity": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "max_error_ratio": 1.0647,
+      "max_error_increase_vs_none": 0.0049
+     },
+     "chilledwater": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "max_error_ratio": 1.9918,
+      "max_error_increase_vs_none": 0.0029
+     },
+     "steam": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "max_error_ratio": 1.6787,
+      "max_error_increase_vs_none": 0.0
+     },
+     "hotwater": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "max_error_ratio": 1.4911,
+      "max_error_increase_vs_none": 0.0
+     },
+     "gas": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "max_error_ratio": 1.2412,
+      "max_error_increase_vs_none": 0.0
+     },
+     "water": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "max_error_ratio": 2.9651,
+      "max_error_increase_vs_none": 0.0048
+     },
+     "irrigation": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "max_error_ratio": 1.6929,
+      "max_error_increase_vs_none": 0.0531
+     },
+     "solar": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "max_error_ratio": 2.1935,
+      "max_error_increase_vs_none": 0.0
+     }
+    }
+   },
+   "schedule_change": {
+    "drift_start": "2017-10-02",
+    "by_meter": {
+     "electricity": {
+      "detected": true,
+      "first_alert_week": "2017-10-16",
+      "delay_days": 14,
+      "detectors_fired": [
+       "data_quality"
+      ],
+      "max_error_ratio": 1.0536,
+      "max_error_increase_vs_none": 0.0017
+     },
+     "chilledwater": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "max_error_ratio": 1.9642,
+      "max_error_increase_vs_none": 0.0002
+     },
+     "steam": {
+      "detected": true,
+      "first_alert_week": "2017-10-30",
+      "delay_days": 28,
+      "detectors_fired": [
+       "data_quality"
+      ],
+      "max_error_ratio": 1.6015,
+      "max_error_increase_vs_none": 0.0058
+     },
+     "hotwater": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "max_error_ratio": 1.3129,
+      "max_error_increase_vs_none": 0.0
+     },
+     "gas": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "max_error_ratio": 1.2369,
+      "max_error_increase_vs_none": 0.0003
+     },
+     "water": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "max_error_ratio": 2.9651,
+      "max_error_increase_vs_none": 0.005
+     },
+     "irrigation": {
+      "detected": true,
+      "first_alert_week": "2017-10-02",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_quality"
+      ],
+      "max_error_ratio": 1.3551,
+      "max_error_increase_vs_none": 0.0932
+     },
+     "solar": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "max_error_ratio": 2.1935,
+      "max_error_increase_vs_none": 0.0
+     }
+    }
+   }
+  }
+ },
+ "affected_series_error": {
+  "heatwave": {
+   "chilledwater": {
+    "series": 555,
+    "drift_period": {
+     "nmae_drifted": 0.083,
+     "nmae_real": 0.0804,
+     "increase": 0.033
+    },
+    "first_week": {
+     "nmae_drifted": 0.0733,
+     "nmae_real": 0.0718,
+     "increase": 0.0213
+    }
+   },
+   "electricity": {
+    "series": 1578,
+    "drift_period": {
+     "nmae_drifted": 0.0461,
+     "nmae_real": 0.0457,
+     "increase": 0.0103
+    },
+    "first_week": {
+     "nmae_drifted": 0.0448,
+     "nmae_real": 0.0445,
+     "increase": 0.0048
+    }
+   },
+   "gas": {
+    "series": 177,
+    "drift_period": {
+     "nmae_drifted": 0.4043,
+     "nmae_real": 0.4038,
+     "increase": 0.0013
+    },
+    "first_week": {
+     "nmae_drifted": 0.3988,
+     "nmae_real": 0.3954,
+     "increase": 0.0085
+    }
+   },
+   "hotwater": {
+    "series": 185,
+    "drift_period": {
+     "nmae_drifted": 0.3437,
+     "nmae_real": 0.3434,
+     "increase": 0.0008
+    },
+    "first_week": {
+     "nmae_drifted": 0.3766,
+     "nmae_real": 0.3748,
+     "increase": 0.0049
+    }
+   },
+   "irrigation": {
+    "series": 37,
+    "drift_period": {
+     "nmae_drifted": 1.2191,
+     "nmae_real": 1.1896,
+     "increase": 0.0249
+    },
+    "first_week": {
+     "nmae_drifted": 1.7706,
+     "nmae_real": 1.6446,
+     "increase": 0.0766
+    }
+   },
+   "solar": {
+    "series": 5,
+    "drift_period": {
+     "nmae_drifted": 0.1685,
+     "nmae_real": 0.147,
+     "increase": 0.1465
+    },
+    "first_week": {
+     "nmae_drifted": 0.2352,
+     "nmae_real": 0.2087,
+     "increase": 0.1269
+    }
+   },
+   "steam": {
+    "series": 370,
+    "drift_period": {
+     "nmae_drifted": 0.2177,
+     "nmae_real": 0.2178,
+     "increase": -0.0004
+    },
+    "first_week": {
+     "nmae_drifted": 0.2135,
+     "nmae_real": 0.2095,
+     "increase": 0.0187
+    }
+   },
+   "water": {
+    "series": 146,
+    "drift_period": {
+     "nmae_drifted": 0.5795,
+     "nmae_real": 0.5323,
+     "increase": 0.0886
+    },
+    "first_week": {
+     "nmae_drifted": 0.6064,
+     "nmae_real": 0.5559,
+     "increase": 0.0909
+    }
+   }
+  },
+  "sensor_fault": {
+   "chilledwater": {
+    "series": 1,
+    "drift_period": {
+     "nmae_drifted": null,
+     "nmae_real": 0.1055,
+     "increase": null
+    },
+    "first_week": {
+     "nmae_drifted": null,
+     "nmae_real": 0.1076,
+     "increase": null
+    }
+   },
+   "electricity": {
+    "series": 1,
+    "drift_period": {
+     "nmae_drifted": null,
+     "nmae_real": 0.4278,
+     "increase": null
+    },
+    "first_week": {
+     "nmae_drifted": null,
+     "nmae_real": 0.3771,
+     "increase": null
+    }
+   },
+   "gas": {
+    "series": 1,
+    "drift_period": {
+     "nmae_drifted": null,
+     "nmae_real": 0.1522,
+     "increase": null
+    },
+    "first_week": {
+     "nmae_drifted": null,
+     "nmae_real": 0.1497,
+     "increase": null
+    }
+   },
+   "hotwater": {
+    "series": 1,
+    "drift_period": {
+     "nmae_drifted": null,
+     "nmae_real": null,
+     "increase": null
+    },
+    "first_week": {
+     "nmae_drifted": null,
+     "nmae_real": null,
+     "increase": null
+    }
+   },
+   "steam": {
+    "series": 1,
+    "drift_period": {
+     "nmae_drifted": null,
+     "nmae_real": null,
+     "increase": null
+    },
+    "first_week": {
+     "nmae_drifted": null,
+     "nmae_real": null,
+     "increase": null
+    }
+   }
+  },
+  "new_equipment": {
+   "electricity": {
+    "series": 159,
+    "drift_period": {
+     "nmae_drifted": 0.0498,
+     "nmae_real": 0.0497,
+     "increase": 0.001
+    },
+    "first_week": {
+     "nmae_drifted": 0.0593,
+     "nmae_real": 0.0533,
+     "increase": 0.1125
+    }
+   },
+   "chilledwater": {
+    "series": 54,
+    "drift_period": {
+     "nmae_drifted": 0.1316,
+     "nmae_real": 0.1306,
+     "increase": 0.0079
+    },
+    "first_week": {
+     "nmae_drifted": 0.1179,
+     "nmae_real": 0.1176,
+     "increase": 0.0026
+    }
+   },
+   "steam": {
+    "series": 37,
+    "drift_period": {
+     "nmae_drifted": 0.1251,
+     "nmae_real": 0.1254,
+     "increase": -0.0027
+    },
+    "first_week": {
+     "nmae_drifted": 0.3248,
+     "nmae_real": 0.2888,
+     "increase": 0.1246
+    }
+   },
+   "hotwater": {
+    "series": 15,
+    "drift_period": {
+     "nmae_drifted": 0.2893,
+     "nmae_real": 0.2892,
+     "increase": 0.0004
+    },
+    "first_week": {
+     "nmae_drifted": 0.2052,
+     "nmae_real": 0.2054,
+     "increase": -0.0012
+    }
+   },
+   "gas": {
+    "series": 18,
+    "drift_period": {
+     "nmae_drifted": 0.3374,
+     "nmae_real": 0.3376,
+     "increase": -0.0008
+    },
+    "first_week": {
+     "nmae_drifted": 0.4199,
+     "nmae_real": 0.4004,
+     "increase": 0.0486
+    }
+   },
+   "water": {
+    "series": 16,
+    "drift_period": {
+     "nmae_drifted": 0.5088,
+     "nmae_real": 0.5074,
+     "increase": 0.0027
+    },
+    "first_week": {
+     "nmae_drifted": 0.6722,
+     "nmae_real": 0.6527,
+     "increase": 0.03
+    }
+   },
+   "irrigation": {
+    "series": 5,
+    "drift_period": {
+     "nmae_drifted": 0.7492,
+     "nmae_real": 0.7474,
+     "increase": 0.0024
+    },
+    "first_week": {
+     "nmae_drifted": 1.9565,
+     "nmae_real": 1.8245,
+     "increase": 0.0723
+    }
+   }
+  },
+  "schedule_change": {
+   "electricity": {
+    "series": 156,
+    "drift_period": {
+     "nmae_drifted": 0.0483,
+     "nmae_real": 0.05,
+     "increase": -0.034
+    },
+    "first_week": {
+     "nmae_drifted": 0.0461,
+     "nmae_real": 0.0476,
+     "increase": -0.0328
+    }
+   },
+   "chilledwater": {
+    "series": 60,
+    "drift_period": {
+     "nmae_drifted": 0.1231,
+     "nmae_real": 0.1273,
+     "increase": -0.0328
+    },
+    "first_week": {
+     "nmae_drifted": 0.0898,
+     "nmae_real": 0.0927,
+     "increase": -0.031
+    }
+   },
+   "steam": {
+    "series": 39,
+    "drift_period": {
+     "nmae_drifted": 0.1156,
+     "nmae_real": 0.1271,
+     "increase": -0.0903
+    },
+    "first_week": {
+     "nmae_drifted": 0.193,
+     "nmae_real": 0.229,
+     "increase": -0.1571
+    }
+   },
+   "hotwater": {
+    "series": 20,
+    "drift_period": {
+     "nmae_drifted": 0.1699,
+     "nmae_real": 0.1879,
+     "increase": -0.0959
+    },
+    "first_week": {
+     "nmae_drifted": 0.4004,
+     "nmae_real": 0.4212,
+     "increase": -0.0494
+    }
+   },
+   "gas": {
+    "series": 21,
+    "drift_period": {
+     "nmae_drifted": 0.2161,
+     "nmae_real": 0.2549,
+     "increase": -0.1519
+    },
+    "first_week": {
+     "nmae_drifted": 0.2355,
+     "nmae_real": 0.3154,
+     "increase": -0.2534
+    }
+   },
+   "water": {
+    "series": 12,
+    "drift_period": {
+     "nmae_drifted": 0.2986,
+     "nmae_real": 0.339,
+     "increase": -0.1191
+    },
+    "first_week": {
+     "nmae_drifted": 0.2604,
+     "nmae_real": 0.3023,
+     "increase": -0.1384
+    }
+   },
+   "irrigation": {
+    "series": 8,
+    "drift_period": {
+     "nmae_drifted": 1.1219,
+     "nmae_real": 1.2691,
+     "increase": -0.116
+    },
+    "first_week": {
+     "nmae_drifted": 1.4146,
+     "nmae_real": 1.2242,
+     "increase": 0.1555
+    }
+   }
+  }
+ }
+}
