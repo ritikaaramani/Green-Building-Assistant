@@ -9,6 +9,7 @@ on:
       - all-meters-site
       - part1-model-testing
       - feature/part4-cicd
+      - 'phase3-*'
   pull_request:
 
 jobs:
