@@ -5,33 +5,43 @@
       "run_id": "krintimk",
       "url": "https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/krintimk",
       "registry": "wandb-registry-model/gba-efficiency:production",
-      "model_artifact": "efficiency-model:v0"
+      "model_artifact": "efficiency-model:v0",
+      "charts": 11,
+      "plots": 11
     },
     "prediction": {
       "status": "logged",
       "run_id": "6wmyo776",
       "url": "https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/6wmyo776",
       "registry": "wandb-registry-model/gba-prediction:production",
-      "model_artifact": "prediction-model:v0"
+      "model_artifact": "prediction-model:v0",
+      "charts": 26,
+      "plots": 26
     },
     "anomaly": {
       "status": "logged",
       "run_id": "vnlnaz5s",
       "url": "https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/vnlnaz5s",
       "registry": "wandb-registry-model/gba-anomaly:production",
-      "model_artifact": "anomaly-model:v0"
+      "model_artifact": "anomaly-model:v0",
+      "charts": 11,
+      "plots": 10
     },
     "performance": {
       "status": "logged",
       "run_id": "d3cajdbb",
       "url": "https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/d3cajdbb",
       "registry": "wandb-registry-model/gba-performance:production",
-      "model_artifact": "performance-model:v0"
+      "model_artifact": "performance-model:v0",
+      "charts": 6,
+      "plots": 6
     },
     "recommendations": {
       "status": "logged",
       "run_id": "wnfhcp35",
-      "url": "https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/wnfhcp35"
+      "url": "https://wandb.ai/ritika-aramani06-r-v-c-e/green-building-assistant/runs/wnfhcp35",
+      "charts": 5,
+      "plots": 5
     }
   },
   "backfill": {

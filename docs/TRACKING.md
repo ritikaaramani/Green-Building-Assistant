@@ -40,6 +40,32 @@ Tracking never fails the pipeline: an error is written into the run's status ins
 | Metrics | the component's `reports/phase1/<component>/metrics.json`, flattened into the run summary |
 | Reports | report files as a `<component>-<job_type>-reports` evaluation artifact; figures as images |
 | Model directory | `artifacts/models/phase1/<component>/` as a `<component>-model` artifact (aliases `latest`, `candidate`) |
+| Charts | `charts/*` panels from `src/green_building/tracking/charts.py` (see below) |
+
+### Charts
+
+The run summary appears only in the Runs table, so every run also logs charts: `plots/*` images (matplotlib, shown as
+media panels in the run and project workspace) and the same charts as interactive `wandb.plot` charts under `charts/`.
+On runs that were resumed later (all runs logged before 2026-11-13) W&B keeps only the `charts/*` tables, not the
+custom-chart panel settings, so there the `plots/*` images are what you see. They are built from
+the committed metrics plus row selections from the stored outputs; nothing is recomputed or retrained.
+
+| Run | Charts |
+|---|---|
+| prediction (and `prediction-<meter>`) | MAE/RMSE vs persistence, seasonal-naive and dummy per split and horizon; median per-building nMAE; top features (gain); feature ablation (per meter); test nMAE per building histogram; actual vs predicted lines for 3 test buildings (25th/50th/75th percentile of nMAE, 2017-10-02 to 2017-10-15; per meter: the 3 buildings with the most rows in a fixed sample); predicted-vs-actual scatter and residual histogram from 3,000 sampled test hours (seed 0) |
+| anomaly (and `anomaly-<meter>`) | injected-anomaly hour-level F1/precision/recall vs the baselines; window detection rate by injected type; monthly flag rate; test episodes by type and severity; flag rates vs baselines; the test episode with the highest high-severity peak score: actual vs forecast, anomaly score, flagged-hours table |
+| performance | median test CV(RMSE) vs 1P baseline, share beating it and cards per meter; electricity change-point forms; RF driver importance |
+| efficiency | Spearman 2016 vs 2017, band agreement and series assessed per meter; band counts per meter |
+| recommendations | counts by action, severity, model cited, meter, models per building |
+
+New runs get the charts from `track()`. To add them to runs that already exist (resumes each run id from `tracking.json`
+and `tracking_meters.json`; summary, artifacts and Registry links are unchanged):
+
+```bash
+python -m src.green_building.tracking.log_charts [--only prediction] [--dry-run] [--images-only]
+```
+
+Running it again logs the charts again (the panel shows the latest values; it adds table artifacts).
 
 ## Model registry
 
