@@ -518,3 +518,8 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   stored are compared), efficiency 125/125 (all meters; 60 s), performance 44/44 (all 2,848 cards' test CV(RMSE) within 7.4e-8
   relative; RF test MAE/R² exact). `tests/unit/test_model_entry_points.py` (15). `dvc status` unchanged (stages depend on files,
   not folders).
+- 2026-11-23 â€” `docs/PHASE_2_COMPLETE_TECHNICAL_REPORT.md` (Phase 2 technical report / viva guide, 1,641 lines) committed on
+  `all-meters-site` after correcting its branch/deployment claims: it said `main` was integrated with `all-meters-site` (it is
+  not; `main` = production, `all-meters-site` unmerged), called the Dockerfile multi-arch/multi-stage (single stage; `cd.yml`
+  sets no `platforms`), and described `remote_data.py` and the restructured site as production (both only on
+  `phase2-inference`/`all-meters-site`). A "Branch layout" table was added at the top. Other content unchanged.
