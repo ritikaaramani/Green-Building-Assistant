@@ -230,3 +230,65 @@ def week_data_quality(md: MeterData, week_start: pd.Timestamp) -> dict[str, np.n
 def test_error(md: MeterData) -> float:
     """Model 2's error over the whole 2017 H2 test period (the error-ratio denominator)."""
     return window_error(md, md.t("2017-07-01"), len(md.index))
+
+
+# ------------------------------------------------------------------ per-building detectors
+MIN_LEVEL_FRAC = 0.5      # a week / reference span needs >= 50 % observed hours for a level
+MIN_WEEKEND_H, MIN_WEEKDAY_H = 24, 60
+
+
+def _masked_mean(v: np.ndarray, m: np.ndarray, min_n: int) -> np.ndarray:
+    ok = np.isfinite(v) & m[:, None]
+    n = ok.sum(0)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        out = np.where(ok, v, 0).sum(0) / n
+    out[n < min_n] = np.nan
+    return out
+
+
+def _level_and_schedule(md: MeterData, a: int, b: int) -> tuple[np.ndarray, np.ndarray]:
+    """Mean reading and weekend/weekday ratio of each building over hours [a, b)."""
+    v = md.y[a:b]
+    allh = np.ones(b - a, dtype=bool)
+    level = _masked_mean(v, allh, int(MIN_LEVEL_FRAC * (b - a)))
+    we = md.index[a:b].dayofweek.to_numpy() >= 5
+    w_mean = _masked_mean(v, we, MIN_WEEKEND_H)
+    d_mean = _masked_mean(v, ~we, MIN_WEEKDAY_H)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        sched = np.where(d_mean > 0, w_mean / d_mean, np.nan)
+    return level, sched
+
+
+def building_nmae(md: MeterData, a: int, b: int) -> np.ndarray:
+    """Per-building nMAE of the stored t+1 h forecasts over [a, b) (NaN with < MIN_ERROR_ROWS rows or mean <= 0)."""
+    y, p = md.y[a:b], md.pred[a:b]
+    ok = np.isfinite(y) & np.isfinite(p)
+    n = ok.sum(0)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        mae = np.where(ok, np.abs(p - y), 0).sum(0) / n
+        mean = np.where(ok, y, 0).sum(0) / n
+        out = mae / mean
+    out[(n < MIN_ERROR_ROWS) | ~(mean > 0)] = np.nan
+    return out
+
+
+def h1_building_nmae(md: MeterData) -> np.ndarray:
+    """Each building's own Model 2 error level over the whole of 2017 H1 (the per-building error-ratio denominator)."""
+    return building_nmae(md, md.t("2017-01-01"), md.t("2017-07-01"))
+
+
+def building_week(md: MeterData, week_start: pd.Timestamp, h1_nmae: np.ndarray) -> dict[str, np.ndarray]:
+    """Per-building values for one week (arrays over md.buildings):
+    * level: log(weekly mean / mean over the same 2016 weeks +-2): + = uses more than last year, - = less;
+    * schedule: weekend/weekday ratio this week minus the same ratio in the 2016 weeks (a difference, because a
+      building that is off at weekends has a ratio of 0);
+    * error: per-building nMAE this week / the building's own 2017 H1 nMAE;
+    * stuck_value / zero_run / missing_run: longest runs (hours)."""
+    a = md.t(week_start)
+    ra, rb = reference_span(md, week_start, "seasonal")
+    lc, sc = _level_and_schedule(md, a, a + 168)
+    lr, sr = _level_and_schedule(md, ra, rb)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        level = np.where((lc > 0) & (lr > 0), np.log(lc / lr), np.nan)
+        err = building_nmae(md, a, a + 168) / h1_nmae
+    return {"level": level, "schedule": sc - sr, "error": err, **drift.longest_runs(md.y[a:a + 168])}
