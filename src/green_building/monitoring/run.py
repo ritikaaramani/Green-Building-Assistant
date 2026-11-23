@@ -36,6 +36,7 @@ RESULTS = ROOT / "data" / "monitoring" / "drift_results.json"
 REPORTS = ROOT / "reports" / "phase3"
 SCENARIOS = ["heatwave", "sensor_fault", "new_equipment", "schedule_change"]
 DQ_CHECKS = ["stuck_value", "zero_run", "missing_run"]
+DQ_MIN_RUN_HOURS = 24   # owner decision 2026-11-23: a data-quality alert needs a run of at least 24 h
 REFERENCES = {"seasonal": "2016 train, same calendar weeks ±2", "full_year": "2016 train, whole year"}
 FEATURE_LABEL = {"airTemperature": "Air temperature", "dewTemperature": "Dew point", "windSpeed": "Wind speed",
                  "cloudCoverage": "Cloud cover", "consumption": "Consumption", "lag_1h": "Consumption 1 h earlier",
@@ -116,11 +117,13 @@ def calibrate(cfg: dict | None = None, margin: float = 0.05) -> dict:
             tgt["prediction_psi"][m] = cal["prediction_psi"]["threshold"]
             tgt["error_ratio"][m] = cal["error_ratio"]["threshold"]
         runs = {k: np.stack([c.week_data_quality(md, w)[k] for w in c.weeks("validation")]).max(0) for k in DQ_CHECKS}
-        out["data_quality"][m] = {k: {b: int(v) + 1 for b, v in zip(md.buildings, runs[k])} for k in DQ_CHECKS}
+        out["data_quality"][m] = {k: {b: max(int(v) + 1, DQ_MIN_RUN_HOURS) for b, v in zip(md.buildings, runs[k])}
+                                  for k in DQ_CHECKS}
         out["calibration"]["seasonal"][m]["data_quality"] = {
             k: {"meter_max_normal_hours": int(runs[k].max()), "buildings": len(md.buildings),
                 "buildings_threshold_over_168": int((runs[k] >= 168).sum()),
-                "median_building_threshold": float(np.median(runs[k] + 1))} for k in DQ_CHECKS}
+                "median_building_threshold": float(np.median(np.maximum(runs[k] + 1, DQ_MIN_RUN_HOURS))),
+                "buildings_at_floor": int((runs[k] + 1 <= DQ_MIN_RUN_HOURS).sum())} for k in DQ_CHECKS}
         print(f"calibrated {m} in {time.time() - t0:.0f}s", flush=True)
         del md, det
         gc.collect()
@@ -170,9 +173,10 @@ margin: {margin}
 {block({"test_error": cal["test_error"]})}
 
 # Data quality, per building: alert when the longest run in a week reaches the building's own largest run on the
-# normal weeks + 1 hour (stuck at one non-zero value, zeros, missing). One value per meter cannot work: every meter
+# normal weeks + 1 hour, but never below dq_min_run_hours (stuck at one non-zero value, zeros, missing). One value per meter cannot work: every meter
 # has buildings with a 168-h run in some normal week (that would set the threshold to 169 h, which a week can never
 # reach). Per-building values: reports/phase3/dq_thresholds.json. Summary per meter:
+dq_min_run_hours: {DQ_MIN_RUN_HOURS}   # minimum run length (owner decision): without it a building complete in H1 gets 1 h
 data_quality_thresholds_file: reports/phase3/dq_thresholds.json
 {block({"data_quality_summary": dq_summary})}
 
@@ -253,7 +257,9 @@ def week_record(md: c.MeterData, r: dict, w: pd.Timestamp, thr: dict, dq_thr: di
     if none_alerts is not None:
         for a_, k_ in zip(alerts, keys):
             a_["also_in_none"] = k_ in none_alerts
-    rec = {"week_start": str(w.date()), "meter": m, "features": feats, "prediction_psi": _f(pp), "error_ratio": _f(er),
+    a0 = md.t(w)
+    rec = {"week_start": str(w.date()), "meter": m,
+           "buildings_observed": int(np.isfinite(md.y[a0:a0 + 168]).any(axis=0).sum()), "features": feats, "prediction_psi": _f(pp), "error_ratio": _f(er),
            "error": _f(r["error"], 6), "data_quality": dq, "alerts": alerts}
     return rec, keys
 
@@ -421,6 +427,8 @@ def report(res: dict) -> dict:
                 fa[m] = {"weeks": n, **{f"{t}_weeks": v for t, v in cnt.items()},
                          "data_quality_alerts": sum(sum(a["type"] == "data_quality" for a in w["alerts"]) for w in mw),
                          "data_quality_buildings": len({a["building_id"] for w in mw for a in w["alerts"] if a["type"] == "data_quality"}),
+                         "data_quality_building_weeks": sum(len({a["building_id"] for a in w["alerts"] if a["type"] == "data_quality"}) for w in mw),
+                         "building_weeks_observed": sum(w["buildings_observed"] for w in mw),
                          "psi_band_rule": {k: sum(w["psi_band"][k] for w in mw) for k in mw[0]["psi_band"]} if mw else {}}
             r["false_alarms"][split] = fa
         for s, sc in scs.items():
