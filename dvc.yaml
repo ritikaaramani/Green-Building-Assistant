@@ -211,34 +211,15 @@ stages:
       - data/outputs/prediction_meters
     outs:
       - data/monitoring/scenarios
-  drift_calibrate:
-    # Thresholds from the 25 normal 2017 H1 weeks only (writes the generated configs/monitoring.yaml).
-    cmd: python -m src.green_building.monitoring.run calibrate
-    deps:
-      - src/green_building/monitoring/drift.py
-      - src/green_building/monitoring/compute.py
-      - src/green_building/monitoring/run.py
-      - data/processed/unified/meter_readings
-      - data/processed/unified/weather_hourly.parquet
-      - data/processed/unified/buildings.parquet
-      - data/outputs/prediction
-      - data/outputs/prediction_meters
-    outs:
-      - configs/monitoring.yaml:
-          cache: false
-      - reports/phase3/calibration.json:
-          cache: false
-      - reports/phase3/dq_thresholds.json:
-          cache: false
   drift:
-    # All detectors per week and meter for "none" (real 2017 data) and the four scenarios; served by /api/v1/monitoring.
-    cmd: python -m src.green_building.monitoring.run results
+    # One pass: all detector values for "none" (real 2017) and the four scenarios, thresholds from the 25 normal
+    # 2017 H1 weeks under rules A and B (compared), the chosen rule (--rule) written to the generated
+    # configs/monitoring.yaml and data/monitoring/drift_results.json (served by /api/v1/monitoring).
+    cmd: python -m src.green_building.monitoring.run --rule A
     deps:
       - src/green_building/monitoring/drift.py
       - src/green_building/monitoring/compute.py
       - src/green_building/monitoring/run.py
-      - configs/monitoring.yaml
-      - reports/phase3/dq_thresholds.json
       - data/monitoring/scenarios
       - data/processed/unified/meter_readings
       - data/processed/unified/weather_hourly.parquet
@@ -247,5 +228,11 @@ stages:
       - data/outputs/prediction_meters
     outs:
       - data/monitoring/drift_results.json
+      - configs/monitoring.yaml:
+          cache: false
+      - reports/phase3/calibration.json:
+          cache: false
+      - reports/phase3/building_thresholds.json:
+          cache: false
       - reports/phase3/drift_summary.json:
           cache: false
