@@ -249,6 +249,7 @@ weekday mean changes little, and smooths the week.
 gas). Level, schedule and building error catch 0 / 5: a meter reading 0 or nothing has no level or error to compare.
 Unaffected buildings firing data quality in the same 3 weeks: 34 / 1,577 electricity, 16 / 554 chilledwater, 20 / 369
 steam, 31 / 184 hotwater, 9 / 176 gas.
+The electricity building, Lamb_assembly_Rosa, was drawn by the scenario's fixed seed (20170702); Model 1 flags it "check data" (intensity far above its peers), which does not affect this demonstration because the injected fault replaces its readings and the data-quality check looks only at runs of zero, stuck or missing hours.
 
 **heatwave** affects every building of every meter (weather), so there is no unaffected group; the per-building
 error check fires attributably on 6 / 1,578 electricity, 3 / 370 steam, 1 / 185 hotwater, 1 / 177 gas, 9 / 146 water
