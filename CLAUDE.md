@@ -566,3 +566,9 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   reference year). Slide figures `reports/phase3/figures/*.png` from `scripts/drift_figures.py` (read-only; electricity;
   example buildings picked by a stated rule: new_equipment Bull_education_Jeffery, schedule_change Bear_education_Wm).
   `track` stage left as it is (owner informs its owner). PR #9 merged into `phase3-monitoring` with a merge commit.
+- 2026-11-24 — `scripts/drift_figures.py`: example buildings exclude those Model 1 bands `check_data` on any meter (119
+  buildings, `efficiency.parquet`); selection rules otherwise unchanged. new_equipment example Bull_education_Jeffery
+  (check_data, electricity) → Hog_office_Eloise (30 eligible of 44 caught in week 0; 5 of the 44 are check_data);
+  schedule_change still Bear_education_Wm (median of 26 instead of 29). The sensor_fault building Lamb_assembly_Rosa is
+  check_data (electricity) but is fixed by the scenario manifest, not picked by the script; left as it is. Only
+  `scenario_new_equipment_level_vs_error.png` changed.

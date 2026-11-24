@@ -101,7 +101,8 @@ def heatwave(res: dict) -> None:
 # ------------------------------------------------------------------ sensor fault: the building's readings
 def sensor_fault(res: dict, md: c.MeterData, cfg: dict) -> None:
     man = R.manifest("sensor_fault")
-    b = man["affected"][METER][0]
+    b = man["affected"][METER][0]   # set by the scenario (manifest), not picked here
+    print("sensor_fault building", b, "check_data" if b in _check_data() else "not check_data")
     s = R.scenario_meter(md, "sensor_fault")
     i = md.buildings.index(b)
     a, z = md.t("2017-08-01"), md.t("2017-09-18")
@@ -133,6 +134,13 @@ def _weekly(s: c.MeterData, h1: np.ndarray, i: int) -> pd.DataFrame:
     return pd.DataFrame(rows).set_index("week")
 
 
+def _check_data() -> set[str]:
+    """Buildings Model 1 bands "check_data" on any meter (intensity far above the peer median: more often a metering
+    or floor-area error than a real difference). They are not used as example buildings."""
+    e = pd.read_parquet(ROOT / "data" / "outputs" / "efficiency" / "efficiency.parquet", columns=["building_id", "efficiency_band"])
+    return set(e.loc[e["efficiency_band"] == "check_data", "building_id"].astype(str))
+
+
 def _bthr(rule: str, check: str, b: str) -> float:
     t = json.loads((ROOT / "reports" / "phase3" / "building_thresholds.json").read_text(encoding="utf-8"))
     return t[rule][METER][check][b]
@@ -147,10 +155,12 @@ def new_equipment(res: dict, md: c.MeterData) -> None:
     s = R.scenario_meter(md, "new_equipment")
     h1 = c.h1_building_nmae(md)
     # rule: among buildings caught by the level check in week 0 whose error was normal before the drift (median weekly
-    # error ratio over 2017 H2 before the start within 0.7-1.5), the one whose first-week error rose most over the real data
+    # error ratio over 2017 H2 before the start within 0.7-1.5), the one whose first-week error rose most over the real
+    # data; buildings Model 1 bands "check_data" on any meter are excluded
     w0d, w0r = c.building_week(s, pd.Timestamp(start), h1), c.building_week(md, pd.Timestamp(start), h1)
     pre = np.nanmedian(np.stack([c.building_week(md, w, h1)["error"] for w in c.weeks("test") if w < pd.Timestamp(start)]), 0)
-    idx = [md.buildings.index(b) for b in caught if 0.7 <= pre[md.buildings.index(b)] <= 1.5]
+    bad = _check_data()
+    idx = [md.buildings.index(b) for b in caught if b not in bad and 0.7 <= pre[md.buildings.index(b)] <= 1.5]
     i = max(idx, key=lambda k: np.nan_to_num(w0d["error"][k] - w0r["error"][k], nan=-1))
     b = md.buildings[i]
     d, r = _weekly(s, h1, i), _weekly(md, h1, i)
@@ -174,7 +184,8 @@ def new_equipment(res: dict, md: c.MeterData) -> None:
     ax2.legend(loc="lower left", bbox_to_anchor=(0, 1.0), ncol=3, fontsize=10)
     _marks(ax2, start, None)
     _save(fig, "scenario_new_equipment_level_vs_error.png")
-    print("new_equipment example", b, "of", len(caught), "caught in week 0")
+    print("new_equipment example", b, "of", len(idx), "eligible;", len(caught), "caught in week 0,",
+          sum(x in bad for x in caught), "of them check_data")
     del s
 
 
@@ -187,8 +198,10 @@ def schedule_change(res: dict, md: c.MeterData) -> None:
         for a in w["alerts"]:
             if a["scope"] == "building" and a.get("check") == "schedule" and not a["also_in_none"]:
                 first.setdefault(a["building_id"], (w["week_start"], a["value"]))
-    # rule: among buildings caught in week 0, the one with the median change (a typical catch, not the largest)
-    week0 = sorted((v[1], b) for b, v in first.items() if v[0] == start)
+    # rule: among buildings caught in week 0, the one with the median change (a typical catch, not the largest);
+    # buildings Model 1 bands "check_data" on any meter are excluded
+    bad = _check_data()
+    week0 = sorted((v[1], b) for b, v in first.items() if v[0] == start and b not in bad)
     b = week0[len(week0) // 2][1]
     i = md.buildings.index(b)
     s = R.scenario_meter(md, "schedule_change")
@@ -206,7 +219,7 @@ def schedule_change(res: dict, md: c.MeterData) -> None:
     ax.set_ylabel("weekend ÷ weekday use")
     ax.legend(loc="lower left", bbox_to_anchor=(0, 1.0), ncol=3, fontsize=10)
     _save(fig, "scenario_schedule_change_ratio.png")
-    print("schedule example", b, "median of", len(week0), "caught in week 0;", len(first), "caught overall")
+    print("schedule example", b, "median of", len(week0), "caught in week 0 without check_data;", len(first), "caught overall")
     del s
 
 
