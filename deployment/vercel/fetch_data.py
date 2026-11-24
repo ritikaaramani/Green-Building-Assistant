@@ -35,6 +35,7 @@ OUTPUTS = [
     ("data/outputs/anomaly", ["episodes.parquet"]),          # not anomaly_scores.parquet (322 MB)
     ("artifacts/models/phase1/efficiency", None),
     ("artifacts/models/phase1/prediction", None),            # xgb_h1.json + xgb_h24.json, 14 MB
+    ("data/monitoring/drift_results.json", None),            # Phase 3 drift results for /api/v1/monitoring
 ]
 # Not fetched (too large): unified/meter_readings (255 MB), unified/panel_hourly (132 MB),
 # outputs/prediction (735 MB), outputs/anomaly/anomaly_scores.parquet (322 MB),

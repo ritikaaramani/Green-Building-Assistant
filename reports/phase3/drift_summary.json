@@ -1,0 +1,6019 @@
+{
+ "rule": "A",
+ "rules": {
+  "A": "largest normal 2017 H1 week + margin",
+  "B": "second-largest normal 2017 H1 week + margin"
+ },
+ "margin": 0.05,
+ "rule_comparison": {
+  "A": {
+   "electricity": {
+    "false_alarms": {
+     "H1_calibration": {
+      "weeks": 25,
+      "building_weeks_observed": 37040,
+      "ks_weeks": 0,
+      "prediction_psi_weeks": 0,
+      "error_ratio_weeks": 0,
+      "data_quality_weeks": 0,
+      "data_quality_building_weeks": 0,
+      "building_level_weeks": 0,
+      "building_level_building_weeks": 0,
+      "building_schedule_weeks": 0,
+      "building_schedule_building_weeks": 0,
+      "building_error_weeks": 0,
+      "building_error_building_weeks": 0,
+      "portfolio_weeks": 0
+     },
+     "H2_headline": {
+      "weeks": 26,
+      "building_weeks_observed": 38571,
+      "ks_weeks": 3,
+      "prediction_psi_weeks": 0,
+      "error_ratio_weeks": 0,
+      "data_quality_weeks": 26,
+      "data_quality_building_weeks": 922,
+      "building_level_weeks": 26,
+      "building_level_building_weeks": 3452,
+      "building_schedule_weeks": 26,
+      "building_schedule_building_weeks": 1272,
+      "building_error_weeks": 26,
+      "building_error_building_weeks": 1717,
+      "portfolio_weeks": 23
+     }
+    },
+    "scenarios": {
+     "heatwave": {
+      "detected": true,
+      "first_alert_week": "2017-07-17",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_drift",
+       "performance_drift"
+      ],
+      "checks_fired": [
+       "meter:airTemperature",
+       "building:error"
+      ],
+      "max_error_ratio": 1.0596,
+      "max_error_increase_vs_none": 0.0114,
+      "delay_by_detector": {
+       "ks": 0,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": null,
+       "building_schedule": null,
+       "building_error": 0,
+       "portfolio": null
+      }
+     },
+     "sensor_fault": {
+      "detected": true,
+      "first_alert_week": "2017-08-14",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_quality"
+      ],
+      "checks_fired": [
+       "building:zero_run",
+       "building:missing_run"
+      ],
+      "max_error_ratio": 1.059,
+      "max_error_increase_vs_none": 0.0,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": 0,
+       "building_level": null,
+       "building_schedule": null,
+       "building_error": null,
+       "portfolio": null
+      }
+     },
+     "new_equipment": {
+      "detected": true,
+      "first_alert_week": "2017-09-04",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_drift",
+       "performance_drift"
+      ],
+      "checks_fired": [
+       "building:level",
+       "building:error"
+      ],
+      "max_error_ratio": 1.0647,
+      "max_error_increase_vs_none": 0.0049,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": 0,
+       "building_schedule": null,
+       "building_error": 0,
+       "portfolio": null
+      }
+     },
+     "schedule_change": {
+      "detected": true,
+      "first_alert_week": "2017-10-02",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_drift",
+       "performance_drift",
+       "data_quality"
+      ],
+      "checks_fired": [
+       "building:level",
+       "building:schedule",
+       "building:error",
+       "building:stuck_value"
+      ],
+      "max_error_ratio": 1.0536,
+      "max_error_increase_vs_none": 0.0017,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": 14,
+       "building_level": 0,
+       "building_schedule": 0,
+       "building_error": 7,
+       "portfolio": null
+      }
+     }
+    }
+   },
+   "chilledwater": {
+    "false_alarms": {
+     "H1_calibration": {
+      "weeks": 25,
+      "building_weeks_observed": 13473,
+      "ks_weeks": 0,
+      "prediction_psi_weeks": 0,
+      "error_ratio_weeks": 0,
+      "data_quality_weeks": 0,
+      "data_quality_building_weeks": 0,
+      "building_level_weeks": 0,
+      "building_level_building_weeks": 0,
+      "building_schedule_weeks": 0,
+      "building_schedule_building_weeks": 0,
+      "building_error_weeks": 0,
+      "building_error_building_weeks": 0,
+      "portfolio_weeks": 0
+     },
+     "H2_headline": {
+      "weeks": 26,
+      "building_weeks_observed": 14083,
+      "ks_weeks": 9,
+      "prediction_psi_weeks": 3,
+      "error_ratio_weeks": 1,
+      "data_quality_weeks": 26,
+      "data_quality_building_weeks": 517,
+      "building_level_weeks": 26,
+      "building_level_building_weeks": 751,
+      "building_schedule_weeks": 25,
+      "building_schedule_building_weeks": 371,
+      "building_error_weeks": 26,
+      "building_error_building_weeks": 633,
+      "portfolio_weeks": 4
+     }
+    },
+    "scenarios": {
+     "heatwave": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "checks_fired": [],
+      "max_error_ratio": 1.9918,
+      "max_error_increase_vs_none": 0.0213,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": null,
+       "building_schedule": null,
+       "building_error": null,
+       "portfolio": null
+      }
+     },
+     "sensor_fault": {
+      "detected": true,
+      "first_alert_week": "2017-08-14",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_quality"
+      ],
+      "checks_fired": [
+       "building:zero_run",
+       "building:missing_run"
+      ],
+      "max_error_ratio": 1.9918,
+      "max_error_increase_vs_none": 0.0,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": 0,
+       "building_level": null,
+       "building_schedule": null,
+       "building_error": null,
+       "portfolio": null
+      }
+     },
+     "new_equipment": {
+      "detected": true,
+      "first_alert_week": "2017-09-04",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_drift",
+       "performance_drift"
+      ],
+      "checks_fired": [
+       "building:level",
+       "meter:consumption",
+       "meter:lag_1h",
+       "building:error"
+      ],
+      "max_error_ratio": 1.9918,
+      "max_error_increase_vs_none": 0.0029,
+      "delay_by_detector": {
+       "ks": 14,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": 0,
+       "building_schedule": null,
+       "building_error": 91,
+       "portfolio": null
+      }
+     },
+     "schedule_change": {
+      "detected": true,
+      "first_alert_week": "2017-10-02",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_drift",
+       "performance_drift"
+      ],
+      "checks_fired": [
+       "building:schedule",
+       "building:error",
+       "building:level"
+      ],
+      "max_error_ratio": 1.9642,
+      "max_error_increase_vs_none": 0.0002,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": 14,
+       "building_schedule": 0,
+       "building_error": 7,
+       "portfolio": null
+      }
+     }
+    }
+   },
+   "steam": {
+    "false_alarms": {
+     "H1_calibration": {
+      "weeks": 25,
+      "building_weeks_observed": 8427,
+      "ks_weeks": 0,
+      "prediction_psi_weeks": 0,
+      "error_ratio_weeks": 0,
+      "data_quality_weeks": 0,
+      "data_quality_building_weeks": 0,
+      "building_level_weeks": 0,
+      "building_level_building_weeks": 0,
+      "building_schedule_weeks": 0,
+      "building_schedule_building_weeks": 0,
+      "building_error_weeks": 0,
+      "building_error_building_weeks": 0,
+      "portfolio_weeks": 0
+     },
+     "H2_headline": {
+      "weeks": 26,
+      "building_weeks_observed": 8879,
+      "ks_weeks": 1,
+      "prediction_psi_weeks": 0,
+      "error_ratio_weeks": 0,
+      "data_quality_weeks": 26,
+      "data_quality_building_weeks": 547,
+      "building_level_weeks": 26,
+      "building_level_building_weeks": 841,
+      "building_schedule_weeks": 26,
+      "building_schedule_building_weeks": 321,
+      "building_error_weeks": 26,
+      "building_error_building_weeks": 594,
+      "portfolio_weeks": 19
+     }
+    },
+    "scenarios": {
+     "heatwave": {
+      "detected": true,
+      "first_alert_week": "2017-07-17",
+      "delay_days": 0,
+      "detectors_fired": [
+       "performance_drift"
+      ],
+      "checks_fired": [
+       "building:error"
+      ],
+      "max_error_ratio": 1.6787,
+      "max_error_increase_vs_none": 0.0187,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": null,
+       "building_schedule": null,
+       "building_error": 0,
+       "portfolio": null
+      }
+     },
+     "sensor_fault": {
+      "detected": true,
+      "first_alert_week": "2017-08-21",
+      "delay_days": 7,
+      "detectors_fired": [
+       "data_quality"
+      ],
+      "checks_fired": [
+       "building:missing_run"
+      ],
+      "max_error_ratio": 1.6787,
+      "max_error_increase_vs_none": 0.0,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": 7,
+       "building_level": null,
+       "building_schedule": null,
+       "building_error": null,
+       "portfolio": null
+      }
+     },
+     "new_equipment": {
+      "detected": true,
+      "first_alert_week": "2017-09-04",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_drift",
+       "prediction_drift"
+      ],
+      "checks_fired": [
+       "building:level",
+       "meter:prediction_drift",
+       "portfolio:level"
+      ],
+      "max_error_ratio": 1.6787,
+      "max_error_increase_vs_none": 0.0,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": 63,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": 0,
+       "building_schedule": null,
+       "building_error": null,
+       "portfolio": 63
+      }
+     },
+     "schedule_change": {
+      "detected": true,
+      "first_alert_week": "2017-10-09",
+      "delay_days": 7,
+      "detectors_fired": [
+       "data_drift",
+       "performance_drift"
+      ],
+      "checks_fired": [
+       "building:level",
+       "building:error",
+       "portfolio:level"
+      ],
+      "max_error_ratio": 1.6015,
+      "max_error_increase_vs_none": 0.0058,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": 7,
+       "building_schedule": null,
+       "building_error": 14,
+       "portfolio": 35
+      }
+     }
+    }
+   },
+   "hotwater": {
+    "false_alarms": {
+     "H1_calibration": {
+      "weeks": 25,
+      "building_weeks_observed": 4550,
+      "ks_weeks": 0,
+      "prediction_psi_weeks": 0,
+      "error_ratio_weeks": 0,
+      "data_quality_weeks": 0,
+      "data_quality_building_weeks": 0,
+      "building_level_weeks": 0,
+      "building_level_building_weeks": 0,
+      "building_schedule_weeks": 0,
+      "building_schedule_building_weeks": 0,
+      "building_error_weeks": 0,
+      "building_error_building_weeks": 0,
+      "portfolio_weeks": 0
+     },
+     "H2_headline": {
+      "weeks": 26,
+      "building_weeks_observed": 4679,
+      "ks_weeks": 3,
+      "prediction_psi_weeks": 0,
+      "error_ratio_weeks": 0,
+      "data_quality_weeks": 26,
+      "data_quality_building_weeks": 383,
+      "building_level_weeks": 26,
+      "building_level_building_weeks": 314,
+      "building_schedule_weeks": 26,
+      "building_schedule_building_weeks": 180,
+      "building_error_weeks": 25,
+      "building_error_building_weeks": 264,
+      "portfolio_weeks": 18
+     }
+    },
+    "scenarios": {
+     "heatwave": {
+      "detected": true,
+      "first_alert_week": "2017-07-17",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_drift",
+       "performance_drift"
+      ],
+      "checks_fired": [
+       "meter:airTemperature",
+       "building:error"
+      ],
+      "max_error_ratio": 1.4911,
+      "max_error_increase_vs_none": 0.0049,
+      "delay_by_detector": {
+       "ks": 0,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": null,
+       "building_schedule": null,
+       "building_error": 14,
+       "portfolio": null
+      }
+     },
+     "sensor_fault": {
+      "detected": true,
+      "first_alert_week": "2017-08-21",
+      "delay_days": 7,
+      "detectors_fired": [
+       "data_quality"
+      ],
+      "checks_fired": [
+       "building:missing_run"
+      ],
+      "max_error_ratio": 1.4911,
+      "max_error_increase_vs_none": 0.0,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": 7,
+       "building_level": null,
+       "building_schedule": null,
+       "building_error": null,
+       "portfolio": null
+      }
+     },
+     "new_equipment": {
+      "detected": true,
+      "first_alert_week": "2017-09-11",
+      "delay_days": 7,
+      "detectors_fired": [
+       "data_drift",
+       "performance_drift"
+      ],
+      "checks_fired": [
+       "building:level",
+       "building:error"
+      ],
+      "max_error_ratio": 1.4911,
+      "max_error_increase_vs_none": 0.0,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": 7,
+       "building_schedule": null,
+       "building_error": 98,
+       "portfolio": null
+      }
+     },
+     "schedule_change": {
+      "detected": true,
+      "first_alert_week": "2017-12-11",
+      "delay_days": 70,
+      "detectors_fired": [
+       "data_drift",
+       "performance_drift"
+      ],
+      "checks_fired": [
+       "building:level",
+       "building:schedule",
+       "building:error"
+      ],
+      "max_error_ratio": 1.3129,
+      "max_error_increase_vs_none": 0.0,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": 70,
+       "building_schedule": 77,
+       "building_error": 77,
+       "portfolio": null
+      }
+     }
+    }
+   },
+   "gas": {
+    "false_alarms": {
+     "H1_calibration": {
+      "weeks": 25,
+      "building_weeks_observed": 4350,
+      "ks_weeks": 0,
+      "prediction_psi_weeks": 0,
+      "error_ratio_weeks": 0,
+      "data_quality_weeks": 0,
+      "data_quality_building_weeks": 0,
+      "building_level_weeks": 0,
+      "building_level_building_weeks": 0,
+      "building_schedule_weeks": 0,
+      "building_schedule_building_weeks": 0,
+      "building_error_weeks": 0,
+      "building_error_building_weeks": 0,
+      "portfolio_weeks": 0
+     },
+     "H2_headline": {
+      "weeks": 26,
+      "building_weeks_observed": 4548,
+      "ks_weeks": 0,
+      "prediction_psi_weeks": 0,
+      "error_ratio_weeks": 0,
+      "data_quality_weeks": 25,
+      "data_quality_building_weeks": 90,
+      "building_level_weeks": 26,
+      "building_level_building_weeks": 101,
+      "building_schedule_weeks": 26,
+      "building_schedule_building_weeks": 151,
+      "building_error_weeks": 26,
+      "building_error_building_weeks": 113,
+      "portfolio_weeks": 0
+     }
+    },
+    "scenarios": {
+     "heatwave": {
+      "detected": true,
+      "first_alert_week": "2017-07-24",
+      "delay_days": 7,
+      "detectors_fired": [
+       "data_drift",
+       "performance_drift"
+      ],
+      "checks_fired": [
+       "meter:airTemperature",
+       "building:error"
+      ],
+      "max_error_ratio": 1.3161,
+      "max_error_increase_vs_none": 0.0085,
+      "delay_by_detector": {
+       "ks": 7,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": null,
+       "building_schedule": null,
+       "building_error": 7,
+       "portfolio": null
+      }
+     },
+     "sensor_fault": {
+      "detected": true,
+      "first_alert_week": "2017-08-21",
+      "delay_days": 7,
+      "detectors_fired": [
+       "data_quality"
+      ],
+      "checks_fired": [
+       "building:missing_run",
+       "portfolio:data_quality"
+      ],
+      "max_error_ratio": 1.3331,
+      "max_error_increase_vs_none": 0.0129,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": 7,
+       "building_level": null,
+       "building_schedule": null,
+       "building_error": null,
+       "portfolio": 7
+      }
+     },
+     "new_equipment": {
+      "detected": true,
+      "first_alert_week": "2017-09-11",
+      "delay_days": 7,
+      "detectors_fired": [
+       "data_drift"
+      ],
+      "checks_fired": [
+       "building:level"
+      ],
+      "max_error_ratio": 1.2412,
+      "max_error_increase_vs_none": 0.0,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": 7,
+       "building_schedule": null,
+       "building_error": null,
+       "portfolio": null
+      }
+     },
+     "schedule_change": {
+      "detected": true,
+      "first_alert_week": "2017-10-02",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_drift",
+       "performance_drift"
+      ],
+      "checks_fired": [
+       "building:schedule",
+       "building:error"
+      ],
+      "max_error_ratio": 1.2369,
+      "max_error_increase_vs_none": 0.0003,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": null,
+       "building_schedule": 0,
+       "building_error": 70,
+       "portfolio": null
+      }
+     }
+    }
+   },
+   "water": {
+    "false_alarms": {
+     "H1_calibration": {
+      "weeks": 25,
+      "building_weeks_observed": 3551,
+      "ks_weeks": 0,
+      "prediction_psi_weeks": 0,
+      "error_ratio_weeks": 0,
+      "data_quality_weeks": 0,
+      "data_quality_building_weeks": 0,
+      "building_level_weeks": 0,
+      "building_level_building_weeks": 0,
+      "building_schedule_weeks": 0,
+      "building_schedule_building_weeks": 0,
+      "building_error_weeks": 0,
+      "building_error_building_weeks": 0,
+      "portfolio_weeks": 0
+     },
+     "H2_headline": {
+      "weeks": 26,
+      "building_weeks_observed": 3667,
+      "ks_weeks": 1,
+      "prediction_psi_weeks": 2,
+      "error_ratio_weeks": 2,
+      "data_quality_weeks": 26,
+      "data_quality_building_weeks": 267,
+      "building_level_weeks": 26,
+      "building_level_building_weeks": 239,
+      "building_schedule_weeks": 25,
+      "building_schedule_building_weeks": 94,
+      "building_error_weeks": 22,
+      "building_error_building_weeks": 200,
+      "portfolio_weeks": 6
+     }
+    },
+    "scenarios": {
+     "heatwave": {
+      "detected": true,
+      "first_alert_week": "2017-07-17",
+      "delay_days": 0,
+      "detectors_fired": [
+       "performance_drift",
+       "data_drift"
+      ],
+      "checks_fired": [
+       "building:error",
+       "meter:airTemperature"
+      ],
+      "max_error_ratio": 2.9651,
+      "max_error_increase_vs_none": 0.1365,
+      "delay_by_detector": {
+       "ks": 7,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": null,
+       "building_schedule": null,
+       "building_error": 0,
+       "portfolio": null
+      }
+     },
+     "sensor_fault": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "checks_fired": [],
+      "max_error_ratio": 2.9651,
+      "max_error_increase_vs_none": 0.0,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": null,
+       "building_schedule": null,
+       "building_error": null,
+       "portfolio": null
+      }
+     },
+     "new_equipment": {
+      "detected": true,
+      "first_alert_week": "2017-09-18",
+      "delay_days": 14,
+      "detectors_fired": [
+       "data_drift"
+      ],
+      "checks_fired": [
+       "building:level"
+      ],
+      "max_error_ratio": 2.9651,
+      "max_error_increase_vs_none": 0.0048,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": 14,
+       "building_schedule": null,
+       "building_error": null,
+       "portfolio": null
+      }
+     },
+     "schedule_change": {
+      "detected": true,
+      "first_alert_week": "2017-10-02",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_drift",
+       "performance_drift"
+      ],
+      "checks_fired": [
+       "building:level",
+       "building:schedule",
+       "building:error"
+      ],
+      "max_error_ratio": 2.9651,
+      "max_error_increase_vs_none": 0.005,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": 0,
+       "building_schedule": 0,
+       "building_error": 84,
+       "portfolio": null
+      }
+     }
+    }
+   },
+   "irrigation": {
+    "false_alarms": {
+     "H1_calibration": {
+      "weeks": 25,
+      "building_weeks_observed": 866,
+      "ks_weeks": 0,
+      "prediction_psi_weeks": 0,
+      "error_ratio_weeks": 0,
+      "data_quality_weeks": 0,
+      "data_quality_building_weeks": 0,
+      "building_level_weeks": 0,
+      "building_level_building_weeks": 0,
+      "building_schedule_weeks": 0,
+      "building_schedule_building_weeks": 0,
+      "building_error_weeks": 0,
+      "building_error_building_weeks": 0,
+      "portfolio_weeks": 0
+     },
+     "H2_headline": {
+      "weeks": 26,
+      "building_weeks_observed": 893,
+      "ks_weeks": 2,
+      "prediction_psi_weeks": 0,
+      "error_ratio_weeks": 2,
+      "data_quality_weeks": 26,
+      "data_quality_building_weeks": 96,
+      "building_level_weeks": 8,
+      "building_level_building_weeks": 21,
+      "building_schedule_weeks": 8,
+      "building_schedule_building_weeks": 12,
+      "building_error_weeks": 12,
+      "building_error_building_weeks": 22,
+      "portfolio_weeks": 4
+     }
+    },
+    "scenarios": {
+     "heatwave": {
+      "detected": true,
+      "first_alert_week": "2017-07-17",
+      "delay_days": 0,
+      "detectors_fired": [
+       "performance_drift",
+       "data_drift"
+      ],
+      "checks_fired": [
+       "building:error",
+       "portfolio:error",
+       "meter:airTemperature"
+      ],
+      "max_error_ratio": 3.0911,
+      "max_error_increase_vs_none": 0.0766,
+      "delay_by_detector": {
+       "ks": 7,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": null,
+       "building_schedule": null,
+       "building_error": 0,
+       "portfolio": 0
+      }
+     },
+     "sensor_fault": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "checks_fired": [],
+      "max_error_ratio": 3.0911,
+      "max_error_increase_vs_none": 0.0,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": null,
+       "building_schedule": null,
+       "building_error": null,
+       "portfolio": null
+      }
+     },
+     "new_equipment": {
+      "detected": true,
+      "first_alert_week": "2017-09-04",
+      "delay_days": 0,
+      "detectors_fired": [
+       "performance_drift",
+       "data_drift"
+      ],
+      "checks_fired": [
+       "building:error",
+       "building:level"
+      ],
+      "max_error_ratio": 1.6929,
+      "max_error_increase_vs_none": 0.0531,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": 84,
+       "building_schedule": null,
+       "building_error": 0,
+       "portfolio": null
+      }
+     },
+     "schedule_change": {
+      "detected": true,
+      "first_alert_week": "2017-10-02",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_quality"
+      ],
+      "checks_fired": [
+       "building:zero_run",
+       "portfolio:data_quality"
+      ],
+      "max_error_ratio": 1.3551,
+      "max_error_increase_vs_none": 0.0932,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": 0,
+       "building_level": null,
+       "building_schedule": null,
+       "building_error": null,
+       "portfolio": 49
+      }
+     }
+    }
+   },
+   "solar": {
+    "false_alarms": {
+     "H1_calibration": {
+      "weeks": 25,
+      "building_weeks_observed": 100,
+      "ks_weeks": 0,
+      "prediction_psi_weeks": 0,
+      "error_ratio_weeks": 0,
+      "data_quality_weeks": 0,
+      "data_quality_building_weeks": 0,
+      "building_level_weeks": 0,
+      "building_level_building_weeks": 0,
+      "building_schedule_weeks": 0,
+      "building_schedule_building_weeks": 0,
+      "building_error_weeks": 0,
+      "building_error_building_weeks": 0,
+      "portfolio_weeks": 0
+     },
+     "H2_headline": {
+      "weeks": 26,
+      "building_weeks_observed": 104,
+      "ks_weeks": 5,
+      "prediction_psi_weeks": 0,
+      "error_ratio_weeks": 0,
+      "data_quality_weeks": 0,
+      "data_quality_building_weeks": 0,
+      "building_level_weeks": 1,
+      "building_level_building_weeks": 1,
+      "building_schedule_weeks": 0,
+      "building_schedule_building_weeks": 0,
+      "building_error_weeks": 1,
+      "building_error_building_weeks": 1,
+      "portfolio_weeks": 0
+     }
+    },
+    "scenarios": {
+     "heatwave": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "checks_fired": [],
+      "max_error_ratio": 2.1935,
+      "max_error_increase_vs_none": 0.1821,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": null,
+       "building_schedule": null,
+       "building_error": null,
+       "portfolio": null
+      }
+     },
+     "sensor_fault": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "checks_fired": [],
+      "max_error_ratio": 2.1935,
+      "max_error_increase_vs_none": 0.0,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": null,
+       "building_schedule": null,
+       "building_error": null,
+       "portfolio": null
+      }
+     },
+     "new_equipment": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "checks_fired": [],
+      "max_error_ratio": 2.1935,
+      "max_error_increase_vs_none": 0.0,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": null,
+       "building_schedule": null,
+       "building_error": null,
+       "portfolio": null
+      }
+     },
+     "schedule_change": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "checks_fired": [],
+      "max_error_ratio": 2.1935,
+      "max_error_increase_vs_none": 0.0,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": null,
+       "building_schedule": null,
+       "building_error": null,
+       "portfolio": null
+      }
+     }
+    }
+   }
+  },
+  "B": {
+   "electricity": {
+    "false_alarms": {
+     "H1_calibration": {
+      "weeks": 25,
+      "building_weeks_observed": 37040,
+      "ks_weeks": 5,
+      "prediction_psi_weeks": 1,
+      "error_ratio_weeks": 0,
+      "data_quality_weeks": 23,
+      "data_quality_building_weeks": 436,
+      "building_level_weeks": 25,
+      "building_level_building_weeks": 901,
+      "building_schedule_weeks": 25,
+      "building_schedule_building_weeks": 1176,
+      "building_error_weeks": 25,
+      "building_error_building_weeks": 982,
+      "portfolio_weeks": 1
+     },
+     "H2_headline": {
+      "weeks": 26,
+      "building_weeks_observed": 38571,
+      "ks_weeks": 6,
+      "prediction_psi_weeks": 1,
+      "error_ratio_weeks": 0,
+      "data_quality_weeks": 26,
+      "data_quality_building_weeks": 1098,
+      "building_level_weeks": 26,
+      "building_level_building_weeks": 5066,
+      "building_schedule_weeks": 26,
+      "building_schedule_building_weeks": 2568,
+      "building_error_weeks": 26,
+      "building_error_building_weeks": 2936,
+      "portfolio_weeks": 24
+     }
+    },
+    "scenarios": {
+     "heatwave": {
+      "detected": true,
+      "first_alert_week": "2017-07-17",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_drift",
+       "performance_drift"
+      ],
+      "checks_fired": [
+       "meter:airTemperature",
+       "building:error"
+      ],
+      "max_error_ratio": 1.0596,
+      "max_error_increase_vs_none": 0.0114,
+      "delay_by_detector": {
+       "ks": 0,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": null,
+       "building_schedule": null,
+       "building_error": 0,
+       "portfolio": null
+      }
+     },
+     "sensor_fault": {
+      "detected": true,
+      "first_alert_week": "2017-08-14",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_quality"
+      ],
+      "checks_fired": [
+       "building:zero_run",
+       "building:missing_run"
+      ],
+      "max_error_ratio": 1.059,
+      "max_error_increase_vs_none": 0.0,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": 0,
+       "building_level": null,
+       "building_schedule": null,
+       "building_error": null,
+       "portfolio": null
+      }
+     },
+     "new_equipment": {
+      "detected": true,
+      "first_alert_week": "2017-09-04",
+      "delay_days": 0,
+      "detectors_fired": [
+       "performance_drift",
+       "data_drift"
+      ],
+      "checks_fired": [
+       "meter:performance_drift",
+       "building:level",
+       "building:error"
+      ],
+      "max_error_ratio": 1.0647,
+      "max_error_increase_vs_none": 0.0049,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": 0,
+       "data_quality": null,
+       "building_level": 0,
+       "building_schedule": null,
+       "building_error": 0,
+       "portfolio": null
+      }
+     },
+     "schedule_change": {
+      "detected": true,
+      "first_alert_week": "2017-10-02",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_quality",
+       "data_drift",
+       "performance_drift"
+      ],
+      "checks_fired": [
+       "building:stuck_value",
+       "building:level",
+       "building:schedule",
+       "building:error"
+      ],
+      "max_error_ratio": 1.0536,
+      "max_error_increase_vs_none": 0.0017,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": 0,
+       "building_level": 0,
+       "building_schedule": 0,
+       "building_error": 0,
+       "portfolio": null
+      }
+     }
+    }
+   },
+   "chilledwater": {
+    "false_alarms": {
+     "H1_calibration": {
+      "weeks": 25,
+      "building_weeks_observed": 13473,
+      "ks_weeks": 6,
+      "prediction_psi_weeks": 1,
+      "error_ratio_weeks": 0,
+      "data_quality_weeks": 22,
+      "data_quality_building_weeks": 178,
+      "building_level_weeks": 25,
+      "building_level_building_weeks": 378,
+      "building_schedule_weeks": 25,
+      "building_schedule_building_weeks": 398,
+      "building_error_weeks": 25,
+      "building_error_building_weeks": 379,
+      "portfolio_weeks": 0
+     },
+     "H2_headline": {
+      "weeks": 26,
+      "building_weeks_observed": 14083,
+      "ks_weeks": 10,
+      "prediction_psi_weeks": 3,
+      "error_ratio_weeks": 1,
+      "data_quality_weeks": 26,
+      "data_quality_building_weeks": 567,
+      "building_level_weeks": 26,
+      "building_level_building_weeks": 1199,
+      "building_schedule_weeks": 26,
+      "building_schedule_building_weeks": 758,
+      "building_error_weeks": 26,
+      "building_error_building_weeks": 961,
+      "portfolio_weeks": 5
+     }
+    },
+    "scenarios": {
+     "heatwave": {
+      "detected": true,
+      "first_alert_week": "2017-07-17",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_drift",
+       "performance_drift"
+      ],
+      "checks_fired": [
+       "meter:airTemperature",
+       "building:error"
+      ],
+      "max_error_ratio": 1.9918,
+      "max_error_increase_vs_none": 0.0213,
+      "delay_by_detector": {
+       "ks": 0,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": null,
+       "building_schedule": null,
+       "building_error": 0,
+       "portfolio": null
+      }
+     },
+     "sensor_fault": {
+      "detected": true,
+      "first_alert_week": "2017-08-14",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_quality"
+      ],
+      "checks_fired": [
+       "building:zero_run",
+       "building:missing_run"
+      ],
+      "max_error_ratio": 1.9918,
+      "max_error_increase_vs_none": 0.0,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": 0,
+       "building_level": null,
+       "building_schedule": null,
+       "building_error": null,
+       "portfolio": null
+      }
+     },
+     "new_equipment": {
+      "detected": true,
+      "first_alert_week": "2017-09-04",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_drift",
+       "prediction_drift"
+      ],
+      "checks_fired": [
+       "building:level",
+       "meter:prediction_drift",
+       "meter:lag_168h",
+       "meter:consumption",
+       "meter:lag_1h"
+      ],
+      "max_error_ratio": 1.9918,
+      "max_error_increase_vs_none": 0.0029,
+      "delay_by_detector": {
+       "ks": 21,
+       "prediction_psi": 14,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": 0,
+       "building_schedule": null,
+       "building_error": null,
+       "portfolio": null
+      }
+     },
+     "schedule_change": {
+      "detected": true,
+      "first_alert_week": "2017-10-02",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_drift",
+       "performance_drift"
+      ],
+      "checks_fired": [
+       "building:schedule",
+       "building:level",
+       "building:error"
+      ],
+      "max_error_ratio": 1.9642,
+      "max_error_increase_vs_none": 0.0002,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": 14,
+       "building_schedule": 0,
+       "building_error": 14,
+       "portfolio": null
+      }
+     }
+    }
+   },
+   "steam": {
+    "false_alarms": {
+     "H1_calibration": {
+      "weeks": 25,
+      "building_weeks_observed": 8427,
+      "ks_weeks": 5,
+      "prediction_psi_weeks": 1,
+      "error_ratio_weeks": 1,
+      "data_quality_weeks": 24,
+      "data_quality_building_weeks": 239,
+      "building_level_weeks": 25,
+      "building_level_building_weeks": 253,
+      "building_schedule_weeks": 25,
+      "building_schedule_building_weeks": 276,
+      "building_error_weeks": 23,
+      "building_error_building_weeks": 244,
+      "portfolio_weeks": 0
+     },
+     "H2_headline": {
+      "weeks": 26,
+      "building_weeks_observed": 8879,
+      "ks_weeks": 7,
+      "prediction_psi_weeks": 1,
+      "error_ratio_weeks": 7,
+      "data_quality_weeks": 26,
+      "data_quality_building_weeks": 636,
+      "building_level_weeks": 26,
+      "building_level_building_weeks": 1202,
+      "building_schedule_weeks": 26,
+      "building_schedule_building_weeks": 622,
+      "building_error_weeks": 26,
+      "building_error_building_weeks": 985,
+      "portfolio_weeks": 20
+     }
+    },
+    "scenarios": {
+     "heatwave": {
+      "detected": true,
+      "first_alert_week": "2017-07-17",
+      "delay_days": 0,
+      "detectors_fired": [
+       "performance_drift"
+      ],
+      "checks_fired": [
+       "meter:performance_drift",
+       "building:error"
+      ],
+      "max_error_ratio": 1.6787,
+      "max_error_increase_vs_none": 0.0187,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": 0,
+       "data_quality": null,
+       "building_level": null,
+       "building_schedule": null,
+       "building_error": 0,
+       "portfolio": null
+      }
+     },
+     "sensor_fault": {
+      "detected": true,
+      "first_alert_week": "2017-08-21",
+      "delay_days": 7,
+      "detectors_fired": [
+       "data_quality"
+      ],
+      "checks_fired": [
+       "building:missing_run"
+      ],
+      "max_error_ratio": 1.6787,
+      "max_error_increase_vs_none": 0.0,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": 7,
+       "building_level": null,
+       "building_schedule": null,
+       "building_error": null,
+       "portfolio": null
+      }
+     },
+     "new_equipment": {
+      "detected": true,
+      "first_alert_week": "2017-09-04",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_drift",
+       "performance_drift"
+      ],
+      "checks_fired": [
+       "building:level",
+       "portfolio:level",
+       "building:error"
+      ],
+      "max_error_ratio": 1.6787,
+      "max_error_increase_vs_none": 0.0,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": 0,
+       "building_schedule": null,
+       "building_error": 28,
+       "portfolio": 7
+      }
+     },
+     "schedule_change": {
+      "detected": true,
+      "first_alert_week": "2017-10-02",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_drift",
+       "performance_drift"
+      ],
+      "checks_fired": [
+       "building:level",
+       "building:schedule",
+       "building:error"
+      ],
+      "max_error_ratio": 1.6015,
+      "max_error_increase_vs_none": 0.0058,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": 0,
+       "building_schedule": 7,
+       "building_error": 14,
+       "portfolio": null
+      }
+     }
+    }
+   },
+   "hotwater": {
+    "false_alarms": {
+     "H1_calibration": {
+      "weeks": 25,
+      "building_weeks_observed": 4550,
+      "ks_weeks": 6,
+      "prediction_psi_weeks": 1,
+      "error_ratio_weeks": 1,
+      "data_quality_weeks": 21,
+      "data_quality_building_weeks": 77,
+      "building_level_weeks": 23,
+      "building_level_building_weeks": 103,
+      "building_schedule_weeks": 25,
+      "building_schedule_building_weeks": 121,
+      "building_error_weeks": 23,
+      "building_error_building_weeks": 124,
+      "portfolio_weeks": 0
+     },
+     "H2_headline": {
+      "weeks": 26,
+      "building_weeks_observed": 4679,
+      "ks_weeks": 5,
+      "prediction_psi_weeks": 0,
+      "error_ratio_weeks": 0,
+      "data_quality_weeks": 26,
+      "data_quality_building_weeks": 471,
+      "building_level_weeks": 26,
+      "building_level_building_weeks": 429,
+      "building_schedule_weeks": 26,
+      "building_schedule_building_weeks": 310,
+      "building_error_weeks": 26,
+      "building_error_building_weeks": 494,
+      "portfolio_weeks": 15
+     }
+    },
+    "scenarios": {
+     "heatwave": {
+      "detected": true,
+      "first_alert_week": "2017-07-17",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_drift"
+      ],
+      "checks_fired": [
+       "meter:airTemperature"
+      ],
+      "max_error_ratio": 1.4911,
+      "max_error_increase_vs_none": 0.0049,
+      "delay_by_detector": {
+       "ks": 0,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": null,
+       "building_schedule": null,
+       "building_error": null,
+       "portfolio": null
+      }
+     },
+     "sensor_fault": {
+      "detected": true,
+      "first_alert_week": "2017-08-21",
+      "delay_days": 7,
+      "detectors_fired": [
+       "data_quality"
+      ],
+      "checks_fired": [
+       "building:missing_run"
+      ],
+      "max_error_ratio": 1.4911,
+      "max_error_increase_vs_none": 0.0,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": 7,
+       "building_level": null,
+       "building_schedule": null,
+       "building_error": null,
+       "portfolio": null
+      }
+     },
+     "new_equipment": {
+      "detected": true,
+      "first_alert_week": "2017-09-04",
+      "delay_days": 0,
+      "detectors_fired": [
+       "prediction_drift",
+       "data_drift"
+      ],
+      "checks_fired": [
+       "meter:prediction_drift",
+       "building:level",
+       "portfolio:level"
+      ],
+      "max_error_ratio": 1.4911,
+      "max_error_increase_vs_none": 0.0,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": 0,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": 7,
+       "building_schedule": null,
+       "building_error": null,
+       "portfolio": 14
+      }
+     },
+     "schedule_change": {
+      "detected": true,
+      "first_alert_week": "2017-10-02",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_drift",
+       "performance_drift"
+      ],
+      "checks_fired": [
+       "building:level",
+       "building:error",
+       "portfolio:level",
+       "building:schedule"
+      ],
+      "max_error_ratio": 1.3129,
+      "max_error_increase_vs_none": 0.0,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": 0,
+       "building_schedule": 77,
+       "building_error": 0,
+       "portfolio": 0
+      }
+     }
+    }
+   },
+   "gas": {
+    "false_alarms": {
+     "H1_calibration": {
+      "weeks": 25,
+      "building_weeks_observed": 4350,
+      "ks_weeks": 4,
+      "prediction_psi_weeks": 1,
+      "error_ratio_weeks": 1,
+      "data_quality_weeks": 14,
+      "data_quality_building_weeks": 36,
+      "building_level_weeks": 17,
+      "building_level_building_weeks": 82,
+      "building_schedule_weeks": 22,
+      "building_schedule_building_weeks": 143,
+      "building_error_weeks": 19,
+      "building_error_building_weeks": 142,
+      "portfolio_weeks": 1
+     },
+     "H2_headline": {
+      "weeks": 26,
+      "building_weeks_observed": 4548,
+      "ks_weeks": 3,
+      "prediction_psi_weeks": 0,
+      "error_ratio_weeks": 0,
+      "data_quality_weeks": 26,
+      "data_quality_building_weeks": 133,
+      "building_level_weeks": 26,
+      "building_level_building_weeks": 169,
+      "building_schedule_weeks": 26,
+      "building_schedule_building_weeks": 317,
+      "building_error_weeks": 26,
+      "building_error_building_weeks": 189,
+      "portfolio_weeks": 2
+     }
+    },
+    "scenarios": {
+     "heatwave": {
+      "detected": true,
+      "first_alert_week": "2017-07-17",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_drift",
+       "performance_drift"
+      ],
+      "checks_fired": [
+       "meter:airTemperature",
+       "building:error"
+      ],
+      "max_error_ratio": 1.3161,
+      "max_error_increase_vs_none": 0.0085,
+      "delay_by_detector": {
+       "ks": 0,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": null,
+       "building_schedule": null,
+       "building_error": 14,
+       "portfolio": null
+      }
+     },
+     "sensor_fault": {
+      "detected": true,
+      "first_alert_week": "2017-08-21",
+      "delay_days": 7,
+      "detectors_fired": [
+       "data_quality"
+      ],
+      "checks_fired": [
+       "building:missing_run"
+      ],
+      "max_error_ratio": 1.3331,
+      "max_error_increase_vs_none": 0.0129,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": 7,
+       "building_level": null,
+       "building_schedule": null,
+       "building_error": null,
+       "portfolio": null
+      }
+     },
+     "new_equipment": {
+      "detected": true,
+      "first_alert_week": "2017-09-11",
+      "delay_days": 7,
+      "detectors_fired": [
+       "data_drift"
+      ],
+      "checks_fired": [
+       "building:level"
+      ],
+      "max_error_ratio": 1.2412,
+      "max_error_increase_vs_none": 0.0,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": 7,
+       "building_schedule": null,
+       "building_error": null,
+       "portfolio": null
+      }
+     },
+     "schedule_change": {
+      "detected": true,
+      "first_alert_week": "2017-10-02",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_drift",
+       "performance_drift"
+      ],
+      "checks_fired": [
+       "building:schedule",
+       "building:error"
+      ],
+      "max_error_ratio": 1.2369,
+      "max_error_increase_vs_none": 0.0003,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": null,
+       "building_schedule": 0,
+       "building_error": 70,
+       "portfolio": null
+      }
+     }
+    }
+   },
+   "water": {
+    "false_alarms": {
+     "H1_calibration": {
+      "weeks": 25,
+      "building_weeks_observed": 3551,
+      "ks_weeks": 5,
+      "prediction_psi_weeks": 1,
+      "error_ratio_weeks": 0,
+      "data_quality_weeks": 20,
+      "data_quality_building_weeks": 63,
+      "building_level_weeks": 20,
+      "building_level_building_weeks": 95,
+      "building_schedule_weeks": 24,
+      "building_schedule_building_weeks": 105,
+      "building_error_weeks": 13,
+      "building_error_building_weeks": 93,
+      "portfolio_weeks": 0
+     },
+     "H2_headline": {
+      "weeks": 26,
+      "building_weeks_observed": 3667,
+      "ks_weeks": 3,
+      "prediction_psi_weeks": 3,
+      "error_ratio_weeks": 3,
+      "data_quality_weeks": 26,
+      "data_quality_building_weeks": 316,
+      "building_level_weeks": 26,
+      "building_level_building_weeks": 352,
+      "building_schedule_weeks": 26,
+      "building_schedule_building_weeks": 258,
+      "building_error_weeks": 26,
+      "building_error_building_weeks": 323,
+      "portfolio_weeks": 6
+     }
+    },
+    "scenarios": {
+     "heatwave": {
+      "detected": true,
+      "first_alert_week": "2017-07-17",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_drift",
+       "performance_drift"
+      ],
+      "checks_fired": [
+       "meter:airTemperature",
+       "building:error"
+      ],
+      "max_error_ratio": 2.9651,
+      "max_error_increase_vs_none": 0.1365,
+      "delay_by_detector": {
+       "ks": 0,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": null,
+       "building_schedule": null,
+       "building_error": 0,
+       "portfolio": null
+      }
+     },
+     "sensor_fault": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "checks_fired": [],
+      "max_error_ratio": 2.9651,
+      "max_error_increase_vs_none": 0.0,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": null,
+       "building_schedule": null,
+       "building_error": null,
+       "portfolio": null
+      }
+     },
+     "new_equipment": {
+      "detected": true,
+      "first_alert_week": "2017-09-04",
+      "delay_days": 0,
+      "detectors_fired": [
+       "performance_drift",
+       "data_drift"
+      ],
+      "checks_fired": [
+       "building:error",
+       "building:level"
+      ],
+      "max_error_ratio": 2.9651,
+      "max_error_increase_vs_none": 0.0048,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": 14,
+       "building_schedule": null,
+       "building_error": 0,
+       "portfolio": null
+      }
+     },
+     "schedule_change": {
+      "detected": true,
+      "first_alert_week": "2017-10-02",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_drift",
+       "performance_drift"
+      ],
+      "checks_fired": [
+       "building:level",
+       "building:schedule",
+       "building:error"
+      ],
+      "max_error_ratio": 2.9651,
+      "max_error_increase_vs_none": 0.005,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": 0,
+       "building_schedule": 0,
+       "building_error": 84,
+       "portfolio": null
+      }
+     }
+    }
+   },
+   "irrigation": {
+    "false_alarms": {
+     "H1_calibration": {
+      "weeks": 25,
+      "building_weeks_observed": 866,
+      "ks_weeks": 6,
+      "prediction_psi_weeks": 1,
+      "error_ratio_weeks": 1,
+      "data_quality_weeks": 12,
+      "data_quality_building_weeks": 26,
+      "building_level_weeks": 8,
+      "building_level_building_weeks": 9,
+      "building_schedule_weeks": 11,
+      "building_schedule_building_weeks": 14,
+      "building_error_weeks": 11,
+      "building_error_building_weeks": 16,
+      "portfolio_weeks": 0
+     },
+     "H2_headline": {
+      "weeks": 26,
+      "building_weeks_observed": 893,
+      "ks_weeks": 5,
+      "prediction_psi_weeks": 0,
+      "error_ratio_weeks": 2,
+      "data_quality_weeks": 26,
+      "data_quality_building_weeks": 138,
+      "building_level_weeks": 11,
+      "building_level_building_weeks": 25,
+      "building_schedule_weeks": 19,
+      "building_schedule_building_weeks": 31,
+      "building_error_weeks": 16,
+      "building_error_building_weeks": 31,
+      "portfolio_weeks": 6
+     }
+    },
+    "scenarios": {
+     "heatwave": {
+      "detected": true,
+      "first_alert_week": "2017-07-17",
+      "delay_days": 0,
+      "detectors_fired": [
+       "performance_drift",
+       "data_drift"
+      ],
+      "checks_fired": [
+       "meter:performance_drift",
+       "meter:airTemperature",
+       "building:error"
+      ],
+      "max_error_ratio": 3.0911,
+      "max_error_increase_vs_none": 0.0766,
+      "delay_by_detector": {
+       "ks": 7,
+       "prediction_psi": null,
+       "error_ratio": 0,
+       "data_quality": null,
+       "building_level": null,
+       "building_schedule": null,
+       "building_error": 14,
+       "portfolio": null
+      }
+     },
+     "sensor_fault": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "checks_fired": [],
+      "max_error_ratio": 3.0911,
+      "max_error_increase_vs_none": 0.0,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": null,
+       "building_schedule": null,
+       "building_error": null,
+       "portfolio": null
+      }
+     },
+     "new_equipment": {
+      "detected": true,
+      "first_alert_week": "2017-11-27",
+      "delay_days": 84,
+      "detectors_fired": [
+       "data_drift"
+      ],
+      "checks_fired": [
+       "building:level"
+      ],
+      "max_error_ratio": 1.6929,
+      "max_error_increase_vs_none": 0.0531,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": 84,
+       "building_schedule": null,
+       "building_error": null,
+       "portfolio": null
+      }
+     },
+     "schedule_change": {
+      "detected": true,
+      "first_alert_week": "2017-10-02",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_quality",
+       "data_drift"
+      ],
+      "checks_fired": [
+       "building:zero_run",
+       "building:level"
+      ],
+      "max_error_ratio": 1.3551,
+      "max_error_increase_vs_none": 0.0932,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": 0,
+       "building_level": 70,
+       "building_schedule": null,
+       "building_error": null,
+       "portfolio": null
+      }
+     }
+    }
+   },
+   "solar": {
+    "false_alarms": {
+     "H1_calibration": {
+      "weeks": 25,
+      "building_weeks_observed": 100,
+      "ks_weeks": 3,
+      "prediction_psi_weeks": 1,
+      "error_ratio_weeks": 1,
+      "data_quality_weeks": 0,
+      "data_quality_building_weeks": 0,
+      "building_level_weeks": 2,
+      "building_level_building_weeks": 2,
+      "building_schedule_weeks": 2,
+      "building_schedule_building_weeks": 2,
+      "building_error_weeks": 2,
+      "building_error_building_weeks": 3,
+      "portfolio_weeks": 0
+     },
+     "H2_headline": {
+      "weeks": 26,
+      "building_weeks_observed": 104,
+      "ks_weeks": 8,
+      "prediction_psi_weeks": 0,
+      "error_ratio_weeks": 0,
+      "data_quality_weeks": 0,
+      "data_quality_building_weeks": 0,
+      "building_level_weeks": 1,
+      "building_level_building_weeks": 1,
+      "building_schedule_weeks": 1,
+      "building_schedule_building_weeks": 1,
+      "building_error_weeks": 3,
+      "building_error_building_weeks": 3,
+      "portfolio_weeks": 0
+     }
+    },
+    "scenarios": {
+     "heatwave": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "checks_fired": [],
+      "max_error_ratio": 2.1935,
+      "max_error_increase_vs_none": 0.1821,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": null,
+       "building_schedule": null,
+       "building_error": null,
+       "portfolio": null
+      }
+     },
+     "sensor_fault": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "checks_fired": [],
+      "max_error_ratio": 2.1935,
+      "max_error_increase_vs_none": 0.0,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": null,
+       "building_schedule": null,
+       "building_error": null,
+       "portfolio": null
+      }
+     },
+     "new_equipment": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "checks_fired": [],
+      "max_error_ratio": 2.1935,
+      "max_error_increase_vs_none": 0.0,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": null,
+       "building_schedule": null,
+       "building_error": null,
+       "portfolio": null
+      }
+     },
+     "schedule_change": {
+      "detected": false,
+      "first_alert_week": null,
+      "delay_days": null,
+      "detectors_fired": [],
+      "checks_fired": [],
+      "max_error_ratio": 2.1935,
+      "max_error_increase_vs_none": 0.0,
+      "delay_by_detector": {
+       "ks": null,
+       "prediction_psi": null,
+       "error_ratio": null,
+       "data_quality": null,
+       "building_level": null,
+       "building_schedule": null,
+       "building_error": null,
+       "portfolio": null
+      }
+     }
+    }
+   }
+  }
+ },
+ "building_catches": {
+  "A": {
+   "heatwave": {
+    "electricity": {
+     "affected": 1578,
+     "unaffected": 0,
+     "data_quality": {
+      "affected_caught": 0,
+      "affected_alerting": 134,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0327,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_level": {
+      "affected_caught": 0,
+      "affected_alerting": 156,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0575,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_schedule": {
+      "affected_caught": 0,
+      "affected_alerting": 103,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0287,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_error": {
+      "affected_caught": 6,
+      "affected_alerting": 105,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0285,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": 10.5
+     },
+     "any_building_check": {
+      "affected_caught": 6,
+      "affected_alerting": 398,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.1295,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": 10.5
+     }
+    },
+    "chilledwater": {
+     "affected": 555,
+     "unaffected": 0,
+     "data_quality": {
+      "affected_caught": 0,
+      "affected_alerting": 17,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0168,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_level": {
+      "affected_caught": 0,
+      "affected_alerting": 14,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0144,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_schedule": {
+      "affected_caught": 0,
+      "affected_alerting": 6,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0042,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_error": {
+      "affected_caught": 0,
+      "affected_alerting": 9,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.006,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "any_building_check": {
+      "affected_caught": 0,
+      "affected_alerting": 36,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0378,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     }
+    },
+    "steam": {
+     "affected": 370,
+     "unaffected": 0,
+     "data_quality": {
+      "affected_caught": 0,
+      "affected_alerting": 105,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.1477,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_level": {
+      "affected_caught": 0,
+      "affected_alerting": 50,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0892,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_schedule": {
+      "affected_caught": 0,
+      "affected_alerting": 19,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0189,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_error": {
+      "affected_caught": 3,
+      "affected_alerting": 53,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0883,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": 0.0
+     },
+     "any_building_check": {
+      "affected_caught": 3,
+      "affected_alerting": 160,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.282,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": 0.0
+     }
+    },
+    "hotwater": {
+     "affected": 185,
+     "unaffected": 0,
+     "data_quality": {
+      "affected_caught": 0,
+      "affected_alerting": 21,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0649,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_level": {
+      "affected_caught": 0,
+      "affected_alerting": 25,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0865,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_schedule": {
+      "affected_caught": 0,
+      "affected_alerting": 18,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.036,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_error": {
+      "affected_caught": 1,
+      "affected_alerting": 29,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0883,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": 14.0
+     },
+     "any_building_check": {
+      "affected_caught": 1,
+      "affected_alerting": 65,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.2216,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": 14.0
+     }
+    },
+    "gas": {
+     "affected": 177,
+     "unaffected": 0,
+     "data_quality": {
+      "affected_caught": 0,
+      "affected_alerting": 7,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0207,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_level": {
+      "affected_caught": 0,
+      "affected_alerting": 10,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0282,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_schedule": {
+      "affected_caught": 0,
+      "affected_alerting": 10,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0245,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_error": {
+      "affected_caught": 1,
+      "affected_alerting": 12,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.032,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": 7.0
+     },
+     "any_building_check": {
+      "affected_caught": 1,
+      "affected_alerting": 23,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0697,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": 7.0
+     }
+    },
+    "water": {
+     "affected": 146,
+     "unaffected": 0,
+     "data_quality": {
+      "affected_caught": 0,
+      "affected_alerting": 7,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0183,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_level": {
+      "affected_caught": 0,
+      "affected_alerting": 15,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0457,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_schedule": {
+      "affected_caught": 0,
+      "affected_alerting": 7,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.016,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_error": {
+      "affected_caught": 9,
+      "affected_alerting": 17,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0479,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": 7.0
+     },
+     "any_building_check": {
+      "affected_caught": 9,
+      "affected_alerting": 40,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.1164,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": 7.0
+     }
+    },
+    "irrigation": {
+     "affected": 37,
+     "unaffected": 0,
+     "data_quality": {
+      "affected_caught": 0,
+      "affected_alerting": 13,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.1532,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_level": {
+      "affected_caught": 0,
+      "affected_alerting": 3,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.027,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_schedule": {
+      "affected_caught": 0,
+      "affected_alerting": 1,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.009,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_error": {
+      "affected_caught": 1,
+      "affected_alerting": 3,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.027,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": 0.0
+     },
+     "any_building_check": {
+      "affected_caught": 1,
+      "affected_alerting": 14,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.1622,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": 0.0
+     }
+    },
+    "solar": {
+     "affected": 5,
+     "unaffected": 0,
+     "data_quality": {
+      "affected_caught": 0,
+      "affected_alerting": 0,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_level": {
+      "affected_caught": 0,
+      "affected_alerting": 0,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_schedule": {
+      "affected_caught": 0,
+      "affected_alerting": 0,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_error": {
+      "affected_caught": 0,
+      "affected_alerting": 0,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "any_building_check": {
+      "affected_caught": 0,
+      "affected_alerting": 0,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     }
+    }
+   },
+   "sensor_fault": {
+    "electricity": {
+     "affected": 1,
+     "unaffected": 1577,
+     "data_quality": {
+      "affected_caught": 1,
+      "affected_alerting": 1,
+      "unaffected_alerting": 34,
+      "weekly_alert_rate_affected": 1.0,
+      "weekly_alert_rate_unaffected": 0.011,
+      "median_delay_days": 0.0
+     },
+     "building_level": {
+      "affected_caught": 0,
+      "affected_alerting": 0,
+      "unaffected_alerting": 253,
+      "weekly_alert_rate_affected": 0.0,
+      "weekly_alert_rate_unaffected": 0.0879,
+      "median_delay_days": null
+     },
+     "building_schedule": {
+      "affected_caught": 0,
+      "affected_alerting": 0,
+      "unaffected_alerting": 124,
+      "weekly_alert_rate_affected": 0.0,
+      "weekly_alert_rate_unaffected": 0.0328,
+      "median_delay_days": null
+     },
+     "building_error": {
+      "affected_caught": 0,
+      "affected_alerting": 0,
+      "unaffected_alerting": 138,
+      "weekly_alert_rate_affected": 0.0,
+      "weekly_alert_rate_unaffected": 0.0368,
+      "median_delay_days": null
+     },
+     "any_building_check": {
+      "affected_caught": 1,
+      "affected_alerting": 1,
+      "unaffected_alerting": 427,
+      "weekly_alert_rate_affected": 1.0,
+      "weekly_alert_rate_unaffected": 0.1446,
+      "median_delay_days": 0.0
+     }
+    },
+    "chilledwater": {
+     "affected": 1,
+     "unaffected": 554,
+     "data_quality": {
+      "affected_caught": 1,
+      "affected_alerting": 1,
+      "unaffected_alerting": 16,
+      "weekly_alert_rate_affected": 1.0,
+      "weekly_alert_rate_unaffected": 0.0174,
+      "median_delay_days": 0.0
+     },
+     "building_level": {
+      "affected_caught": 0,
+      "affected_alerting": 0,
+      "unaffected_alerting": 31,
+      "weekly_alert_rate_affected": 0.0,
+      "weekly_alert_rate_unaffected": 0.0253,
+      "median_delay_days": null
+     },
+     "building_schedule": {
+      "affected_caught": 0,
+      "affected_alerting": 0,
+      "unaffected_alerting": 6,
+      "weekly_alert_rate_affected": 0.0,
+      "weekly_alert_rate_unaffected": 0.0048,
+      "median_delay_days": null
+     },
+     "building_error": {
+      "affected_caught": 0,
+      "affected_alerting": 0,
+      "unaffected_alerting": 7,
+      "weekly_alert_rate_affected": 0.0,
+      "weekly_alert_rate_unaffected": 0.0042,
+      "median_delay_days": null
+     },
+     "any_building_check": {
+      "affected_caught": 1,
+      "affected_alerting": 1,
+      "unaffected_alerting": 54,
+      "weekly_alert_rate_affected": 1.0,
+      "weekly_alert_rate_unaffected": 0.0487,
+      "median_delay_days": 0.0
+     }
+    },
+    "steam": {
+     "affected": 1,
+     "unaffected": 369,
+     "data_quality": {
+      "affected_caught": 1,
+      "affected_alerting": 1,
+      "unaffected_alerting": 20,
+      "weekly_alert_rate_affected": 1.0,
+      "weekly_alert_rate_unaffected": 0.0388,
+      "median_delay_days": 7.0
+     },
+     "building_level": {
+      "affected_caught": 0,
+      "affected_alerting": 0,
+      "unaffected_alerting": 55,
+      "weekly_alert_rate_affected": 0.0,
+      "weekly_alert_rate_unaffected": 0.1012,
+      "median_delay_days": null
+     },
+     "building_schedule": {
+      "affected_caught": 0,
+      "affected_alerting": 0,
+      "unaffected_alerting": 26,
+      "weekly_alert_rate_affected": 0.0,
+      "weekly_alert_rate_unaffected": 0.028,
+      "median_delay_days": null
+     },
+     "building_error": {
+      "affected_caught": 0,
+      "affected_alerting": 0,
+      "unaffected_alerting": 48,
+      "weekly_alert_rate_affected": 0.0,
+      "weekly_alert_rate_unaffected": 0.0777,
+      "median_delay_days": null
+     },
+     "any_building_check": {
+      "affected_caught": 1,
+      "affected_alerting": 1,
+      "unaffected_alerting": 109,
+      "weekly_alert_rate_affected": 1.0,
+      "weekly_alert_rate_unaffected": 0.1978,
+      "median_delay_days": 7.0
+     }
+    },
+    "hotwater": {
+     "affected": 1,
+     "unaffected": 184,
+     "data_quality": {
+      "affected_caught": 1,
+      "affected_alerting": 1,
+      "unaffected_alerting": 31,
+      "weekly_alert_rate_affected": 0.6667,
+      "weekly_alert_rate_unaffected": 0.0978,
+      "median_delay_days": 7.0
+     },
+     "building_level": {
+      "affected_caught": 0,
+      "affected_alerting": 0,
+      "unaffected_alerting": 27,
+      "weekly_alert_rate_affected": 0.0,
+      "weekly_alert_rate_unaffected": 0.0761,
+      "median_delay_days": null
+     },
+     "building_schedule": {
+      "affected_caught": 0,
+      "affected_alerting": 0,
+      "unaffected_alerting": 13,
+      "weekly_alert_rate_affected": 0.0,
+      "weekly_alert_rate_unaffected": 0.029,
+      "median_delay_days": null
+     },
+     "building_error": {
+      "affected_caught": 0,
+      "affected_alerting": 0,
+      "unaffected_alerting": 21,
+      "weekly_alert_rate_affected": 0.0,
+      "weekly_alert_rate_unaffected": 0.067,
+      "median_delay_days": null
+     },
+     "any_building_check": {
+      "affected_caught": 1,
+      "affected_alerting": 1,
+      "unaffected_alerting": 58,
+      "weekly_alert_rate_affected": 0.6667,
+      "weekly_alert_rate_unaffected": 0.2101,
+      "median_delay_days": 7.0
+     }
+    },
+    "gas": {
+     "affected": 1,
+     "unaffected": 176,
+     "data_quality": {
+      "affected_caught": 1,
+      "affected_alerting": 1,
+      "unaffected_alerting": 9,
+      "weekly_alert_rate_affected": 0.6667,
+      "weekly_alert_rate_unaffected": 0.0322,
+      "median_delay_days": 7.0
+     },
+     "building_level": {
+      "affected_caught": 0,
+      "affected_alerting": 0,
+      "unaffected_alerting": 11,
+      "weekly_alert_rate_affected": 0.0,
+      "weekly_alert_rate_unaffected": 0.0265,
+      "median_delay_days": null
+     },
+     "building_schedule": {
+      "affected_caught": 0,
+      "affected_alerting": 0,
+      "unaffected_alerting": 11,
+      "weekly_alert_rate_affected": 0.0,
+      "weekly_alert_rate_unaffected": 0.0341,
+      "median_delay_days": null
+     },
+     "building_error": {
+      "affected_caught": 0,
+      "affected_alerting": 0,
+      "unaffected_alerting": 13,
+      "weekly_alert_rate_affected": 0.0,
+      "weekly_alert_rate_unaffected": 0.0322,
+      "median_delay_days": null
+     },
+     "any_building_check": {
+      "affected_caught": 1,
+      "affected_alerting": 1,
+      "unaffected_alerting": 29,
+      "weekly_alert_rate_affected": 0.6667,
+      "weekly_alert_rate_unaffected": 0.0928,
+      "median_delay_days": 7.0
+     }
+    }
+   },
+   "new_equipment": {
+    "electricity": {
+     "affected": 159,
+     "unaffected": 1419,
+     "data_quality": {
+      "affected_caught": 0,
+      "affected_alerting": 33,
+      "unaffected_alerting": 294,
+      "weekly_alert_rate_affected": 0.0281,
+      "weekly_alert_rate_unaffected": 0.0249,
+      "median_delay_days": null
+     },
+     "building_level": {
+      "affected_caught": 78,
+      "affected_alerting": 85,
+      "unaffected_alerting": 549,
+      "weekly_alert_rate_affected": 0.3626,
+      "weekly_alert_rate_unaffected": 0.0946,
+      "median_delay_days": 0.0
+     },
+     "building_schedule": {
+      "affected_caught": 0,
+      "affected_alerting": 50,
+      "unaffected_alerting": 434,
+      "weekly_alert_rate_affected": 0.0314,
+      "weekly_alert_rate_unaffected": 0.0334,
+      "median_delay_days": null
+     },
+     "building_error": {
+      "affected_caught": 13,
+      "affected_alerting": 51,
+      "unaffected_alerting": 440,
+      "weekly_alert_rate_affected": 0.0392,
+      "weekly_alert_rate_unaffected": 0.0469,
+      "median_delay_days": 0.0
+     },
+     "any_building_check": {
+      "affected_caught": 79,
+      "affected_alerting": 117,
+      "unaffected_alerting": 968,
+      "weekly_alert_rate_affected": 0.4144,
+      "weekly_alert_rate_unaffected": 0.1733,
+      "median_delay_days": 0.0
+     }
+    },
+    "chilledwater": {
+     "affected": 54,
+     "unaffected": 501,
+     "data_quality": {
+      "affected_caught": 0,
+      "affected_alerting": 14,
+      "unaffected_alerting": 114,
+      "weekly_alert_rate_affected": 0.0621,
+      "weekly_alert_rate_unaffected": 0.044,
+      "median_delay_days": null
+     },
+     "building_level": {
+      "affected_caught": 5,
+      "affected_alerting": 16,
+      "unaffected_alerting": 211,
+      "weekly_alert_rate_affected": 0.0414,
+      "weekly_alert_rate_unaffected": 0.0728,
+      "median_delay_days": 84.0
+     },
+     "building_schedule": {
+      "affected_caught": 0,
+      "affected_alerting": 13,
+      "unaffected_alerting": 168,
+      "weekly_alert_rate_affected": 0.0196,
+      "weekly_alert_rate_unaffected": 0.0373,
+      "median_delay_days": null
+     },
+     "building_error": {
+      "affected_caught": 1,
+      "affected_alerting": 21,
+      "unaffected_alerting": 236,
+      "weekly_alert_rate_affected": 0.0577,
+      "weekly_alert_rate_unaffected": 0.0642,
+      "median_delay_days": 91.0
+     },
+     "any_building_check": {
+      "affected_caught": 5,
+      "affected_alerting": 32,
+      "unaffected_alerting": 368,
+      "weekly_alert_rate_affected": 0.1547,
+      "weekly_alert_rate_unaffected": 0.17,
+      "median_delay_days": 84.0
+     }
+    },
+    "steam": {
+     "affected": 37,
+     "unaffected": 333,
+     "data_quality": {
+      "affected_caught": 0,
+      "affected_alerting": 6,
+      "unaffected_alerting": 74,
+      "weekly_alert_rate_affected": 0.0223,
+      "weekly_alert_rate_unaffected": 0.045,
+      "median_delay_days": null
+     },
+     "building_level": {
+      "affected_caught": 14,
+      "affected_alerting": 16,
+      "unaffected_alerting": 134,
+      "weekly_alert_rate_affected": 0.1161,
+      "weekly_alert_rate_unaffected": 0.0857,
+      "median_delay_days": 17.5
+     },
+     "building_schedule": {
+      "affected_caught": 0,
+      "affected_alerting": 16,
+      "unaffected_alerting": 121,
+      "weekly_alert_rate_affected": 0.0429,
+      "weekly_alert_rate_unaffected": 0.0397,
+      "median_delay_days": null
+     },
+     "building_error": {
+      "affected_caught": 0,
+      "affected_alerting": 11,
+      "unaffected_alerting": 100,
+      "weekly_alert_rate_affected": 0.0445,
+      "weekly_alert_rate_unaffected": 0.0512,
+      "median_delay_days": null
+     },
+     "any_building_check": {
+      "affected_caught": 14,
+      "affected_alerting": 29,
+      "unaffected_alerting": 220,
+      "weekly_alert_rate_affected": 0.1797,
+      "weekly_alert_rate_unaffected": 0.1736,
+      "median_delay_days": 17.5
+     }
+    },
+    "hotwater": {
+     "affected": 15,
+     "unaffected": 170,
+     "data_quality": {
+      "affected_caught": 0,
+      "affected_alerting": 3,
+      "unaffected_alerting": 75,
+      "weekly_alert_rate_affected": 0.0745,
+      "weekly_alert_rate_unaffected": 0.0817,
+      "median_delay_days": null
+     },
+     "building_level": {
+      "affected_caught": 2,
+      "affected_alerting": 3,
+      "unaffected_alerting": 47,
+      "weekly_alert_rate_affected": 0.0471,
+      "weekly_alert_rate_unaffected": 0.0564,
+      "median_delay_days": 45.5
+     },
+     "building_schedule": {
+      "affected_caught": 0,
+      "affected_alerting": 4,
+      "unaffected_alerting": 61,
+      "weekly_alert_rate_affected": 0.0275,
+      "weekly_alert_rate_unaffected": 0.0433,
+      "median_delay_days": null
+     },
+     "building_error": {
+      "affected_caught": 1,
+      "affected_alerting": 4,
+      "unaffected_alerting": 49,
+      "weekly_alert_rate_affected": 0.0392,
+      "weekly_alert_rate_unaffected": 0.0446,
+      "median_delay_days": 98.0
+     },
+     "any_building_check": {
+      "affected_caught": 3,
+      "affected_alerting": 9,
+      "unaffected_alerting": 113,
+      "weekly_alert_rate_affected": 0.1686,
+      "weekly_alert_rate_unaffected": 0.1744,
+      "median_delay_days": 84.0
+     }
+    },
+    "gas": {
+     "affected": 18,
+     "unaffected": 159,
+     "data_quality": {
+      "affected_caught": 0,
+      "affected_alerting": 3,
+      "unaffected_alerting": 14,
+      "weekly_alert_rate_affected": 0.0131,
+      "weekly_alert_rate_unaffected": 0.0189,
+      "median_delay_days": null
+     },
+     "building_level": {
+      "affected_caught": 2,
+      "affected_alerting": 4,
+      "unaffected_alerting": 23,
+      "weekly_alert_rate_affected": 0.0458,
+      "weekly_alert_rate_unaffected": 0.0181,
+      "median_delay_days": 52.5
+     },
+     "building_schedule": {
+      "affected_caught": 0,
+      "affected_alerting": 4,
+      "unaffected_alerting": 38,
+      "weekly_alert_rate_affected": 0.0458,
+      "weekly_alert_rate_unaffected": 0.0359,
+      "median_delay_days": null
+     },
+     "building_error": {
+      "affected_caught": 0,
+      "affected_alerting": 4,
+      "unaffected_alerting": 26,
+      "weekly_alert_rate_affected": 0.0686,
+      "weekly_alert_rate_unaffected": 0.0185,
+      "median_delay_days": null
+     },
+     "any_building_check": {
+      "affected_caught": 2,
+      "affected_alerting": 8,
+      "unaffected_alerting": 63,
+      "weekly_alert_rate_affected": 0.1144,
+      "weekly_alert_rate_unaffected": 0.0721,
+      "median_delay_days": 52.5
+     }
+    },
+    "water": {
+     "affected": 16,
+     "unaffected": 130,
+     "data_quality": {
+      "affected_caught": 0,
+      "affected_alerting": 11,
+      "unaffected_alerting": 71,
+      "weekly_alert_rate_affected": 0.1029,
+      "weekly_alert_rate_unaffected": 0.0955,
+      "median_delay_days": null
+     },
+     "building_level": {
+      "affected_caught": 5,
+      "affected_alerting": 10,
+      "unaffected_alerting": 62,
+      "weekly_alert_rate_affected": 0.1434,
+      "weekly_alert_rate_unaffected": 0.0674,
+      "median_delay_days": 63.0
+     },
+     "building_schedule": {
+      "affected_caught": 0,
+      "affected_alerting": 6,
+      "unaffected_alerting": 38,
+      "weekly_alert_rate_affected": 0.0588,
+      "weekly_alert_rate_unaffected": 0.024,
+      "median_delay_days": null
+     },
+     "building_error": {
+      "affected_caught": 0,
+      "affected_alerting": 9,
+      "unaffected_alerting": 74,
+      "weekly_alert_rate_affected": 0.0809,
+      "weekly_alert_rate_unaffected": 0.0656,
+      "median_delay_days": null
+     },
+     "any_building_check": {
+      "affected_caught": 5,
+      "affected_alerting": 15,
+      "unaffected_alerting": 102,
+      "weekly_alert_rate_affected": 0.2904,
+      "weekly_alert_rate_unaffected": 0.1715,
+      "median_delay_days": 63.0
+     }
+    },
+    "irrigation": {
+     "affected": 5,
+     "unaffected": 32,
+     "data_quality": {
+      "affected_caught": 0,
+      "affected_alerting": 3,
+      "unaffected_alerting": 16,
+      "weekly_alert_rate_affected": 0.0706,
+      "weekly_alert_rate_unaffected": 0.1121,
+      "median_delay_days": null
+     },
+     "building_level": {
+      "affected_caught": 1,
+      "affected_alerting": 1,
+      "unaffected_alerting": 4,
+      "weekly_alert_rate_affected": 0.0353,
+      "weekly_alert_rate_unaffected": 0.0165,
+      "median_delay_days": 84.0
+     },
+     "building_schedule": {
+      "affected_caught": 0,
+      "affected_alerting": 1,
+      "unaffected_alerting": 6,
+      "weekly_alert_rate_affected": 0.0118,
+      "weekly_alert_rate_unaffected": 0.0147,
+      "median_delay_days": null
+     },
+     "building_error": {
+      "affected_caught": 1,
+      "affected_alerting": 3,
+      "unaffected_alerting": 5,
+      "weekly_alert_rate_affected": 0.0706,
+      "weekly_alert_rate_unaffected": 0.011,
+      "median_delay_days": 0.0
+     },
+     "any_building_check": {
+      "affected_caught": 2,
+      "affected_alerting": 3,
+      "unaffected_alerting": 20,
+      "weekly_alert_rate_affected": 0.1294,
+      "weekly_alert_rate_unaffected": 0.1415,
+      "median_delay_days": 42.0
+     }
+    }
+   },
+   "schedule_change": {
+    "electricity": {
+     "affected": 156,
+     "unaffected": 1422,
+     "data_quality": {
+      "affected_caught": 1,
+      "affected_alerting": 21,
+      "unaffected_alerting": 259,
+      "weekly_alert_rate_affected": 0.036,
+      "weekly_alert_rate_unaffected": 0.0273,
+      "median_delay_days": 14.0
+     },
+     "building_level": {
+      "affected_caught": 37,
+      "affected_alerting": 63,
+      "unaffected_alerting": 460,
+      "weekly_alert_rate_affected": 0.105,
+      "weekly_alert_rate_unaffected": 0.0947,
+      "median_delay_days": 49.0
+     },
+     "building_schedule": {
+      "affected_caught": 38,
+      "affected_alerting": 38,
+      "unaffected_alerting": 387,
+      "weekly_alert_rate_affected": 0.177,
+      "weekly_alert_rate_unaffected": 0.0359,
+      "median_delay_days": 0.0
+     },
+     "building_error": {
+      "affected_caught": 12,
+      "affected_alerting": 40,
+      "unaffected_alerting": 350,
+      "weekly_alert_rate_affected": 0.0459,
+      "weekly_alert_rate_unaffected": 0.0462,
+      "median_delay_days": 52.5
+     },
+     "any_building_check": {
+      "affected_caught": 58,
+      "affected_alerting": 94,
+      "unaffected_alerting": 863,
+      "weekly_alert_rate_affected": 0.3092,
+      "weekly_alert_rate_unaffected": 0.1762,
+      "median_delay_days": 0.0
+     }
+    },
+    "chilledwater": {
+     "affected": 60,
+     "unaffected": 495,
+     "data_quality": {
+      "affected_caught": 0,
+      "affected_alerting": 16,
+      "unaffected_alerting": 100,
+      "weekly_alert_rate_affected": 0.0628,
+      "weekly_alert_rate_unaffected": 0.0517,
+      "median_delay_days": null
+     },
+     "building_level": {
+      "affected_caught": 6,
+      "affected_alerting": 24,
+      "unaffected_alerting": 196,
+      "weekly_alert_rate_affected": 0.0769,
+      "weekly_alert_rate_unaffected": 0.081,
+      "median_delay_days": 73.5
+     },
+     "building_schedule": {
+      "affected_caught": 4,
+      "affected_alerting": 4,
+      "unaffected_alerting": 147,
+      "weekly_alert_rate_affected": 0.0308,
+      "weekly_alert_rate_unaffected": 0.0399,
+      "median_delay_days": 10.5
+     },
+     "building_error": {
+      "affected_caught": 7,
+      "affected_alerting": 27,
+      "unaffected_alerting": 220,
+      "weekly_alert_rate_affected": 0.0821,
+      "weekly_alert_rate_unaffected": 0.0774,
+      "median_delay_days": 70.0
+     },
+     "any_building_check": {
+      "affected_caught": 16,
+      "affected_alerting": 40,
+      "unaffected_alerting": 344,
+      "weekly_alert_rate_affected": 0.2115,
+      "weekly_alert_rate_unaffected": 0.1939,
+      "median_delay_days": 56.0
+     }
+    },
+    "steam": {
+     "affected": 39,
+     "unaffected": 331,
+     "data_quality": {
+      "affected_caught": 0,
+      "affected_alerting": 6,
+      "unaffected_alerting": 61,
+      "weekly_alert_rate_affected": 0.0276,
+      "weekly_alert_rate_unaffected": 0.0428,
+      "median_delay_days": null
+     },
+     "building_level": {
+      "affected_caught": 4,
+      "affected_alerting": 11,
+      "unaffected_alerting": 110,
+      "weekly_alert_rate_affected": 0.0592,
+      "weekly_alert_rate_unaffected": 0.0816,
+      "median_delay_days": 28.0
+     },
+     "building_schedule": {
+      "affected_caught": 0,
+      "affected_alerting": 2,
+      "unaffected_alerting": 101,
+      "weekly_alert_rate_affected": 0.0059,
+      "weekly_alert_rate_unaffected": 0.0442,
+      "median_delay_days": null
+     },
+     "building_error": {
+      "affected_caught": 1,
+      "affected_alerting": 4,
+      "unaffected_alerting": 85,
+      "weekly_alert_rate_affected": 0.0099,
+      "weekly_alert_rate_unaffected": 0.0502,
+      "median_delay_days": 14.0
+     },
+     "any_building_check": {
+      "affected_caught": 4,
+      "affected_alerting": 17,
+      "unaffected_alerting": 191,
+      "weekly_alert_rate_affected": 0.0947,
+      "weekly_alert_rate_unaffected": 0.1657,
+      "median_delay_days": 21.0
+     }
+    },
+    "hotwater": {
+     "affected": 20,
+     "unaffected": 165,
+     "data_quality": {
+      "affected_caught": 0,
+      "affected_alerting": 6,
+      "unaffected_alerting": 61,
+      "weekly_alert_rate_affected": 0.0731,
+      "weekly_alert_rate_unaffected": 0.083,
+      "median_delay_days": null
+     },
+     "building_level": {
+      "affected_caught": 1,
+      "affected_alerting": 4,
+      "unaffected_alerting": 34,
+      "weekly_alert_rate_affected": 0.0423,
+      "weekly_alert_rate_unaffected": 0.0485,
+      "median_delay_days": 70.0
+     },
+     "building_schedule": {
+      "affected_caught": 1,
+      "affected_alerting": 3,
+      "unaffected_alerting": 44,
+      "weekly_alert_rate_affected": 0.0192,
+      "weekly_alert_rate_unaffected": 0.0382,
+      "median_delay_days": 77.0
+     },
+     "building_error": {
+      "affected_caught": 2,
+      "affected_alerting": 5,
+      "unaffected_alerting": 35,
+      "weekly_alert_rate_affected": 0.0385,
+      "weekly_alert_rate_unaffected": 0.035,
+      "median_delay_days": 80.5
+     },
+     "any_building_check": {
+      "affected_caught": 3,
+      "affected_alerting": 12,
+      "unaffected_alerting": 96,
+      "weekly_alert_rate_affected": 0.1423,
+      "weekly_alert_rate_unaffected": 0.1655,
+      "median_delay_days": 77.0
+     }
+    },
+    "gas": {
+     "affected": 21,
+     "unaffected": 156,
+     "data_quality": {
+      "affected_caught": 0,
+      "affected_alerting": 2,
+      "unaffected_alerting": 14,
+      "weekly_alert_rate_affected": 0.011,
+      "weekly_alert_rate_unaffected": 0.0207,
+      "median_delay_days": null
+     },
+     "building_level": {
+      "affected_caught": 0,
+      "affected_alerting": 1,
+      "unaffected_alerting": 23,
+      "weekly_alert_rate_affected": 0.011,
+      "weekly_alert_rate_unaffected": 0.0251,
+      "median_delay_days": null
+     },
+     "building_schedule": {
+      "affected_caught": 3,
+      "affected_alerting": 3,
+      "unaffected_alerting": 38,
+      "weekly_alert_rate_affected": 0.0989,
+      "weekly_alert_rate_unaffected": 0.0468,
+      "median_delay_days": 0.0
+     },
+     "building_error": {
+      "affected_caught": 1,
+      "affected_alerting": 2,
+      "unaffected_alerting": 23,
+      "weekly_alert_rate_affected": 0.0073,
+      "weekly_alert_rate_unaffected": 0.0271,
+      "median_delay_days": 70.0
+     },
+     "any_building_check": {
+      "affected_caught": 4,
+      "affected_alerting": 6,
+      "unaffected_alerting": 62,
+      "weekly_alert_rate_affected": 0.1245,
+      "weekly_alert_rate_unaffected": 0.0922,
+      "median_delay_days": 28.0
+     }
+    },
+    "water": {
+     "affected": 12,
+     "unaffected": 134,
+     "data_quality": {
+      "affected_caught": 0,
+      "affected_alerting": 6,
+      "unaffected_alerting": 70,
+      "weekly_alert_rate_affected": 0.0385,
+      "weekly_alert_rate_unaffected": 0.1068,
+      "median_delay_days": null
+     },
+     "building_level": {
+      "affected_caught": 3,
+      "affected_alerting": 6,
+      "unaffected_alerting": 59,
+      "weekly_alert_rate_affected": 0.1795,
+      "weekly_alert_rate_unaffected": 0.0608,
+      "median_delay_days": 0.0
+     },
+     "building_schedule": {
+      "affected_caught": 4,
+      "affected_alerting": 4,
+      "unaffected_alerting": 34,
+      "weekly_alert_rate_affected": 0.3333,
+      "weekly_alert_rate_unaffected": 0.0247,
+      "median_delay_days": 0.0
+     },
+     "building_error": {
+      "affected_caught": 3,
+      "affected_alerting": 9,
+      "unaffected_alerting": 71,
+      "weekly_alert_rate_affected": 0.0641,
+      "weekly_alert_rate_unaffected": 0.0649,
+      "median_delay_days": 84.0
+     },
+     "any_building_check": {
+      "affected_caught": 6,
+      "affected_alerting": 9,
+      "unaffected_alerting": 105,
+      "weekly_alert_rate_affected": 0.4423,
+      "weekly_alert_rate_unaffected": 0.1837,
+      "median_delay_days": 0.0
+     }
+    },
+    "irrigation": {
+     "affected": 8,
+     "unaffected": 29,
+     "data_quality": {
+      "affected_caught": 1,
+      "affected_alerting": 1,
+      "unaffected_alerting": 7,
+      "weekly_alert_rate_affected": 0.1154,
+      "weekly_alert_rate_unaffected": 0.1088,
+      "median_delay_days": 0.0
+     },
+     "building_level": {
+      "affected_caught": 0,
+      "affected_alerting": 1,
+      "unaffected_alerting": 1,
+      "weekly_alert_rate_affected": 0.0096,
+      "weekly_alert_rate_unaffected": 0.0053,
+      "median_delay_days": null
+     },
+     "building_schedule": {
+      "affected_caught": 0,
+      "affected_alerting": 0,
+      "unaffected_alerting": 2,
+      "weekly_alert_rate_affected": 0.0,
+      "weekly_alert_rate_unaffected": 0.0106,
+      "median_delay_days": null
+     },
+     "building_error": {
+      "affected_caught": 0,
+      "affected_alerting": 2,
+      "unaffected_alerting": 2,
+      "weekly_alert_rate_affected": 0.0192,
+      "weekly_alert_rate_unaffected": 0.008,
+      "median_delay_days": null
+     },
+     "any_building_check": {
+      "affected_caught": 1,
+      "affected_alerting": 3,
+      "unaffected_alerting": 10,
+      "weekly_alert_rate_affected": 0.1442,
+      "weekly_alert_rate_unaffected": 0.1326,
+      "median_delay_days": 0.0
+     }
+    }
+   }
+  },
+  "B": {
+   "heatwave": {
+    "electricity": {
+     "affected": 1578,
+     "unaffected": 0,
+     "data_quality": {
+      "affected_caught": 0,
+      "affected_alerting": 151,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0378,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_level": {
+      "affected_caught": 0,
+      "affected_alerting": 251,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.094,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_schedule": {
+      "affected_caught": 0,
+      "affected_alerting": 206,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.056,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_error": {
+      "affected_caught": 10,
+      "affected_alerting": 196,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0562,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": 3.5
+     },
+     "any_building_check": {
+      "affected_caught": 10,
+      "affected_alerting": 570,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.2038,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": 3.5
+     }
+    },
+    "chilledwater": {
+     "affected": 555,
+     "unaffected": 0,
+     "data_quality": {
+      "affected_caught": 0,
+      "affected_alerting": 18,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.018,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_level": {
+      "affected_caught": 0,
+      "affected_alerting": 24,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0246,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_schedule": {
+      "affected_caught": 0,
+      "affected_alerting": 18,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0132,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_error": {
+      "affected_caught": 1,
+      "affected_alerting": 13,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0084,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": 0.0
+     },
+     "any_building_check": {
+      "affected_caught": 1,
+      "affected_alerting": 55,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0553,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": 0.0
+     }
+    },
+    "steam": {
+     "affected": 370,
+     "unaffected": 0,
+     "data_quality": {
+      "affected_caught": 0,
+      "affected_alerting": 115,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.1658,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_level": {
+      "affected_caught": 0,
+      "affected_alerting": 78,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.145,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_schedule": {
+      "affected_caught": 0,
+      "affected_alerting": 35,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0387,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_error": {
+      "affected_caught": 3,
+      "affected_alerting": 85,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.1468,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": 7.0
+     },
+     "any_building_check": {
+      "affected_caught": 3,
+      "affected_alerting": 192,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.3748,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": 7.0
+     }
+    },
+    "hotwater": {
+     "affected": 185,
+     "unaffected": 0,
+     "data_quality": {
+      "affected_caught": 0,
+      "affected_alerting": 27,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0901,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_level": {
+      "affected_caught": 0,
+      "affected_alerting": 35,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.1207,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_schedule": {
+      "affected_caught": 0,
+      "affected_alerting": 25,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0523,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_error": {
+      "affected_caught": 0,
+      "affected_alerting": 45,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.1568,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "any_building_check": {
+      "affected_caught": 0,
+      "affected_alerting": 79,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.3117,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     }
+    },
+    "gas": {
+     "affected": 177,
+     "unaffected": 0,
+     "data_quality": {
+      "affected_caught": 0,
+      "affected_alerting": 12,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0358,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_level": {
+      "affected_caught": 0,
+      "affected_alerting": 16,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0452,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_schedule": {
+      "affected_caught": 0,
+      "affected_alerting": 19,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0471,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_error": {
+      "affected_caught": 1,
+      "affected_alerting": 20,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0546,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": 14.0
+     },
+     "any_building_check": {
+      "affected_caught": 1,
+      "affected_alerting": 39,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.1205,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": 14.0
+     }
+    },
+    "water": {
+     "affected": 146,
+     "unaffected": 0,
+     "data_quality": {
+      "affected_caught": 0,
+      "affected_alerting": 12,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0388,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_level": {
+      "affected_caught": 0,
+      "affected_alerting": 19,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0708,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_schedule": {
+      "affected_caught": 0,
+      "affected_alerting": 26,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0753,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_error": {
+      "affected_caught": 14,
+      "affected_alerting": 29,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0845,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": 7.0
+     },
+     "any_building_check": {
+      "affected_caught": 14,
+      "affected_alerting": 57,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.2146,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": 7.0
+     }
+    },
+    "irrigation": {
+     "affected": 37,
+     "unaffected": 0,
+     "data_quality": {
+      "affected_caught": 0,
+      "affected_alerting": 16,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.1802,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_level": {
+      "affected_caught": 0,
+      "affected_alerting": 3,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.027,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_schedule": {
+      "affected_caught": 0,
+      "affected_alerting": 3,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.036,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_error": {
+      "affected_caught": 1,
+      "affected_alerting": 4,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.036,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": 14.0
+     },
+     "any_building_check": {
+      "affected_caught": 1,
+      "affected_alerting": 17,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.1982,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": 14.0
+     }
+    },
+    "solar": {
+     "affected": 5,
+     "unaffected": 0,
+     "data_quality": {
+      "affected_caught": 0,
+      "affected_alerting": 0,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_level": {
+      "affected_caught": 0,
+      "affected_alerting": 0,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_schedule": {
+      "affected_caught": 0,
+      "affected_alerting": 0,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "building_error": {
+      "affected_caught": 0,
+      "affected_alerting": 1,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0667,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "any_building_check": {
+      "affected_caught": 0,
+      "affected_alerting": 1,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0667,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     }
+    }
+   },
+   "sensor_fault": {
+    "electricity": {
+     "affected": 1,
+     "unaffected": 1577,
+     "data_quality": {
+      "affected_caught": 1,
+      "affected_alerting": 1,
+      "unaffected_alerting": 42,
+      "weekly_alert_rate_affected": 1.0,
+      "weekly_alert_rate_unaffected": 0.0127,
+      "median_delay_days": 0.0
+     },
+     "building_level": {
+      "affected_caught": 0,
+      "affected_alerting": 0,
+      "unaffected_alerting": 358,
+      "weekly_alert_rate_affected": 0.0,
+      "weekly_alert_rate_unaffected": 0.1287,
+      "median_delay_days": null
+     },
+     "building_schedule": {
+      "affected_caught": 0,
+      "affected_alerting": 0,
+      "unaffected_alerting": 252,
+      "weekly_alert_rate_affected": 0.0,
+      "weekly_alert_rate_unaffected": 0.0698,
+      "median_delay_days": null
+     },
+     "building_error": {
+      "affected_caught": 0,
+      "affected_alerting": 0,
+      "unaffected_alerting": 235,
+      "weekly_alert_rate_affected": 0.0,
+      "weekly_alert_rate_unaffected": 0.063,
+      "median_delay_days": null
+     },
+     "any_building_check": {
+      "affected_caught": 1,
+      "affected_alerting": 1,
+      "unaffected_alerting": 611,
+      "weekly_alert_rate_affected": 1.0,
+      "weekly_alert_rate_unaffected": 0.2257,
+      "median_delay_days": 0.0
+     }
+    },
+    "chilledwater": {
+     "affected": 1,
+     "unaffected": 554,
+     "data_quality": {
+      "affected_caught": 1,
+      "affected_alerting": 1,
+      "unaffected_alerting": 16,
+      "weekly_alert_rate_affected": 1.0,
+      "weekly_alert_rate_unaffected": 0.0174,
+      "median_delay_days": 0.0
+     },
+     "building_level": {
+      "affected_caught": 0,
+      "affected_alerting": 0,
+      "unaffected_alerting": 58,
+      "weekly_alert_rate_affected": 0.0,
+      "weekly_alert_rate_unaffected": 0.0463,
+      "median_delay_days": null
+     },
+     "building_schedule": {
+      "affected_caught": 0,
+      "affected_alerting": 0,
+      "unaffected_alerting": 22,
+      "weekly_alert_rate_affected": 0.0,
+      "weekly_alert_rate_unaffected": 0.0187,
+      "median_delay_days": null
+     },
+     "building_error": {
+      "affected_caught": 0,
+      "affected_alerting": 0,
+      "unaffected_alerting": 13,
+      "weekly_alert_rate_affected": 0.0,
+      "weekly_alert_rate_unaffected": 0.0084,
+      "median_delay_days": null
+     },
+     "any_building_check": {
+      "affected_caught": 1,
+      "affected_alerting": 1,
+      "unaffected_alerting": 91,
+      "weekly_alert_rate_affected": 1.0,
+      "weekly_alert_rate_unaffected": 0.0842,
+      "median_delay_days": 0.0
+     }
+    },
+    "steam": {
+     "affected": 1,
+     "unaffected": 369,
+     "data_quality": {
+      "affected_caught": 1,
+      "affected_alerting": 1,
+      "unaffected_alerting": 26,
+      "weekly_alert_rate_affected": 1.0,
+      "weekly_alert_rate_unaffected": 0.0479,
+      "median_delay_days": 7.0
+     },
+     "building_level": {
+      "affected_caught": 0,
+      "affected_alerting": 0,
+      "unaffected_alerting": 79,
+      "weekly_alert_rate_affected": 0.0,
+      "weekly_alert_rate_unaffected": 0.1454,
+      "median_delay_days": null
+     },
+     "building_schedule": {
+      "affected_caught": 0,
+      "affected_alerting": 0,
+      "unaffected_alerting": 51,
+      "weekly_alert_rate_affected": 0.0,
+      "weekly_alert_rate_unaffected": 0.0551,
+      "median_delay_days": null
+     },
+     "building_error": {
+      "affected_caught": 0,
+      "affected_alerting": 0,
+      "unaffected_alerting": 91,
+      "weekly_alert_rate_affected": 0.0,
+      "weekly_alert_rate_unaffected": 0.1418,
+      "median_delay_days": null
+     },
+     "any_building_check": {
+      "affected_caught": 1,
+      "affected_alerting": 1,
+      "unaffected_alerting": 163,
+      "weekly_alert_rate_affected": 1.0,
+      "weekly_alert_rate_unaffected": 0.3071,
+      "median_delay_days": 7.0
+     }
+    },
+    "hotwater": {
+     "affected": 1,
+     "unaffected": 184,
+     "data_quality": {
+      "affected_caught": 1,
+      "affected_alerting": 1,
+      "unaffected_alerting": 34,
+      "weekly_alert_rate_affected": 0.6667,
+      "weekly_alert_rate_unaffected": 0.1141,
+      "median_delay_days": 7.0
+     },
+     "building_level": {
+      "affected_caught": 0,
+      "affected_alerting": 0,
+      "unaffected_alerting": 35,
+      "weekly_alert_rate_affected": 0.0,
+      "weekly_alert_rate_unaffected": 0.1051,
+      "median_delay_days": null
+     },
+     "building_schedule": {
+      "affected_caught": 0,
+      "affected_alerting": 0,
+      "unaffected_alerting": 26,
+      "weekly_alert_rate_affected": 0.0,
+      "weekly_alert_rate_unaffected": 0.0616,
+      "median_delay_days": null
+     },
+     "building_error": {
+      "affected_caught": 0,
+      "affected_alerting": 0,
+      "unaffected_alerting": 38,
+      "weekly_alert_rate_affected": 0.0,
+      "weekly_alert_rate_unaffected": 0.1214,
+      "median_delay_days": null
+     },
+     "any_building_check": {
+      "affected_caught": 1,
+      "affected_alerting": 1,
+      "unaffected_alerting": 80,
+      "weekly_alert_rate_affected": 0.6667,
+      "weekly_alert_rate_unaffected": 0.2971,
+      "median_delay_days": 7.0
+     }
+    },
+    "gas": {
+     "affected": 1,
+     "unaffected": 176,
+     "data_quality": {
+      "affected_caught": 1,
+      "affected_alerting": 1,
+      "unaffected_alerting": 13,
+      "weekly_alert_rate_affected": 0.6667,
+      "weekly_alert_rate_unaffected": 0.0511,
+      "median_delay_days": 7.0
+     },
+     "building_level": {
+      "affected_caught": 0,
+      "affected_alerting": 0,
+      "unaffected_alerting": 17,
+      "weekly_alert_rate_affected": 0.0,
+      "weekly_alert_rate_unaffected": 0.0492,
+      "median_delay_days": null
+     },
+     "building_schedule": {
+      "affected_caught": 0,
+      "affected_alerting": 0,
+      "unaffected_alerting": 29,
+      "weekly_alert_rate_affected": 0.0,
+      "weekly_alert_rate_unaffected": 0.0852,
+      "median_delay_days": null
+     },
+     "building_error": {
+      "affected_caught": 0,
+      "affected_alerting": 0,
+      "unaffected_alerting": 18,
+      "weekly_alert_rate_affected": 0.0,
+      "weekly_alert_rate_unaffected": 0.0587,
+      "median_delay_days": null
+     },
+     "any_building_check": {
+      "affected_caught": 1,
+      "affected_alerting": 1,
+      "unaffected_alerting": 50,
+      "weekly_alert_rate_affected": 0.6667,
+      "weekly_alert_rate_unaffected": 0.1837,
+      "median_delay_days": 7.0
+     }
+    }
+   },
+   "new_equipment": {
+    "electricity": {
+     "affected": 159,
+     "unaffected": 1419,
+     "data_quality": {
+      "affected_caught": 0,
+      "affected_alerting": 37,
+      "unaffected_alerting": 330,
+      "weekly_alert_rate_affected": 0.0318,
+      "weekly_alert_rate_unaffected": 0.0294,
+      "median_delay_days": null
+     },
+     "building_level": {
+      "affected_caught": 85,
+      "affected_alerting": 95,
+      "unaffected_alerting": 705,
+      "weekly_alert_rate_affected": 0.4055,
+      "weekly_alert_rate_unaffected": 0.1348,
+      "median_delay_days": 0.0
+     },
+     "building_schedule": {
+      "affected_caught": 0,
+      "affected_alerting": 71,
+      "unaffected_alerting": 701,
+      "weekly_alert_rate_affected": 0.0548,
+      "weekly_alert_rate_unaffected": 0.0667,
+      "median_delay_days": null
+     },
+     "building_error": {
+      "affected_caught": 22,
+      "affected_alerting": 79,
+      "unaffected_alerting": 651,
+      "weekly_alert_rate_affected": 0.0781,
+      "weekly_alert_rate_unaffected": 0.0768,
+      "median_delay_days": 0.0
+     },
+     "any_building_check": {
+      "affected_caught": 90,
+      "affected_alerting": 130,
+      "unaffected_alerting": 1133,
+      "weekly_alert_rate_affected": 0.4843,
+      "weekly_alert_rate_unaffected": 0.2545,
+      "median_delay_days": 0.0
+     }
+    },
+    "chilledwater": {
+     "affected": 54,
+     "unaffected": 501,
+     "data_quality": {
+      "affected_caught": 0,
+      "affected_alerting": 15,
+      "unaffected_alerting": 126,
+      "weekly_alert_rate_affected": 0.0654,
+      "weekly_alert_rate_unaffected": 0.0492,
+      "median_delay_days": null
+     },
+     "building_level": {
+      "affected_caught": 13,
+      "affected_alerting": 23,
+      "unaffected_alerting": 271,
+      "weekly_alert_rate_affected": 0.1198,
+      "weekly_alert_rate_unaffected": 0.1125,
+      "median_delay_days": 21.0
+     },
+     "building_schedule": {
+      "affected_caught": 0,
+      "affected_alerting": 24,
+      "unaffected_alerting": 261,
+      "weekly_alert_rate_affected": 0.0479,
+      "weekly_alert_rate_unaffected": 0.0737,
+      "median_delay_days": null
+     },
+     "building_error": {
+      "affected_caught": 0,
+      "affected_alerting": 23,
+      "unaffected_alerting": 288,
+      "weekly_alert_rate_affected": 0.0784,
+      "weekly_alert_rate_unaffected": 0.0975,
+      "median_delay_days": null
+     },
+     "any_building_check": {
+      "affected_caught": 13,
+      "affected_alerting": 41,
+      "unaffected_alerting": 423,
+      "weekly_alert_rate_affected": 0.2658,
+      "weekly_alert_rate_unaffected": 0.2543,
+      "median_delay_days": 21.0
+     }
+    },
+    "steam": {
+     "affected": 37,
+     "unaffected": 333,
+     "data_quality": {
+      "affected_caught": 0,
+      "affected_alerting": 7,
+      "unaffected_alerting": 85,
+      "weekly_alert_rate_affected": 0.0318,
+      "weekly_alert_rate_unaffected": 0.0503,
+      "median_delay_days": null
+     },
+     "building_level": {
+      "affected_caught": 16,
+      "affected_alerting": 19,
+      "unaffected_alerting": 178,
+      "weekly_alert_rate_affected": 0.1558,
+      "weekly_alert_rate_unaffected": 0.1203,
+      "median_delay_days": 21.0
+     },
+     "building_schedule": {
+      "affected_caught": 0,
+      "affected_alerting": 23,
+      "unaffected_alerting": 175,
+      "weekly_alert_rate_affected": 0.0604,
+      "weekly_alert_rate_unaffected": 0.0781,
+      "median_delay_days": null
+     },
+     "building_error": {
+      "affected_caught": 1,
+      "affected_alerting": 18,
+      "unaffected_alerting": 150,
+      "weekly_alert_rate_affected": 0.097,
+      "weekly_alert_rate_unaffected": 0.0802,
+      "median_delay_days": 28.0
+     },
+     "any_building_check": {
+      "affected_caught": 16,
+      "affected_alerting": 33,
+      "unaffected_alerting": 266,
+      "weekly_alert_rate_affected": 0.2734,
+      "weekly_alert_rate_unaffected": 0.248,
+      "median_delay_days": 21.0
+     }
+    },
+    "hotwater": {
+     "affected": 15,
+     "unaffected": 170,
+     "data_quality": {
+      "affected_caught": 0,
+      "affected_alerting": 4,
+      "unaffected_alerting": 80,
+      "weekly_alert_rate_affected": 0.0784,
+      "weekly_alert_rate_unaffected": 0.099,
+      "median_delay_days": null
+     },
+     "building_level": {
+      "affected_caught": 2,
+      "affected_alerting": 4,
+      "unaffected_alerting": 65,
+      "weekly_alert_rate_affected": 0.0902,
+      "weekly_alert_rate_unaffected": 0.0796,
+      "median_delay_days": 21.0
+     },
+     "building_schedule": {
+      "affected_caught": 0,
+      "affected_alerting": 6,
+      "unaffected_alerting": 75,
+      "weekly_alert_rate_affected": 0.0667,
+      "weekly_alert_rate_unaffected": 0.0727,
+      "median_delay_days": null
+     },
+     "building_error": {
+      "affected_caught": 0,
+      "affected_alerting": 5,
+      "unaffected_alerting": 75,
+      "weekly_alert_rate_affected": 0.0824,
+      "weekly_alert_rate_unaffected": 0.0862,
+      "median_delay_days": null
+     },
+     "any_building_check": {
+      "affected_caught": 2,
+      "affected_alerting": 10,
+      "unaffected_alerting": 126,
+      "weekly_alert_rate_affected": 0.2706,
+      "weekly_alert_rate_unaffected": 0.2446,
+      "median_delay_days": 21.0
+     }
+    },
+    "gas": {
+     "affected": 18,
+     "unaffected": 159,
+     "data_quality": {
+      "affected_caught": 0,
+      "affected_alerting": 4,
+      "unaffected_alerting": 18,
+      "weekly_alert_rate_affected": 0.0163,
+      "weekly_alert_rate_unaffected": 0.0252,
+      "median_delay_days": null
+     },
+     "building_level": {
+      "affected_caught": 3,
+      "affected_alerting": 5,
+      "unaffected_alerting": 40,
+      "weekly_alert_rate_affected": 0.049,
+      "weekly_alert_rate_unaffected": 0.0333,
+      "median_delay_days": 14.0
+     },
+     "building_schedule": {
+      "affected_caught": 0,
+      "affected_alerting": 9,
+      "unaffected_alerting": 72,
+      "weekly_alert_rate_affected": 0.1111,
+      "weekly_alert_rate_unaffected": 0.0699,
+      "median_delay_days": null
+     },
+     "building_error": {
+      "affected_caught": 0,
+      "affected_alerting": 6,
+      "unaffected_alerting": 40,
+      "weekly_alert_rate_affected": 0.0784,
+      "weekly_alert_rate_unaffected": 0.0307,
+      "median_delay_days": null
+     },
+     "any_building_check": {
+      "affected_caught": 3,
+      "affected_alerting": 11,
+      "unaffected_alerting": 95,
+      "weekly_alert_rate_affected": 0.183,
+      "weekly_alert_rate_unaffected": 0.1202,
+      "median_delay_days": 14.0
+     }
+    },
+    "water": {
+     "affected": 16,
+     "unaffected": 130,
+     "data_quality": {
+      "affected_caught": 0,
+      "affected_alerting": 12,
+      "unaffected_alerting": 72,
+      "weekly_alert_rate_affected": 0.1066,
+      "weekly_alert_rate_unaffected": 0.1059,
+      "median_delay_days": null
+     },
+     "building_level": {
+      "affected_caught": 6,
+      "affected_alerting": 12,
+      "unaffected_alerting": 71,
+      "weekly_alert_rate_affected": 0.2132,
+      "weekly_alert_rate_unaffected": 0.0932,
+      "median_delay_days": 17.5
+     },
+     "building_schedule": {
+      "affected_caught": 0,
+      "affected_alerting": 8,
+      "unaffected_alerting": 57,
+      "weekly_alert_rate_affected": 0.0956,
+      "weekly_alert_rate_unaffected": 0.0584,
+      "median_delay_days": null
+     },
+     "building_error": {
+      "affected_caught": 2,
+      "affected_alerting": 12,
+      "unaffected_alerting": 92,
+      "weekly_alert_rate_affected": 0.125,
+      "weekly_alert_rate_unaffected": 0.0995,
+      "median_delay_days": 52.5
+     },
+     "any_building_check": {
+      "affected_caught": 8,
+      "affected_alerting": 16,
+      "unaffected_alerting": 109,
+      "weekly_alert_rate_affected": 0.3897,
+      "weekly_alert_rate_unaffected": 0.2267,
+      "median_delay_days": 17.5
+     }
+    },
+    "irrigation": {
+     "affected": 5,
+     "unaffected": 32,
+     "data_quality": {
+      "affected_caught": 0,
+      "affected_alerting": 3,
+      "unaffected_alerting": 21,
+      "weekly_alert_rate_affected": 0.0824,
+      "weekly_alert_rate_unaffected": 0.1673,
+      "median_delay_days": null
+     },
+     "building_level": {
+      "affected_caught": 1,
+      "affected_alerting": 1,
+      "unaffected_alerting": 5,
+      "weekly_alert_rate_affected": 0.0353,
+      "weekly_alert_rate_unaffected": 0.0184,
+      "median_delay_days": 84.0
+     },
+     "building_schedule": {
+      "affected_caught": 0,
+      "affected_alerting": 1,
+      "unaffected_alerting": 8,
+      "weekly_alert_rate_affected": 0.0235,
+      "weekly_alert_rate_unaffected": 0.0349,
+      "median_delay_days": null
+     },
+     "building_error": {
+      "affected_caught": 0,
+      "affected_alerting": 3,
+      "unaffected_alerting": 7,
+      "weekly_alert_rate_affected": 0.1059,
+      "weekly_alert_rate_unaffected": 0.0165,
+      "median_delay_days": null
+     },
+     "any_building_check": {
+      "affected_caught": 1,
+      "affected_alerting": 3,
+      "unaffected_alerting": 24,
+      "weekly_alert_rate_affected": 0.1412,
+      "weekly_alert_rate_unaffected": 0.2132,
+      "median_delay_days": 84.0
+     }
+    }
+   },
+   "schedule_change": {
+    "electricity": {
+     "affected": 156,
+     "unaffected": 1422,
+     "data_quality": {
+      "affected_caught": 2,
+      "affected_alerting": 24,
+      "unaffected_alerting": 283,
+      "weekly_alert_rate_affected": 0.0444,
+      "weekly_alert_rate_unaffected": 0.0318,
+      "median_delay_days": 7.0
+     },
+     "building_level": {
+      "affected_caught": 47,
+      "affected_alerting": 80,
+      "unaffected_alerting": 608,
+      "weekly_alert_rate_affected": 0.1514,
+      "weekly_alert_rate_unaffected": 0.1351,
+      "median_delay_days": 35.0
+     },
+     "building_schedule": {
+      "affected_caught": 48,
+      "affected_alerting": 54,
+      "unaffected_alerting": 634,
+      "weekly_alert_rate_affected": 0.2485,
+      "weekly_alert_rate_unaffected": 0.0683,
+      "median_delay_days": 0.0
+     },
+     "building_error": {
+      "affected_caught": 20,
+      "affected_alerting": 60,
+      "unaffected_alerting": 531,
+      "weekly_alert_rate_affected": 0.0656,
+      "weekly_alert_rate_unaffected": 0.0763,
+      "median_delay_days": 56.0
+     },
+     "any_building_check": {
+      "affected_caught": 77,
+      "affected_alerting": 116,
+      "unaffected_alerting": 1063,
+      "weekly_alert_rate_affected": 0.4053,
+      "weekly_alert_rate_unaffected": 0.2569,
+      "median_delay_days": 0.0
+     }
+    },
+    "chilledwater": {
+     "affected": 60,
+     "unaffected": 495,
+     "data_quality": {
+      "affected_caught": 0,
+      "affected_alerting": 19,
+      "unaffected_alerting": 108,
+      "weekly_alert_rate_affected": 0.0692,
+      "weekly_alert_rate_unaffected": 0.0572,
+      "median_delay_days": null
+     },
+     "building_level": {
+      "affected_caught": 7,
+      "affected_alerting": 30,
+      "unaffected_alerting": 247,
+      "weekly_alert_rate_affected": 0.1026,
+      "weekly_alert_rate_unaffected": 0.1254,
+      "median_delay_days": 42.0
+     },
+     "building_schedule": {
+      "affected_caught": 5,
+      "affected_alerting": 6,
+      "unaffected_alerting": 233,
+      "weekly_alert_rate_affected": 0.0436,
+      "weekly_alert_rate_unaffected": 0.0793,
+      "median_delay_days": 0.0
+     },
+     "building_error": {
+      "affected_caught": 12,
+      "affected_alerting": 33,
+      "unaffected_alerting": 268,
+      "weekly_alert_rate_affected": 0.1308,
+      "weekly_alert_rate_unaffected": 0.1153,
+      "median_delay_days": 70.0
+     },
+     "any_building_check": {
+      "affected_caught": 20,
+      "affected_alerting": 43,
+      "unaffected_alerting": 399,
+      "weekly_alert_rate_affected": 0.2641,
+      "weekly_alert_rate_unaffected": 0.2862,
+      "median_delay_days": 35.0
+     }
+    },
+    "steam": {
+     "affected": 39,
+     "unaffected": 331,
+     "data_quality": {
+      "affected_caught": 0,
+      "affected_alerting": 6,
+      "unaffected_alerting": 73,
+      "weekly_alert_rate_affected": 0.0276,
+      "weekly_alert_rate_unaffected": 0.0479,
+      "median_delay_days": null
+     },
+     "building_level": {
+      "affected_caught": 4,
+      "affected_alerting": 16,
+      "unaffected_alerting": 146,
+      "weekly_alert_rate_affected": 0.0868,
+      "weekly_alert_rate_unaffected": 0.1143,
+      "median_delay_days": 17.5
+     },
+     "building_schedule": {
+      "affected_caught": 1,
+      "affected_alerting": 2,
+      "unaffected_alerting": 151,
+      "weekly_alert_rate_affected": 0.0099,
+      "weekly_alert_rate_unaffected": 0.0832,
+      "median_delay_days": 7.0
+     },
+     "building_error": {
+      "affected_caught": 2,
+      "affected_alerting": 8,
+      "unaffected_alerting": 120,
+      "weekly_alert_rate_affected": 0.0178,
+      "weekly_alert_rate_unaffected": 0.073,
+      "median_delay_days": 38.5
+     },
+     "any_building_check": {
+      "affected_caught": 6,
+      "affected_alerting": 23,
+      "unaffected_alerting": 232,
+      "weekly_alert_rate_affected": 0.1282,
+      "weekly_alert_rate_unaffected": 0.2331,
+      "median_delay_days": 10.5
+     }
+    },
+    "hotwater": {
+     "affected": 20,
+     "unaffected": 165,
+     "data_quality": {
+      "affected_caught": 0,
+      "affected_alerting": 6,
+      "unaffected_alerting": 68,
+      "weekly_alert_rate_affected": 0.0885,
+      "weekly_alert_rate_unaffected": 0.097,
+      "median_delay_days": null
+     },
+     "building_level": {
+      "affected_caught": 4,
+      "affected_alerting": 10,
+      "unaffected_alerting": 51,
+      "weekly_alert_rate_affected": 0.0692,
+      "weekly_alert_rate_unaffected": 0.0676,
+      "median_delay_days": 28.0
+     },
+     "building_schedule": {
+      "affected_caught": 2,
+      "affected_alerting": 5,
+      "unaffected_alerting": 61,
+      "weekly_alert_rate_affected": 0.0346,
+      "weekly_alert_rate_unaffected": 0.0681,
+      "median_delay_days": 77.0
+     },
+     "building_error": {
+      "affected_caught": 4,
+      "affected_alerting": 10,
+      "unaffected_alerting": 57,
+      "weekly_alert_rate_affected": 0.0923,
+      "weekly_alert_rate_unaffected": 0.0709,
+      "median_delay_days": 56.0
+     },
+     "any_building_check": {
+      "affected_caught": 7,
+      "affected_alerting": 15,
+      "unaffected_alerting": 112,
+      "weekly_alert_rate_affected": 0.2385,
+      "weekly_alert_rate_unaffected": 0.2294,
+      "median_delay_days": 49.0
+     }
+    },
+    "gas": {
+     "affected": 21,
+     "unaffected": 156,
+     "data_quality": {
+      "affected_caught": 0,
+      "affected_alerting": 3,
+      "unaffected_alerting": 18,
+      "weekly_alert_rate_affected": 0.0147,
+      "weekly_alert_rate_unaffected": 0.0281,
+      "median_delay_days": null
+     },
+     "building_level": {
+      "affected_caught": 0,
+      "affected_alerting": 1,
+      "unaffected_alerting": 39,
+      "weekly_alert_rate_affected": 0.011,
+      "weekly_alert_rate_unaffected": 0.0419,
+      "median_delay_days": null
+     },
+     "building_schedule": {
+      "affected_caught": 5,
+      "affected_alerting": 5,
+      "unaffected_alerting": 66,
+      "weekly_alert_rate_affected": 0.1282,
+      "weekly_alert_rate_unaffected": 0.0858,
+      "median_delay_days": 0.0
+     },
+     "building_error": {
+      "affected_caught": 1,
+      "affected_alerting": 4,
+      "unaffected_alerting": 35,
+      "weekly_alert_rate_affected": 0.0147,
+      "weekly_alert_rate_unaffected": 0.0385,
+      "median_delay_days": 70.0
+     },
+     "any_building_check": {
+      "affected_caught": 6,
+      "affected_alerting": 10,
+      "unaffected_alerting": 93,
+      "weekly_alert_rate_affected": 0.1612,
+      "weekly_alert_rate_unaffected": 0.142,
+      "median_delay_days": 17.5
+     }
+    },
+    "water": {
+     "affected": 12,
+     "unaffected": 134,
+     "data_quality": {
+      "affected_caught": 0,
+      "affected_alerting": 6,
+      "unaffected_alerting": 72,
+      "weekly_alert_rate_affected": 0.0449,
+      "weekly_alert_rate_unaffected": 0.1148,
+      "median_delay_days": null
+     },
+     "building_level": {
+      "affected_caught": 2,
+      "affected_alerting": 6,
+      "unaffected_alerting": 67,
+      "weekly_alert_rate_affected": 0.1987,
+      "weekly_alert_rate_unaffected": 0.0873,
+      "median_delay_days": 7.0
+     },
+     "building_schedule": {
+      "affected_caught": 5,
+      "affected_alerting": 5,
+      "unaffected_alerting": 52,
+      "weekly_alert_rate_affected": 0.3397,
+      "weekly_alert_rate_unaffected": 0.0522,
+      "median_delay_days": 0.0
+     },
+     "building_error": {
+      "affected_caught": 1,
+      "affected_alerting": 9,
+      "unaffected_alerting": 87,
+      "weekly_alert_rate_affected": 0.0897,
+      "weekly_alert_rate_unaffected": 0.0941,
+      "median_delay_days": 84.0
+     },
+     "any_building_check": {
+      "affected_caught": 5,
+      "affected_alerting": 9,
+      "unaffected_alerting": 114,
+      "weekly_alert_rate_affected": 0.4615,
+      "weekly_alert_rate_unaffected": 0.2354,
+      "median_delay_days": 0.0
+     }
+    },
+    "irrigation": {
+     "affected": 8,
+     "unaffected": 29,
+     "data_quality": {
+      "affected_caught": 1,
+      "affected_alerting": 2,
+      "unaffected_alerting": 12,
+      "weekly_alert_rate_affected": 0.1346,
+      "weekly_alert_rate_unaffected": 0.1459,
+      "median_delay_days": 0.0
+     },
+     "building_level": {
+      "affected_caught": 1,
+      "affected_alerting": 1,
+      "unaffected_alerting": 2,
+      "weekly_alert_rate_affected": 0.0192,
+      "weekly_alert_rate_unaffected": 0.008,
+      "median_delay_days": 70.0
+     },
+     "building_schedule": {
+      "affected_caught": 0,
+      "affected_alerting": 0,
+      "unaffected_alerting": 4,
+      "weekly_alert_rate_affected": 0.0,
+      "weekly_alert_rate_unaffected": 0.0159,
+      "median_delay_days": null
+     },
+     "building_error": {
+      "affected_caught": 0,
+      "affected_alerting": 3,
+      "unaffected_alerting": 4,
+      "weekly_alert_rate_affected": 0.0385,
+      "weekly_alert_rate_unaffected": 0.0159,
+      "median_delay_days": null
+     },
+     "any_building_check": {
+      "affected_caught": 2,
+      "affected_alerting": 4,
+      "unaffected_alerting": 16,
+      "weekly_alert_rate_affected": 0.1827,
+      "weekly_alert_rate_unaffected": 0.1777,
+      "median_delay_days": 35.0
+     }
+    }
+   }
+  }
+ },
+ "full_year_reference": {
+  "electricity": {
+   "false_alarms": {
+    "H1_calibration": {
+     "weeks": 25,
+     "building_weeks_observed": 37040,
+     "ks_weeks": 0,
+     "prediction_psi_weeks": 0,
+     "error_ratio_weeks": 0,
+     "data_quality_weeks": 0,
+     "data_quality_building_weeks": 0,
+     "building_level_weeks": 0,
+     "building_level_building_weeks": 0,
+     "building_schedule_weeks": 0,
+     "building_schedule_building_weeks": 0,
+     "building_error_weeks": 0,
+     "building_error_building_weeks": 0,
+     "portfolio_weeks": 0
+    },
+    "H2_headline": {
+     "weeks": 26,
+     "building_weeks_observed": 38571,
+     "ks_weeks": 9,
+     "prediction_psi_weeks": 2,
+     "error_ratio_weeks": 0,
+     "data_quality_weeks": 0,
+     "data_quality_building_weeks": 0,
+     "building_level_weeks": 0,
+     "building_level_building_weeks": 0,
+     "building_schedule_weeks": 0,
+     "building_schedule_building_weeks": 0,
+     "building_error_weeks": 0,
+     "building_error_building_weeks": 0,
+     "portfolio_weeks": 0
+    }
+   },
+   "scenarios": {
+    "heatwave": {
+     "detected": true,
+     "first_alert_week": "2017-07-17",
+     "delay_days": 0,
+     "detectors_fired": [
+      "data_drift"
+     ],
+     "checks_fired": [
+      "meter:airTemperature"
+     ],
+     "max_error_ratio": 1.0596,
+     "max_error_increase_vs_none": 0.0114,
+     "delay_by_detector": {
+      "ks": 0,
+      "prediction_psi": null,
+      "error_ratio": null,
+      "data_quality": null,
+      "building_level": null,
+      "building_schedule": null,
+      "building_error": null,
+      "portfolio": null
+     }
+    },
+    "sensor_fault": {
+     "detected": false,
+     "first_alert_week": null,
+     "delay_days": null,
+     "detectors_fired": [],
+     "checks_fired": [],
+     "max_error_ratio": 1.059,
+     "max_error_increase_vs_none": 0.0,
+     "delay_by_detector": {
+      "ks": null,
+      "prediction_psi": null,
+      "error_ratio": null,
+      "data_quality": null,
+      "building_level": null,
+      "building_schedule": null,
+      "building_error": null,
+      "portfolio": null
+     }
+    },
+    "new_equipment": {
+     "detected": false,
+     "first_alert_week": null,
+     "delay_days": null,
+     "detectors_fired": [],
+     "checks_fired": [],
+     "max_error_ratio": 1.0647,
+     "max_error_increase_vs_none": 0.0049,
+     "delay_by_detector": {
+      "ks": null,
+      "prediction_psi": null,
+      "error_ratio": null,
+      "data_quality": null,
+      "building_level": null,
+      "building_schedule": null,
+      "building_error": null,
+      "portfolio": null
+     }
+    },
+    "schedule_change": {
+     "detected": false,
+     "first_alert_week": null,
+     "delay_days": null,
+     "detectors_fired": [],
+     "checks_fired": [],
+     "max_error_ratio": 1.0536,
+     "max_error_increase_vs_none": 0.0017,
+     "delay_by_detector": {
+      "ks": null,
+      "prediction_psi": null,
+      "error_ratio": null,
+      "data_quality": null,
+      "building_level": null,
+      "building_schedule": null,
+      "building_error": null,
+      "portfolio": null
+     }
+    }
+   }
+  },
+  "chilledwater": {
+   "false_alarms": {
+    "H1_calibration": {
+     "weeks": 25,
+     "building_weeks_observed": 13473,
+     "ks_weeks": 0,
+     "prediction_psi_weeks": 0,
+     "error_ratio_weeks": 0,
+     "data_quality_weeks": 0,
+     "data_quality_building_weeks": 0,
+     "building_level_weeks": 0,
+     "building_level_building_weeks": 0,
+     "building_schedule_weeks": 0,
+     "building_schedule_building_weeks": 0,
+     "building_error_weeks": 0,
+     "building_error_building_weeks": 0,
+     "portfolio_weeks": 0
+    },
+    "H2_headline": {
+     "weeks": 26,
+     "building_weeks_observed": 14083,
+     "ks_weeks": 5,
+     "prediction_psi_weeks": 0,
+     "error_ratio_weeks": 1,
+     "data_quality_weeks": 0,
+     "data_quality_building_weeks": 0,
+     "building_level_weeks": 0,
+     "building_level_building_weeks": 0,
+     "building_schedule_weeks": 0,
+     "building_schedule_building_weeks": 0,
+     "building_error_weeks": 0,
+     "building_error_building_weeks": 0,
+     "portfolio_weeks": 0
+    }
+   },
+   "scenarios": {
+    "heatwave": {
+     "detected": true,
+     "first_alert_week": "2017-07-17",
+     "delay_days": 0,
+     "detectors_fired": [
+      "data_drift"
+     ],
+     "checks_fired": [
+      "meter:airTemperature"
+     ],
+     "max_error_ratio": 1.9918,
+     "max_error_increase_vs_none": 0.0213,
+     "delay_by_detector": {
+      "ks": 0,
+      "prediction_psi": null,
+      "error_ratio": null,
+      "data_quality": null,
+      "building_level": null,
+      "building_schedule": null,
+      "building_error": null,
+      "portfolio": null
+     }
+    },
+    "sensor_fault": {
+     "detected": false,
+     "first_alert_week": null,
+     "delay_days": null,
+     "detectors_fired": [],
+     "checks_fired": [],
+     "max_error_ratio": 1.9918,
+     "max_error_increase_vs_none": 0.0,
+     "delay_by_detector": {
+      "ks": null,
+      "prediction_psi": null,
+      "error_ratio": null,
+      "data_quality": null,
+      "building_level": null,
+      "building_schedule": null,
+      "building_error": null,
+      "portfolio": null
+     }
+    },
+    "new_equipment": {
+     "detected": false,
+     "first_alert_week": null,
+     "delay_days": null,
+     "detectors_fired": [],
+     "checks_fired": [],
+     "max_error_ratio": 1.9918,
+     "max_error_increase_vs_none": 0.0029,
+     "delay_by_detector": {
+      "ks": null,
+      "prediction_psi": null,
+      "error_ratio": null,
+      "data_quality": null,
+      "building_level": null,
+      "building_schedule": null,
+      "building_error": null,
+      "portfolio": null
+     }
+    },
+    "schedule_change": {
+     "detected": false,
+     "first_alert_week": null,
+     "delay_days": null,
+     "detectors_fired": [],
+     "checks_fired": [],
+     "max_error_ratio": 1.9642,
+     "max_error_increase_vs_none": 0.0002,
+     "delay_by_detector": {
+      "ks": null,
+      "prediction_psi": null,
+      "error_ratio": null,
+      "data_quality": null,
+      "building_level": null,
+      "building_schedule": null,
+      "building_error": null,
+      "portfolio": null
+     }
+    }
+   }
+  },
+  "steam": {
+   "false_alarms": {
+    "H1_calibration": {
+     "weeks": 25,
+     "building_weeks_observed": 8427,
+     "ks_weeks": 0,
+     "prediction_psi_weeks": 0,
+     "error_ratio_weeks": 0,
+     "data_quality_weeks": 0,
+     "data_quality_building_weeks": 0,
+     "building_level_weeks": 0,
+     "building_level_building_weeks": 0,
+     "building_schedule_weeks": 0,
+     "building_schedule_building_weeks": 0,
+     "building_error_weeks": 0,
+     "building_error_building_weeks": 0,
+     "portfolio_weeks": 0
+    },
+    "H2_headline": {
+     "weeks": 26,
+     "building_weeks_observed": 8879,
+     "ks_weeks": 3,
+     "prediction_psi_weeks": 1,
+     "error_ratio_weeks": 0,
+     "data_quality_weeks": 0,
+     "data_quality_building_weeks": 0,
+     "building_level_weeks": 0,
+     "building_level_building_weeks": 0,
+     "building_schedule_weeks": 0,
+     "building_schedule_building_weeks": 0,
+     "building_error_weeks": 0,
+     "building_error_building_weeks": 0,
+     "portfolio_weeks": 0
+    }
+   },
+   "scenarios": {
+    "heatwave": {
+     "detected": true,
+     "first_alert_week": "2017-07-17",
+     "delay_days": 0,
+     "detectors_fired": [
+      "data_drift"
+     ],
+     "checks_fired": [
+      "meter:airTemperature"
+     ],
+     "max_error_ratio": 1.6787,
+     "max_error_increase_vs_none": 0.0187,
+     "delay_by_detector": {
+      "ks": 0,
+      "prediction_psi": null,
+      "error_ratio": null,
+      "data_quality": null,
+      "building_level": null,
+      "building_schedule": null,
+      "building_error": null,
+      "portfolio": null
+     }
+    },
+    "sensor_fault": {
+     "detected": false,
+     "first_alert_week": null,
+     "delay_days": null,
+     "detectors_fired": [],
+     "checks_fired": [],
+     "max_error_ratio": 1.6787,
+     "max_error_increase_vs_none": 0.0,
+     "delay_by_detector": {
+      "ks": null,
+      "prediction_psi": null,
+      "error_ratio": null,
+      "data_quality": null,
+      "building_level": null,
+      "building_schedule": null,
+      "building_error": null,
+      "portfolio": null
+     }
+    },
+    "new_equipment": {
+     "detected": false,
+     "first_alert_week": null,
+     "delay_days": null,
+     "detectors_fired": [],
+     "checks_fired": [],
+     "max_error_ratio": 1.6787,
+     "max_error_increase_vs_none": 0.0,
+     "delay_by_detector": {
+      "ks": null,
+      "prediction_psi": null,
+      "error_ratio": null,
+      "data_quality": null,
+      "building_level": null,
+      "building_schedule": null,
+      "building_error": null,
+      "portfolio": null
+     }
+    },
+    "schedule_change": {
+     "detected": false,
+     "first_alert_week": null,
+     "delay_days": null,
+     "detectors_fired": [],
+     "checks_fired": [],
+     "max_error_ratio": 1.6015,
+     "max_error_increase_vs_none": 0.0058,
+     "delay_by_detector": {
+      "ks": null,
+      "prediction_psi": null,
+      "error_ratio": null,
+      "data_quality": null,
+      "building_level": null,
+      "building_schedule": null,
+      "building_error": null,
+      "portfolio": null
+     }
+    }
+   }
+  },
+  "hotwater": {
+   "false_alarms": {
+    "H1_calibration": {
+     "weeks": 25,
+     "building_weeks_observed": 4550,
+     "ks_weeks": 0,
+     "prediction_psi_weeks": 0,
+     "error_ratio_weeks": 0,
+     "data_quality_weeks": 0,
+     "data_quality_building_weeks": 0,
+     "building_level_weeks": 0,
+     "building_level_building_weeks": 0,
+     "building_schedule_weeks": 0,
+     "building_schedule_building_weeks": 0,
+     "building_error_weeks": 0,
+     "building_error_building_weeks": 0,
+     "portfolio_weeks": 0
+    },
+    "H2_headline": {
+     "weeks": 26,
+     "building_weeks_observed": 4679,
+     "ks_weeks": 13,
+     "prediction_psi_weeks": 0,
+     "error_ratio_weeks": 0,
+     "data_quality_weeks": 0,
+     "data_quality_building_weeks": 0,
+     "building_level_weeks": 0,
+     "building_level_building_weeks": 0,
+     "building_schedule_weeks": 0,
+     "building_schedule_building_weeks": 0,
+     "building_error_weeks": 0,
+     "building_error_building_weeks": 0,
+     "portfolio_weeks": 0
+    }
+   },
+   "scenarios": {
+    "heatwave": {
+     "detected": true,
+     "first_alert_week": "2017-07-17",
+     "delay_days": 0,
+     "detectors_fired": [
+      "data_drift"
+     ],
+     "checks_fired": [
+      "meter:airTemperature"
+     ],
+     "max_error_ratio": 1.4911,
+     "max_error_increase_vs_none": 0.0049,
+     "delay_by_detector": {
+      "ks": 0,
+      "prediction_psi": null,
+      "error_ratio": null,
+      "data_quality": null,
+      "building_level": null,
+      "building_schedule": null,
+      "building_error": null,
+      "portfolio": null
+     }
+    },
+    "sensor_fault": {
+     "detected": false,
+     "first_alert_week": null,
+     "delay_days": null,
+     "detectors_fired": [],
+     "checks_fired": [],
+     "max_error_ratio": 1.4911,
+     "max_error_increase_vs_none": 0.0,
+     "delay_by_detector": {
+      "ks": null,
+      "prediction_psi": null,
+      "error_ratio": null,
+      "data_quality": null,
+      "building_level": null,
+      "building_schedule": null,
+      "building_error": null,
+      "portfolio": null
+     }
+    },
+    "new_equipment": {
+     "detected": false,
+     "first_alert_week": null,
+     "delay_days": null,
+     "detectors_fired": [],
+     "checks_fired": [],
+     "max_error_ratio": 1.4911,
+     "max_error_increase_vs_none": 0.0,
+     "delay_by_detector": {
+      "ks": null,
+      "prediction_psi": null,
+      "error_ratio": null,
+      "data_quality": null,
+      "building_level": null,
+      "building_schedule": null,
+      "building_error": null,
+      "portfolio": null
+     }
+    },
+    "schedule_change": {
+     "detected": false,
+     "first_alert_week": null,
+     "delay_days": null,
+     "detectors_fired": [],
+     "checks_fired": [],
+     "max_error_ratio": 1.3129,
+     "max_error_increase_vs_none": 0.0,
+     "delay_by_detector": {
+      "ks": null,
+      "prediction_psi": null,
+      "error_ratio": null,
+      "data_quality": null,
+      "building_level": null,
+      "building_schedule": null,
+      "building_error": null,
+      "portfolio": null
+     }
+    }
+   }
+  },
+  "gas": {
+   "false_alarms": {
+    "H1_calibration": {
+     "weeks": 25,
+     "building_weeks_observed": 4350,
+     "ks_weeks": 0,
+     "prediction_psi_weeks": 0,
+     "error_ratio_weeks": 0,
+     "data_quality_weeks": 0,
+     "data_quality_building_weeks": 0,
+     "building_level_weeks": 0,
+     "building_level_building_weeks": 0,
+     "building_schedule_weeks": 0,
+     "building_schedule_building_weeks": 0,
+     "building_error_weeks": 0,
+     "building_error_building_weeks": 0,
+     "portfolio_weeks": 0
+    },
+    "H2_headline": {
+     "weeks": 26,
+     "building_weeks_observed": 4548,
+     "ks_weeks": 0,
+     "prediction_psi_weeks": 0,
+     "error_ratio_weeks": 0,
+     "data_quality_weeks": 0,
+     "data_quality_building_weeks": 0,
+     "building_level_weeks": 0,
+     "building_level_building_weeks": 0,
+     "building_schedule_weeks": 0,
+     "building_schedule_building_weeks": 0,
+     "building_error_weeks": 0,
+     "building_error_building_weeks": 0,
+     "portfolio_weeks": 0
+    }
+   },
+   "scenarios": {
+    "heatwave": {
+     "detected": true,
+     "first_alert_week": "2017-07-17",
+     "delay_days": 0,
+     "detectors_fired": [
+      "data_drift"
+     ],
+     "checks_fired": [
+      "meter:airTemperature"
+     ],
+     "max_error_ratio": 1.3161,
+     "max_error_increase_vs_none": 0.0085,
+     "delay_by_detector": {
+      "ks": 0,
+      "prediction_psi": null,
+      "error_ratio": null,
+      "data_quality": null,
+      "building_level": null,
+      "building_schedule": null,
+      "building_error": null,
+      "portfolio": null
+     }
+    },
+    "sensor_fault": {
+     "detected": false,
+     "first_alert_week": null,
+     "delay_days": null,
+     "detectors_fired": [],
+     "checks_fired": [],
+     "max_error_ratio": 1.3331,
+     "max_error_increase_vs_none": 0.0129,
+     "delay_by_detector": {
+      "ks": null,
+      "prediction_psi": null,
+      "error_ratio": null,
+      "data_quality": null,
+      "building_level": null,
+      "building_schedule": null,
+      "building_error": null,
+      "portfolio": null
+     }
+    },
+    "new_equipment": {
+     "detected": false,
+     "first_alert_week": null,
+     "delay_days": null,
+     "detectors_fired": [],
+     "checks_fired": [],
+     "max_error_ratio": 1.2412,
+     "max_error_increase_vs_none": 0.0,
+     "delay_by_detector": {
+      "ks": null,
+      "prediction_psi": null,
+      "error_ratio": null,
+      "data_quality": null,
+      "building_level": null,
+      "building_schedule": null,
+      "building_error": null,
+      "portfolio": null
+     }
+    },
+    "schedule_change": {
+     "detected": false,
+     "first_alert_week": null,
+     "delay_days": null,
+     "detectors_fired": [],
+     "checks_fired": [],
+     "max_error_ratio": 1.2369,
+     "max_error_increase_vs_none": 0.0003,
+     "delay_by_detector": {
+      "ks": null,
+      "prediction_psi": null,
+      "error_ratio": null,
+      "data_quality": null,
+      "building_level": null,
+      "building_schedule": null,
+      "building_error": null,
+      "portfolio": null
+     }
+    }
+   }
+  },
+  "water": {
+   "false_alarms": {
+    "H1_calibration": {
+     "weeks": 25,
+     "building_weeks_observed": 3551,
+     "ks_weeks": 0,
+     "prediction_psi_weeks": 0,
+     "error_ratio_weeks": 0,
+     "data_quality_weeks": 0,
+     "data_quality_building_weeks": 0,
+     "building_level_weeks": 0,
+     "building_level_building_weeks": 0,
+     "building_schedule_weeks": 0,
+     "building_schedule_building_weeks": 0,
+     "building_error_weeks": 0,
+     "building_error_building_weeks": 0,
+     "portfolio_weeks": 0
+    },
+    "H2_headline": {
+     "weeks": 26,
+     "building_weeks_observed": 3667,
+     "ks_weeks": 11,
+     "prediction_psi_weeks": 2,
+     "error_ratio_weeks": 2,
+     "data_quality_weeks": 0,
+     "data_quality_building_weeks": 0,
+     "building_level_weeks": 0,
+     "building_level_building_weeks": 0,
+     "building_schedule_weeks": 0,
+     "building_schedule_building_weeks": 0,
+     "building_error_weeks": 0,
+     "building_error_building_weeks": 0,
+     "portfolio_weeks": 0
+    }
+   },
+   "scenarios": {
+    "heatwave": {
+     "detected": true,
+     "first_alert_week": "2017-07-17",
+     "delay_days": 0,
+     "detectors_fired": [
+      "data_drift"
+     ],
+     "checks_fired": [
+      "meter:airTemperature"
+     ],
+     "max_error_ratio": 2.9651,
+     "max_error_increase_vs_none": 0.1365,
+     "delay_by_detector": {
+      "ks": 0,
+      "prediction_psi": null,
+      "error_ratio": null,
+      "data_quality": null,
+      "building_level": null,
+      "building_schedule": null,
+      "building_error": null,
+      "portfolio": null
+     }
+    },
+    "sensor_fault": {
+     "detected": false,
+     "first_alert_week": null,
+     "delay_days": null,
+     "detectors_fired": [],
+     "checks_fired": [],
+     "max_error_ratio": 2.9651,
+     "max_error_increase_vs_none": 0.0,
+     "delay_by_detector": {
+      "ks": null,
+      "prediction_psi": null,
+      "error_ratio": null,
+      "data_quality": null,
+      "building_level": null,
+      "building_schedule": null,
+      "building_error": null,
+      "portfolio": null
+     }
+    },
+    "new_equipment": {
+     "detected": false,
+     "first_alert_week": null,
+     "delay_days": null,
+     "detectors_fired": [],
+     "checks_fired": [],
+     "max_error_ratio": 2.9651,
+     "max_error_increase_vs_none": 0.0048,
+     "delay_by_detector": {
+      "ks": null,
+      "prediction_psi": null,
+      "error_ratio": null,
+      "data_quality": null,
+      "building_level": null,
+      "building_schedule": null,
+      "building_error": null,
+      "portfolio": null
+     }
+    },
+    "schedule_change": {
+     "detected": false,
+     "first_alert_week": null,
+     "delay_days": null,
+     "detectors_fired": [],
+     "checks_fired": [],
+     "max_error_ratio": 2.9651,
+     "max_error_increase_vs_none": 0.005,
+     "delay_by_detector": {
+      "ks": null,
+      "prediction_psi": null,
+      "error_ratio": null,
+      "data_quality": null,
+      "building_level": null,
+      "building_schedule": null,
+      "building_error": null,
+      "portfolio": null
+     }
+    }
+   }
+  },
+  "irrigation": {
+   "false_alarms": {
+    "H1_calibration": {
+     "weeks": 25,
+     "building_weeks_observed": 866,
+     "ks_weeks": 0,
+     "prediction_psi_weeks": 0,
+     "error_ratio_weeks": 0,
+     "data_quality_weeks": 0,
+     "data_quality_building_weeks": 0,
+     "building_level_weeks": 0,
+     "building_level_building_weeks": 0,
+     "building_schedule_weeks": 0,
+     "building_schedule_building_weeks": 0,
+     "building_error_weeks": 0,
+     "building_error_building_weeks": 0,
+     "portfolio_weeks": 0
+    },
+    "H2_headline": {
+     "weeks": 26,
+     "building_weeks_observed": 893,
+     "ks_weeks": 6,
+     "prediction_psi_weeks": 0,
+     "error_ratio_weeks": 2,
+     "data_quality_weeks": 0,
+     "data_quality_building_weeks": 0,
+     "building_level_weeks": 0,
+     "building_level_building_weeks": 0,
+     "building_schedule_weeks": 0,
+     "building_schedule_building_weeks": 0,
+     "building_error_weeks": 0,
+     "building_error_building_weeks": 0,
+     "portfolio_weeks": 0
+    }
+   },
+   "scenarios": {
+    "heatwave": {
+     "detected": true,
+     "first_alert_week": "2017-07-17",
+     "delay_days": 0,
+     "detectors_fired": [
+      "data_drift"
+     ],
+     "checks_fired": [
+      "meter:airTemperature"
+     ],
+     "max_error_ratio": 3.0911,
+     "max_error_increase_vs_none": 0.0766,
+     "delay_by_detector": {
+      "ks": 0,
+      "prediction_psi": null,
+      "error_ratio": null,
+      "data_quality": null,
+      "building_level": null,
+      "building_schedule": null,
+      "building_error": null,
+      "portfolio": null
+     }
+    },
+    "sensor_fault": {
+     "detected": false,
+     "first_alert_week": null,
+     "delay_days": null,
+     "detectors_fired": [],
+     "checks_fired": [],
+     "max_error_ratio": 3.0911,
+     "max_error_increase_vs_none": 0.0,
+     "delay_by_detector": {
+      "ks": null,
+      "prediction_psi": null,
+      "error_ratio": null,
+      "data_quality": null,
+      "building_level": null,
+      "building_schedule": null,
+      "building_error": null,
+      "portfolio": null
+     }
+    },
+    "new_equipment": {
+     "detected": false,
+     "first_alert_week": null,
+     "delay_days": null,
+     "detectors_fired": [],
+     "checks_fired": [],
+     "max_error_ratio": 1.6929,
+     "max_error_increase_vs_none": 0.0531,
+     "delay_by_detector": {
+      "ks": null,
+      "prediction_psi": null,
+      "error_ratio": null,
+      "data_quality": null,
+      "building_level": null,
+      "building_schedule": null,
+      "building_error": null,
+      "portfolio": null
+     }
+    },
+    "schedule_change": {
+     "detected": false,
+     "first_alert_week": null,
+     "delay_days": null,
+     "detectors_fired": [],
+     "checks_fired": [],
+     "max_error_ratio": 1.3551,
+     "max_error_increase_vs_none": 0.0932,
+     "delay_by_detector": {
+      "ks": null,
+      "prediction_psi": null,
+      "error_ratio": null,
+      "data_quality": null,
+      "building_level": null,
+      "building_schedule": null,
+      "building_error": null,
+      "portfolio": null
+     }
+    }
+   }
+  },
+  "solar": {
+   "false_alarms": {
+    "H1_calibration": {
+     "weeks": 25,
+     "building_weeks_observed": 100,
+     "ks_weeks": 0,
+     "prediction_psi_weeks": 0,
+     "error_ratio_weeks": 0,
+     "data_quality_weeks": 0,
+     "data_quality_building_weeks": 0,
+     "building_level_weeks": 0,
+     "building_level_building_weeks": 0,
+     "building_schedule_weeks": 0,
+     "building_schedule_building_weeks": 0,
+     "building_error_weeks": 0,
+     "building_error_building_weeks": 0,
+     "portfolio_weeks": 0
+    },
+    "H2_headline": {
+     "weeks": 26,
+     "building_weeks_observed": 104,
+     "ks_weeks": 3,
+     "prediction_psi_weeks": 0,
+     "error_ratio_weeks": 0,
+     "data_quality_weeks": 0,
+     "data_quality_building_weeks": 0,
+     "building_level_weeks": 0,
+     "building_level_building_weeks": 0,
+     "building_schedule_weeks": 0,
+     "building_schedule_building_weeks": 0,
+     "building_error_weeks": 0,
+     "building_error_building_weeks": 0,
+     "portfolio_weeks": 0
+    }
+   },
+   "scenarios": {
+    "heatwave": {
+     "detected": true,
+     "first_alert_week": "2017-07-17",
+     "delay_days": 0,
+     "detectors_fired": [
+      "data_drift"
+     ],
+     "checks_fired": [
+      "meter:airTemperature"
+     ],
+     "max_error_ratio": 2.1935,
+     "max_error_increase_vs_none": 0.1821,
+     "delay_by_detector": {
+      "ks": 0,
+      "prediction_psi": null,
+      "error_ratio": null,
+      "data_quality": null,
+      "building_level": null,
+      "building_schedule": null,
+      "building_error": null,
+      "portfolio": null
+     }
+    },
+    "sensor_fault": {
+     "detected": false,
+     "first_alert_week": null,
+     "delay_days": null,
+     "detectors_fired": [],
+     "checks_fired": [],
+     "max_error_ratio": 2.1935,
+     "max_error_increase_vs_none": 0.0,
+     "delay_by_detector": {
+      "ks": null,
+      "prediction_psi": null,
+      "error_ratio": null,
+      "data_quality": null,
+      "building_level": null,
+      "building_schedule": null,
+      "building_error": null,
+      "portfolio": null
+     }
+    },
+    "new_equipment": {
+     "detected": false,
+     "first_alert_week": null,
+     "delay_days": null,
+     "detectors_fired": [],
+     "checks_fired": [],
+     "max_error_ratio": 2.1935,
+     "max_error_increase_vs_none": 0.0,
+     "delay_by_detector": {
+      "ks": null,
+      "prediction_psi": null,
+      "error_ratio": null,
+      "data_quality": null,
+      "building_level": null,
+      "building_schedule": null,
+      "building_error": null,
+      "portfolio": null
+     }
+    },
+    "schedule_change": {
+     "detected": false,
+     "first_alert_week": null,
+     "delay_days": null,
+     "detectors_fired": [],
+     "checks_fired": [],
+     "max_error_ratio": 2.1935,
+     "max_error_increase_vs_none": 0.0,
+     "delay_by_detector": {
+      "ks": null,
+      "prediction_psi": null,
+      "error_ratio": null,
+      "data_quality": null,
+      "building_level": null,
+      "building_schedule": null,
+      "building_error": null,
+      "portfolio": null
+     }
+    }
+   }
+  }
+ },
+ "affected_series_error": {
+  "heatwave": {
+   "chilledwater": {
+    "series": 555,
+    "drift_period": {
+     "nmae_drifted": 0.083,
+     "nmae_real": 0.0804,
+     "increase": 0.033
+    },
+    "first_week": {
+     "nmae_drifted": 0.0733,
+     "nmae_real": 0.0718,
+     "increase": 0.0213
+    }
+   },
+   "electricity": {
+    "series": 1578,
+    "drift_period": {
+     "nmae_drifted": 0.0461,
+     "nmae_real": 0.0457,
+     "increase": 0.0103
+    },
+    "first_week": {
+     "nmae_drifted": 0.0448,
+     "nmae_real": 0.0445,
+     "increase": 0.0048
+    }
+   },
+   "gas": {
+    "series": 177,
+    "drift_period": {
+     "nmae_drifted": 0.4043,
+     "nmae_real": 0.4038,
+     "increase": 0.0013
+    },
+    "first_week": {
+     "nmae_drifted": 0.3988,
+     "nmae_real": 0.3954,
+     "increase": 0.0085
+    }
+   },
+   "hotwater": {
+    "series": 185,
+    "drift_period": {
+     "nmae_drifted": 0.3437,
+     "nmae_real": 0.3434,
+     "increase": 0.0008
+    },
+    "first_week": {
+     "nmae_drifted": 0.3766,
+     "nmae_real": 0.3748,
+     "increase": 0.0049
+    }
+   },
+   "irrigation": {
+    "series": 37,
+    "drift_period": {
+     "nmae_drifted": 1.2191,
+     "nmae_real": 1.1896,
+     "increase": 0.0249
+    },
+    "first_week": {
+     "nmae_drifted": 1.7706,
+     "nmae_real": 1.6446,
+     "increase": 0.0766
+    }
+   },
+   "solar": {
+    "series": 5,
+    "drift_period": {
+     "nmae_drifted": 0.1685,
+     "nmae_real": 0.147,
+     "increase": 0.1465
+    },
+    "first_week": {
+     "nmae_drifted": 0.2352,
+     "nmae_real": 0.2087,
+     "increase": 0.1269
+    }
+   },
+   "steam": {
+    "series": 370,
+    "drift_period": {
+     "nmae_drifted": 0.2177,
+     "nmae_real": 0.2178,
+     "increase": -0.0004
+    },
+    "first_week": {
+     "nmae_drifted": 0.2135,
+     "nmae_real": 0.2095,
+     "increase": 0.0187
+    }
+   },
+   "water": {
+    "series": 146,
+    "drift_period": {
+     "nmae_drifted": 0.5795,
+     "nmae_real": 0.5323,
+     "increase": 0.0886
+    },
+    "first_week": {
+     "nmae_drifted": 0.6064,
+     "nmae_real": 0.5559,
+     "increase": 0.0909
+    }
+   }
+  },
+  "sensor_fault": {
+   "chilledwater": {
+    "series": 1,
+    "drift_period": {
+     "nmae_drifted": null,
+     "nmae_real": 0.1055,
+     "increase": null
+    },
+    "first_week": {
+     "nmae_drifted": null,
+     "nmae_real": 0.1076,
+     "increase": null
+    }
+   },
+   "electricity": {
+    "series": 1,
+    "drift_period": {
+     "nmae_drifted": null,
+     "nmae_real": 0.4278,
+     "increase": null
+    },
+    "first_week": {
+     "nmae_drifted": null,
+     "nmae_real": 0.3771,
+     "increase": null
+    }
+   },
+   "gas": {
+    "series": 1,
+    "drift_period": {
+     "nmae_drifted": null,
+     "nmae_real": 0.1522,
+     "increase": null
+    },
+    "first_week": {
+     "nmae_drifted": null,
+     "nmae_real": 0.1497,
+     "increase": null
+    }
+   },
+   "hotwater": {
+    "series": 1,
+    "drift_period": {
+     "nmae_drifted": null,
+     "nmae_real": null,
+     "increase": null
+    },
+    "first_week": {
+     "nmae_drifted": null,
+     "nmae_real": null,
+     "increase": null
+    }
+   },
+   "steam": {
+    "series": 1,
+    "drift_period": {
+     "nmae_drifted": null,
+     "nmae_real": null,
+     "increase": null
+    },
+    "first_week": {
+     "nmae_drifted": null,
+     "nmae_real": null,
+     "increase": null
+    }
+   }
+  },
+  "new_equipment": {
+   "electricity": {
+    "series": 159,
+    "drift_period": {
+     "nmae_drifted": 0.0498,
+     "nmae_real": 0.0497,
+     "increase": 0.001
+    },
+    "first_week": {
+     "nmae_drifted": 0.0593,
+     "nmae_real": 0.0533,
+     "increase": 0.1125
+    }
+   },
+   "chilledwater": {
+    "series": 54,
+    "drift_period": {
+     "nmae_drifted": 0.1316,
+     "nmae_real": 0.1306,
+     "increase": 0.0079
+    },
+    "first_week": {
+     "nmae_drifted": 0.1179,
+     "nmae_real": 0.1176,
+     "increase": 0.0026
+    }
+   },
+   "steam": {
+    "series": 37,
+    "drift_period": {
+     "nmae_drifted": 0.1251,
+     "nmae_real": 0.1254,
+     "increase": -0.0027
+    },
+    "first_week": {
+     "nmae_drifted": 0.3248,
+     "nmae_real": 0.2888,
+     "increase": 0.1246
+    }
+   },
+   "hotwater": {
+    "series": 15,
+    "drift_period": {
+     "nmae_drifted": 0.2893,
+     "nmae_real": 0.2892,
+     "increase": 0.0004
+    },
+    "first_week": {
+     "nmae_drifted": 0.2052,
+     "nmae_real": 0.2054,
+     "increase": -0.0012
+    }
+   },
+   "gas": {
+    "series": 18,
+    "drift_period": {
+     "nmae_drifted": 0.3374,
+     "nmae_real": 0.3376,
+     "increase": -0.0008
+    },
+    "first_week": {
+     "nmae_drifted": 0.4199,
+     "nmae_real": 0.4004,
+     "increase": 0.0486
+    }
+   },
+   "water": {
+    "series": 16,
+    "drift_period": {
+     "nmae_drifted": 0.5088,
+     "nmae_real": 0.5074,
+     "increase": 0.0027
+    },
+    "first_week": {
+     "nmae_drifted": 0.6722,
+     "nmae_real": 0.6527,
+     "increase": 0.03
+    }
+   },
+   "irrigation": {
+    "series": 5,
+    "drift_period": {
+     "nmae_drifted": 0.7492,
+     "nmae_real": 0.7474,
+     "increase": 0.0024
+    },
+    "first_week": {
+     "nmae_drifted": 1.9565,
+     "nmae_real": 1.8245,
+     "increase": 0.0723
+    }
+   }
+  },
+  "schedule_change": {
+   "electricity": {
+    "series": 156,
+    "drift_period": {
+     "nmae_drifted": 0.0483,
+     "nmae_real": 0.05,
+     "increase": -0.034
+    },
+    "first_week": {
+     "nmae_drifted": 0.0461,
+     "nmae_real": 0.0476,
+     "increase": -0.0328
+    }
+   },
+   "chilledwater": {
+    "series": 60,
+    "drift_period": {
+     "nmae_drifted": 0.1231,
+     "nmae_real": 0.1273,
+     "increase": -0.0328
+    },
+    "first_week": {
+     "nmae_drifted": 0.0898,
+     "nmae_real": 0.0927,
+     "increase": -0.031
+    }
+   },
+   "steam": {
+    "series": 39,
+    "drift_period": {
+     "nmae_drifted": 0.1156,
+     "nmae_real": 0.1271,
+     "increase": -0.0903
+    },
+    "first_week": {
+     "nmae_drifted": 0.193,
+     "nmae_real": 0.229,
+     "increase": -0.1571
+    }
+   },
+   "hotwater": {
+    "series": 20,
+    "drift_period": {
+     "nmae_drifted": 0.1699,
+     "nmae_real": 0.1879,
+     "increase": -0.0959
+    },
+    "first_week": {
+     "nmae_drifted": 0.4004,
+     "nmae_real": 0.4212,
+     "increase": -0.0494
+    }
+   },
+   "gas": {
+    "series": 21,
+    "drift_period": {
+     "nmae_drifted": 0.2161,
+     "nmae_real": 0.2549,
+     "increase": -0.1519
+    },
+    "first_week": {
+     "nmae_drifted": 0.2355,
+     "nmae_real": 0.3154,
+     "increase": -0.2534
+    }
+   },
+   "water": {
+    "series": 12,
+    "drift_period": {
+     "nmae_drifted": 0.2986,
+     "nmae_real": 0.339,
+     "increase": -0.1191
+    },
+    "first_week": {
+     "nmae_drifted": 0.2604,
+     "nmae_real": 0.3023,
+     "increase": -0.1384
+    }
+   },
+   "irrigation": {
+    "series": 8,
+    "drift_period": {
+     "nmae_drifted": 1.1219,
+     "nmae_real": 1.2691,
+     "increase": -0.116
+    },
+    "first_week": {
+     "nmae_drifted": 1.4146,
+     "nmae_real": 1.2242,
+     "increase": 0.1555
+    }
+   }
+  }
+ },
+ "sensor_fault_buildings": {
+  "chilledwater:Fox_education_Kim": [
+   {
+    "week": "2017-08-14",
+    "check": "zero_run",
+    "hours": 168,
+    "threshold": 24,
+    "also_in_none": false
+   },
+   {
+    "week": "2017-08-21",
+    "check": "missing_run",
+    "hours": 168,
+    "threshold": 24,
+    "also_in_none": false
+   },
+   {
+    "week": "2017-08-28",
+    "check": "missing_run",
+    "hours": 168,
+    "threshold": 24,
+    "also_in_none": false
+   }
+  ],
+  "electricity:Lamb_assembly_Rosa": [
+   {
+    "week": "2017-08-14",
+    "check": "zero_run",
+    "hours": 168,
+    "threshold": 24,
+    "also_in_none": false
+   },
+   {
+    "week": "2017-08-21",
+    "check": "missing_run",
+    "hours": 168,
+    "threshold": 24,
+    "also_in_none": false
+   },
+   {
+    "week": "2017-08-28",
+    "check": "missing_run",
+    "hours": 168,
+    "threshold": 24,
+    "also_in_none": false
+   }
+  ],
+  "gas:Lamb_assembly_Dudley": [
+   {
+    "week": "2017-08-21",
+    "check": "missing_run",
+    "hours": 168,
+    "threshold": 24,
+    "also_in_none": false
+   },
+   {
+    "week": "2017-08-28",
+    "check": "missing_run",
+    "hours": 168,
+    "threshold": 24,
+    "also_in_none": false
+   }
+  ],
+  "hotwater:Eagle_lodging_Blake": [
+   {
+    "week": "2017-08-21",
+    "check": "missing_run",
+    "hours": 168,
+    "threshold": 24,
+    "also_in_none": false
+   },
+   {
+    "week": "2017-08-28",
+    "check": "missing_run",
+    "hours": 168,
+    "threshold": 24,
+    "also_in_none": false
+   }
+  ],
+  "steam:Hog_office_Guadalupe": [
+   {
+    "week": "2017-07-03",
+    "check": "zero_run",
+    "hours": 111,
+    "threshold": 89,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-07-10",
+    "check": "zero_run",
+    "hours": 122,
+    "threshold": 89,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-07-17",
+    "check": "zero_run",
+    "hours": 168,
+    "threshold": 89,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-07-24",
+    "check": "zero_run",
+    "hours": 105,
+    "threshold": 89,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-07-31",
+    "check": "zero_run",
+    "hours": 129,
+    "threshold": 89,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-08-07",
+    "check": "zero_run",
+    "hours": 168,
+    "threshold": 89,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-08-14",
+    "check": "zero_run",
+    "hours": 168,
+    "threshold": 89,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-08-21",
+    "check": "missing_run",
+    "hours": 168,
+    "threshold": 24,
+    "also_in_none": false
+   },
+   {
+    "week": "2017-08-28",
+    "check": "missing_run",
+    "hours": 168,
+    "threshold": 24,
+    "also_in_none": false
+   },
+   {
+    "week": "2017-09-04",
+    "check": "zero_run",
+    "hours": 168,
+    "threshold": 89,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-09-11",
+    "check": "zero_run",
+    "hours": 168,
+    "threshold": 89,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-09-18",
+    "check": "zero_run",
+    "hours": 168,
+    "threshold": 89,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-09-25",
+    "check": "zero_run",
+    "hours": 168,
+    "threshold": 89,
+    "also_in_none": true
+   }
+  ]
+ }
+}

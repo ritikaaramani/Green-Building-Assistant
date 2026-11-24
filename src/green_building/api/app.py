@@ -334,6 +334,11 @@ from src.green_building.api.v1.routes import router as v1_router  # noqa: E402
 
 app.include_router(v1_router)
 
+# drift monitoring (Phase 3 Part A): serves the batch results in data/monitoring/drift_results.json
+from src.green_building.api.v1.monitoring import router as monitoring_router  # noqa: E402
+
+app.include_router(monitoring_router)
+
 # restructured site (dashboard/index.html): Building view + one tab per model, per meter
 from src.green_building.api.site import cards_router, router as site_router  # noqa: E402
 

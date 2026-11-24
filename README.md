@@ -352,6 +352,7 @@ the `production` alias only after that model's gates pass (see [docs/TRACKING.md
 - [DVC remote status](docs/DVC_STATUS.md): what is on DagsHub and which objects are still missing.
 - [Architecture and methods](docs/phase1_architecture.md): unified tables and the four models.
 - [Testing & quality gates](docs/TESTING.md): the one command, each test group, each gate and what to do when one fails.
+- [Drift monitoring (Phase 3 Part A)](docs/DRIFT.md): detectors, calibrated thresholds, induced scenarios, results, `GET /api/v1/monitoring` contract.
 - [Model cards](docs/model_cards/README.md): one card per model (M1–M4, recommendations, legacy CBECS Model 1) with results vs baseline, quality gates and limitations.
 
 The MIT license below covers this repository's code. The BDG2 data has its own license; see the data card.
