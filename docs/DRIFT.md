@@ -2,7 +2,8 @@
 
 Branch `phase3-drift`. Code: `src/green_building/monitoring/{drift,compute,run}.py`, `scripts/induce_drift.py`,
 `src/green_building/api/v1/monitoring.py`. Thresholds: `configs/monitoring.yaml` (generated). Results:
-`data/monitoring/drift_results.json` (DVC). Reports: `reports/phase3/{calibration,building_thresholds,drift_summary}.json`.
+`data/monitoring/drift_results.json` (DVC). Reports: `reports/phase3/{calibration,building_thresholds,drift_summary}.json`. Slide figures:
+`reports/phase3/figures/*.png` (`python scripts/drift_figures.py`, needs the DVC data).
 
 ```bash
 dvc repro drift              # = drift_scenarios -> drift (needs the DVC data: dvc pull dvc.yaml)
@@ -322,6 +323,40 @@ The same pooled detectors with the whole of 2016 as reference (thresholds calibr
   seasonal effect that causes the false alarms, not better detection.
 * new_equipment: not detected by a pooled detector on any meter (same-weeks: 2).
 
+## Known limitations
+
+Rule A is final for this phase; nothing below is fixed by changing a threshold rule (section 5 compares A and B).
+
+* **High-variability meters.** Thresholds are set by the largest normal week, so a meter whose normal weeks already
+  vary a lot gets thresholds that only large changes cross. Median per-building level threshold (rule A, weekly use ÷
+  the same 2016 weeks): electricity × 1.39, steam × 2.2, chilledwater × 3.0, water × 4.2, hotwater × 5.1, irrigation
+  × 8.6, gas × 610. A +30 % step is therefore visible per building on electricity (78 of 159 affected buildings) and
+  hardly elsewhere (1–14 per meter). Gas's error-ratio threshold is 77.3 (one normal week at 73.6), so its
+  performance detector cannot fire. The pooled detectors are also weaker where one week of a few hundred buildings
+  is noisy: the heatwave is missed on chilledwater and steam, where the air-temperature KS stays just under the
+  threshold.
+* **Solar.** 5 buildings at one site, 21.7 % of readings missing, and generation, not consumption. No scenario raises
+  a solar alert. Its thresholds are too wide to mean anything: error ratio 11.3, level × 257, and per-building
+  checks run on 3 of the 5 buildings (fewer than 10 valid normal weeks for the others). Solar results are reported
+  for completeness only.
+* **Portfolio alert: experimental, not part of the alert feed.** It counts buildings that fire a per-building check
+  and alerts above N (leave-one-week-out on H1). On the real 2017 H2 weeks it fires in 74 of 208 meter-weeks,
+  including the electricity level check in 23 of 26 weeks (up to 288 buildings against N = 98), steam 19 and hotwater
+  18. It caught 5 meter-scenario pairs, each also caught by a per-building check in the same or an earlier week. The dashboard
+  should show it as context ("N buildings changed this week") and never as an alert; `alerts[].scope == "portfolio"`
+  identifies it in the JSON.
+* **Data-quality alert rates.** With the 24 h minimum, 2.0 % (gas) to 10.8 % (irrigation) of real H2 building-weeks
+  alert (electricity 2.4 %: 922 building-weeks, about 35 buildings a week). These are real gaps, zeros and stuck
+  meters, not model errors, but every meter except solar has at least one alerting building in nearly every week,
+  so a meter-level "data quality" flag is always on. The useful output is the per-building list, ranked or grouped
+  by building. A building that was already broken for a whole normal H1 week has a 169 h threshold and can never alert.
+* **Per-building false alarms.** Real H2 building-weeks alerting (rule A): level 5,720, building error 3,544,
+  schedule 2,401. A week of one building is noisy; these checks name candidates to look at, they do not prove drift.
+* **Weekly resolution.** Every delay is a multiple of 7 days, and a drift that starts mid-week shows partly in two
+  weeks.
+* **One year of reference.** "Same weeks of 2016" is a single earlier year. A building that changed between 2016 and
+  2017 looks drifted all of 2017, and the calibration weeks (winter and spring 2017) do not cover summer and autumn.
+
 ## Open questions
 
 1. **Per-building false alarms are high on the real H2 weeks** (rule A): level 5,720, building error 3,544, data
@@ -481,7 +516,7 @@ Round 2 (this change):
 * `windows[].building_alerts_shared_with_none` (scenarios only): number of per-building alerts left out of this
   window's `alerts` because they are identical to the real data's (`also_in_none: true`); they are listed once, in
   the `none` window of the same week. Pooled and portfolio alerts are always listed.
-* `alerts[].scope` ∈ `meter` (pooled detectors) / `building` (one building) / `portfolio` (count of buildings).
+* `alerts[].scope` ∈ `meter` (pooled detectors) / `building` (one building) / `portfolio` (count of buildings). **Portfolio alerts are experimental: show them as context, not in the alert feed** (Known limitations).
 * `alerts[].check` (building and portfolio alerts) ∈ `stuck_value`, `zero_run`, `missing_run` (type data_quality),
   `level`, `schedule` (type data_drift), `error` (type performance_drift); for portfolio also `data_quality`.
 * `alerts[].value`, `alerts[].threshold` (building and portfolio alerts): the measured value and its threshold
