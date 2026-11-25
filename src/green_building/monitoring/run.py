@@ -57,6 +57,8 @@ FEATURE_LABEL = {"airTemperature": "Air temperature", "dewTemperature": "Dew poi
 CHECK_LABEL = {"stuck_value": "stuck at one value", "zero_run": "reading zero", "missing_run": "missing"}
 SITE_FEATURES = c.WEATHER_FEATURES   # site-level weather drift: one KS per site and feature, shared by every meter there
 DEAD_MIN_HOURS = int(np.floor(drift.DEAD_SHARE * 168)) + 1   # 152 of 168 h zero or missing = dead meter (fixed rule)
+ACTIONS = ["check_meter", "monitor", "retrain_candidate"]
+PERSIST_WEEKS = 3   # a per-building level/schedule/error alert in 3 consecutive weeks = lasting change
 
 
 def _f(x, nd: int = 4):
@@ -342,8 +344,35 @@ def evaluate(allvals: dict, thr: dict, ref: str = "seasonal") -> dict:
                     for a in al:
                         a["also_in_none"] = tuple(a["key"]) in none_keys.get(w, set())
                 recs[w] = al
+            assign_actions(recs)
             out[m][s] = recs
     return out
+
+
+def recommended_action(a: dict, persistent: bool) -> str:
+    """check_meter: data-quality alerts (stuck / zero / missing runs, dead meter): the measurement is suspect, fix it
+    before trusting or retraining anything. retrain_candidate: the model's pooled error ratio is above every normal
+    week, or one building's level / schedule / own error alert has fired in PERSIST_WEEKS consecutive weeks (a lasting
+    change, which Model 2's 168-hour rescaling hides from its error). monitor: everything else (input and weather drift,
+    prediction PSI, a one- or two-week building alert, the experimental portfolio alert)."""
+    if a["type"] == "data_quality":
+        return "check_meter"
+    if a["scope"] == "meter" and a["type"] == "performance_drift":
+        return "retrain_candidate"
+    if a["scope"] == "building" and a.get("check") in BUILDING_CHECKS and persistent:
+        return "retrain_candidate"
+    return "monitor"
+
+
+def assign_actions(recs: dict) -> None:
+    """Set `recommended_action` on every alert of one meter-scenario ({week: alerts}); persistence = the same alert key
+    in each of the PERSIST_WEEKS - 1 previous weekly windows."""
+    keys = {w: {tuple(a["key"]) for a in al} for w, al in recs.items()}
+    for w, al in recs.items():
+        prev = [str((pd.Timestamp(w) - pd.Timedelta(days=7 * k)).date()) for k in range(1, PERSIST_WEEKS)]
+        for a in al:
+            persistent = all(tuple(a["key"]) in keys.get(p, ()) for p in prev)
+            a["recommended_action"] = recommended_action(a, persistent)
 
 
 def drift_period(s: str) -> tuple[str, str]:
@@ -405,6 +434,8 @@ def outcome(alerts: dict, allvals: dict) -> dict:
                 if d in ("data_quality", "building_level", "building_schedule", "building_error", "dead_meter"):
                     fa[f"{d}_building_weeks"] = sum(len({x["building_id"] for x in a if detector(tuple(x["key"])) == d}) for a in ws.values())
             fa["site_weather_site_weeks"] = sum(len({x["site_id"] for x in a if x["scope"] == "site"}) for a in ws.values())
+            fa["retrain_candidate_weeks"] = sum(any(x.get("recommended_action") == "retrain_candidate" for x in a) for a in ws.values())
+            fa["retrain_candidate_alerts"] = sum(x.get("recommended_action") == "retrain_candidate" for a in ws.values() for x in a)
             r["false_alarms"][split] = fa
         for s in SCENARIOS:
             sm = summary(m, s, alerts[m][s], allvals)
@@ -413,7 +444,11 @@ def outcome(alerts: dict, allvals: dict) -> dict:
                 first = next((w for w in sorted(alerts[m][s]) if w >= manifest(s)["start"] and
                               any(detector(tuple(x["key"])) == d and not x["also_in_none"] for x in alerts[m][s][w])), None)
                 per[d] = None if first is None else (pd.Timestamp(first) - pd.Timestamp(manifest(s)["start"])).days
-            r["scenarios"][s] = {**sm, "delay_by_detector": per}
+            st = manifest(s)["start"]
+            rc = next((w for w in sorted(alerts[m][s]) if w >= st and any(
+                x.get("recommended_action") == "retrain_candidate" and not x["also_in_none"] for x in alerts[m][s][w])), None)
+            r["scenarios"][s] = {**sm, "delay_by_detector": per,
+                                 "first_retrain_candidate_days": None if rc is None else (pd.Timestamp(rc) - pd.Timestamp(st)).days}
         res[m] = r
     return res
 
@@ -603,6 +638,11 @@ dead_meter_min_hours: {DEAD_MIN_HOURS}
 # reports/phase3/site_thresholds.json.
 site_weather_features: {list(SITE_FEATURES)}
 site_thresholds_file: reports/phase3/site_thresholds.json
+
+# Recommended action on each alert (docs/DRIFT.md "Alert actions"): check_meter = data quality incl. dead meter;
+# retrain_candidate = pooled error ratio, or a per-building level/schedule/error alert in {PERSIST_WEEKS} consecutive weeks;
+# monitor = everything else.
+retrain_persist_weeks: {PERSIST_WEEKS}
 
 # Portfolio alert: more than N buildings of the meter fire the same per-building check in one week. N = the rule's
 # value of the 25 normal H1 weekly counts (no margin; counts are integers).
