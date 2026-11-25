@@ -1,6 +1,8 @@
-"""Slide figures for Phase 3 Part A (drift), electricity, rule A. Read-only: nothing is recomputed into the results.
+"""Slide figures for Phase 3 Part A (drift), rule A. Read-only: nothing is recomputed into the results.
 
-    python scripts/drift_figures.py            # -> reports/phase3/figures/*.png
+    python scripts/drift_figures.py                      # -> reports/phase3/figures/*.png (both sets)
+    python scripts/drift_figures.py --part electricity   # the electricity figures only
+    python scripts/drift_figures.py --part all_meters    # *_all_meters.png, summary_grid.png, table_meter_scenario_results.png
 
 Sources: data/monitoring/drift_results.json (weekly KS, alerts), reports/phase3/drift_summary.json (rule comparison,
 false alarms), reports/phase3/building_thresholds.json, and the real + drifted readings / forecasts (DVC data), from
@@ -48,8 +50,8 @@ def _summary() -> dict:
     return json.loads((ROOT / "reports" / "phase3" / "drift_summary.json").read_text(encoding="utf-8"))
 
 
-def _windows(res: dict, scenario: str) -> list[dict]:
-    return [w for w in res["scenarios"][scenario]["windows"] if w["meter"] == METER]
+def _windows(res: dict, scenario: str, meter: str = METER) -> list[dict]:
+    return [w for w in res["scenarios"][scenario]["windows"] if w["meter"] == meter]
 
 
 def _marks(ax, start: str, alert: str | None, ytext: float | None = None) -> None:
@@ -141,9 +143,10 @@ def _check_data() -> set[str]:
     return set(e.loc[e["efficiency_band"] == "check_data", "building_id"].astype(str))
 
 
-def _bthr(rule: str, check: str, b: str) -> float:
+def _bthr(rule: str, check: str, b: str, meter: str = METER) -> float:
     t = json.loads((ROOT / "reports" / "phase3" / "building_thresholds.json").read_text(encoding="utf-8"))
-    return t[rule][METER][check][b]
+    v = t[rule][meter][check].get(b)
+    return float("nan") if v is None else v
 
 
 # ------------------------------------------------------------------ new equipment: level stays up, error recovers
@@ -325,16 +328,478 @@ def rules(summ: dict) -> None:
     _save(fig, "rule_a_vs_b.png")
 
 
-def main() -> int:
+# ================================================================== all 8 meters (small multiples, grid, table)
+METERS = ["electricity", "chilledwater", "steam", "hotwater", "gas", "water", "irrigation", "solar"]
+NON_PORTFOLIO = ["ks", "prediction_psi", "error_ratio", "data_quality", "building_level", "building_schedule",
+                 "building_error"]
+DET_LABEL = {"ks": "KS on inputs", "prediction_psi": "prediction PSI", "error_ratio": "error ratio",
+             "data_quality": "data quality", "building_level": "building level", "building_schedule": "building schedule",
+             "building_error": "building error"}
+PICKS: dict = {}   # scenario -> meter -> (building, how it was picked); printed at the end
+
+
+def meter_status(summ: dict, scenario: str, meter: str) -> dict:
+    """Meter-level result of a scenario without the experimental portfolio alert: tested?, first delay (days) and the
+    detectors that fired first. Delays come from drift_summary.json (first attributable alert per detector)."""
+    if not R.manifest(scenario)["affected"].get(meter):
+        return {"tested": False, "delay": None, "first": [], "hits": {}}
+    d = summ["rule_comparison"][summ["rule"]][meter]["scenarios"][scenario]["delay_by_detector"]
+    hits = {k: d[k] for k in NON_PORTFOLIO if d.get(k) is not None}
+    best = min(hits.values()) if hits else None
+    return {"tested": True, "delay": best, "first": [k for k, v in hits.items() if v == best], "hits": hits}
+
+
+def _speed(st: dict) -> str:
+    if not st["tested"]:
+        return "not tested"
+    if st["delay"] is None:
+        return "never"
+    return "same week" if st["delay"] == 0 else ("1–2 weeks" if st["delay"] <= 14 else "later")
+
+
+def _status_line(st: dict) -> str:
+    if not st["tested"]:
+        return "not tested"
+    if st["delay"] is None:
+        return "not caught"
+    when = "same week" if st["delay"] == 0 else f"after {st['delay']} d"
+    return f"caught {when} by {' + '.join(DET_LABEL[k] for k in st['first'])}"
+
+
+def _panel_head(ax, meter: str, st: dict, building: str | None = None, note: str | None = None) -> None:
+    ax.set_title(meter + (f" · {building}" if building else ""), fontsize=11, pad=30)
+    miss = not st["tested"] or st["delay"] is None
+    t = ax.text(0, 1.015, "meter: " + _status_line(st) + (f"\n{note}" if note else ""), transform=ax.transAxes,
+                fontsize=8.5, color=SERIES2 if miss else INK2, va="bottom", fontweight="bold" if miss else "normal",
+                linespacing=1.3)
+    t.set_in_layout(False)
+
+
+def _not_tested(ax, meter: str) -> None:
+    ax.set_title(meter, fontsize=11, pad=30)
+    ax.text(0.5, 0.5, "not tested\n(scenario not injected on this meter)", transform=ax.transAxes, ha="center",
+            va="center", color=INK2, fontsize=10)
+    ax.set_xticks([])
+    ax.set_yticks([])
+    ax.grid(False)
+    for sp in ax.spines.values():
+        sp.set_visible(False)
+
+
+def _vlines(ax, start: str, alert: str | None) -> None:
+    ax.axvline(pd.Timestamp(start), color=INK2, lw=1.2)
+    if alert:
+        ax.axvline(pd.Timestamp(alert), color=INK, lw=1.2, ls="--")
+
+
+def _small_dates(ax, interval: int = 4) -> None:
+    if interval == 6:   # 2017 H2 panels: the same ticks everywhere
+        ax.set_xticks(pd.to_datetime(["2017-07-24", "2017-09-04", "2017-10-16", "2017-11-27"]))
+    else:
+        ax.xaxis.set_major_locator(matplotlib.dates.WeekdayLocator(byweekday=0, interval=interval))
+    ax.xaxis.set_major_formatter(matplotlib.dates.DateFormatter("%d %b"))
+    ax.tick_params(labelsize=8.5)
+
+
+def _grid_fig(nrows: int = 2, ncols: int = 4, h: float = 7.6):
+    return plt.subplots(nrows, ncols, figsize=(19, h), squeeze=False)
+
+
+def _fig_legend(fig, handles: list, title: str, note: str) -> None:
+    from matplotlib.lines import Line2D
+    handles = handles + [Line2D([], [], color=INK2, lw=1.2, label="drift starts"),
+                         Line2D([], [], color=INK, lw=1.2, ls="--", label="first alert (signal shown)")]
+    fig.suptitle(title, x=0.01, ha="left", fontweight="bold", fontsize=14, y=1.0)
+    fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.01, 0.975), ncol=len(handles), fontsize=10)
+    fig.text(0.01, -0.01, note, fontsize=9.5, color=INK2, va="top")
+    fig.tight_layout(rect=(0, 0, 1, 0.93))
+
+
+def _first_building_alerts(wins: list[dict], aff: set, lo: str, hi: str, check: str | None) -> dict:
+    """building -> (first week, value) of its first attributable building-scope alert (of `check`, or any) in [lo, hi)."""
+    first: dict = {}
+    for w in sorted(wins, key=lambda w: w["week_start"]):
+        if not lo <= w["week_start"] < hi:
+            continue
+        for a in w["alerts"]:
+            if (a["scope"] == "building" and not a["also_in_none"] and a["building_id"] in aff
+                    and (check is None or a.get("check") == check)):
+                first.setdefault(a["building_id"], (w["week_start"], a.get("value")))
+    return first
+
+
+def _weekly_all(md: c.MeterData, h1: np.ndarray) -> dict:
+    return {w: c.building_week(md, w, h1) for w in c.weeks("test")}
+
+
+def _median_affected(cands: list[str], md: c.MeterData, wk_s: dict, key: str, start: str) -> str | None:
+    """The candidate with the median drift-period value of `key` (level or schedule) on the drifted data."""
+    ws = [w for w in wk_s if w >= pd.Timestamp(start)]
+    vals = []
+    for b in cands:
+        i = md.buildings.index(b)
+        v = np.array([wk_s[w][key][i] for w in ws], dtype=float)
+        if np.isfinite(v).any():
+            vals.append((float(np.nanmedian(v)), b))
+    vals.sort()
+    return vals[len(vals) // 2][1] if vals else None
+
+
+# ------------------------------------------------------------------ heatwave, all meters
+def heatwave_all(res: dict, summ: dict) -> None:
+    from matplotlib.lines import Line2D
+    start = res["scenarios"]["heatwave"]["drift_start"]
+    fig, axes = _grid_fig()
+    ks = lambda w: next(f for f in w["features"] if f["name"] == "airTemperature")  # noqa: E731
+    for ax, m in zip(axes.flat, METERS):
+        sc, none = _windows(res, "heatwave", m), {w["week_start"]: w for w in _windows(res, "none", m)}
+        x = [pd.Timestamp(w["week_start"]) for w in sc]
+        v = [ks(w)["ks_stat"] for w in sc]
+        ax.plot(x, v, color=SERIES, marker="o", ms=3, lw=1.8)
+        ax.plot(x, [ks(none[w["week_start"]])["ks_stat"] for w in sc], color=INK2, ls="--", lw=1.2)
+        thr = ks(sc[0])["ks_threshold"]
+        top = max(0.35, np.nanmax(np.array(v, dtype=float)) * 1.15)
+        if thr is not None:
+            ax.axhline(thr, color=INK2, lw=1, ls=":")
+            ax.annotate(f"threshold {thr:.2f}", (x[-1], thr), xytext=(0, 3), textcoords="offset points", ha="right",
+                        fontsize=8.5, color=INK2)
+            top = max(top, thr * 1.25)
+        ax.set_ylim(0, top)
+        _vlines(ax, start, _first_alert(sc, start, lambda a: a["scope"] == "meter" and a.get("feature") == "airTemperature"))
+        _panel_head(ax, m, meter_status(summ, "heatwave", m))
+        _small_dates(ax, 6)
+    for ax in axes[:, 0]:
+        ax.set_ylabel("KS statistic\n(0 = same as 2016)")
+    _fig_legend(fig, [Line2D([], [], color=SERIES, marker="o", ms=3, label="with heatwave (+4 °C, 3 weeks)"),
+                      Line2D([], [], color=INK2, ls="--", lw=1.2, label="real 2017 data")],
+                "Heatwave, all meters: air temperature at each meter's sites vs the same weeks of 2016",
+                "Each meter's KS is pooled over the sites of its buildings; threshold = rule A. The status line is the "
+                "meter's first attributable alert from any detector except the experimental portfolio alert.")
+    _save(fig, "scenario_heatwave_all_meters.png")
+
+
+# ------------------------------------------------------------------ per-building scenarios, all meters
+def building_scenarios_all(res: dict, summ: dict, cfg: dict) -> None:
+    from matplotlib.lines import Line2D
+    bad = _check_data()
+    fig_sf, ax_sf = _grid_fig()
+    fig_ne, ax_ne = _grid_fig(4, 4, 13.5)
+    fig_sc, ax_sc = _grid_fig()
+    for j, m in enumerate(METERS):
+        r, col = divmod(j, 4)
+        a_sf, a_sc = ax_sf[r, col], ax_sc[r, col]
+        a_lv, a_er = ax_ne[2 * r, col], ax_ne[2 * r + 1, col]
+        tested = {s: bool(R.manifest(s)["affected"].get(m)) for s in ("sensor_fault", "new_equipment", "schedule_change")}
+        if not tested["sensor_fault"]:
+            _not_tested(a_sf, m)
+        if not tested["new_equipment"]:
+            _not_tested(a_lv, m)
+            a_er.axis("off")
+        if not tested["schedule_change"]:
+            _not_tested(a_sc, m)
+        if not any(tested.values()):
+            continue
+        md = c.load_meter(m, cfg)
+        h1 = c.h1_building_nmae(md)
+        wk_r = _weekly_all(md, h1)
+        if tested["sensor_fault"]:
+            _sf_panel(a_sf, res, summ, md, m)
+        if tested["new_equipment"]:
+            _ne_panel(a_lv, a_er, res, summ, md, m, h1, wk_r, bad)
+        if tested["schedule_change"]:
+            _sc_panel(a_sc, res, summ, md, m, h1, wk_r, bad)
+        del md, wk_r
+        print("done", m)
+    for ax in ax_sf[:, 0]:
+        ax.set_ylabel("reading per hour\n(meter's own unit)")
+    _fig_legend(fig_sf, [Line2D([], [], color=MUTED, lw=1, label="real readings"),
+                         Line2D([], [], color=SERIES, lw=1.2, label="with sensor fault")],
+                "Sensor fault, all meters: one building per meter reads 0 for a week, then nothing for two weeks",
+                "Buildings set by the scenario's fixed seed (20170702), not picked here. Grey band = no data. Water, "
+                "irrigation and solar had no fault injected. First alert = the building's first attributable "
+                "per-building alert.")
+    _save(fig_sf, "scenario_sensor_fault_all_meters.png")
+    for r in range(2):
+        ax_ne[2 * r, 0].set_ylabel("weekly use ÷ same\nweeks of 2016")
+        ax_ne[2 * r + 1, 0].set_ylabel("Model 2 error ÷\nown 2017 H1 error")
+    _fig_legend(fig_ne, [Line2D([], [], color=SERIES, marker="o", ms=3, label="level, with +30 % new equipment"),
+                         Line2D([], [], color=SERIES2, marker="o", ms=3, label="error, with +30 % new equipment"),
+                         Line2D([], [], color=INK2, ls="--", lw=1.2, label="real data"),
+                         Line2D([], [], color=INK2, ls=":", lw=1, label="level threshold / error 1.0")],
+                "New equipment, all meters: one affected building's weekly level (top) and Model 2's error (bottom)",
+                "Example: caught by the level check in week 0 with normal pre-drift error (0.7–1.5), largest first-week "
+                "error rise; Model 1 'check data' buildings skipped; fallbacks named in the panel's status line. "
+                "Solar: no consumption series changed.")
+    _save(fig_ne, "scenario_new_equipment_all_meters.png")
+    for ax in ax_sc[:, 0]:
+        ax.set_ylabel("weekend ÷ weekday use")
+    _fig_legend(fig_sc, [Line2D([], [], color=MUTED, ls=":", lw=1.5, label="same weeks of 2016"),
+                         Line2D([], [], color=SERIES, marker="o", ms=3, label="with weekday schedule at weekends"),
+                         Line2D([], [], color=INK2, ls="--", lw=1.2, label="real 2017 data")],
+                "Schedule change, all meters: one affected building's weekend/weekday ratio",
+                "Example: median change among buildings caught by the schedule check in week 0; Model 1 'check data' "
+                "buildings skipped; fallbacks named in the panel's status line. Solar: not injected.")
+    _save(fig_sc, "scenario_schedule_change_all_meters.png")
+
+
+def _sf_panel(ax, res: dict, summ: dict, md: c.MeterData, m: str) -> None:
+    man = R.manifest("sensor_fault")
+    b = man["affected"][m][0]   # set by the scenario (manifest), not picked here
+    PICKS.setdefault("sensor_fault", {})[m] = (b, "set by the scenario seed" + (", check_data" if b in _check_data() else ""))
+    s = R.scenario_meter(md, "sensor_fault")
+    i = md.buildings.index(b)
+    a, z = md.t("2017-08-01"), md.t("2017-09-18")
+    x = md.index[a:z]
+    alert = _first_alert(_windows(res, "sensor_fault", m), man["start"],
+                         lambda al: al["scope"] == "building" and al.get("building_id") == b)
+    ax.plot(x, md.y[a:z, i], color=MUTED, lw=0.9)
+    ax.plot(x, s.y[a:z, i], color=SERIES, lw=1.0)
+    ax.axvspan(pd.Timestamp(man["zero_end"]), pd.Timestamp(man["end"]), color=GRID, alpha=0.6, lw=0)
+    ax.set_ylim(bottom=0)
+    _small_dates(ax, 2)
+    _vlines(ax, man["start"], alert)
+    pre = md.y[a:md.t(man["start"]), i]   # plotted weeks before the fault (real = drifted there)
+    zero = float(np.mean(pre[np.isfinite(pre)] == 0))
+    note = f"real readings already 0 in {zero:.0%} of hours before the fault: only the missing weeks show" if zero > 0.5 else None
+    _panel_head(ax, m, meter_status(summ, "sensor_fault", m), b, note)
+    PICKS["sensor_fault"][m] = (b, PICKS["sensor_fault"][m][1] + f"; real readings 0 in {zero:.0%} of hours 1-13 Aug 2017")
+    if alert is None:
+        ax.text(0.98, 0.95, "building not caught", transform=ax.transAxes, ha="right", va="top", fontsize=9, color=SERIES2)
+    del s
+
+
+def _ne_panel(a_lv, a_er, res, summ, md, m, h1, wk_r, bad) -> None:
+    name = "new_equipment"
+    man = R.manifest(name)
+    start, ts = man["start"], pd.Timestamp(man["start"])
+    aff = set(man["affected"][m]) & set(md.buildings)
+    s = R.scenario_meter(md, name)
+    wk_s = _weekly_all(s, h1)
+    first = _first_building_alerts(_windows(res, name, m), aff - bad, start, "2018-01-01", "level")
+    pre = np.nanmedian(np.stack([wk_r[w]["error"] for w in wk_r if w < ts]), 0)
+    week0 = sorted(b for b, (w, _) in first.items() if w == start)
+    pool, how = (week0, None) if week0 else (sorted(first), "example: no eligible building caught in week 0")
+    if pool:
+        ii = [md.buildings.index(b) for b in pool]
+        good = [k for k in ii if 0.7 <= pre[k] <= 1.5]
+        if not good:
+            good, how = ii, (how + "; " if how else "") + "no normal pre-drift error"
+        i = max(good, key=lambda k: np.nan_to_num(wk_s[ts]["error"][k] - wk_r[ts]["error"][k], nan=-1))
+        b = md.buildings[i]
+        log = f"{'caught in week 0' if week0 else 'caught later'}, {len(good)} eligible" + (f" ({how})" if how else "")
+    else:
+        monitored = [x for x in sorted(aff - bad) if np.isfinite(_bthr("A", "level", x, m))]
+        b = _median_affected(monitored, md, wk_s, "level", start)
+        how = "example: median affected, none caught by level"
+        log = f"no affected building caught by the level check; median of {len(monitored)} monitored affected"
+        i = md.buildings.index(b)
+    PICKS.setdefault(name, {})[m] = (b, log)
+    x = list(wk_s)
+    a_lv.plot(x, [np.exp(wk_s[w]["level"][i]) for w in x], color=SERIES, marker="o", ms=3, lw=1.8)
+    a_lv.plot(x, [np.exp(wk_r[w]["level"][i]) for w in x], color=INK2, ls="--", lw=1.2)
+    thr = _bthr("A", "level", b, m)
+    if np.isfinite(thr):
+        a_lv.axhline(np.exp(thr), color=INK2, lw=1, ls=":")
+        a_lv.annotate(f"alert above ×{np.exp(thr):.2f}", (x[0], np.exp(thr)), xytext=(0, 3), textcoords="offset points",
+                      fontsize=8.5, color=INK2)
+    _vlines(a_lv, start, first.get(b, (None,))[0])
+    _panel_head(a_lv, m, meter_status(summ, name, m), b, how)
+    if b not in first:
+        a_lv.text(0.98, 0.04, "building not caught", transform=a_lv.transAxes, ha="right", fontsize=9, color=SERIES2,
+                  bbox={"facecolor": SURFACE, "edgecolor": "none", "pad": 1})
+    a_er.plot(x, [wk_s[w]["error"][i] for w in x], color=SERIES2, marker="o", ms=3, lw=1.8)
+    a_er.plot(x, [wk_r[w]["error"][i] for w in x], color=INK2, ls="--", lw=1.2)
+    a_er.axhline(1, color=INK2, lw=1, ls=":")
+    a_er.set_ylim(bottom=0)
+    _vlines(a_er, start, None)
+    for ax in (a_lv, a_er):
+        _small_dates(ax, 6)
+    del s
+
+
+def _sc_panel(ax, res, summ, md, m, h1, wk_r, bad) -> None:
+    name = "schedule_change"
+    man = R.manifest(name)
+    start = man["start"]
+    aff = set(man["affected"][m]) & set(md.buildings)
+    first = _first_building_alerts(_windows(res, name, m), aff - bad, start, "2018-01-01", "schedule")
+    week0 = sorted((v[1], b) for b, v in first.items() if v[0] == start)
+    s = R.scenario_meter(md, name)
+    how = None
+    if week0:
+        b, log = week0[len(week0) // 2][1], f"median of {len(week0)} caught in week 0"
+    elif first:
+        later = sorted((v[1], b) for b, v in first.items())
+        b, how, log = (later[len(later) // 2][1], "example: no eligible building caught in week 0",
+                       f"none in week 0; median of {len(later)} caught later")
+    else:
+        wk_s = _weekly_all(s, h1)
+        monitored = [x for x in sorted(aff - bad) if np.isfinite(_bthr("A", "schedule", x, m))]
+        b = _median_affected(monitored, md, wk_s, "schedule", start)
+        how = "example: median affected, none caught by schedule"
+        log = f"no affected building caught by the schedule check; median of {len(monitored)} monitored affected"
+    PICKS.setdefault(name, {})[m] = (b, log)
+    i = md.buildings.index(b)
+    x = c.weeks("test")
+    ratio = lambda d: [c._level_and_schedule(d, d.t(w), d.t(w) + 168)[1][i] for w in x]  # noqa: E731
+    ra, rb = zip(*[c.reference_span(md, w, "seasonal") for w in x])
+    ref = [c._level_and_schedule(md, a, z)[1][i] for a, z in zip(ra, rb)]
+    vs, vr = ratio(s), ratio(md)
+    ax.plot(x, ref, color=MUTED, ls=":", lw=1.5)
+    ax.plot(x, vs, color=SERIES, marker="o", ms=3, lw=1.8)
+    ax.plot(x, vr, color=INK2, ls="--", lw=1.2)
+    allv = np.array([*ref, *vs, *vr], dtype=float)
+    top = np.nanmax(allv) if np.isfinite(allv).any() else 1.0
+    if top > 3:   # one extreme week (e.g. near-zero weekday use) would flatten the rest
+        ax.set_ylim(0, 3)
+        ax.text(0.02, 0.95, f"axis cut at 3 (max {top:.0f})", transform=ax.transAxes, fontsize=8.5, color=INK2, va="top")
+    else:
+        ax.set_ylim(0, max(1.15, top * 1.1))
+    _vlines(ax, start, first.get(b, (None,))[0])
+    _panel_head(ax, m, meter_status(summ, name, m), b, how)
+    if b not in first:
+        ax.text(0.98, 0.04, "building not caught", transform=ax.transAxes, ha="right", fontsize=9, color=SERIES2,
+                bbox={"facecolor": SURFACE, "edgecolor": "none", "pad": 1})
+    _small_dates(ax, 6)
+    del s
+
+
+# ------------------------------------------------------------------ summary grid: meters x scenarios
+SPEED_COLOR = {"same week": ("#1c5cab", "#ffffff"), "1–2 weeks": ("#5b9be0", INK), "later": ("#c4dbf3", INK),
+               "never": ("#f6c9a8", INK), "not tested": ("#efeeeb", INK2)}
+
+
+def summary_grid(summ: dict) -> None:
+    from matplotlib.patches import Patch, Rectangle
+    fig, ax = plt.subplots(figsize=(13, 7.4))
+    gap = 0.03
+    for r, m in enumerate(METERS):
+        for k, s in enumerate(R.SCENARIOS):
+            st = meter_status(summ, s, m)
+            sp = _speed(st)
+            fc, tc = SPEED_COLOR[sp]
+            ax.add_patch(Rectangle((k + gap, r + gap), 1 - 2 * gap, 1 - 2 * gap, facecolor=fc, edgecolor=GRID if
+                                   sp == "not tested" else fc, hatch="//" if sp == "not tested" else None, lw=0.5))
+            if st["tested"] and st["delay"] is not None:
+                dets = [DET_LABEL[d] for d in st["first"]]
+                det = ", ".join(dets[:2]) + (f" +{len(dets) - 2}" if len(dets) > 2 else "")
+                txt = f"{'week 0' if st['delay'] == 0 else str(st['delay']) + ' days'}\n{det}"
+            else:
+                txt = sp
+            ax.text(k + 0.5, r + 0.5, txt, ha="center", va="center", fontsize=9.5, color=tc,
+                    fontweight="bold" if sp in ("same week", "never") else "normal",
+                    bbox={"facecolor": SURFACE, "edgecolor": "none", "pad": 2} if sp == "not tested" else None)
+    ax.set_xlim(0, len(R.SCENARIOS))
+    ax.set_ylim(len(METERS), 0)
+    ax.set_xticks(np.arange(len(R.SCENARIOS)) + 0.5, [SC_LABEL[s] for s in R.SCENARIOS], fontsize=11)
+    ax.set_yticks(np.arange(len(METERS)) + 0.5, METERS, fontsize=11)
+    ax.xaxis.tick_top()
+    ax.tick_params(length=0)
+    ax.grid(False)
+    for sp in ax.spines.values():
+        sp.set_visible(False)
+    ax.set_title("How fast each drift was caught, per meter (rule A; portfolio alert excluded)", pad=34)
+    ax.legend(handles=[Patch(facecolor=v[0], edgecolor=GRID, label=k, hatch="//" if k == "not tested" else None)
+                       for k, v in SPEED_COLOR.items()],
+              loc="upper left", bbox_to_anchor=(0, -0.01), ncol=5, fontsize=10)
+    fig.text(0.01, 0.0, "Cell = first attributable alert after the drift starts (alerts move in whole weeks) and the "
+             "detector(s) that raised it first. Sensor fault was injected on 5 meters; new equipment and schedule "
+             "change have no solar series.", fontsize=9, color=INK2)
+    fig.tight_layout(rect=(0, 0.03, 1, 1))
+    _save(fig, "summary_grid.png")
+
+
+# ------------------------------------------------------------------ results table: meter x scenario
+def _h2_false_alarms(res: dict, m: str) -> tuple[int, int, float]:
+    """Real 2017 H2: weeks with any pooled meter-level alert, of all weeks; share of building-weeks with any
+    per-building alert (one count per building and week, whatever the check)."""
+    ws = [w for w in _windows(res, "none", m) if w["week_start"] >= "2017-07-01"]
+    pooled = sum(any(a["scope"] == "meter" for a in w["alerts"]) for w in ws)
+    bw = sum(len({a["building_id"] for a in w["alerts"] if a["scope"] == "building"}) for w in ws)
+    obs = sum(w["buildings_observed"] for w in ws)
+    return pooled, len(ws), bw / obs if obs else float("nan")
+
+
+def table_all(res: dict, summ: dict) -> None:
+    bc = summ["building_catches"][summ["rule"]]
+    cells, speeds = [], []
+    for m in METERS:
+        p, n, share = _h2_false_alarms(res, m)
+        fa = [f"{p} of {n} weeks", f"{share:.1%}"]
+        for s in R.SCENARIOS:
+            st = meter_status(summ, s, m)
+            sp = _speed(st)
+            speeds.append(sp)
+            if not st["tested"]:
+                cells.append([m, SC_LABEL[s], "—", "not tested", "—", "—", *fa])
+                continue
+            row = bc[s][m]
+            first = "not caught" if st["delay"] is None else f"{st['delay']} d ({sp})"
+            dets = ", ".join(f"{DET_LABEL[k]} {v} d" for k, v in sorted(st["hits"].items(), key=lambda kv: kv[1])) or "—"
+            cells.append([m, SC_LABEL[s], f"{row['affected']}", first, dets,
+                          f"{row['any_building_check']['affected_caught']} of {row['affected']}", *fa])
+    cols = ["Meter", "Scenario", "Affected\nbuildings", "First alert", "Detectors that fired (first alert, days)",
+            "Caught by a\nper-building check", "H2 false alarms:\npooled, meter-weeks",
+            "H2 false alarms:\nper-building, bldg-weeks"]
+    fig, ax = plt.subplots(figsize=(22, 0.3 * (len(cells) + 3)))
+    ax.axis("off")
+    tb = ax.table(cellText=cells, colLabels=cols, cellLoc="left", colLoc="left", bbox=[0, 0, 1, 1],
+                  colWidths=[0.07, 0.085, 0.06, 0.09, 0.34, 0.1, 0.115, 0.14])
+    tb.auto_set_font_size(False)
+    tb.set_fontsize(9.5)
+    for (r, k), cell in tb.get_celld().items():
+        cell.set_edgecolor(GRID)
+        cell.set_linewidth(0.6)
+        cell.set_facecolor(SURFACE)
+        cell.set_text_props(color=INK, fontweight="bold" if r == 0 else "normal")
+        if r == 0:
+            cell.set_height(cell.get_height() * 2.2)   # two-line headers; bbox mode rescales the rest
+        if k == 3 and r:
+            fc, tc = SPEED_COLOR[speeds[r - 1]]
+            cell.set_facecolor(fc)
+            cell.set_text_props(color=tc)
+    for r in range(1, len(cells) + 1):   # meter name and its false-alarm rate only on the meter's first row
+        if (r - 1) % len(R.SCENARIOS):
+            tb[r, 0].get_text().set_text("")
+            tb[r, 6].get_text().set_text("")
+            tb[r, 7].get_text().set_text("")
+    ax.set_title("Drift results per meter and scenario (rule A; portfolio alert excluded; delays in days after the "
+                 "drift starts, whole weeks)", pad=8)
+    ax.text(0, -0.01, "False alarms = alerts on the real (undrifted) 2017 H2 data: weeks with any KS / prediction PSI "
+            "/ error-ratio alert, and the share of observed building-weeks with any per-building alert (data "
+            "quality, level, schedule or own error).", transform=ax.transAxes, fontsize=9, color=INK2, va="top")
+    _save(fig, "table_meter_scenario_results.png")
+
+
+def all_meters(res: dict, summ: dict, cfg: dict) -> None:
+    summary_grid(summ)
+    table_all(res, summ)
+    heatwave_all(res, summ)
+    building_scenarios_all(res, summ, cfg)
+    print("\nexample buildings (all-meter figures):")
+    for s, d in PICKS.items():
+        for m, (b, how) in d.items():
+            print(f"  {s:16s} {m:13s} {b:32s} {how}")
+
+
+def main(argv=None) -> int:
+    import argparse
+    ap = argparse.ArgumentParser(description="Phase 3 drift slide figures (read-only).")
+    ap.add_argument("--part", choices=["all", "electricity", "all_meters"], default="all")
+    a = ap.parse_args(argv)
     cfg = load_config()
     res, summ = _results(), _summary()
-    table(summ)
-    rules(summ)
-    heatwave(res)
-    md = c.load_meter(METER, cfg)
-    sensor_fault(res, md, cfg)
-    new_equipment(res, md)
-    schedule_change(res, md)
+    if a.part in ("all", "electricity"):
+        table(summ)
+        rules(summ)
+        heatwave(res)
+        md = c.load_meter(METER, cfg)
+        sensor_fault(res, md, cfg)
+        new_equipment(res, md)
+        schedule_change(res, md)
+        del md
+    if a.part in ("all", "all_meters"):
+        all_meters(res, summ, cfg)
     return 0
 
 
