@@ -28,6 +28,12 @@
       "dead_meter_weeks": 25,
       "dead_meter_building_weeks": 2453,
       "site_weather_site_weeks": 0,
+      "check_meter_weeks": 25,
+      "check_meter_alerts": 2453,
+      "monitor_weeks": 0,
+      "monitor_alerts": 0,
+      "investigate_building_weeks": 0,
+      "investigate_building_alerts": 0,
       "retrain_candidate_weeks": 0,
       "retrain_candidate_alerts": 0
      },
@@ -50,8 +56,14 @@
       "dead_meter_weeks": 26,
       "dead_meter_building_weeks": 2516,
       "site_weather_site_weeks": 30,
-      "retrain_candidate_weeks": 24,
-      "retrain_candidate_alerts": 2152
+      "check_meter_weeks": 26,
+      "check_meter_alerts": 3442,
+      "monitor_weeks": 26,
+      "monitor_alerts": 4357,
+      "investigate_building_weeks": 24,
+      "investigate_building_alerts": 2152,
+      "retrain_candidate_weeks": 0,
+      "retrain_candidate_alerts": 0
      }
     },
     "scenarios": {
@@ -82,6 +94,32 @@
        "site_weather": 0,
        "dead_meter": null
       },
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": 0,
+        "weeks": 4,
+        "alerts": 20,
+        "buildings": 7
+       },
+       "investigate_building": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
+      },
       "first_retrain_candidate_days": null
      },
      "sensor_fault": {
@@ -109,6 +147,32 @@
        "portfolio": null,
        "site_weather": null,
        "dead_meter": 0
+      },
+      "actions": {
+       "check_meter": {
+        "first_days": 0,
+        "weeks": 3,
+        "alerts": 6,
+        "buildings": 1
+       },
+       "monitor": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "investigate_building": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
       },
       "first_retrain_candidate_days": null
      },
@@ -138,7 +202,33 @@
        "site_weather": null,
        "dead_meter": null
       },
-      "first_retrain_candidate_days": 0
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": 0,
+        "weeks": 17,
+        "alerts": 251,
+        "buildings": 78
+       },
+       "investigate_building": {
+        "first_days": 0,
+        "weeks": 17,
+        "alerts": 592,
+        "buildings": 63
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
+      },
+      "first_retrain_candidate_days": null
      },
      "schedule_change": {
       "detected": true,
@@ -169,7 +259,33 @@
        "site_weather": null,
        "dead_meter": null
       },
-      "first_retrain_candidate_days": 7
+      "actions": {
+       "check_meter": {
+        "first_days": 14,
+        "weeks": 1,
+        "alerts": 1,
+        "buildings": 1
+       },
+       "monitor": {
+        "first_days": 0,
+        "weeks": 13,
+        "alerts": 148,
+        "buildings": 56
+       },
+       "investigate_building": {
+        "first_days": 7,
+        "weeks": 12,
+        "alerts": 269,
+        "buildings": 38
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
+      },
+      "first_retrain_candidate_days": null
      }
     }
    },
@@ -194,6 +310,12 @@
       "dead_meter_weeks": 25,
       "dead_meter_building_weeks": 2341,
       "site_weather_site_weeks": 0,
+      "check_meter_weeks": 25,
+      "check_meter_alerts": 2341,
+      "monitor_weeks": 0,
+      "monitor_alerts": 0,
+      "investigate_building_weeks": 0,
+      "investigate_building_alerts": 0,
       "retrain_candidate_weeks": 0,
       "retrain_candidate_alerts": 0
      },
@@ -216,8 +338,14 @@
       "dead_meter_weeks": 26,
       "dead_meter_building_weeks": 1567,
       "site_weather_site_weeks": 23,
-      "retrain_candidate_weeks": 24,
-      "retrain_candidate_alerts": 357
+      "check_meter_weeks": 26,
+      "check_meter_alerts": 2090,
+      "monitor_weeks": 26,
+      "monitor_alerts": 1448,
+      "investigate_building_weeks": 24,
+      "investigate_building_alerts": 356,
+      "retrain_candidate_weeks": 0,
+      "retrain_candidate_alerts": 0
      }
     },
     "scenarios": {
@@ -244,6 +372,32 @@
        "portfolio": null,
        "site_weather": 0,
        "dead_meter": null
+      },
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": 0,
+        "weeks": 3,
+        "alerts": 6,
+        "buildings": 0
+       },
+       "investigate_building": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
       },
       "first_retrain_candidate_days": null
      },
@@ -272,6 +426,32 @@
        "portfolio": null,
        "site_weather": null,
        "dead_meter": 0
+      },
+      "actions": {
+       "check_meter": {
+        "first_days": 0,
+        "weeks": 3,
+        "alerts": 6,
+        "buildings": 1
+       },
+       "monitor": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "investigate_building": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
       },
       "first_retrain_candidate_days": null
      },
@@ -303,6 +483,32 @@
        "site_weather": null,
        "dead_meter": null
       },
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": 0,
+        "weeks": 6,
+        "alerts": 13,
+        "buildings": 5
+       },
+       "investigate_building": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
+      },
       "first_retrain_candidate_days": null
      },
      "schedule_change": {
@@ -332,7 +538,33 @@
        "site_weather": null,
        "dead_meter": null
       },
-      "first_retrain_candidate_days": 14
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": 0,
+        "weeks": 12,
+        "alerts": 24,
+        "buildings": 15
+       },
+       "investigate_building": {
+        "first_days": 14,
+        "weeks": 8,
+        "alerts": 9,
+        "buildings": 3
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
+      },
+      "first_retrain_candidate_days": null
      }
     }
    },
@@ -357,6 +589,12 @@
       "dead_meter_weeks": 25,
       "dead_meter_building_weeks": 1281,
       "site_weather_site_weeks": 0,
+      "check_meter_weeks": 25,
+      "check_meter_alerts": 1281,
+      "monitor_weeks": 0,
+      "monitor_alerts": 0,
+      "investigate_building_weeks": 0,
+      "investigate_building_alerts": 0,
       "retrain_candidate_weeks": 0,
       "retrain_candidate_alerts": 0
      },
@@ -379,8 +617,14 @@
       "dead_meter_weeks": 26,
       "dead_meter_building_weeks": 1551,
       "site_weather_site_weeks": 12,
-      "retrain_candidate_weeks": 24,
-      "retrain_candidate_alerts": 624
+      "check_meter_weeks": 26,
+      "check_meter_alerts": 2100,
+      "monitor_weeks": 26,
+      "monitor_alerts": 1166,
+      "investigate_building_weeks": 24,
+      "investigate_building_alerts": 624,
+      "retrain_candidate_weeks": 0,
+      "retrain_candidate_alerts": 0
      }
     },
     "scenarios": {
@@ -410,6 +654,32 @@
        "site_weather": 14,
        "dead_meter": null
       },
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": 0,
+        "weeks": 2,
+        "alerts": 4,
+        "buildings": 3
+       },
+       "investigate_building": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
+      },
       "first_retrain_candidate_days": null
      },
      "sensor_fault": {
@@ -435,6 +705,32 @@
        "portfolio": null,
        "site_weather": null,
        "dead_meter": null
+      },
+      "actions": {
+       "check_meter": {
+        "first_days": 7,
+        "weeks": 2,
+        "alerts": 2,
+        "buildings": 1
+       },
+       "monitor": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "investigate_building": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
       },
       "first_retrain_candidate_days": null
      },
@@ -465,7 +761,33 @@
        "site_weather": null,
        "dead_meter": null
       },
-      "first_retrain_candidate_days": 0
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": 0,
+        "weeks": 12,
+        "alerts": 30,
+        "buildings": 12
+       },
+       "investigate_building": {
+        "first_days": 0,
+        "weeks": 9,
+        "alerts": 13,
+        "buildings": 7
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
+      },
+      "first_retrain_candidate_days": null
      },
      "schedule_change": {
       "detected": true,
@@ -494,6 +816,32 @@
        "site_weather": null,
        "dead_meter": null
       },
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": 7,
+        "weeks": 4,
+        "alerts": 7,
+        "buildings": 4
+       },
+       "investigate_building": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
+      },
       "first_retrain_candidate_days": null
      }
     }
@@ -519,6 +867,12 @@
       "dead_meter_weeks": 25,
       "dead_meter_building_weeks": 1056,
       "site_weather_site_weeks": 0,
+      "check_meter_weeks": 25,
+      "check_meter_alerts": 1056,
+      "monitor_weeks": 0,
+      "monitor_alerts": 0,
+      "investigate_building_weeks": 0,
+      "investigate_building_alerts": 0,
       "retrain_candidate_weeks": 0,
       "retrain_candidate_alerts": 0
      },
@@ -541,8 +895,14 @@
       "dead_meter_weeks": 26,
       "dead_meter_building_weeks": 1274,
       "site_weather_site_weeks": 13,
-      "retrain_candidate_weeks": 24,
-      "retrain_candidate_alerts": 218
+      "check_meter_weeks": 26,
+      "check_meter_alerts": 1668,
+      "monitor_weeks": 26,
+      "monitor_alerts": 572,
+      "investigate_building_weeks": 24,
+      "investigate_building_alerts": 218,
+      "retrain_candidate_weeks": 0,
+      "retrain_candidate_alerts": 0
      }
     },
     "scenarios": {
@@ -573,6 +933,32 @@
        "site_weather": 0,
        "dead_meter": null
       },
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": 0,
+        "weeks": 3,
+        "alerts": 5,
+        "buildings": 1
+       },
+       "investigate_building": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
+      },
       "first_retrain_candidate_days": null
      },
      "sensor_fault": {
@@ -598,6 +984,32 @@
        "portfolio": null,
        "site_weather": null,
        "dead_meter": null
+      },
+      "actions": {
+       "check_meter": {
+        "first_days": 7,
+        "weeks": 2,
+        "alerts": 2,
+        "buildings": 1
+       },
+       "monitor": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "investigate_building": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
       },
       "first_retrain_candidate_days": null
      },
@@ -627,7 +1039,33 @@
        "site_weather": null,
        "dead_meter": null
       },
-      "first_retrain_candidate_days": 7
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": 84,
+        "weeks": 3,
+        "alerts": 3,
+        "buildings": 3
+       },
+       "investigate_building": {
+        "first_days": 7,
+        "weeks": 2,
+        "alerts": 2,
+        "buildings": 1
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
+      },
+      "first_retrain_candidate_days": null
      },
      "schedule_change": {
       "detected": true,
@@ -656,7 +1094,33 @@
        "site_weather": null,
        "dead_meter": null
       },
-      "first_retrain_candidate_days": 77
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": 70,
+        "weeks": 3,
+        "alerts": 4,
+        "buildings": 3
+       },
+       "investigate_building": {
+        "first_days": 77,
+        "weeks": 1,
+        "alerts": 1,
+        "buildings": 1
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
+      },
+      "first_retrain_candidate_days": null
      }
     }
    },
@@ -681,6 +1145,12 @@
       "dead_meter_weeks": 25,
       "dead_meter_building_weeks": 1353,
       "site_weather_site_weeks": 0,
+      "check_meter_weeks": 25,
+      "check_meter_alerts": 1353,
+      "monitor_weeks": 0,
+      "monitor_alerts": 0,
+      "investigate_building_weeks": 0,
+      "investigate_building_alerts": 0,
       "retrain_candidate_weeks": 0,
       "retrain_candidate_alerts": 0
      },
@@ -703,8 +1173,14 @@
       "dead_meter_weeks": 26,
       "dead_meter_building_weeks": 706,
       "site_weather_site_weeks": 8,
-      "retrain_candidate_weeks": 21,
-      "retrain_candidate_alerts": 70
+      "check_meter_weeks": 26,
+      "check_meter_alerts": 796,
+      "monitor_weeks": 26,
+      "monitor_alerts": 303,
+      "investigate_building_weeks": 21,
+      "investigate_building_alerts": 70,
+      "retrain_candidate_weeks": 0,
+      "retrain_candidate_alerts": 0
      }
     },
     "scenarios": {
@@ -735,6 +1211,32 @@
        "site_weather": 7,
        "dead_meter": null
       },
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": 7,
+        "weeks": 2,
+        "alerts": 5,
+        "buildings": 1
+       },
+       "investigate_building": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
+      },
       "first_retrain_candidate_days": null
      },
      "sensor_fault": {
@@ -763,6 +1265,32 @@
        "site_weather": null,
        "dead_meter": 0
       },
+      "actions": {
+       "check_meter": {
+        "first_days": 0,
+        "weeks": 3,
+        "alerts": 6,
+        "buildings": 1
+       },
+       "monitor": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "investigate_building": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
+      },
       "first_retrain_candidate_days": null
      },
      "new_equipment": {
@@ -788,6 +1316,32 @@
        "portfolio": null,
        "site_weather": null,
        "dead_meter": null
+      },
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": 7,
+        "weeks": 3,
+        "alerts": 3,
+        "buildings": 2
+       },
+       "investigate_building": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
       },
       "first_retrain_candidate_days": null
      },
@@ -817,7 +1371,33 @@
        "site_weather": null,
        "dead_meter": null
       },
-      "first_retrain_candidate_days": 14
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": 0,
+        "weeks": 5,
+        "alerts": 8,
+        "buildings": 4
+       },
+       "investigate_building": {
+        "first_days": 14,
+        "weeks": 11,
+        "alerts": 20,
+        "buildings": 2
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
+      },
+      "first_retrain_candidate_days": null
      }
     }
    },
@@ -842,6 +1422,12 @@
       "dead_meter_weeks": 25,
       "dead_meter_building_weeks": 878,
       "site_weather_site_weeks": 0,
+      "check_meter_weeks": 25,
+      "check_meter_alerts": 878,
+      "monitor_weeks": 0,
+      "monitor_alerts": 0,
+      "investigate_building_weeks": 0,
+      "investigate_building_alerts": 0,
       "retrain_candidate_weeks": 0,
       "retrain_candidate_alerts": 0
      },
@@ -864,8 +1450,14 @@
       "dead_meter_weeks": 26,
       "dead_meter_building_weeks": 824,
       "site_weather_site_weeks": 7,
-      "retrain_candidate_weeks": 24,
-      "retrain_candidate_alerts": 49
+      "check_meter_weeks": 26,
+      "check_meter_alerts": 1097,
+      "monitor_weeks": 26,
+      "monitor_alerts": 501,
+      "investigate_building_weeks": 24,
+      "investigate_building_alerts": 47,
+      "retrain_candidate_weeks": 1,
+      "retrain_candidate_alerts": 1
      }
     },
     "scenarios": {
@@ -896,6 +1488,32 @@
        "site_weather": 7,
        "dead_meter": null
       },
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": 0,
+        "weeks": 4,
+        "alerts": 16,
+        "buildings": 10
+       },
+       "investigate_building": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
+      },
       "first_retrain_candidate_days": null
      },
      "sensor_fault": {
@@ -917,6 +1535,32 @@
        "portfolio": null,
        "site_weather": null,
        "dead_meter": null
+      },
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "investigate_building": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
       },
       "first_retrain_candidate_days": null
      },
@@ -944,7 +1588,33 @@
        "site_weather": null,
        "dead_meter": null
       },
-      "first_retrain_candidate_days": 14
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": 28,
+        "weeks": 9,
+        "alerts": 11,
+        "buildings": 5
+       },
+       "investigate_building": {
+        "first_days": 14,
+        "weeks": 8,
+        "alerts": 8,
+        "buildings": 3
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
+      },
+      "first_retrain_candidate_days": null
      },
      "schedule_change": {
       "detected": true,
@@ -973,7 +1643,33 @@
        "site_weather": null,
        "dead_meter": null
       },
-      "first_retrain_candidate_days": 14
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": 0,
+        "weeks": 5,
+        "alerts": 16,
+        "buildings": 6
+       },
+       "investigate_building": {
+        "first_days": 14,
+        "weeks": 11,
+        "alerts": 48,
+        "buildings": 6
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
+      },
+      "first_retrain_candidate_days": null
      }
     }
    },
@@ -998,6 +1694,12 @@
       "dead_meter_weeks": 25,
       "dead_meter_building_weeks": 672,
       "site_weather_site_weeks": 0,
+      "check_meter_weeks": 25,
+      "check_meter_alerts": 672,
+      "monitor_weeks": 0,
+      "monitor_alerts": 0,
+      "investigate_building_weeks": 0,
+      "investigate_building_alerts": 0,
       "retrain_candidate_weeks": 0,
       "retrain_candidate_alerts": 0
      },
@@ -1020,8 +1722,14 @@
       "dead_meter_weeks": 26,
       "dead_meter_building_weeks": 685,
       "site_weather_site_weeks": 2,
-      "retrain_candidate_weeks": 3,
-      "retrain_candidate_alerts": 5
+      "check_meter_weeks": 26,
+      "check_meter_alerts": 784,
+      "monitor_weeks": 20,
+      "monitor_alerts": 64,
+      "investigate_building_weeks": 1,
+      "investigate_building_alerts": 3,
+      "retrain_candidate_weeks": 1,
+      "retrain_candidate_alerts": 1
      }
     },
     "scenarios": {
@@ -1053,6 +1761,32 @@
        "site_weather": 7,
        "dead_meter": null
       },
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": 0,
+        "weeks": 3,
+        "alerts": 6,
+        "buildings": 1
+       },
+       "investigate_building": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
+      },
       "first_retrain_candidate_days": null
      },
      "sensor_fault": {
@@ -1074,6 +1808,32 @@
        "portfolio": null,
        "site_weather": null,
        "dead_meter": null
+      },
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "investigate_building": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
       },
       "first_retrain_candidate_days": null
      },
@@ -1103,6 +1863,32 @@
        "site_weather": null,
        "dead_meter": null
       },
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": 0,
+        "weeks": 2,
+        "alerts": 2,
+        "buildings": 2
+       },
+       "investigate_building": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
+      },
       "first_retrain_candidate_days": null
      },
      "schedule_change": {
@@ -1130,6 +1916,32 @@
        "site_weather": null,
        "dead_meter": null
       },
+      "actions": {
+       "check_meter": {
+        "first_days": 0,
+        "weeks": 12,
+        "alerts": 13,
+        "buildings": 1
+       },
+       "monitor": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "investigate_building": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
+      },
       "first_retrain_candidate_days": null
      }
     }
@@ -1155,6 +1967,12 @@
       "dead_meter_weeks": 25,
       "dead_meter_building_weeks": 56,
       "site_weather_site_weeks": 0,
+      "check_meter_weeks": 25,
+      "check_meter_alerts": 56,
+      "monitor_weeks": 0,
+      "monitor_alerts": 0,
+      "investigate_building_weeks": 0,
+      "investigate_building_alerts": 0,
       "retrain_candidate_weeks": 0,
       "retrain_candidate_alerts": 0
      },
@@ -1177,6 +1995,12 @@
       "dead_meter_weeks": 26,
       "dead_meter_building_weeks": 35,
       "site_weather_site_weeks": 5,
+      "check_meter_weeks": 26,
+      "check_meter_alerts": 35,
+      "monitor_weeks": 6,
+      "monitor_alerts": 13,
+      "investigate_building_weeks": 0,
+      "investigate_building_alerts": 0,
       "retrain_candidate_weeks": 0,
       "retrain_candidate_alerts": 0
      }
@@ -1202,6 +2026,32 @@
        "site_weather": null,
        "dead_meter": null
       },
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "investigate_building": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
+      },
       "first_retrain_candidate_days": null
      },
      "sensor_fault": {
@@ -1223,6 +2073,32 @@
        "portfolio": null,
        "site_weather": null,
        "dead_meter": null
+      },
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "investigate_building": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
       },
       "first_retrain_candidate_days": null
      },
@@ -1246,6 +2122,32 @@
        "site_weather": null,
        "dead_meter": null
       },
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "investigate_building": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
+      },
       "first_retrain_candidate_days": null
      },
      "schedule_change": {
@@ -1267,6 +2169,32 @@
        "portfolio": null,
        "site_weather": null,
        "dead_meter": null
+      },
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "investigate_building": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
       },
       "first_retrain_candidate_days": null
      }
@@ -1295,6 +2223,12 @@
       "dead_meter_weeks": 25,
       "dead_meter_building_weeks": 2453,
       "site_weather_site_weeks": 52,
+      "check_meter_weeks": 25,
+      "check_meter_alerts": 2891,
+      "monitor_weeks": 25,
+      "monitor_alerts": 3123,
+      "investigate_building_weeks": 0,
+      "investigate_building_alerts": 0,
       "retrain_candidate_weeks": 0,
       "retrain_candidate_alerts": 0
      },
@@ -1317,8 +2251,14 @@
       "dead_meter_weeks": 26,
       "dead_meter_building_weeks": 2516,
       "site_weather_site_weeks": 95,
-      "retrain_candidate_weeks": 24,
-      "retrain_candidate_alerts": 3272
+      "check_meter_weeks": 26,
+      "check_meter_alerts": 3622,
+      "monitor_weeks": 26,
+      "monitor_alerts": 7437,
+      "investigate_building_weeks": 24,
+      "investigate_building_alerts": 3272,
+      "retrain_candidate_weeks": 0,
+      "retrain_candidate_alerts": 0
      }
     },
     "scenarios": {
@@ -1349,7 +2289,33 @@
        "site_weather": 0,
        "dead_meter": null
       },
-      "first_retrain_candidate_days": 0
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": 0,
+        "weeks": 3,
+        "alerts": 26,
+        "buildings": 8
+       },
+       "investigate_building": {
+        "first_days": 0,
+        "weeks": 2,
+        "alerts": 2,
+        "buildings": 2
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
+      },
+      "first_retrain_candidate_days": null
      },
      "sensor_fault": {
       "detected": true,
@@ -1376,6 +2342,32 @@
        "portfolio": null,
        "site_weather": null,
        "dead_meter": 0
+      },
+      "actions": {
+       "check_meter": {
+        "first_days": 0,
+        "weeks": 3,
+        "alerts": 6,
+        "buildings": 1
+       },
+       "monitor": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "investigate_building": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
       },
       "first_retrain_candidate_days": null
      },
@@ -1406,7 +2398,33 @@
        "site_weather": null,
        "dead_meter": null
       },
-      "first_retrain_candidate_days": 0
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": 0,
+        "weeks": 17,
+        "alerts": 263,
+        "buildings": 89
+       },
+       "investigate_building": {
+        "first_days": 7,
+        "weeks": 16,
+        "alerts": 625,
+        "buildings": 69
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
+      },
+      "first_retrain_candidate_days": null
      },
      "schedule_change": {
       "detected": true,
@@ -1437,7 +2455,33 @@
        "site_weather": null,
        "dead_meter": null
       },
-      "first_retrain_candidate_days": 7
+      "actions": {
+       "check_meter": {
+        "first_days": 0,
+        "weeks": 7,
+        "alerts": 8,
+        "buildings": 2
+       },
+       "monitor": {
+        "first_days": 0,
+        "weeks": 13,
+        "alerts": 188,
+        "buildings": 76
+       },
+       "investigate_building": {
+        "first_days": 7,
+        "weeks": 12,
+        "alerts": 374,
+        "buildings": 47
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
+      },
+      "first_retrain_candidate_days": null
      }
     }
    },
@@ -1462,6 +2506,12 @@
       "dead_meter_weeks": 25,
       "dead_meter_building_weeks": 2341,
       "site_weather_site_weeks": 29,
+      "check_meter_weeks": 25,
+      "check_meter_alerts": 2523,
+      "monitor_weeks": 25,
+      "monitor_alerts": 1196,
+      "investigate_building_weeks": 0,
+      "investigate_building_alerts": 0,
       "retrain_candidate_weeks": 0,
       "retrain_candidate_alerts": 0
      },
@@ -1484,8 +2534,14 @@
       "dead_meter_weeks": 26,
       "dead_meter_building_weeks": 1567,
       "site_weather_site_weeks": 43,
-      "retrain_candidate_weeks": 24,
-      "retrain_candidate_alerts": 612
+      "check_meter_weeks": 26,
+      "check_meter_alerts": 2141,
+      "monitor_weeks": 26,
+      "monitor_alerts": 2384,
+      "investigate_building_weeks": 24,
+      "investigate_building_alerts": 611,
+      "retrain_candidate_weeks": 0,
+      "retrain_candidate_alerts": 0
      }
     },
     "scenarios": {
@@ -1516,6 +2572,32 @@
        "site_weather": 0,
        "dead_meter": null
       },
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": 0,
+        "weeks": 3,
+        "alerts": 11,
+        "buildings": 1
+       },
+       "investigate_building": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
+      },
       "first_retrain_candidate_days": null
      },
      "sensor_fault": {
@@ -1543,6 +2625,32 @@
        "portfolio": null,
        "site_weather": null,
        "dead_meter": 0
+      },
+      "actions": {
+       "check_meter": {
+        "first_days": 0,
+        "weeks": 3,
+        "alerts": 6,
+        "buildings": 1
+       },
+       "monitor": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "investigate_building": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
       },
       "first_retrain_candidate_days": null
      },
@@ -1575,7 +2683,33 @@
        "site_weather": null,
        "dead_meter": null
       },
-      "first_retrain_candidate_days": 28
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": 0,
+        "weeks": 15,
+        "alerts": 44,
+        "buildings": 13
+       },
+       "investigate_building": {
+        "first_days": 28,
+        "weeks": 6,
+        "alerts": 12,
+        "buildings": 4
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
+      },
+      "first_retrain_candidate_days": null
      },
      "schedule_change": {
       "detected": true,
@@ -1604,7 +2738,33 @@
        "site_weather": null,
        "dead_meter": null
       },
-      "first_retrain_candidate_days": 14
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": 0,
+        "weeks": 12,
+        "alerts": 33,
+        "buildings": 19
+       },
+       "investigate_building": {
+        "first_days": 14,
+        "weeks": 11,
+        "alerts": 17,
+        "buildings": 5
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
+      },
+      "first_retrain_candidate_days": null
      }
     }
    },
@@ -1629,8 +2789,14 @@
       "dead_meter_weeks": 25,
       "dead_meter_building_weeks": 1281,
       "site_weather_site_weeks": 16,
-      "retrain_candidate_weeks": 1,
-      "retrain_candidate_alerts": 1
+      "check_meter_weeks": 25,
+      "check_meter_alerts": 1520,
+      "monitor_weeks": 25,
+      "monitor_alerts": 801,
+      "investigate_building_weeks": 0,
+      "investigate_building_alerts": 0,
+      "retrain_candidate_weeks": 0,
+      "retrain_candidate_alerts": 0
      },
      "H2_headline": {
       "weeks": 26,
@@ -1651,8 +2817,14 @@
       "dead_meter_weeks": 26,
       "dead_meter_building_weeks": 1551,
       "site_weather_site_weeks": 19,
-      "retrain_candidate_weeks": 24,
-      "retrain_candidate_alerts": 984
+      "check_meter_weeks": 26,
+      "check_meter_alerts": 2191,
+      "monitor_weeks": 26,
+      "monitor_alerts": 1893,
+      "investigate_building_weeks": 24,
+      "investigate_building_alerts": 977,
+      "retrain_candidate_weeks": 3,
+      "retrain_candidate_alerts": 3
      }
     },
     "scenarios": {
@@ -1683,7 +2855,33 @@
        "site_weather": 0,
        "dead_meter": null
       },
-      "first_retrain_candidate_days": 0
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": 0,
+        "weeks": 3,
+        "alerts": 8,
+        "buildings": 3
+       },
+       "investigate_building": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
+      },
+      "first_retrain_candidate_days": null
      },
      "sensor_fault": {
       "detected": true,
@@ -1708,6 +2906,32 @@
        "portfolio": null,
        "site_weather": null,
        "dead_meter": null
+      },
+      "actions": {
+       "check_meter": {
+        "first_days": 7,
+        "weeks": 2,
+        "alerts": 2,
+        "buildings": 1
+       },
+       "monitor": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "investigate_building": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
       },
       "first_retrain_candidate_days": null
      },
@@ -1738,7 +2962,33 @@
        "site_weather": null,
        "dead_meter": null
       },
-      "first_retrain_candidate_days": 14
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": 0,
+        "weeks": 14,
+        "alerts": 42,
+        "buildings": 15
+       },
+       "investigate_building": {
+        "first_days": 14,
+        "weeks": 9,
+        "alerts": 15,
+        "buildings": 9
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
+      },
+      "first_retrain_candidate_days": null
      },
      "schedule_change": {
       "detected": true,
@@ -1767,7 +3017,33 @@
        "site_weather": null,
        "dead_meter": null
       },
-      "first_retrain_candidate_days": 0
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": 7,
+        "weeks": 5,
+        "alerts": 5,
+        "buildings": 4
+       },
+       "investigate_building": {
+        "first_days": 0,
+        "weeks": 4,
+        "alerts": 4,
+        "buildings": 3
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
+      },
+      "first_retrain_candidate_days": null
      }
     }
    },
@@ -1792,8 +3068,14 @@
       "dead_meter_weeks": 25,
       "dead_meter_building_weeks": 1056,
       "site_weather_site_weeks": 22,
-      "retrain_candidate_weeks": 1,
-      "retrain_candidate_alerts": 1
+      "check_meter_weeks": 25,
+      "check_meter_alerts": 1133,
+      "monitor_weeks": 25,
+      "monitor_alerts": 382,
+      "investigate_building_weeks": 0,
+      "investigate_building_alerts": 0,
+      "retrain_candidate_weeks": 0,
+      "retrain_candidate_alerts": 0
      },
      "H2_headline": {
       "weeks": 26,
@@ -1814,8 +3096,14 @@
       "dead_meter_weeks": 26,
       "dead_meter_building_weeks": 1274,
       "site_weather_site_weeks": 37,
-      "retrain_candidate_weeks": 24,
-      "retrain_candidate_alerts": 404
+      "check_meter_weeks": 26,
+      "check_meter_alerts": 1759,
+      "monitor_weeks": 26,
+      "monitor_alerts": 883,
+      "investigate_building_weeks": 24,
+      "investigate_building_alerts": 404,
+      "retrain_candidate_weeks": 0,
+      "retrain_candidate_alerts": 0
      }
     },
     "scenarios": {
@@ -1844,6 +3132,32 @@
        "site_weather": 0,
        "dead_meter": null
       },
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": 0,
+        "weeks": 3,
+        "alerts": 5,
+        "buildings": 0
+       },
+       "investigate_building": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
+      },
       "first_retrain_candidate_days": null
      },
      "sensor_fault": {
@@ -1869,6 +3183,32 @@
        "portfolio": null,
        "site_weather": null,
        "dead_meter": null
+      },
+      "actions": {
+       "check_meter": {
+        "first_days": 7,
+        "weeks": 2,
+        "alerts": 2,
+        "buildings": 1
+       },
+       "monitor": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "investigate_building": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
       },
       "first_retrain_candidate_days": null
      },
@@ -1899,7 +3239,33 @@
        "site_weather": null,
        "dead_meter": null
       },
-      "first_retrain_candidate_days": 7
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": 0,
+        "weeks": 6,
+        "alerts": 6,
+        "buildings": 2
+       },
+       "investigate_building": {
+        "first_days": 7,
+        "weeks": 9,
+        "alerts": 9,
+        "buildings": 2
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
+      },
+      "first_retrain_candidate_days": null
      },
      "schedule_change": {
       "detected": true,
@@ -1929,7 +3295,33 @@
        "site_weather": null,
        "dead_meter": null
       },
-      "first_retrain_candidate_days": 77
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": 0,
+        "weeks": 7,
+        "alerts": 11,
+        "buildings": 7
+       },
+       "investigate_building": {
+        "first_days": 77,
+        "weeks": 1,
+        "alerts": 1,
+        "buildings": 1
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
+      },
+      "first_retrain_candidate_days": null
      }
     }
    },
@@ -1954,8 +3346,14 @@
       "dead_meter_weeks": 25,
       "dead_meter_building_weeks": 1353,
       "site_weather_site_weeks": 13,
-      "retrain_candidate_weeks": 1,
-      "retrain_candidate_alerts": 1
+      "check_meter_weeks": 25,
+      "check_meter_alerts": 1389,
+      "monitor_weeks": 24,
+      "monitor_alerts": 389,
+      "investigate_building_weeks": 0,
+      "investigate_building_alerts": 0,
+      "retrain_candidate_weeks": 0,
+      "retrain_candidate_alerts": 0
      },
      "H2_headline": {
       "weeks": 26,
@@ -1976,8 +3374,14 @@
       "dead_meter_weeks": 26,
       "dead_meter_building_weeks": 706,
       "site_weather_site_weeks": 27,
-      "retrain_candidate_weeks": 24,
-      "retrain_candidate_alerts": 118
+      "check_meter_weeks": 26,
+      "check_meter_alerts": 841,
+      "monitor_weeks": 26,
+      "monitor_alerts": 587,
+      "investigate_building_weeks": 24,
+      "investigate_building_alerts": 118,
+      "retrain_candidate_weeks": 0,
+      "retrain_candidate_alerts": 0
      }
     },
     "scenarios": {
@@ -2008,7 +3412,33 @@
        "site_weather": 0,
        "dead_meter": null
       },
-      "first_retrain_candidate_days": 14
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": 0,
+        "weeks": 3,
+        "alerts": 8,
+        "buildings": 0
+       },
+       "investigate_building": {
+        "first_days": 14,
+        "weeks": 1,
+        "alerts": 1,
+        "buildings": 1
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
+      },
+      "first_retrain_candidate_days": null
      },
      "sensor_fault": {
       "detected": true,
@@ -2035,6 +3465,32 @@
        "site_weather": null,
        "dead_meter": 0
       },
+      "actions": {
+       "check_meter": {
+        "first_days": 0,
+        "weeks": 3,
+        "alerts": 5,
+        "buildings": 1
+       },
+       "monitor": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "investigate_building": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
+      },
       "first_retrain_candidate_days": null
      },
      "new_equipment": {
@@ -2060,6 +3516,32 @@
        "portfolio": null,
        "site_weather": null,
        "dead_meter": null
+      },
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": 7,
+        "weeks": 4,
+        "alerts": 4,
+        "buildings": 3
+       },
+       "investigate_building": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
       },
       "first_retrain_candidate_days": null
      },
@@ -2089,7 +3571,33 @@
        "site_weather": null,
        "dead_meter": null
       },
-      "first_retrain_candidate_days": 14
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": 0,
+        "weeks": 9,
+        "alerts": 15,
+        "buildings": 6
+       },
+       "investigate_building": {
+        "first_days": 14,
+        "weeks": 9,
+        "alerts": 17,
+        "buildings": 3
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
+      },
+      "first_retrain_candidate_days": null
      }
     }
    },
@@ -2114,6 +3622,12 @@
       "dead_meter_weeks": 25,
       "dead_meter_building_weeks": 878,
       "site_weather_site_weeks": 7,
+      "check_meter_weeks": 25,
+      "check_meter_alerts": 941,
+      "monitor_weeks": 25,
+      "monitor_alerts": 310,
+      "investigate_building_weeks": 0,
+      "investigate_building_alerts": 0,
       "retrain_candidate_weeks": 0,
       "retrain_candidate_alerts": 0
      },
@@ -2136,8 +3650,14 @@
       "dead_meter_weeks": 26,
       "dead_meter_building_weeks": 824,
       "site_weather_site_weeks": 14,
-      "retrain_candidate_weeks": 24,
-      "retrain_candidate_alerts": 99
+      "check_meter_weeks": 26,
+      "check_meter_alerts": 1147,
+      "monitor_weeks": 26,
+      "monitor_alerts": 867,
+      "investigate_building_weeks": 24,
+      "investigate_building_alerts": 96,
+      "retrain_candidate_weeks": 2,
+      "retrain_candidate_alerts": 2
      }
     },
     "scenarios": {
@@ -2168,7 +3688,33 @@
        "site_weather": 7,
        "dead_meter": null
       },
-      "first_retrain_candidate_days": 7
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": 0,
+        "weeks": 3,
+        "alerts": 18,
+        "buildings": 13
+       },
+       "investigate_building": {
+        "first_days": 7,
+        "weeks": 2,
+        "alerts": 2,
+        "buildings": 2
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
+      },
+      "first_retrain_candidate_days": null
      },
      "sensor_fault": {
       "detected": false,
@@ -2189,6 +3735,32 @@
        "portfolio": null,
        "site_weather": null,
        "dead_meter": null
+      },
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "investigate_building": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
       },
       "first_retrain_candidate_days": null
      },
@@ -2218,7 +3790,33 @@
        "site_weather": null,
        "dead_meter": null
       },
-      "first_retrain_candidate_days": 14
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": 0,
+        "weeks": 10,
+        "alerts": 16,
+        "buildings": 8
+       },
+       "investigate_building": {
+        "first_days": 14,
+        "weeks": 13,
+        "alerts": 16,
+        "buildings": 4
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
+      },
+      "first_retrain_candidate_days": null
      },
      "schedule_change": {
       "detected": true,
@@ -2247,7 +3845,33 @@
        "site_weather": null,
        "dead_meter": null
       },
-      "first_retrain_candidate_days": 14
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": 0,
+        "weeks": 4,
+        "alerts": 13,
+        "buildings": 5
+       },
+       "investigate_building": {
+        "first_days": 14,
+        "weeks": 11,
+        "alerts": 44,
+        "buildings": 5
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
+      },
+      "first_retrain_candidate_days": null
      }
     }
    },
@@ -2272,8 +3896,14 @@
       "dead_meter_weeks": 25,
       "dead_meter_building_weeks": 672,
       "site_weather_site_weeks": 3,
-      "retrain_candidate_weeks": 1,
-      "retrain_candidate_alerts": 1
+      "check_meter_weeks": 25,
+      "check_meter_alerts": 698,
+      "monitor_weeks": 21,
+      "monitor_alerts": 52,
+      "investigate_building_weeks": 0,
+      "investigate_building_alerts": 0,
+      "retrain_candidate_weeks": 0,
+      "retrain_candidate_alerts": 0
      },
      "H2_headline": {
       "weeks": 26,
@@ -2294,8 +3924,14 @@
       "dead_meter_weeks": 26,
       "dead_meter_building_weeks": 685,
       "site_weather_site_weeks": 6,
-      "retrain_candidate_weeks": 4,
-      "retrain_candidate_alerts": 7
+      "check_meter_weeks": 26,
+      "check_meter_alerts": 828,
+      "monitor_weeks": 23,
+      "monitor_alerts": 102,
+      "investigate_building_weeks": 2,
+      "investigate_building_alerts": 5,
+      "retrain_candidate_weeks": 1,
+      "retrain_candidate_alerts": 1
      }
     },
     "scenarios": {
@@ -2327,7 +3963,33 @@
        "site_weather": 7,
        "dead_meter": null
       },
-      "first_retrain_candidate_days": 0
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": 0,
+        "weeks": 3,
+        "alerts": 6,
+        "buildings": 1
+       },
+       "investigate_building": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
+      },
+      "first_retrain_candidate_days": null
      },
      "sensor_fault": {
       "detected": false,
@@ -2348,6 +4010,32 @@
        "portfolio": null,
        "site_weather": null,
        "dead_meter": null
+      },
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "investigate_building": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
       },
       "first_retrain_candidate_days": null
      },
@@ -2374,6 +4062,32 @@
        "portfolio": null,
        "site_weather": null,
        "dead_meter": null
+      },
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": 84,
+        "weeks": 1,
+        "alerts": 1,
+        "buildings": 1
+       },
+       "investigate_building": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
       },
       "first_retrain_candidate_days": null
      },
@@ -2403,6 +4117,32 @@
        "site_weather": null,
        "dead_meter": null
       },
+      "actions": {
+       "check_meter": {
+        "first_days": 0,
+        "weeks": 12,
+        "alerts": 12,
+        "buildings": 1
+       },
+       "monitor": {
+        "first_days": 70,
+        "weeks": 1,
+        "alerts": 1,
+        "buildings": 1
+       },
+       "investigate_building": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
+      },
       "first_retrain_candidate_days": null
      }
     }
@@ -2428,8 +4168,14 @@
       "dead_meter_weeks": 25,
       "dead_meter_building_weeks": 56,
       "site_weather_site_weeks": 2,
-      "retrain_candidate_weeks": 1,
-      "retrain_candidate_alerts": 1
+      "check_meter_weeks": 25,
+      "check_meter_alerts": 56,
+      "monitor_weeks": 7,
+      "monitor_alerts": 14,
+      "investigate_building_weeks": 0,
+      "investigate_building_alerts": 0,
+      "retrain_candidate_weeks": 0,
+      "retrain_candidate_alerts": 0
      },
      "H2_headline": {
       "weeks": 26,
@@ -2450,6 +4196,12 @@
       "dead_meter_weeks": 26,
       "dead_meter_building_weeks": 35,
       "site_weather_site_weeks": 7,
+      "check_meter_weeks": 26,
+      "check_meter_alerts": 35,
+      "monitor_weeks": 10,
+      "monitor_alerts": 21,
+      "investigate_building_weeks": 0,
+      "investigate_building_alerts": 0,
       "retrain_candidate_weeks": 0,
       "retrain_candidate_alerts": 0
      }
@@ -2475,6 +4227,32 @@
        "site_weather": null,
        "dead_meter": null
       },
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "investigate_building": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
+      },
       "first_retrain_candidate_days": null
      },
      "sensor_fault": {
@@ -2496,6 +4274,32 @@
        "portfolio": null,
        "site_weather": null,
        "dead_meter": null
+      },
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "investigate_building": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
       },
       "first_retrain_candidate_days": null
      },
@@ -2519,6 +4323,32 @@
        "site_weather": null,
        "dead_meter": null
       },
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "investigate_building": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
+      },
       "first_retrain_candidate_days": null
      },
      "schedule_change": {
@@ -2540,6 +4370,32 @@
        "portfolio": null,
        "site_weather": null,
        "dead_meter": null
+      },
+      "actions": {
+       "check_meter": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "monitor": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "investigate_building": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       },
+       "retrain_candidate": {
+        "first_days": null,
+        "weeks": 0,
+        "alerts": 0,
+        "buildings": 0
+       }
       },
       "first_retrain_candidate_days": null
      }
@@ -5399,6 +7255,12 @@
      "dead_meter_weeks": 0,
      "dead_meter_building_weeks": 0,
      "site_weather_site_weeks": 0,
+     "check_meter_weeks": 0,
+     "check_meter_alerts": 0,
+     "monitor_weeks": 0,
+     "monitor_alerts": 0,
+     "investigate_building_weeks": 0,
+     "investigate_building_alerts": 0,
      "retrain_candidate_weeks": 0,
      "retrain_candidate_alerts": 0
     },
@@ -5421,6 +7283,12 @@
      "dead_meter_weeks": 0,
      "dead_meter_building_weeks": 0,
      "site_weather_site_weeks": 0,
+     "check_meter_weeks": 0,
+     "check_meter_alerts": 0,
+     "monitor_weeks": 9,
+     "monitor_alerts": 20,
+     "investigate_building_weeks": 0,
+     "investigate_building_alerts": 0,
      "retrain_candidate_weeks": 0,
      "retrain_candidate_alerts": 0
     }
@@ -5450,6 +7318,32 @@
       "site_weather": null,
       "dead_meter": null
      },
+     "actions": {
+      "check_meter": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "monitor": {
+       "first_days": 0,
+       "weeks": 3,
+       "alerts": 3,
+       "buildings": 0
+      },
+      "investigate_building": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "retrain_candidate": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      }
+     },
      "first_retrain_candidate_days": null
     },
     "sensor_fault": {
@@ -5471,6 +7365,32 @@
       "portfolio": null,
       "site_weather": null,
       "dead_meter": null
+     },
+     "actions": {
+      "check_meter": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "monitor": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "investigate_building": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "retrain_candidate": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      }
      },
      "first_retrain_candidate_days": null
     },
@@ -5494,6 +7414,32 @@
       "site_weather": null,
       "dead_meter": null
      },
+     "actions": {
+      "check_meter": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "monitor": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "investigate_building": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "retrain_candidate": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      }
+     },
      "first_retrain_candidate_days": null
     },
     "schedule_change": {
@@ -5515,6 +7461,32 @@
       "portfolio": null,
       "site_weather": null,
       "dead_meter": null
+     },
+     "actions": {
+      "check_meter": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "monitor": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "investigate_building": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "retrain_candidate": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      }
      },
      "first_retrain_candidate_days": null
     }
@@ -5541,6 +7513,12 @@
      "dead_meter_weeks": 0,
      "dead_meter_building_weeks": 0,
      "site_weather_site_weeks": 0,
+     "check_meter_weeks": 0,
+     "check_meter_alerts": 0,
+     "monitor_weeks": 0,
+     "monitor_alerts": 0,
+     "investigate_building_weeks": 0,
+     "investigate_building_alerts": 0,
      "retrain_candidate_weeks": 0,
      "retrain_candidate_alerts": 0
     },
@@ -5563,8 +7541,14 @@
      "dead_meter_weeks": 0,
      "dead_meter_building_weeks": 0,
      "site_weather_site_weeks": 0,
-     "retrain_candidate_weeks": 1,
-     "retrain_candidate_alerts": 1
+     "check_meter_weeks": 0,
+     "check_meter_alerts": 0,
+     "monitor_weeks": 6,
+     "monitor_alerts": 16,
+     "investigate_building_weeks": 0,
+     "investigate_building_alerts": 0,
+     "retrain_candidate_weeks": 0,
+     "retrain_candidate_alerts": 0
     }
    },
    "scenarios": {
@@ -5592,6 +7576,32 @@
       "site_weather": null,
       "dead_meter": null
      },
+     "actions": {
+      "check_meter": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "monitor": {
+       "first_days": 0,
+       "weeks": 3,
+       "alerts": 3,
+       "buildings": 0
+      },
+      "investigate_building": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "retrain_candidate": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      }
+     },
      "first_retrain_candidate_days": null
     },
     "sensor_fault": {
@@ -5613,6 +7623,32 @@
       "portfolio": null,
       "site_weather": null,
       "dead_meter": null
+     },
+     "actions": {
+      "check_meter": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "monitor": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "investigate_building": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "retrain_candidate": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      }
      },
      "first_retrain_candidate_days": null
     },
@@ -5636,6 +7672,32 @@
       "site_weather": null,
       "dead_meter": null
      },
+     "actions": {
+      "check_meter": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "monitor": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "investigate_building": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "retrain_candidate": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      }
+     },
      "first_retrain_candidate_days": null
     },
     "schedule_change": {
@@ -5657,6 +7719,32 @@
       "portfolio": null,
       "site_weather": null,
       "dead_meter": null
+     },
+     "actions": {
+      "check_meter": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "monitor": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "investigate_building": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "retrain_candidate": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      }
      },
      "first_retrain_candidate_days": null
     }
@@ -5683,6 +7771,12 @@
      "dead_meter_weeks": 0,
      "dead_meter_building_weeks": 0,
      "site_weather_site_weeks": 0,
+     "check_meter_weeks": 0,
+     "check_meter_alerts": 0,
+     "monitor_weeks": 0,
+     "monitor_alerts": 0,
+     "investigate_building_weeks": 0,
+     "investigate_building_alerts": 0,
      "retrain_candidate_weeks": 0,
      "retrain_candidate_alerts": 0
     },
@@ -5705,6 +7799,12 @@
      "dead_meter_weeks": 0,
      "dead_meter_building_weeks": 0,
      "site_weather_site_weeks": 0,
+     "check_meter_weeks": 0,
+     "check_meter_alerts": 0,
+     "monitor_weeks": 3,
+     "monitor_alerts": 7,
+     "investigate_building_weeks": 0,
+     "investigate_building_alerts": 0,
      "retrain_candidate_weeks": 0,
      "retrain_candidate_alerts": 0
     }
@@ -5734,6 +7834,32 @@
       "site_weather": null,
       "dead_meter": null
      },
+     "actions": {
+      "check_meter": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "monitor": {
+       "first_days": 0,
+       "weeks": 1,
+       "alerts": 1,
+       "buildings": 0
+      },
+      "investigate_building": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "retrain_candidate": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      }
+     },
      "first_retrain_candidate_days": null
     },
     "sensor_fault": {
@@ -5755,6 +7881,32 @@
       "portfolio": null,
       "site_weather": null,
       "dead_meter": null
+     },
+     "actions": {
+      "check_meter": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "monitor": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "investigate_building": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "retrain_candidate": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      }
      },
      "first_retrain_candidate_days": null
     },
@@ -5778,6 +7930,32 @@
       "site_weather": null,
       "dead_meter": null
      },
+     "actions": {
+      "check_meter": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "monitor": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "investigate_building": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "retrain_candidate": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      }
+     },
      "first_retrain_candidate_days": null
     },
     "schedule_change": {
@@ -5799,6 +7977,32 @@
       "portfolio": null,
       "site_weather": null,
       "dead_meter": null
+     },
+     "actions": {
+      "check_meter": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "monitor": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "investigate_building": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "retrain_candidate": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      }
      },
      "first_retrain_candidate_days": null
     }
@@ -5825,6 +8029,12 @@
      "dead_meter_weeks": 0,
      "dead_meter_building_weeks": 0,
      "site_weather_site_weeks": 0,
+     "check_meter_weeks": 0,
+     "check_meter_alerts": 0,
+     "monitor_weeks": 0,
+     "monitor_alerts": 0,
+     "investigate_building_weeks": 0,
+     "investigate_building_alerts": 0,
      "retrain_candidate_weeks": 0,
      "retrain_candidate_alerts": 0
     },
@@ -5847,6 +8057,12 @@
      "dead_meter_weeks": 0,
      "dead_meter_building_weeks": 0,
      "site_weather_site_weeks": 0,
+     "check_meter_weeks": 0,
+     "check_meter_alerts": 0,
+     "monitor_weeks": 13,
+     "monitor_alerts": 13,
+     "investigate_building_weeks": 0,
+     "investigate_building_alerts": 0,
      "retrain_candidate_weeks": 0,
      "retrain_candidate_alerts": 0
     }
@@ -5876,6 +8092,32 @@
       "site_weather": null,
       "dead_meter": null
      },
+     "actions": {
+      "check_meter": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "monitor": {
+       "first_days": 0,
+       "weeks": 1,
+       "alerts": 1,
+       "buildings": 0
+      },
+      "investigate_building": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "retrain_candidate": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      }
+     },
      "first_retrain_candidate_days": null
     },
     "sensor_fault": {
@@ -5897,6 +8139,32 @@
       "portfolio": null,
       "site_weather": null,
       "dead_meter": null
+     },
+     "actions": {
+      "check_meter": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "monitor": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "investigate_building": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "retrain_candidate": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      }
      },
      "first_retrain_candidate_days": null
     },
@@ -5920,6 +8188,32 @@
       "site_weather": null,
       "dead_meter": null
      },
+     "actions": {
+      "check_meter": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "monitor": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "investigate_building": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "retrain_candidate": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      }
+     },
      "first_retrain_candidate_days": null
     },
     "schedule_change": {
@@ -5941,6 +8235,32 @@
       "portfolio": null,
       "site_weather": null,
       "dead_meter": null
+     },
+     "actions": {
+      "check_meter": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "monitor": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "investigate_building": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "retrain_candidate": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      }
      },
      "first_retrain_candidate_days": null
     }
@@ -5967,6 +8287,12 @@
      "dead_meter_weeks": 0,
      "dead_meter_building_weeks": 0,
      "site_weather_site_weeks": 0,
+     "check_meter_weeks": 0,
+     "check_meter_alerts": 0,
+     "monitor_weeks": 0,
+     "monitor_alerts": 0,
+     "investigate_building_weeks": 0,
+     "investigate_building_alerts": 0,
      "retrain_candidate_weeks": 0,
      "retrain_candidate_alerts": 0
     },
@@ -5989,6 +8315,12 @@
      "dead_meter_weeks": 0,
      "dead_meter_building_weeks": 0,
      "site_weather_site_weeks": 0,
+     "check_meter_weeks": 0,
+     "check_meter_alerts": 0,
+     "monitor_weeks": 0,
+     "monitor_alerts": 0,
+     "investigate_building_weeks": 0,
+     "investigate_building_alerts": 0,
      "retrain_candidate_weeks": 0,
      "retrain_candidate_alerts": 0
     }
@@ -6018,6 +8350,32 @@
       "site_weather": null,
       "dead_meter": null
      },
+     "actions": {
+      "check_meter": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "monitor": {
+       "first_days": 0,
+       "weeks": 3,
+       "alerts": 3,
+       "buildings": 0
+      },
+      "investigate_building": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "retrain_candidate": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      }
+     },
      "first_retrain_candidate_days": null
     },
     "sensor_fault": {
@@ -6039,6 +8397,32 @@
       "portfolio": null,
       "site_weather": null,
       "dead_meter": null
+     },
+     "actions": {
+      "check_meter": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "monitor": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "investigate_building": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "retrain_candidate": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      }
      },
      "first_retrain_candidate_days": null
     },
@@ -6062,6 +8446,32 @@
       "site_weather": null,
       "dead_meter": null
      },
+     "actions": {
+      "check_meter": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "monitor": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "investigate_building": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "retrain_candidate": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      }
+     },
      "first_retrain_candidate_days": null
     },
     "schedule_change": {
@@ -6083,6 +8493,32 @@
       "portfolio": null,
       "site_weather": null,
       "dead_meter": null
+     },
+     "actions": {
+      "check_meter": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "monitor": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "investigate_building": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "retrain_candidate": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      }
      },
      "first_retrain_candidate_days": null
     }
@@ -6109,6 +8545,12 @@
      "dead_meter_weeks": 0,
      "dead_meter_building_weeks": 0,
      "site_weather_site_weeks": 0,
+     "check_meter_weeks": 0,
+     "check_meter_alerts": 0,
+     "monitor_weeks": 0,
+     "monitor_alerts": 0,
+     "investigate_building_weeks": 0,
+     "investigate_building_alerts": 0,
      "retrain_candidate_weeks": 0,
      "retrain_candidate_alerts": 0
     },
@@ -6131,8 +8573,14 @@
      "dead_meter_weeks": 0,
      "dead_meter_building_weeks": 0,
      "site_weather_site_weeks": 0,
-     "retrain_candidate_weeks": 2,
-     "retrain_candidate_alerts": 2
+     "check_meter_weeks": 0,
+     "check_meter_alerts": 0,
+     "monitor_weeks": 11,
+     "monitor_alerts": 20,
+     "investigate_building_weeks": 0,
+     "investigate_building_alerts": 0,
+     "retrain_candidate_weeks": 1,
+     "retrain_candidate_alerts": 1
     }
    },
    "scenarios": {
@@ -6160,6 +8608,32 @@
       "site_weather": null,
       "dead_meter": null
      },
+     "actions": {
+      "check_meter": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "monitor": {
+       "first_days": 0,
+       "weeks": 2,
+       "alerts": 2,
+       "buildings": 0
+      },
+      "investigate_building": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "retrain_candidate": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      }
+     },
      "first_retrain_candidate_days": null
     },
     "sensor_fault": {
@@ -6181,6 +8655,32 @@
       "portfolio": null,
       "site_weather": null,
       "dead_meter": null
+     },
+     "actions": {
+      "check_meter": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "monitor": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "investigate_building": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "retrain_candidate": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      }
      },
      "first_retrain_candidate_days": null
     },
@@ -6204,6 +8704,32 @@
       "site_weather": null,
       "dead_meter": null
      },
+     "actions": {
+      "check_meter": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "monitor": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "investigate_building": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "retrain_candidate": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      }
+     },
      "first_retrain_candidate_days": null
     },
     "schedule_change": {
@@ -6225,6 +8751,32 @@
       "portfolio": null,
       "site_weather": null,
       "dead_meter": null
+     },
+     "actions": {
+      "check_meter": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "monitor": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "investigate_building": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "retrain_candidate": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      }
      },
      "first_retrain_candidate_days": null
     }
@@ -6251,6 +8803,12 @@
      "dead_meter_weeks": 0,
      "dead_meter_building_weeks": 0,
      "site_weather_site_weeks": 0,
+     "check_meter_weeks": 0,
+     "check_meter_alerts": 0,
+     "monitor_weeks": 0,
+     "monitor_alerts": 0,
+     "investigate_building_weeks": 0,
+     "investigate_building_alerts": 0,
      "retrain_candidate_weeks": 0,
      "retrain_candidate_alerts": 0
     },
@@ -6273,8 +8831,14 @@
      "dead_meter_weeks": 0,
      "dead_meter_building_weeks": 0,
      "site_weather_site_weeks": 0,
-     "retrain_candidate_weeks": 2,
-     "retrain_candidate_alerts": 2
+     "check_meter_weeks": 0,
+     "check_meter_alerts": 0,
+     "monitor_weeks": 7,
+     "monitor_alerts": 7,
+     "investigate_building_weeks": 0,
+     "investigate_building_alerts": 0,
+     "retrain_candidate_weeks": 1,
+     "retrain_candidate_alerts": 1
     }
    },
    "scenarios": {
@@ -6302,6 +8866,32 @@
       "site_weather": null,
       "dead_meter": null
      },
+     "actions": {
+      "check_meter": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "monitor": {
+       "first_days": 0,
+       "weeks": 3,
+       "alerts": 3,
+       "buildings": 0
+      },
+      "investigate_building": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "retrain_candidate": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      }
+     },
      "first_retrain_candidate_days": null
     },
     "sensor_fault": {
@@ -6323,6 +8913,32 @@
       "portfolio": null,
       "site_weather": null,
       "dead_meter": null
+     },
+     "actions": {
+      "check_meter": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "monitor": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "investigate_building": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "retrain_candidate": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      }
      },
      "first_retrain_candidate_days": null
     },
@@ -6346,6 +8962,32 @@
       "site_weather": null,
       "dead_meter": null
      },
+     "actions": {
+      "check_meter": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "monitor": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "investigate_building": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "retrain_candidate": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      }
+     },
      "first_retrain_candidate_days": null
     },
     "schedule_change": {
@@ -6367,6 +9009,32 @@
       "portfolio": null,
       "site_weather": null,
       "dead_meter": null
+     },
+     "actions": {
+      "check_meter": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "monitor": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "investigate_building": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "retrain_candidate": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      }
      },
      "first_retrain_candidate_days": null
     }
@@ -6393,6 +9061,12 @@
      "dead_meter_weeks": 0,
      "dead_meter_building_weeks": 0,
      "site_weather_site_weeks": 0,
+     "check_meter_weeks": 0,
+     "check_meter_alerts": 0,
+     "monitor_weeks": 0,
+     "monitor_alerts": 0,
+     "investigate_building_weeks": 0,
+     "investigate_building_alerts": 0,
      "retrain_candidate_weeks": 0,
      "retrain_candidate_alerts": 0
     },
@@ -6415,6 +9089,12 @@
      "dead_meter_weeks": 0,
      "dead_meter_building_weeks": 0,
      "site_weather_site_weeks": 0,
+     "check_meter_weeks": 0,
+     "check_meter_alerts": 0,
+     "monitor_weeks": 3,
+     "monitor_alerts": 3,
+     "investigate_building_weeks": 0,
+     "investigate_building_alerts": 0,
      "retrain_candidate_weeks": 0,
      "retrain_candidate_alerts": 0
     }
@@ -6444,6 +9124,32 @@
       "site_weather": null,
       "dead_meter": null
      },
+     "actions": {
+      "check_meter": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "monitor": {
+       "first_days": 0,
+       "weeks": 2,
+       "alerts": 2,
+       "buildings": 0
+      },
+      "investigate_building": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "retrain_candidate": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      }
+     },
      "first_retrain_candidate_days": null
     },
     "sensor_fault": {
@@ -6465,6 +9171,32 @@
       "portfolio": null,
       "site_weather": null,
       "dead_meter": null
+     },
+     "actions": {
+      "check_meter": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "monitor": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "investigate_building": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "retrain_candidate": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      }
      },
      "first_retrain_candidate_days": null
     },
@@ -6488,6 +9220,32 @@
       "site_weather": null,
       "dead_meter": null
      },
+     "actions": {
+      "check_meter": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "monitor": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "investigate_building": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "retrain_candidate": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      }
+     },
      "first_retrain_candidate_days": null
     },
     "schedule_change": {
@@ -6509,6 +9267,32 @@
       "portfolio": null,
       "site_weather": null,
       "dead_meter": null
+     },
+     "actions": {
+      "check_meter": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "monitor": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "investigate_building": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      },
+      "retrain_candidate": {
+       "first_days": null,
+       "weeks": 0,
+       "alerts": 0,
+       "buildings": 0
+      }
      },
      "first_retrain_candidate_days": null
     }

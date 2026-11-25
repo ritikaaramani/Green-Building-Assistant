@@ -357,9 +357,11 @@ site_weather_features: ['airTemperature', 'dewTemperature', 'windSpeed', 'cloudC
 site_thresholds_file: reports/phase3/site_thresholds.json
 
 # Recommended action on each alert (docs/DRIFT.md "Alert actions"): check_meter = data quality incl. dead meter;
-# retrain_candidate = pooled error ratio, or a per-building level/schedule/error alert in 3 consecutive weeks;
+# retrain_candidate = the meter's pooled error-ratio alert in 2 consecutive weeks (a model problem);
+# investigate_building = a per-building level/schedule/error alert in 3 consecutive weeks (one building changed);
 # monitor = everything else.
-retrain_persist_weeks: 3
+retrain_persist_weeks: 2
+investigate_persist_weeks: 3
 
 # Portfolio alert: more than N buildings of the meter fire the same per-building check in one week. N = the rule's
 # value of the 25 normal H1 weekly counts (no margin; counts are integers).

@@ -91,19 +91,24 @@ counted together, but never treated as a reading of 0 anywhere else.
 
 ### What to do with an alert: `recommended_action`
 
-Every alert (served file and `POST /api/v1/monitoring/check`) carries one of three actions:
+Every alert (served file and `POST /api/v1/monitoring/check`) carries one of four actions (owner decision
+2026-11-26). "In a row" = the same alert (same meter, and for building alerts the same building and check) in
+consecutive weekly windows, this week included.
 
 | Action | Rule | Why |
 |---|---|---|
 | `check_meter` | any `data_quality` alert: stuck / zero / missing run, dead meter, data-quality portfolio count | the measurement is suspect; fix the meter before trusting or retraining anything |
-| `retrain_candidate` | the pooled **error ratio** of the meter (`scope: meter`, `performance_drift`), **or** a per-building level, schedule or own-error alert that has fired in **3 consecutive weeks** (this week and the 2 before, same building and check) | Model 2's own error is above every normal week, or one building has changed lastingly; its 168-hour rescaling hides such a change from the error after one week (section 5) |
-| `monitor` | everything else: input KS, prediction PSI, site weather, a per-building alert in its first or second week, every portfolio alert except the data-quality one | worth watching, not a reason to retrain by itself |
+| `retrain_candidate` | the meter's pooled **error-ratio** alert (`scope: meter`, `performance_drift`) **2 weeks in a row** | a **model problem**: Model 2, shared by every building of the meter, is worse than in every normal week, twice running |
+| `investigate_building` | one building's level, schedule or own-error alert **3 weeks in a row** | an **operational problem**: that building changed lastingly. One building's change is not a reason to retrain a model shared by the whole meter |
+| `monitor` | everything else: input KS, prediction PSI, site weather, an error-ratio alert in its first week, a building alert in its first or second week, every portfolio alert except the data-quality one | worth watching, not a reason to act by itself |
 
-Person B's retraining is triggered by `retrain_candidate` alerts: a meter-scope one names the meter's model, a
-building-scope one names the building (`building_id`) whose consumption changed. Weather drift is `monitor` on
-purpose: Model 2 takes the weather as an input, so a hot week is not a reason to retrain unless the error or the
-building's own use changes too. A single `POST /api/v1/monitoring/check` window has no previous weeks, so it never
-returns `retrain_candidate` for a building alert. The 3-week rule fires often on real data (Known limitations).
+Person B's retraining is triggered by `retrain_candidate` alerts only; each names a meter (its `meter` field), i.e.
+that meter's Model 2. `investigate_building` names a building (`building_id`) for the energy manager. Weather drift
+is `monitor` on purpose: Model 2 takes the weather as an input, so a hot week is not a reason to retrain unless its
+error rises too. A single `POST /api/v1/monitoring/check` window has no previous weeks and computes no pooled error
+ratio, so it returns neither `retrain_candidate` nor `investigate_building`. **Gas and solar cannot reach
+`retrain_candidate`**: their error-ratio thresholds (77.3 and 11.3, Known limitations) are set by one outlier normal
+week and the alert cannot fire.
 
 ### Portfolio alert (one per meter, week and per-building check)
 
@@ -145,7 +150,8 @@ real H2 weeks are an honest false-alarm test.
 * **Site weather: rule A per site and feature** on the site's 25 normal H1 weeks (`reports/phase3/site_thresholds.json`,
   both rules). Air-temperature thresholds range from 0.44 (Fox) to 0.71 (Crow, Moose); Bobcat, the only solar site, 0.54.
 * **Dead meter: not calibrated** (> 90 % of the week's hours, `configs/monitoring.yaml` `dead_meter_min_hours: 152`).
-* **Persistence for `retrain_candidate`: 3 consecutive weeks**, fixed (`retrain_persist_weeks`), not calibrated.
+* **Streaks for the actions**: `retrain_candidate` 2 weeks in a row (`retrain_persist_weeks`), `investigate_building`
+  3 weeks in a row (`investigate_persist_weeks`); fixed (owner decision), not calibrated.
 
 ## 4. The four induced scenarios
 
@@ -374,16 +380,59 @@ The two buildings that already read zero are now flagged in every fault week; be
 threshold (169 h) could not fire. Because the real meter is just as dead in those weeks, the flag is real, not caused
 by the scenario.
 
-**`retrain_candidate`.** Real H2 weeks with one, of 26: electricity 24 (2,152 alerts), chilledwater 24 (357),
-steam 24 (624), hotwater 24 (218), water 24 (49), gas 21 (70), irrigation 3 (5), solar 0; H1 0. 1,681 of the 2,152
-electricity ones are persistent level alerts: buildings whose 2017 H2 use differs from 2016 every week. Scenarios,
-first attributable `retrain_candidate` (buildings named): new_equipment electricity 0 d (63), steam 0 d (7),
-hotwater 7 d (1), water 14 d (3); schedule_change electricity 7 d (38), chilledwater 14 d (3), gas 14 d (2), water
-14 d (6), hotwater 77 d (1); heatwave and sensor_fault none (correct: weather and broken meters are not retraining
-reasons). Alternatives measured on the same values (not used): persistence 4 weeks: electricity 23 real H2 weeks,
-new_equipment 7 d; own-error alerts only (3 weeks): electricity 24 real weeks, catches only schedule_change
-electricity (35 d) and chilledwater (70 d); meter-level error ratio only: 5 real meter-weeks in total (chilledwater 1,
-water 2, irrigation 2), catches nothing. No rule separates the scenarios from real H2 with the 2016 reference.
+**Recommended actions** (rule of section 2; `drift_summary.json` `false_alarms.H2_headline.<action>_weeks|_alerts`
+and `scenarios.<name>.actions`). Real 2017 H2, weeks with the action (of 26) / alerts:
+
+| Meter | check_meter | monitor | investigate_building | retrain_candidate |
+|---|---|---|---|---|
+| electricity | 26 / 3,442 | 26 / 4,357 | 24 / 2,152 | 0 / 0 |
+| chilledwater | 26 / 2,090 | 26 / 1,448 | 24 / 356 | 0 / 0 |
+| steam | 26 / 2,100 | 26 / 1,166 | 24 / 624 | 0 / 0 |
+| hotwater | 26 / 1,668 | 26 / 572 | 24 / 218 | 0 / 0 |
+| gas | 26 / 796 | 26 / 303 | 21 / 70 | 0 / 0 |
+| water | 26 / 1,097 | 26 / 501 | 24 / 47 | 1 / 1 |
+| irrigation | 26 / 784 | 20 / 64 | 1 / 3 | 1 / 1 |
+| solar | 26 / 35 | 6 / 13 | 0 / 0 | 0 / 0 |
+
+Normal H1 weeks: `check_meter` in 25 of 25 on every meter (dead meters are a fixed rule), every other action 0.
+The two real `retrain_candidate` alerts: water 2017-12-25 (error ratio 2.97 after 2.00 on 2017-12-18; threshold
+1.87) and irrigation 2017-09-04 (1.61 after 3.09; threshold 1.58). Chilledwater's error ratio fired once
+(2017-11-20, 1.99), not twice in a row. 1,681 of electricity's 2,152 `investigate_building` alerts are level alerts:
+buildings whose 2017 H2 use differs from 2016 week after week.
+
+Scenarios, attributable alerts from the drift start (first day / weeks / alerts / buildings named):
+
+| Scenario | Meter | check_meter | monitor | investigate_building | retrain_candidate |
+|---|---|---|---|---|---|
+| heatwave | electricity | — | 0 d / 4 / 20 / 7 | — | — |
+| | chilledwater | — | 0 d / 3 / 6 / 0 (site alerts) | — | — |
+| | steam | — | 0 d / 2 / 4 / 3 | — | — |
+| | hotwater | — | 0 d / 3 / 5 / 1 | — | — |
+| | gas | — | 7 d / 2 / 5 / 1 | — | — |
+| | water | — | 0 d / 4 / 16 / 10 | — | — |
+| | irrigation | — | 0 d / 3 / 6 / 1 | — | — |
+| sensor_fault | electricity, chilledwater, gas | 0 d / 3 / 6 / 1 each | — | — | — |
+| | steam, hotwater | 7 d / 2 / 2 / 1 each | — | — | — |
+| new_equipment | electricity | — | 0 d / 17 / 251 / 78 | 0 d / 17 / 592 / 63 | — |
+| | chilledwater | — | 0 d / 6 / 13 / 5 | — | — |
+| | steam | — | 0 d / 12 / 30 / 12 | 0 d / 9 / 13 / 7 | — |
+| | hotwater | — | 84 d / 3 / 3 / 3 | 7 d / 2 / 2 / 1 | — |
+| | gas | — | 7 d / 3 / 3 / 2 | — | — |
+| | water | — | 28 d / 9 / 11 / 5 | 14 d / 8 / 8 / 3 | — |
+| | irrigation | — | 0 d / 2 / 2 / 2 | — | — |
+| schedule_change | electricity | 14 d / 1 / 1 / 1 | 0 d / 13 / 148 / 56 | 7 d / 12 / 269 / 38 | — |
+| | chilledwater | — | 0 d / 12 / 24 / 15 | 14 d / 8 / 9 / 3 | — |
+| | steam | — | 7 d / 4 / 7 / 4 | — | — |
+| | hotwater | — | 70 d / 3 / 4 / 3 | 77 d / 1 / 1 / 1 | — |
+| | gas | — | 0 d / 5 / 8 / 4 | 14 d / 11 / 20 / 2 | — |
+| | water | — | 0 d / 5 / 16 / 6 | 14 d / 11 / 48 / 6 | — |
+| | irrigation | 0 d / 12 / 13 / 1 | — | — | — |
+
+Solar: nothing in any scenario. **No scenario produces a `retrain_candidate` on any meter**: the pooled error ratio
+never fires two weeks running in an induced drift, because Model 2 rescales by the last 168 hours and its error is
+back to normal after one week ("Why Model 2's error hides lasting changes" below). The lasting changes show up as
+`investigate_building` instead, on the buildings that changed (an `investigate_building` "weeks" count includes
+weeks in which the change continues).
 
 ### Why Model 2's error hides lasting changes, and why levels are watched directly
 
@@ -428,11 +477,15 @@ The same pooled detectors with the whole of 2016 as reference (thresholds calibr
 
 Rule A is final for this phase; nothing below is fixed by changing a threshold rule (section 5 compares A and B).
 
-* **`retrain_candidate` fires on most real H2 weeks** (21–24 of 26 on six meters; section 5). It names
-  buildings that changed lastingly against 2016, which is real but mostly not caused by Model 2 failing. Person B
-  should treat a building-scope `retrain_candidate` as "this building's series changed", rank them (e.g. by kWh),
-  and retrain a meter's model only on a meter-scope one or when many buildings persist. Tuning the rule on the
-  scenarios would be fitting to the test.
+* **`retrain_candidate` almost never fires, and never in a scenario.** It needs the meter's pooled error ratio two
+  weeks in a row: on real H2 that happened once on water and once on irrigation, and in none of the 27 tested
+  meter-scenario pairs (Model 2's rescaling hides lasting changes from its error after one week). **Gas and solar
+  cannot reach it at all**: their error-ratio thresholds are 77.3 and 11.3 (one outlier normal week each), which no
+  week crosses. A retraining decision for those two meters has to come from elsewhere (e.g. the
+  `investigate_building` count, or a scheduled retrain).
+* **`investigate_building` fires on most real H2 weeks** (21–24 of 26 on six meters; 2,152 electricity alerts,
+  1,681 of them level). It names buildings whose use differs lastingly from the same weeks of 2016, which is real
+  but needs ranking (e.g. by kWh) before it goes to a person.
 * **Dead meters are frequent in the real data**: 6.2 % of electricity building-weeks in 2017, up to 72 % on
   irrigation (seasonal zeros). The flag is a fixed rule and is right about the readings; whether the meter is broken
   or the equipment is off needs a person. 63 building-meters sent no reading at all in 2017; they are flagged every week.
@@ -654,7 +707,10 @@ Round 2 (this change):
 
 Round 3 (2026-11-25):
 
-* `alerts[].recommended_action` ∈ `check_meter` / `monitor` / `retrain_candidate` on every alert (rule in section 2).
+* `alerts[].recommended_action` ∈ `check_meter` / `monitor` / `investigate_building` / `retrain_candidate` on every
+  alert (rule in section 2; `investigate_building` added 2026-11-26, when `retrain_candidate` was narrowed to the
+  meter's error ratio 2 weeks in a row). A `POST /api/v1/monitoring/check` response only carries `check_meter` or
+  `monitor`.
 * `alerts[].scope` gains `site`: site weather alerts, with `check: "site_weather"`, `site_id`, `feature`, `value` (KS)
   and `threshold`; listed under every meter with a building at the site.
 * `alerts[].check` gains `dead_meter` (type `data_quality`, scope `building`; `value` = zero-or-missing hours,
@@ -731,7 +787,8 @@ Start: `.venv\Scripts\python.exe -m uvicorn src.green_building.api.app:app --por
 6. **(1:30) Live check, one building.** `POST /api/v1/monitoring/check` in `/docs` with the example body (one
    week of Hog_office_Eloise × 1.3): "the same per-building and site checks, on a week the caller sends, answered
    in a fraction of a second on Vercel: weekly use 1.34 x last year, threshold 1.11, action `monitor` (it becomes
-   `retrain_candidate` after three weeks in a row)."
+   `investigate_building` after three weeks in a row; only the meter's own error two weeks running is a retrain
+   trigger)."
    Or from the terminal, on a copy of real data, never touching it (4–7 s on this machine):
    `python scripts/drift_live_demo.py --scenario heatwave --size 4 --meter electricity --weeks 3` (site weather
    alerts for Bear, Gator, Lamb, Bull in weeks 1–3) or `--scenario sensor_fault --size 7 --meter gas --weeks 3`
