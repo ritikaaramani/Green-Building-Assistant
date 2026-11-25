@@ -579,3 +579,5 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   building-weeks). Example buildings by the same rules (check_data skipped); fallbacks when none was caught in week 0 or at
   all are named in the panels. Two seeded sensor_fault buildings (steam Hog_office_Guadalupe, hotwater Eagle_lodging_Blake)
   already read 0 in 99-100 % of hours before the fault, so only the missing weeks show. Electricity figures byte-identical.
+  First Vercel preview of this change failed (log not readable here: no Vercel login); `.vercelignore` now excludes
+  `/reports/phase3/figures/` (not served by the app) and the next preview passed. Bundle size is the likely cause, not confirmed.
