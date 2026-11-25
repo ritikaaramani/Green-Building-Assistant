@@ -12,6 +12,7 @@ from typing import Any, Optional
 
 from fastapi import APIRouter, HTTPException, Query
 
+from src.green_building.api.v1 import request_log
 from src.green_building.config import ROOT
 
 router = APIRouter(prefix="/api/v1", tags=["v1 monitoring"])
@@ -46,6 +47,7 @@ def _load() -> dict:
 @router.get("/monitoring")
 def monitoring(scenario: str = Query("none", description="none | heatwave | sensor_fault | new_equipment | schedule_change"),
                meter: str = Query("electricity", description="meter type, e.g. electricity, chilledwater, steam")) -> dict:
+    request_log.note(scenario=scenario, meter=meter)
     data = _load()
     sc: Optional[dict] = data.get("scenarios", {}).get(scenario)
     if sc is None:
