@@ -55,6 +55,7 @@ FEATURE_LABEL = {"airTemperature": "Air temperature", "dewTemperature": "Dew poi
                  "lag_24h": "Consumption 24 h earlier", "lag_168h": "Consumption 1 week earlier", "hour": "Hour of day",
                  "day_of_week": "Day of week"}
 CHECK_LABEL = {"stuck_value": "stuck at one value", "zero_run": "reading zero", "missing_run": "missing"}
+SITE_FEATURES = c.WEATHER_FEATURES   # site-level weather drift: one KS per site and feature, shared by every meter there
 DEAD_MIN_HOURS = int(np.floor(drift.DEAD_SHARE * 168)) + 1   # 152 of 168 h zero or missing = dead meter (fixed rule)
 
 
@@ -128,7 +129,7 @@ def meter_values(m: str, cfg: dict) -> dict:
     md = c.load_meter(m, cfg)
     h1 = c.h1_building_nmae(md)
     det = Detector()
-    out = {"buildings": list(md.buildings), "test_error": c.test_error(md), "scenarios": {}}
+    out = {"buildings": list(md.buildings), "sites": [str(s) for s in md.sites], "test_error": c.test_error(md), "scenarios": {}}
     for s in ["none", *SCENARIOS]:
         smd = md if s == "none" else scenario_meter(md, s)
         wins = c.weeks("validation") + c.weeks("test") if s == "none" else c.weeks("test")
@@ -145,6 +146,42 @@ def meter_values(m: str, cfg: dict) -> dict:
     del md, det
     gc.collect()
     return out
+
+
+def site_values(cfg: dict) -> dict:
+    """Weekly KS per site and weather feature for the real data (2017 H1 + H2) and each scenario's weather copy (H2)."""
+    sw = c.load_site_weather(cfg)
+    out = {"sites": sw.sites, "scenarios": {"none": {str(w.date()): c.site_week(sw, w)
+                                                     for w in c.weeks("validation") + c.weeks("test")}}}
+    h2 = sw.t("2017-07-01")
+    for s in SCENARIOS:
+        f = pd.read_parquet(SCEN_DIR / s / "weather_hourly.parquet", columns=["site_id", "timestamp", *SITE_FEATURES])
+        scen = c.site_weather(f)
+        cp = c.SiteWeather(sw.index, sw.sites, {k: v.copy() for k, v in sw.weather.items()})
+        cols = [scen.sites.index(x) if x in scen.sites else None for x in sw.sites]
+        for k in SITE_FEATURES:
+            for j, jj in enumerate(cols):
+                cp.weather[k][h2:, j] = scen.weather[k][h2:, jj] if jj is not None else np.nan
+        out["scenarios"][s] = {str(w.date()): c.site_week(cp, w) for w in c.weeks("test")}
+    return out
+
+
+def calibrate_sites(sv: dict, rule: str, margin: float) -> dict:
+    """Site weather thresholds {site: {feature: KS threshold}} from the 25 normal 2017 H1 weeks (same rule as the rest)."""
+    h1 = [v for w, v in sv["scenarios"]["none"].items() if w < "2017-07-01"]
+    return {s: {f: _f(rule_value([v[s][f] for v in h1], rule, margin)) for f in SITE_FEATURES} for s in sv["sites"]}
+
+
+def attach_sites(allvals: dict, sv: dict, thr: dict, site_thr: dict) -> None:
+    """Site weather values go into every meter-week (a site alert applies to every meter at that site); each meter
+    gets the thresholds of the sites where it has buildings."""
+    for m, vals in allvals.items():
+        msites = sorted(set(vals["sites"]))
+        for s, wks in vals["scenarios"].items():
+            for w, wk in wks.items():
+                wk["site"] = sv["scenarios"][s][w]
+        for r in thr:
+            thr[r][m]["site"] = {x: site_thr[r][x] for x in msites if x in site_thr[r]}
 
 
 # ------------------------------------------------------------------ calibration rules
@@ -238,6 +275,16 @@ def week_alerts(m: str, buildings: list[str], wk: dict, thr: dict, te: float, re
                        "key": ("error_ratio", None)})
     if ref != "seasonal":
         return alerts
+    for site, ft in sorted(thr.get("site", {}).items()):
+        sv = wk.get("site", {}).get(site, {})
+        for f, kt in ft.items():
+            v = sv.get(f)
+            if kt is not None and v is not None and np.isfinite(v) and v > kt:
+                alerts.append({"type": "data_drift", "scope": "site", "check": "site_weather", "site_id": site, "feature": f,
+                               "severity": "moderate", "value": _f(v), "threshold": _f(kt),
+                               "message": f"Site {site}: {FEATURE_LABEL[f].lower()} has shifted from the same weeks of 2016 "
+                                          f"(KS {v:.2f} above {kt:.2f}); applies to every {m} building at the site.",
+                               "key": ("site", site, f)})
     bv, bt = wk["bld"], thr["building"]
     if "dead_hours" in bv:
         for i in np.nonzero(drift.is_dead(bv["dead_hours"], 168))[0]:
@@ -336,7 +383,7 @@ def summary(m: str, s: str, alerts: dict, allvals: dict) -> dict:
 
 DETECTOR_OF = {("ks",): "ks", ("prediction",): "prediction_psi", ("error_ratio",): "error_ratio", ("dq",): "data_quality",
                ("bld", "level"): "building_level", ("bld", "schedule"): "building_schedule", ("bld", "error"): "building_error",
-               ("portfolio",): "portfolio", ("dq", "dead_meter"): "dead_meter"}
+               ("portfolio",): "portfolio", ("site",): "site_weather", ("dq", "dead_meter"): "dead_meter"}
 
 
 def detector(key: tuple) -> str:
@@ -347,7 +394,7 @@ def outcome(alerts: dict, allvals: dict) -> dict:
     """Per meter: false alarms (H1 and real H2) per detector and each scenario's detection (overall and per detector)."""
     res: dict = {}
     dets = ["ks", "prediction_psi", "error_ratio", "data_quality", "building_level", "building_schedule", "building_error",
-            "portfolio", "dead_meter"]
+            "portfolio", "site_weather", "dead_meter"]
     for m in alerts:
         r: dict = {"false_alarms": {}, "scenarios": {}}
         for split, (lo, hi) in {"H1_calibration": ("2017-01-01", "2017-07-01"), "H2_headline": ("2017-07-01", "2018-01-01")}.items():
@@ -357,6 +404,7 @@ def outcome(alerts: dict, allvals: dict) -> dict:
                 fa[f"{d}_weeks"] = sum(any(detector(tuple(x["key"])) == d for x in a) for a in ws.values())
                 if d in ("data_quality", "building_level", "building_schedule", "building_error", "dead_meter"):
                     fa[f"{d}_building_weeks"] = sum(len({x["building_id"] for x in a if detector(tuple(x["key"])) == d}) for a in ws.values())
+            fa["site_weather_site_weeks"] = sum(len({x["site_id"] for x in a if x["scope"] == "site"}) for a in ws.values())
             r["false_alarms"][split] = fa
         for s in SCENARIOS:
             sm = summary(m, s, alerts[m][s], allvals)
@@ -462,11 +510,17 @@ def windows_json(m: str, s: str, allvals: dict, alerts: dict, thr: dict) -> list
                   "ks_threshold": t["ks_stat"][f]} for f in c.FEATURES]
         al = [{k: v for k, v in a.items() if k != "key"} for a in alerts[m][s][w]]
         shared = 0
-        if s != "none":   # per-building alerts identical to the real data's are listed once, under "none"
-            shared = sum(a["scope"] == "building" and a["also_in_none"] for a in al)
-            al = [a for a in al if not (a["scope"] == "building" and a["also_in_none"])]
+        if s != "none":   # per-building and site alerts identical to the real data's are listed once, under "none"
+            shared = sum(a["scope"] in ("building", "site") and a["also_in_none"] for a in al)
+            al = [a for a in al if not (a["scope"] in ("building", "site") and a["also_in_none"])]
         bt = thr[m]["building"]
+        site = {}
+        for f in SITE_FEATURES:   # the meter's site furthest above its threshold, per weather feature
+            r = [(wk["site"][x][f] / kt, x) for x, ft in thr[m].get("site", {}).items() if (kt := ft.get(f))
+                 and x in wk.get("site", {}) and np.isfinite(wk["site"][x][f])]
+            site[f] = {"site_id": max(r)[1], "ks_over_threshold": _f(max(r)[0])} if r else None
         out.append({"week_start": w, "meter": m, "buildings_observed": wk["observed"], "features": feats,
+                    "site_weather": site, "site_alerts": sum(a["scope"] == "site" for a in al),
                     "dead_meters": int(drift.is_dead(wk["bld"]["dead_hours"], 168).sum()) if "dead_hours" in wk["bld"] else None,
                     "prediction_psi": _f(p["prediction_psi"]), "error_ratio": _f(drift.error_ratio(p["error"], vals["test_error"])),
                     "error": _f(p["error"], 6),
@@ -488,7 +542,7 @@ def meter_thresholds_json(t: dict) -> dict:
             "data_quality_per_building": True, "dq_min_run_hours": DQ_MIN_RUN_HOURS,
             "building_checks": {k: {"median": _f(float(np.nanmedian(t["building"][k]))) if np.isfinite(t["building"][k]).any() else None,
                                     "buildings_monitored": int(np.isfinite(t["building"][k]).sum())} for k in BUILDING_CHECKS},
-            "portfolio": t["portfolio"], "dead_meter_min_hours": DEAD_MIN_HOURS}
+            "portfolio": t["portfolio"], "site_weather_ks": t.get("site", {}), "dead_meter_min_hours": DEAD_MIN_HOURS}
 
 
 def _json(path, obj, indent=None) -> None:
@@ -543,6 +597,12 @@ building_thresholds_file: reports/phase3/building_thresholds.json
 
 # Dead meter (fixed rule, not calibrated): zero or missing in more than 90 % of a week's hours, i.e. >= this many of 168.
 dead_meter_min_hours: {DEAD_MIN_HOURS}
+
+# Site weather drift: KS per site and weather feature (the site's hourly values vs the same 2016 weeks +-2), same rule
+# and margin; a site alert applies to every meter with a building at that site. Thresholds per site and feature in
+# reports/phase3/site_thresholds.json.
+site_weather_features: {list(SITE_FEATURES)}
+site_thresholds_file: reports/phase3/site_thresholds.json
 
 # Portfolio alert: more than N buildings of the meter fire the same per-building check in one week. N = the rule's
 # value of the 25 normal H1 weekly counts (no margin; counts are integers).
@@ -616,6 +676,26 @@ def dead_meter_census(cfg: dict) -> tuple[pd.DataFrame, dict]:
     return pd.DataFrame(rows), summ
 
 
+def site_report(sv: dict, site_thr: dict) -> dict:
+    """Site weather alerts on the real 2017 H2 weeks (false alarms) and in the heatwave, per rule."""
+    out = {}
+    for r, thr in site_thr.items():
+        def fires(vals: dict) -> dict:
+            return {x: [f for f, kt in thr[x].items() if kt is not None and np.isfinite(vals[x][f]) and vals[x][f] > kt]
+                    for x in vals}
+        h2 = {w: fires(v) for w, v in sv["scenarios"]["none"].items() if w >= "2017-07-01"}
+        hw = {w: fires(v) for w, v in sv["scenarios"]["heatwave"].items()}
+        n = len(sv["sites"]) * len(h2)
+        out[r] = {"site_weeks": n, "h2_false_alarm_site_weeks": sum(bool(f) for v in h2.values() for f in v.values()),
+                  "h2_false_alarm_weeks_any_site": sum(any(v.values()) for v in h2.values()),
+                  "h2_false_alarm_by_feature": {f: sum(f in fs for v in h2.values() for fs in v.values()) for f in SITE_FEATURES},
+                  # sites with a site-weather alert in the heatwave copy that the real data does not have that week
+                  "heatwave_attributable_sites_by_week": {w: sorted(x for x, fs in v.items() if set(fs) - set(h2[w][x]))
+                                                          for w, v in hw.items() if "2017-07-10" <= w < "2017-08-21"}}
+        out[r]["h2_false_alarm_rate"] = _f(out[r]["h2_false_alarm_site_weeks"] / n)
+    return out
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--rule", choices=list(RULES), default="A")
@@ -638,7 +718,15 @@ def main(argv=None) -> int:
         if cache:
             with open(cache, "wb") as fh:
                 pickle.dump(allvals, fh)
+    meta = pd.read_parquet(c.path("unified", cfg) / "buildings.parquet", columns=["building_id", "site_id"]).set_index("building_id")
+    for v in allvals.values():   # values cached before sites were stored
+        v.setdefault("sites", meta.loc[v["buildings"], "site_id"].astype(str).tolist())
     thr = {r: {m: calibrate(v, r, a.margin) for m, v in allvals.items()} for r in RULES}
+    t0 = time.time()
+    sv = site_values(cfg)
+    site_thr = {r: calibrate_sites(sv, r, a.margin) for r in RULES}
+    attach_sites(allvals, sv, thr, site_thr)
+    print(f"site weather in {time.time() - t0:.0f}s", flush=True)
     alerts = {r: evaluate(allvals, thr[r]) for r in RULES}
     full_alerts = evaluate(allvals, thr[a.rule], "full_year")
     comparison = {r: outcome(alerts[r], allvals) for r in RULES}
@@ -653,6 +741,7 @@ def main(argv=None) -> int:
                                                      for w, al in act[m]["sensor_fault"].items() for x in al
                                                      if x["type"] == "data_quality" and x.get("building_id") == b]
                                          for m, bs in manifest("sensor_fault")["affected"].items() for b in bs}}
+    report["site_weather"] = site_report(sv, site_thr)
     t0 = time.time()
     census, report["dead_meters"] = dead_meter_census(cfg)
     census.to_csv(REPORTS / "dead_meters.csv", index=False, lineterminator="\n")
@@ -667,6 +756,7 @@ def main(argv=None) -> int:
                          x.get("check") == "dead_meter" and x.get("building_id") == b and not x["also_in_none"] for x in al)]}
         for m, bs in manifest("sensor_fault")["affected"].items() for b in bs}
     _json(REPORTS / "drift_summary.json", report, indent=1)
+    _json(REPORTS / "site_thresholds.json", site_thr, indent=1)
     _json(REPORTS / "calibration.json", calibration_numbers(allvals, a.margin), indent=1)
     _json(REPORTS / "building_thresholds.json",
           {r: {m: {k: {b: _f(float(x)) for b, x in zip(allvals[m]["buildings"], t["building"][k]) if np.isfinite(x)}

@@ -126,6 +126,45 @@ def load_meter(meter: str, cfg: Optional[dict] = None, buildings: Optional[list[
     return MeterData(meter, index, buildings, sites, y, scale.astype("float32"), site_idx, weather, pred)
 
 
+# ------------------------------------------------------------------ site weather (one series per site, all meters)
+@dataclass
+class SiteWeather:
+    index: pd.DatetimeIndex
+    sites: list[str]
+    weather: dict[str, np.ndarray]   # var -> T x S
+
+    def t(self, ts) -> int:
+        return int((pd.Timestamp(ts) - self.index[0]) / H)
+
+
+def site_weather(frame: pd.DataFrame, index: pd.DatetimeIndex = FULL_INDEX) -> SiteWeather:
+    """T x S arrays of the weather features from a weather_hourly-like frame (site_id, timestamp, features)."""
+    frame = frame.assign(site_id=frame["site_id"].astype(str))
+    sites = sorted(frame["site_id"].unique())
+    w = {v: frame.pivot(index="timestamp", columns="site_id", values=v).reindex(index=index, columns=sites)
+         .to_numpy(dtype="float32") for v in WEATHER_FEATURES}
+    return SiteWeather(index, sites, w)
+
+
+def load_site_weather(cfg: Optional[dict] = None) -> SiteWeather:
+    w = pd.read_parquet(path("unified", cfg or load_config()) / "weather_hourly.parquet",
+                        columns=["site_id", "timestamp", *WEATHER_FEATURES])
+    return site_weather(w)
+
+
+def site_week(sw: SiteWeather, week_start: pd.Timestamp, sites: Optional[list[str]] = None) -> dict[str, dict[str, float]]:
+    """KS statistic per site and weather feature: the site's hourly values in the week vs the same 2016 weeks +-2
+    (the per-meter reference span, so a site alert means the same thing as the pooled weather KS). NaN when either
+    side has no observed hour (e.g. cloud cover at sites that do not report it)."""
+    a = sw.t(week_start)
+    ra, rb = reference_span(sw, week_start, "seasonal")
+    out = {}
+    for s in sites or sw.sites:
+        j = sw.sites.index(s)
+        out[s] = {f: drift.ks(sw.weather[f][ra:rb, j], sw.weather[f][a:a + 168, j])[0] for f in WEATHER_FEATURES}
+    return out
+
+
 # ------------------------------------------------------------------ feature values
 def feature_values(md: MeterData, feature: str, a: int, b: int) -> np.ndarray:
     """Pooled values of `feature` over hours [a, b) and the building-hours with an observed reading."""
