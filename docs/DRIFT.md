@@ -3,7 +3,8 @@
 Branch `phase3-drift`. Code: `src/green_building/monitoring/{drift,compute,run}.py`, `scripts/induce_drift.py`,
 `src/green_building/api/v1/monitoring.py`. Thresholds: `configs/monitoring.yaml` (generated). Results:
 `data/monitoring/drift_results.json` (DVC). Reports: `reports/phase3/{calibration,building_thresholds,drift_summary}.json`. Slide figures:
-`reports/phase3/figures/*.png` (`python scripts/drift_figures.py`, needs the DVC data).
+`reports/phase3/figures/*.png` (`python scripts/drift_figures.py`, needs the DVC data): electricity figures plus, for all 8
+meters, `scenario_*_all_meters.png`, `summary_grid.png` and `table_meter_scenario_results.png` (`--part electricity|all_meters`).
 
 ```bash
 dvc repro drift              # = drift_scenarios -> drift (needs the DVC data: dvc pull dvc.yaml)

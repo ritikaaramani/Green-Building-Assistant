@@ -572,3 +572,10 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   schedule_change still Bear_education_Wm (median of 26 instead of 29). The sensor_fault building Lamb_assembly_Rosa is
   check_data (electricity) but is fixed by the scenario manifest, not picked by the script; left as it is. Only
   `scenario_new_equipment_level_vs_error.png` changed.
+- 2026-11-25 — `scripts/drift_figures.py --part all_meters` (owner-requested; read-only, no detector/threshold/result change):
+  `scenario_{heatwave,sensor_fault,new_equipment,schedule_change}_all_meters.png` (8 panels, one per meter; "not caught" /
+  "not tested" labelled), `summary_grid.png` (meters x scenarios by speed of first non-portfolio alert) and
+  `table_meter_scenario_results.png` (32 rows; real H2 false alarms per meter: pooled meter-weeks, per-building share of
+  building-weeks). Example buildings by the same rules (check_data skipped); fallbacks when none was caught in week 0 or at
+  all are named in the panels. Two seeded sensor_fault buildings (steam Hog_office_Guadalupe, hotwater Eagle_lodging_Blake)
+  already read 0 in 99-100 % of hours before the fault, so only the missing weeks show. Electricity figures byte-identical.
