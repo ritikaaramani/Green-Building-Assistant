@@ -611,3 +611,8 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   electricity). Model 1 assesses all 66 (61 intensity 0; 63 `efficient`, 2 `uncertain`, 1 `typical`; 26 peer groups with 490 other
   building-meters). Per-meter Model 2 trains on 7 of them (h1 sample share: chilledwater 0.05 %, gas 0.52 %, hotwater 0.72 %,
   irrigation 9.1 %). Added to DRIFT.md Known limitations and the M1, M2 and M2-per-meter model cards.
+- 2026-11-26 — Vercel bundle size after PR #12, measured with a real `vercel build` (CLI 65.14.0, `@vercel/python` 31.0.1, uv 0.11.3)
+  in WSL, toolchain rebuilt and removed afterwards, builder patched to glibc 2.34 as on 2026-11-12: build completed, total
+  **496.53 MB of 500 MB (3.47 MB left)**, function 225.25 MB, fetched data 54.7 MB (was 488.15 MB). Repo files shipped +3.92 MB
+  since `d97e180` (`reports/phase3` +1.64, `reports/phase1` +1.59); the remaining ~4.4 MB is not attributed (no committed
+  `uv.lock`). README §10 updated.

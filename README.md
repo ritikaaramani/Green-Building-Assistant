@@ -298,7 +298,7 @@ Render builds `deployment/docker/Dockerfile.api` directly and ignores `docker-co
 
 ### 10. Deploying on Vercel
 A Vercel Python function is capped at 500 MB, and the full pipeline output (~2.7 GB) does not fit. So the function ships
-the small tables (54.6 MB) and reads the large ones per building from DagsHub when they are requested (item 5).
+the small tables (54.7 MB) and reads the large ones per building from DagsHub when they are requested (item 5).
 1. In Vercel: **Add New → Project**, import this repo and pick the branch. Leave the framework preset on FastAPI and the
    install/build commands on their defaults; `vercel.json` sets the build command.
 2. Add the env vars `DAGSHUB_USER` and `DAGSHUB_TOKEN` (DagsHub access token) to the project. Without them the build stops
@@ -307,13 +307,19 @@ the small tables (54.6 MB) and reads the large ones per building from DagsHub wh
    - Install: Vercel installs the base dependencies from `pyproject.toml`. W&B, DVC and matplotlib are in the `pipeline`
      extra, which Vercel does not install. On Linux, xgboost comes as `xgboost-cpu`, because the `xgboost` wheel pulls in
      ~200 MB of CUDA.
-   - Build: `deployment/vercel/fetch_data.py` downloads 54.6 MB of DVC objects from DagsHub over HTTPS (md5 checked
+   - Build: `deployment/vercel/fetch_data.py` downloads 54.7 MB of DVC objects from DagsHub over HTTPS (md5 checked
      against `dvc.lock`). The entrypoint is `[tool.vercel]` in `pyproject.toml`.
-   - Bundle: the total is 488 MB. Vercel keeps 225 MB in the function (scipy, pydantic, fastapi, code, data). It installs
-     the rest (pandas, numpy, pyarrow, scikit-learn, xgboost-cpu, ...) into `/tmp` on a cold start.
+   - Bundle: the total is **496.53 MB of the 500 MB limit (3.47 MB left)**, measured 2026-11-26 on `phase3-drift`
+     after PR #12 (488.15 MB on 2026-11-12). Vercel keeps 225.25 MB in the function (scipy, pydantic, fastapi, code,
+     data). It installs the rest (pandas, numpy, pyarrow, scikit-learn, xgboost-cpu, ...) into `/tmp` on a cold start.
+     Of the +8.38 MB, +3.92 MB is shipped repo files (`reports/phase3` +1.64, `reports/phase1` +1.59, `src` +0.25,
+     `docs` +0.23) and +0.1 MB fetched data. The rest is not attributed: the heavy dependencies are pinned, but there is
+     no committed `uv.lock`, so smaller ones can resolve to newer versions. **Anything new shipped in the function
+     (data, reports, dependencies) can now push it over 500 MB**; add large files to `.vercelignore` or read them
+     through `remote_data.py`.
    - Do not add a custom install command: with one, Vercel caps the function at 225 MB and the build fails.
 4. Measured with `vercel build` (CLI 65.14.0) and the built function run under Vercel's Python runtime:
-   - A cold start takes ~11 s (5.4 s of it installs packages). Warm requests take 0.01–0.6 s.
+   - A cold start takes ~11 s (5.4 s of it installs packages; measured 2026-11-12). Warm requests take 0.01–0.6 s.
    - `/tmp` use is 316 of 500 MB.
 5. Everything works, including the per-building hourly, prediction and anomaly views, the live demo and
    `POST /api/v1/score/anomaly`. The large tables (`panel_hourly`, `meter_readings`, stored predictions and anomaly scores,
