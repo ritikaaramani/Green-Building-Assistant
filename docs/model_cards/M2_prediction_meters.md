@@ -111,6 +111,12 @@ Known exceptions (do not beat persistence; the models are kept and shown as weak
   `x_water_roll24` for solar (`top_features`), which reflect which site a building is at rather than physics.
 - Irrigation is 22 test buildings at one site and highly seasonal; no forecast here is useful.
 - Pooled kWh MAE and median per-building nMAE can disagree (chilledwater h1 above), so both are reported.
+- **Meters dead all of 2016 that report zeros barely enter training.** Of the 66 such building-meters (`scripts/dead_meters_in_models.py`, `reports/phase3/dead_meters_in_models.{json,csv}`; set = building-meters dead (≥ 152 of 168 h zero or missing) in every 2016 week that report zeros, not gaps),
+  59 give no training row: a row needs a past-168-h mean above `EPS_SCALE` (1e-3), which a zero series never has.
+  7 contribute rows from short non-zero stretches, and 98–100 % of their eligible rows have a target of 0. Their share
+  of the h1 training sample: chilledwater 1 building, 620 of 1,252,103 rows (0.05 %); gas 1, 2,121 of 406,309
+  (0.52 %); hotwater 3, 2,785 of 385,946 (0.72 %); irrigation 2, 4,635 of 51,004 (9.1 %); steam and water 0 (h24
+  within 0.1 points of these). Not changed (report only). Irrigation is the one meter where it matters.
 
 ## Owner & version
 

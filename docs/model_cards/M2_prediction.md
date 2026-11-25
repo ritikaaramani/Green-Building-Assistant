@@ -90,6 +90,9 @@ Known exceptions: none for M2.
   (`docs/DATA_CARD.md` → Known limitations).
 - Rows are eligible only when the lags and baselines exist. Test eligible share of observed targets: h1 0.954,
   h24 0.95 (`splits.test.eligible_share_of_observed_targets`).
+- **Dead meters:** none of the 66 building-meters that report zeros through all of 2016 is electricity (BDG2's
+  cleaning turned electricity zeros into gaps), so this model's training is not affected (`scripts/dead_meters_in_models.py`, `reports/phase3/dead_meters_in_models.{json,csv}`; set = building-meters dead (≥ 152 of 168 h zero or missing) in every 2016 week that report zeros, not gaps;
+  per-meter models: `M2_prediction_meters.md`).
 
 ## Owner & version
 

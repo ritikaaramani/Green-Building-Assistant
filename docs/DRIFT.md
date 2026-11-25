@@ -489,6 +489,14 @@ Rule A is final for this phase; nothing below is fixed by changing a threshold r
 * **Dead meters are frequent in the real data**: 6.2 % of electricity building-weeks in 2017, up to 72 % on
   irrigation (seasonal zeros). The flag is a fixed rule and is right about the readings; whether the meter is broken
   or the equipment is off needs a person. 63 building-meters sent no reading at all in 2017; they are flagged every week.
+* **Meters dead all of 2016 that report zeros are inside Model 1 and, slightly, Model 2** (`scripts/dead_meters_in_models.py`, `reports/phase3/dead_meters_in_models.{json,csv}`; set = building-meters dead (≥ 152 of 168 h zero or missing) in every 2016 week that report zeros, not gaps). There are 66
+  such building-meters (chilledwater 15, water 16, irrigation 13, hotwater 10, gas 7, steam 5). **Model 1** assesses
+  all 66 (zeros are valid daily totals): 61 have intensity exactly 0, and the bands are 63 `efficient`, 2 `uncertain`,
+  1 `typical`, in 26 peer groups with 490 other building-meters. **Model 2** (per meter) takes training rows from
+  only 7 of them (59 fail the past-168-h mean > 1e-3 rule). Their share of the h1 sample: chilledwater 0.05 %,
+  gas 0.52 %, hotwater 0.72 %, irrigation 9.1 %, steam and water 0. Electricity has none. Report only, models
+  unchanged; noted as limitations in `docs/model_cards/M1_efficiency.md`, `M2_prediction.md` and
+  `M2_prediction_meters.md`.
 * **Site weather alerts on real weeks**: 30 of 494 H2 site-weeks (6.1 %), mostly dew point (20). One year of
   same-week reference makes a humid or calm week look drifted. Site alerts are `monitor` only.
 * **High-variability meters.** Thresholds are set by the largest normal week, so a meter whose normal weeks already

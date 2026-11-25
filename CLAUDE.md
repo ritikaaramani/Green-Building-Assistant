@@ -606,3 +606,8 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   H2: `retrain_candidate` 2 alerts (water 2017-12-25, irrigation 2017-09-04), none in any scenario; `investigate_building` 21–24 of
   26 weeks on six meters (electricity 2,152 alerts). DRIFT.md §2, §5, §9, §10, Known limitations (gas and solar cannot reach
   `retrain_candidate`).
+- 2026-11-26 — Dead meters vs models (owner-requested, report only; no model changed): `scripts/dead_meters_in_models.py` →
+  `reports/phase3/dead_meters_in_models.{json,csv}`. 66 building-meters dead in every 2016 week that report zeros (none
+  electricity). Model 1 assesses all 66 (61 intensity 0; 63 `efficient`, 2 `uncertain`, 1 `typical`; 26 peer groups with 490 other
+  building-meters). Per-meter Model 2 trains on 7 of them (h1 sample share: chilledwater 0.05 %, gas 0.52 %, hotwater 0.72 %,
+  irrigation 9.1 %). Added to DRIFT.md Known limitations and the M1, M2 and M2-per-meter model cards.
