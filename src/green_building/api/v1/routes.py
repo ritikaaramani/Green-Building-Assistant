@@ -12,6 +12,7 @@ import numpy as np
 import pandas as pd
 from fastapi import APIRouter, HTTPException
 
+from src.green_building.api.v1 import request_log
 from src.green_building.api.v1 import schemas as S
 from src.green_building.serving import inference, registry
 
@@ -47,8 +48,12 @@ def _serve(fn, *args):
              responses={404: {"description": "unknown building"}, 422: {"description": "invalid or insufficient inputs"},
                         503: {"description": "model or building table not available"}})
 def predict_energy(req: S.EnergyPredictRequest) -> dict:
-    return _serve(inference.predict_energy, req.building_id, req.horizon_hours, pd.Timestamp(req.target_timestamp),
-                  _series(req.readings), _weather_frame(req.weather), req.meter, _others(req))
+    request_log.note(building_id=req.building_id, meter=req.meter, horizon=req.horizon_hours)
+    res = _serve(inference.predict_energy, req.building_id, req.horizon_hours, pd.Timestamp(req.target_timestamp),
+                 _series(req.readings), _weather_frame(req.weather), req.meter, _others(req))
+    request_log.note_model(res.get("model"))
+    request_log.note(prediction=round(float(res["prediction_kwh"]), 4), unit=res.get("unit"))
+    return res
 
 
 @router.post("/score/anomaly", response_model=S.AnomalyScoreResponse, summary="Model 3 anomaly scores and flags for a window of hours",
@@ -57,9 +62,13 @@ def predict_energy(req: S.EnergyPredictRequest) -> dict:
 def score_anomaly(req: S.AnomalyScoreRequest) -> dict:
     forecasts: Optional[pd.Series] = _series(req.forecasts) if req.forecasts is not None else None
     weather = _weather_frame(req.weather) if req.weather else None
-    return _serve(inference.score_anomaly, req.building_id, pd.Timestamp(req.window_start), pd.Timestamp(req.window_end),
-                  _series(req.readings), weather, forecasts, req.zscore_threshold, req.episode_gap_hours,
-                  req.meter, _others(req))
+    request_log.note(building_id=req.building_id, meter=req.meter)
+    res = _serve(inference.score_anomaly, req.building_id, pd.Timestamp(req.window_start), pd.Timestamp(req.window_end),
+                 _series(req.readings), weather, forecasts, req.zscore_threshold, req.episode_gap_hours,
+                 req.meter, _others(req))
+    request_log.note_model(res.get("model"))
+    request_log.note(flagged_hours=res.get("flagged_hours"))
+    return res
 
 
 @router.get("/models", response_model=S.ModelsResponse, summary="Where each model is loaded from")

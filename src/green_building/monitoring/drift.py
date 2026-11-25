@@ -131,6 +131,22 @@ def longest_runs(values) -> dict[str, np.ndarray]:
     return {"stuck_value": stuck, "zero_run": _longest_true_run(obs & (v == 0)), "missing_run": _longest_true_run(~obs)}
 
 
+DEAD_SHARE = 0.9   # fixed rule (not learned): a meter zero or missing in more than 90 % of a window's hours is dead
+
+
+def dead_hours(values) -> np.ndarray:
+    """Hours per column of a T x B array that are zero or missing (the dead-meter count)."""
+    v = np.asarray(values, dtype="float64")
+    if v.ndim == 1:
+        v = v[:, None]
+    return (~np.isfinite(v) | (v == 0)).sum(axis=0)
+
+
+def is_dead(n_dead, hours: int, share: float = DEAD_SHARE) -> np.ndarray:
+    """Dead meter: zero or missing in more than `share` of the window's `hours` (> 151.2 of 168 h, i.e. >= 152 h)."""
+    return np.asarray(n_dead) > share * hours
+
+
 def calibrated_threshold(normal_values, margin: float = 0.05, floor: float = 0.0) -> float:
     """Alert threshold just above the largest value seen on normal (no induced drift) windows: max x (1 + margin),
     never below `floor`. NaN values are ignored."""

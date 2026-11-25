@@ -1888,7 +1888,7 @@
    "ks_consumption": {
     "weeks": 25,
     "max_normal": 0.6805,
-    "week_of_max": "2017-03-06",
+    "week_of_max": "2017-01-09",
     "second_normal": 0.6805,
     "week_of_second": "2017-01-16",
     "median_normal": 0.2503,
@@ -1898,7 +1898,7 @@
    "ks_lag_1h": {
     "weeks": 25,
     "max_normal": 0.6764,
-    "week_of_max": "2017-03-06",
+    "week_of_max": "2017-01-09",
     "second_normal": 0.6764,
     "week_of_second": "2017-01-16",
     "median_normal": 0.2521,
@@ -1908,7 +1908,7 @@
    "ks_lag_24h": {
     "weeks": 25,
     "max_normal": 0.6782,
-    "week_of_max": "2017-03-06",
+    "week_of_max": "2017-01-09",
     "second_normal": 0.6782,
     "week_of_second": "2017-01-16",
     "median_normal": 0.282,
@@ -1918,9 +1918,9 @@
    "ks_lag_168h": {
     "weeks": 25,
     "max_normal": 0.6805,
-    "week_of_max": "2017-03-13",
+    "week_of_max": "2017-01-16",
     "second_normal": 0.6805,
-    "week_of_second": "2017-01-30",
+    "week_of_second": "2017-01-23",
     "median_normal": 0.2504,
     "threshold_A": 0.7145,
     "threshold_B": 0.7145

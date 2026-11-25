@@ -236,3 +236,9 @@ stages:
           cache: false
       - reports/phase3/drift_summary.json:
           cache: false
+      - reports/phase3/site_thresholds.json:
+          cache: false
+      - reports/phase3/live_reference.json:
+          cache: false
+      - reports/phase3/dead_meters.csv:
+          cache: false

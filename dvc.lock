@@ -670,34 +670,46 @@ stages:
       size: 2542132
     - path: src/green_building/monitoring/compute.py
       hash: md5
-      md5: 0d27b25c0bed3c8e58a0b704995c8623
-      size: 14192
+      md5: 61b6368c23d64acc19f771f9e809524e
+      size: 17226
     - path: src/green_building/monitoring/drift.py
       hash: md5
-      md5: 449c66a3ba29f755d9f2ce8a0505327c
-      size: 6825
+      md5: 4b54d87d486d9aca407a5e8618f7ab48
+      size: 7456
     - path: src/green_building/monitoring/run.py
       hash: md5
-      md5: 69ac8bf4573ab24737ac17f37c2bba6e
-      size: 35397
+      md5: 5e17ed24dae589466c05ac02968a389b
+      size: 49032
     outs:
     - path: configs/monitoring.yaml
       hash: md5
-      md5: a4ca9b9e2a0e26bb2d3f83f7a0b63a7d
-      size: 12631
+      md5: ef834c9e9f13b113d4fbca9eecfb6e8d
+      size: 13481
     - path: data/monitoring/drift_results.json
       hash: md5
-      md5: 03f571b00018b1ea2f1a132a6937f896
-      size: 6448304
+      md5: 5e2f772b52521ceb8d0c9bc9d153c6a8
+      size: 15053930
     - path: reports/phase3/building_thresholds.json
       hash: md5
       md5: 6a3da3dcc82771e4421a8907a312f1ed
       size: 1026617
     - path: reports/phase3/calibration.json
       hash: md5
-      md5: fc0cdb433218bae47c9ae02249a990fa
+      md5: cb29d1c0f7cbbc152fd154eed130895e
       size: 48497
+    - path: reports/phase3/dead_meters.csv
+      hash: md5
+      md5: a75ff1b34a9becdccd527ab58005ec21
+      size: 181040
     - path: reports/phase3/drift_summary.json
       hash: md5
-      md5: ddb0be0be43d4eeaa76bc3e937eb40a3
-      size: 161079
+      md5: c866ac2996eaf9ba18d4d5c4712c21c0
+      size: 207738
+    - path: reports/phase3/live_reference.json
+      hash: md5
+      md5: 8be4ddfd54290b868eb45eb8214dd6c9
+      size: 95020
+    - path: reports/phase3/site_thresholds.json
+      hash: md5
+      md5: 5dfcf7dee9cd72a317b259e0bb8ea7c1
+      size: 4813

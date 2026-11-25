@@ -330,11 +330,11 @@ def rules(summ: dict) -> None:
 
 # ================================================================== all 8 meters (small multiples, grid, table)
 METERS = ["electricity", "chilledwater", "steam", "hotwater", "gas", "water", "irrigation", "solar"]
-NON_PORTFOLIO = ["ks", "prediction_psi", "error_ratio", "data_quality", "building_level", "building_schedule",
-                 "building_error"]
+NON_PORTFOLIO = ["ks", "prediction_psi", "error_ratio", "site_weather", "data_quality", "dead_meter", "building_level",
+                 "building_schedule", "building_error"]
 DET_LABEL = {"ks": "KS on inputs", "prediction_psi": "prediction PSI", "error_ratio": "error ratio",
-             "data_quality": "data quality", "building_level": "building level", "building_schedule": "building schedule",
-             "building_error": "building error"}
+             "site_weather": "site weather", "data_quality": "data quality", "dead_meter": "dead meter",
+             "building_level": "building level", "building_schedule": "building schedule", "building_error": "building error"}
 PICKS: dict = {}   # scenario -> meter -> (building, how it was picked); printed at the end
 
 
@@ -451,30 +451,36 @@ def heatwave_all(res: dict, summ: dict) -> None:
     start = res["scenarios"]["heatwave"]["drift_start"]
     fig, axes = _grid_fig()
     ks = lambda w: next(f for f in w["features"] if f["name"] == "airTemperature")  # noqa: E731
+
+    def pooled(w):   # pooled air-temperature KS / its threshold (None when the meter has no threshold)
+        f = ks(w)
+        return f["ks_stat"] / f["ks_threshold"] if f.get("ks_threshold") else np.nan
+
+    def site(w):     # strongest site of the meter: KS / that site's threshold
+        x = (w.get("site_weather") or {}).get("airTemperature") or {}
+        return x.get("ks_over_threshold", np.nan)
     for ax, m in zip(axes.flat, METERS):
         sc, none = _windows(res, "heatwave", m), {w["week_start"]: w for w in _windows(res, "none", m)}
         x = [pd.Timestamp(w["week_start"]) for w in sc]
-        v = [ks(w)["ks_stat"] for w in sc]
-        ax.plot(x, v, color=SERIES, marker="o", ms=3, lw=1.8)
-        ax.plot(x, [ks(none[w["week_start"]])["ks_stat"] for w in sc], color=INK2, ls="--", lw=1.2)
-        thr = ks(sc[0])["ks_threshold"]
-        top = max(0.35, np.nanmax(np.array(v, dtype=float)) * 1.15)
-        if thr is not None:
-            ax.axhline(thr, color=INK2, lw=1, ls=":")
-            ax.annotate(f"threshold {thr:.2f}", (x[-1], thr), xytext=(0, 3), textcoords="offset points", ha="right",
-                        fontsize=8.5, color=INK2)
-            top = max(top, thr * 1.25)
-        ax.set_ylim(0, top)
-        _vlines(ax, start, _first_alert(sc, start, lambda a: a["scope"] == "meter" and a.get("feature") == "airTemperature"))
+        vp, vs = [pooled(w) for w in sc], [site(w) for w in sc]
+        ax.plot(x, [site(none[w["week_start"]]) for w in sc], color=INK2, ls="--", lw=1.2)
+        ax.plot(x, vp, color=SERIES, marker="o", ms=3, lw=1.8)
+        ax.plot(x, vs, color=SERIES2, marker="s", ms=3, lw=1.8)
+        ax.axhline(1, color=INK2, lw=1, ls=":")
+        ax.annotate("threshold", (x[-1], 1), xytext=(0, 3), textcoords="offset points", ha="right", fontsize=8.5, color=INK2)
+        ax.set_ylim(0, max(1.4, np.nanmax(np.array(vp + vs, dtype=float)) * 1.12))
+        _vlines(ax, start, _first_alert(sc, start, lambda a: a.get("feature") == "airTemperature" and a["scope"] in ("meter", "site")))
         _panel_head(ax, m, meter_status(summ, "heatwave", m))
         _small_dates(ax, 6)
     for ax in axes[:, 0]:
-        ax.set_ylabel("KS statistic\n(0 = same as 2016)")
-    _fig_legend(fig, [Line2D([], [], color=SERIES, marker="o", ms=3, label="with heatwave (+4 °C, 3 weeks)"),
-                      Line2D([], [], color=INK2, ls="--", lw=1.2, label="real 2017 data")],
-                "Heatwave, all meters: air temperature at each meter's sites vs the same weeks of 2016",
-                "Each meter's KS is pooled over the sites of its buildings; threshold = rule A. The status line is the "
-                "meter's first attributable alert from any detector except the experimental portfolio alert.")
+        ax.set_ylabel("KS ÷ threshold\n(above 1 = alert)")
+    _fig_legend(fig, [Line2D([], [], color=SERIES, marker="o", ms=3, label="pooled over the meter's sites (heatwave)"),
+                      Line2D([], [], color=SERIES2, marker="s", ms=3, label="strongest single site (heatwave)"),
+                      Line2D([], [], color=INK2, ls="--", lw=1.2, label="strongest single site, real 2017 data")],
+                "Heatwave, all meters: air temperature vs the same weeks of 2016, pooled per meter and per site",
+                "KS divided by its rule-A threshold (pooled: the meter's; site: that site's), so 1 is the alert line on "
+                "every panel. A site alert applies to every meter with a building at that site. Status line = the meter's "
+                "first attributable alert from any detector except the experimental portfolio alert.")
     _save(fig, "scenario_heatwave_all_meters.png")
 
 
@@ -710,22 +716,26 @@ def summary_grid(summ: dict) -> None:
 
 
 # ------------------------------------------------------------------ results table: meter x scenario
-def _h2_false_alarms(res: dict, m: str) -> tuple[int, int, float]:
-    """Real 2017 H2: weeks with any pooled meter-level alert, of all weeks; share of building-weeks with any
-    per-building alert (one count per building and week, whatever the check)."""
+def _h2_false_alarms(res: dict, m: str) -> tuple[int, int, int, float, float]:
+    """Real 2017 H2: weeks with any pooled meter-level alert and weeks with any site-weather alert, of all weeks;
+    share of observed building-weeks with any learned per-building alert (data quality runs, level, schedule, own
+    error; one count per building and week) and with a dead-meter flag (fixed rule, a real broken meter)."""
     ws = [w for w in _windows(res, "none", m) if w["week_start"] >= "2017-07-01"]
     pooled = sum(any(a["scope"] == "meter" for a in w["alerts"]) for w in ws)
-    bw = sum(len({a["building_id"] for a in w["alerts"] if a["scope"] == "building"}) for w in ws)
+    site = sum(any(a["scope"] == "site" for a in w["alerts"]) for w in ws)
+    bw = sum(len({a["building_id"] for a in w["alerts"] if a["scope"] == "building" and a.get("check") != "dead_meter"})
+             for w in ws)
+    dead = sum(len({a["building_id"] for a in w["alerts"] if a.get("check") == "dead_meter"}) for w in ws)
     obs = sum(w["buildings_observed"] for w in ws)
-    return pooled, len(ws), bw / obs if obs else float("nan")
+    return pooled, site, len(ws), bw / obs if obs else float("nan"), dead / obs if obs else float("nan")
 
 
 def table_all(res: dict, summ: dict) -> None:
     bc = summ["building_catches"][summ["rule"]]
     cells, speeds = [], []
     for m in METERS:
-        p, n, share = _h2_false_alarms(res, m)
-        fa = [f"{p} of {n} weeks", f"{share:.1%}"]
+        p, si, n, share, dead = _h2_false_alarms(res, m)
+        fa = [f"{p} of {n} weeks", f"{si} of {n} weeks", f"{share:.1%}", f"{dead:.1%}"]
         for s in R.SCENARIOS:
             st = meter_status(summ, s, m)
             sp = _speed(st)
@@ -739,12 +749,12 @@ def table_all(res: dict, summ: dict) -> None:
             cells.append([m, SC_LABEL[s], f"{row['affected']}", first, dets,
                           f"{row['any_building_check']['affected_caught']} of {row['affected']}", *fa])
     cols = ["Meter", "Scenario", "Affected\nbuildings", "First alert", "Detectors that fired (first alert, days)",
-            "Caught by a\nper-building check", "H2 false alarms:\npooled, meter-weeks",
-            "H2 false alarms:\nper-building, bldg-weeks"]
-    fig, ax = plt.subplots(figsize=(22, 0.3 * (len(cells) + 3)))
+            "Caught by a\nper-building check", "H2 real alerts:\npooled", "H2 real alerts:\nsite weather",
+            "H2 real alerts:\nper-building", "H2 dead\nmeters"]
+    fig, ax = plt.subplots(figsize=(24, 0.3 * (len(cells) + 3)))
     ax.axis("off")
     tb = ax.table(cellText=cells, colLabels=cols, cellLoc="left", colLoc="left", bbox=[0, 0, 1, 1],
-                  colWidths=[0.07, 0.085, 0.06, 0.09, 0.34, 0.1, 0.115, 0.14])
+                  colWidths=[0.065, 0.08, 0.055, 0.085, 0.335, 0.085, 0.075, 0.08, 0.08, 0.06])
     tb.auto_set_font_size(False)
     tb.set_fontsize(9.5)
     for (r, k), cell in tb.get_celld().items():
@@ -761,13 +771,15 @@ def table_all(res: dict, summ: dict) -> None:
     for r in range(1, len(cells) + 1):   # meter name and its false-alarm rate only on the meter's first row
         if (r - 1) % len(R.SCENARIOS):
             tb[r, 0].get_text().set_text("")
-            tb[r, 6].get_text().set_text("")
-            tb[r, 7].get_text().set_text("")
+            for k in range(6, 10):
+                tb[r, k].get_text().set_text("")
     ax.set_title("Drift results per meter and scenario (rule A; portfolio alert excluded; delays in days after the "
                  "drift starts, whole weeks)", pad=8)
-    ax.text(0, -0.01, "False alarms = alerts on the real (undrifted) 2017 H2 data: weeks with any KS / prediction PSI "
-            "/ error-ratio alert, and the share of observed building-weeks with any per-building alert (data "
-            "quality, level, schedule or own error).", transform=ax.transAxes, fontsize=9, color=INK2, va="top")
+    ax.text(0, -0.01, "H2 real alerts = alerts on the real (undrifted) 2017 H2 data: weeks with any KS / prediction PSI "
+            "/ error-ratio alert, weeks with any site-weather alert at the meter's sites, and the share of observed\n"
+            "building-weeks with any learned per-building alert (data-quality runs, level, schedule, own error). Dead "
+            "meters = share of observed building-weeks zero or missing in > 90 % of hours (a broken meter, not a model "
+            "false alarm).", transform=ax.transAxes, fontsize=9, color=INK2, va="top")
     _save(fig, "table_meter_scenario_results.png")
 
 

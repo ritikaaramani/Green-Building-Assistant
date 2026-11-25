@@ -1,8 +1,9 @@
 # Drift detection and monitoring (Phase 3, Part A)
 
-Branch `phase3-drift`. Code: `src/green_building/monitoring/{drift,compute,run}.py`, `scripts/induce_drift.py`,
-`src/green_building/api/v1/monitoring.py`. Thresholds: `configs/monitoring.yaml` (generated). Results:
-`data/monitoring/drift_results.json` (DVC). Reports: `reports/phase3/{calibration,building_thresholds,drift_summary}.json`. Slide figures:
+Branch `phase3-drift`. Code: `src/green_building/monitoring/{drift,compute,run,live}.py`, `scripts/induce_drift.py`,
+`scripts/drift_live_demo.py`, `src/green_building/api/v1/{monitoring,request_log}.py`. Thresholds: `configs/monitoring.yaml`
+(generated). Results: `data/monitoring/drift_results.json` (DVC). Reports: `reports/phase3/{calibration,building_thresholds,
+site_thresholds,live_reference,drift_summary}.json` and `reports/phase3/dead_meters.csv`. Slide figures:
 `reports/phase3/figures/*.png` (`python scripts/drift_figures.py`, needs the DVC data): electricity figures plus, for all 8
 meters, `scenario_*_all_meters.png`, `summary_grid.png` and `table_meter_scenario_results.png` (`--part electricity|all_meters`).
 
@@ -72,6 +73,38 @@ A pooled distribution hides a change in 10 % of the buildings; these look at eac
   ≥ 60 weekday hours.
 * **Building error ratio**: the building's Model 2 nMAE this week / the building's own nMAE over 2017 H1.
 
+### Site weather (one value per site, weather feature and week)
+
+The pooled KS mixes the hours of every site a meter has buildings at, so a change at a few sites is diluted (the
+heatwave on chilledwater: 11 sites, pooled KS 0.95 of its threshold in the first week). The site check computes the
+KS statistic of each site's own 168 hourly values against the same site's hours in the same 2016 weeks ±2, for air
+temperature, dew point, wind speed and cloud cover (19 sites × 4 features). An alert at a site applies to **every
+meter with a building at that site** (`alerts[].scope == "site"`, `site_id`, `feature`); the same site alert is
+therefore listed under each of those meters. Weather is not metered, so this check has no unit or meter problem.
+
+### Dead meter (fixed rule, not learned)
+
+A building-meter is **dead** in a week when it is zero or missing in more than 90 % of the week's hours (≥ 152 of 168).
+The rule is fixed on purpose: the learned data-quality thresholds come from each building's own normal weeks, so a
+meter that was already broken all through 2017 H1 gets a 169 h threshold and can never alert. Zero and missing are
+counted together, but never treated as a reading of 0 anywhere else.
+
+### What to do with an alert: `recommended_action`
+
+Every alert (served file and `POST /api/v1/monitoring/check`) carries one of three actions:
+
+| Action | Rule | Why |
+|---|---|---|
+| `check_meter` | any `data_quality` alert: stuck / zero / missing run, dead meter, data-quality portfolio count | the measurement is suspect; fix the meter before trusting or retraining anything |
+| `retrain_candidate` | the pooled **error ratio** of the meter (`scope: meter`, `performance_drift`), **or** a per-building level, schedule or own-error alert that has fired in **3 consecutive weeks** (this week and the 2 before, same building and check) | Model 2's own error is above every normal week, or one building has changed lastingly; its 168-hour rescaling hides such a change from the error after one week (section 5) |
+| `monitor` | everything else: input KS, prediction PSI, site weather, a per-building alert in its first or second week, every portfolio alert except the data-quality one | worth watching, not a reason to retrain by itself |
+
+Person B's retraining is triggered by `retrain_candidate` alerts: a meter-scope one names the meter's model, a
+building-scope one names the building (`building_id`) whose consumption changed. Weather drift is `monitor` on
+purpose: Model 2 takes the weather as an input, so a hot week is not a reason to retrain unless the error or the
+building's own use changes too. A single `POST /api/v1/monitoring/check` window has no previous weeks, so it never
+returns `retrain_candidate` for a building alert. The 3-week rule fires often on real data (Known limitations).
+
 ### Portfolio alert (one per meter, week and per-building check)
 
 Fires when more buildings of a meter fire the same per-building check in one week than they normally do (N, below).
@@ -109,6 +142,10 @@ real H2 weeks are an honest false-alarm test.
   0 under rule A, because each building's threshold sits above all of its own calibration weeks; N would be 0 and one
   building would raise a portfolio alert (it did in a first version: 183 of 208 meter-weeks). Electricity N (rule A):
   level 98, schedule 150, error 99, data quality 156 buildings.
+* **Site weather: rule A per site and feature** on the site's 25 normal H1 weeks (`reports/phase3/site_thresholds.json`,
+  both rules). Air-temperature thresholds range from 0.44 (Fox) to 0.71 (Crow, Moose); Bobcat, the only solar site, 0.54.
+* **Dead meter: not calibrated** (> 90 % of the week's hours, `configs/monitoring.yaml` `dead_meter_min_hours: 152`).
+* **Persistence for `retrain_candidate`: 3 consecutive weeks**, fixed (`retrain_persist_weeks`), not calibrated.
 
 ## 4. The four induced scenarios
 
@@ -276,15 +313,77 @@ from the data (open question 2).
 
 | Scenario | Caught at meter level | Caught per building | M2 error (affected series) |
 |---|---|---|---|
-| none (real H2) | false alarms: pooled 34 of 624 meter-weeks, portfolio 74 of 208 | data quality 2.0–10.8 % of building-weeks per meter | — |
-| heatwave | 5 of 8 meters (KS), 0–7 d; not chilledwater, steam, solar | building error on 21 buildings | +1 % … +15 % |
-| sensor_fault | gas only (portfolio, 7 d); **no pooled detector** | **data quality 5 of 5, 0–7 d** | not measurable |
+| none (real H2) | false alarms: pooled 34 of 624 meter-weeks, portfolio 74 of 208, site weather 30 of 494 site-weeks | data quality 2.0–10.8 % of building-weeks per meter; dead meters 6.5–76.7 % (real broken meters) | — |
+| heatwave | 7 of 8 meters (KS or site weather), 0–14 d: chilledwater now in week 0 (site weather), steam 14 d (site weather); **not solar** | building error on 21 buildings | +1 % … +15 % |
+| sensor_fault | gas only (portfolio, 7 d); **no pooled detector** | **data quality 5 of 5, 0–7 d; dead meter 5 of 5 flagged in all 3 fault weeks** (3 attributable, gas now week 0) | not measurable |
 | new_equipment | chilledwater 14 d (KS), steam 63 d (prediction PSI + portfolio) | level: 78 of 159 electricity buildings (week 0); 1–14 per other meter | +11 % first week, then ≈ 0 |
 | schedule_change | steam 35 d, irrigation 49 d (portfolio) | schedule: 38 of 156 electricity, 4 of 12 water, 3 of 21 gas; little elsewhere | negative (−3 % … −15 %) |
 
-Still undetected at meter level: heatwave on chilledwater, steam and solar; new_equipment on electricity, hotwater,
-gas, water, irrigation and solar (solar is not changed); schedule_change on six meters. Solar raises no alert in any
-scenario.
+Still undetected at meter level (pooled, portfolio or site weather): heatwave on solar; new_equipment on electricity,
+hotwater, gas, water, irrigation and solar (solar is not changed); schedule_change on six meters. Solar raises no
+alert in any scenario. Per meter and counting the per-building checks, every tested meter-scenario pair is caught
+except the heatwave on solar (`reports/phase3/figures/summary_grid.png`).
+
+### Site weather, dead meters and recommended actions (added 2026-11-25)
+
+The existing detectors, thresholds and alerts did not change (every value of the served windows is identical; only
+fields were added). What the new checks add, rule A:
+
+**Site weather.** Real H2: 30 of 494 site-weeks alert (6.1 %); some site alerts in 14 of 26 weeks. By feature: dew
+point 20, air temperature 7, wind 3, cloud cover 3. Per meter, H2 weeks with a site alert at one of its sites:
+electricity 14, chilledwater 13, hotwater 9, gas 8, steam 7, water 7, solar 5, irrigation 2 (of 26). H1: 0 by
+construction. Heatwave (+4 °C at all 19 sites), sites with an attributable air-temperature alert: week 1 Bear, Swan;
+week 2 Bear, Gator, Lamb, Panther, Swan; week 3 Bear, Bull, Gator, Panther, Swan; at most 5 of 19 sites in any week.
+
+| Meter | heatwave before | heatwave now | how |
+|---|---|---|---|
+| chilledwater | not caught | **week 0** | site weather (Swan) |
+| steam | week 0, building error only | week 0; site weather 14 d | meter-level now caught by site weather |
+| solar | not caught | **not caught** | Bobcat's air-temperature KS reaches 0.43, 0.79 of its threshold 0.54 (week 1) |
+
+**Dead meters in the real data** (`reports/phase3/dead_meters.csv`: one row per building-meter and year with dead
+weeks, first/last dead week, dead all year, no reading all year). Weeks fully inside the year (2016: 51, 2017: 52).
+
+| Meter | building-meters | 2016: with a dead week | 2016: dead all year (no reading at all) | 2016: dead building-weeks | 2017: with a dead week | 2017: dead all year (no reading at all) | 2017: dead building-weeks |
+|---|---|---|---|---|---|---|---|
+| electricity | 1,578 | 438 | 47 (46) | 7,100 of 80,478 (8.8%) | 274 | 33 (31) | 5,058 of 82,056 (6.2%) |
+| chilledwater | 555 | 321 | 49 (34) | 5,762 of 28,305 (20.4%) | 229 | 16 (7) | 3,949 of 28,860 (13.7%) |
+| steam | 370 | 197 | 39 (33) | 3,656 of 18,870 (19.4%) | 131 | 25 (19) | 2,907 of 19,240 (15.1%) |
+| hotwater | 185 | 126 | 28 (17) | 2,912 of 9,435 (30.9%) | 117 | 9 (2) | 2,390 of 9,620 (24.8%) |
+| gas | 177 | 81 | 14 (7) | 1,408 of 9,027 (15.6%) | 132 | 7 (0) | 2,089 of 9,204 (22.7%) |
+| water | 146 | 82 | 21 (3) | 1,956 of 7,446 (26.3%) | 103 | 19 (2) | 1,738 of 7,592 (22.9%) |
+| irrigation | 37 | 37 | 19 (0) | 1,320 of 1,887 (70.0%) | 35 | 19 (1) | 1,385 of 1,924 (72.0%) |
+| solar | 5 | 4 | 1 (1) | 76 of 255 (29.8%) | 5 | 1 (1) | 92 of 260 (35.4%) |
+| **all** | **3,053** | **1,286** | **218 (141)** | **24,190 of 155,703** | **1,026** | **129 (63)** | **19,608 of 158,756** |
+
+Irrigation is mostly zero outside the watering season, so 70 % of its building-weeks are "dead" by this rule; a dead
+irrigation meter in winter is usually not broken.
+
+**The sensor_fault buildings** (`drift_summary.json` `sensor_fault_dead_meter`), dead-meter flag in the three fault
+weeks (2017-08-14, -21, -28):
+
+| Meter | Building | flagged dead in the fault weeks | real 2017 weeks dead (of 51) | attributable to the fault |
+|---|---|---|---|---|
+| electricity | Lamb_assembly_Rosa | 3 of 3 | 0 | 3 weeks |
+| chilledwater | Fox_education_Kim | 3 of 3 | 0 | 3 weeks |
+| gas | Lamb_assembly_Dudley | 3 of 3 | 21 (none in the fault weeks) | 3 weeks; first alert now week 0 (was 7 d) |
+| steam | Hog_office_Guadalupe | 3 of 3 | 13 (incl. the fault weeks: dead 2017-06-26 … 2017-09-25) | 0: already dead in the real data |
+| hotwater | Eagle_lodging_Blake | 3 of 3 | 51 (zero in every week of 2016 and 2017) | 0: already dead in the real data |
+
+The two buildings that already read zero are now flagged in every fault week; before, their learned zero-run
+threshold (169 h) could not fire. Because the real meter is just as dead in those weeks, the flag is real, not caused
+by the scenario.
+
+**`retrain_candidate`.** Real H2 weeks with one, of 26: electricity 24 (2,152 alerts), chilledwater 24 (357),
+steam 24 (624), hotwater 24 (218), water 24 (49), gas 21 (70), irrigation 3 (5), solar 0; H1 0. 1,681 of the 2,152
+electricity ones are persistent level alerts: buildings whose 2017 H2 use differs from 2016 every week. Scenarios,
+first attributable `retrain_candidate` (buildings named): new_equipment electricity 0 d (63), steam 0 d (7),
+hotwater 7 d (1), water 14 d (3); schedule_change electricity 7 d (38), chilledwater 14 d (3), gas 14 d (2), water
+14 d (6), hotwater 77 d (1); heatwave and sensor_fault none (correct: weather and broken meters are not retraining
+reasons). Alternatives measured on the same values (not used): persistence 4 weeks: electricity 23 real H2 weeks,
+new_equipment 7 d; own-error alerts only (3 weeks): electricity 24 real weeks, catches only schedule_change
+electricity (35 d) and chilledwater (70 d); meter-level error ratio only: 5 real meter-weeks in total (chilledwater 1,
+water 2, irrigation 2), catches nothing. No rule separates the scenarios from real H2 with the 2016 reference.
 
 ### Why Model 2's error hides lasting changes, and why levels are watched directly
 
@@ -329,16 +428,26 @@ The same pooled detectors with the whole of 2016 as reference (thresholds calibr
 
 Rule A is final for this phase; nothing below is fixed by changing a threshold rule (section 5 compares A and B).
 
+* **`retrain_candidate` fires on most real H2 weeks** (21–24 of 26 on six meters; section 5). It names
+  buildings that changed lastingly against 2016, which is real but mostly not caused by Model 2 failing. Person B
+  should treat a building-scope `retrain_candidate` as "this building's series changed", rank them (e.g. by kWh),
+  and retrain a meter's model only on a meter-scope one or when many buildings persist. Tuning the rule on the
+  scenarios would be fitting to the test.
+* **Dead meters are frequent in the real data**: 6.2 % of electricity building-weeks in 2017, up to 72 % on
+  irrigation (seasonal zeros). The flag is a fixed rule and is right about the readings; whether the meter is broken
+  or the equipment is off needs a person. 63 building-meters sent no reading at all in 2017; they are flagged every week.
+* **Site weather alerts on real weeks**: 30 of 494 H2 site-weeks (6.1 %), mostly dew point (20). One year of
+  same-week reference makes a humid or calm week look drifted. Site alerts are `monitor` only.
 * **High-variability meters.** Thresholds are set by the largest normal week, so a meter whose normal weeks already
   vary a lot gets thresholds that only large changes cross. Median per-building level threshold (rule A, weekly use ÷
   the same 2016 weeks): electricity × 1.39, steam × 2.2, chilledwater × 3.0, water × 4.2, hotwater × 5.1, irrigation
   × 8.6, gas × 610. A +30 % step is therefore visible per building on electricity (78 of 159 affected buildings) and
   hardly elsewhere (1–14 per meter). Gas's error-ratio threshold is 77.3 (one normal week at 73.6), so its
   performance detector cannot fire. The pooled detectors are also weaker where one week of a few hundred buildings
-  is noisy: the heatwave is missed on chilledwater and steam, where the air-temperature KS stays just under the
-  threshold.
+  is noisy: on chilledwater and steam the pooled air-temperature KS stays just under the threshold; the site weather
+  check now catches the heatwave there (week 0 and 14 d).
 * **Solar.** 5 buildings at one site, 21.7 % of readings missing, and generation, not consumption. No scenario raises
-  a solar alert. Its thresholds are too wide to mean anything: error ratio 11.3, level × 257, and per-building
+  a solar alert; the heatwave stays at 0.79 of Bobcat's site threshold. Its thresholds are too wide to mean anything: error ratio 11.3, level × 257, and per-building
   checks run on 3 of the 5 buildings (fewer than 10 valid normal weeks for the others). Solar results are reported
   for completeness only.
 * **Portfolio alert: experimental, not part of the alert feed.** It counts buildings that fire a per-building check
@@ -387,6 +496,19 @@ Rule A is final for this phase; nothing below is fixed by changing a threshold r
 
 `drift.py` itself uses only numpy and scipy, so a future scheduled job could run it anywhere; the API only reads the
 result (`GET /api/v1/monitoring`).
+
+**The exception: `POST /api/v1/monitoring/check`** runs the per-building and site checks on one building-week sent
+by the caller (`monitoring/live.py`). It needs no history beyond what Vercel already ships: the 2016 reference level
+and weekend/weekday ratio come from `unified/building_daily.parquet` (daily totals and observed hours, which equal the
+hourly sums exactly, so the window must start at midnight), the site reference from `unified/weather_hourly.parquet`,
+the thresholds from `reports/phase3/{building,site}_thresholds.json`, `live_reference.json` (each building's 2017 H1
+Model 2 error) and `configs/monitoring.yaml`. Measured locally: 0.11 s for the first request, 0.02 s after. The
+pooled detectors and the portfolio alert need every building of the meter and are not computed there. A test
+(`tests/unit/test_monitoring_check.py`, needs the DVC data) checks that the endpoint reproduces the batch values for
+two building-weeks (electricity, and the steam sensor_fault building) within 1e-3.
+
+On Vercel `drift_results.json` (15.1 MB) is stored gzipped (0.93 MB; `deployment/vercel/fetch_data.py` `GZIP`, md5
+checked before compressing); the API reads `drift_results.json.gz` when the plain file is absent.
 
 ## 8. Hand-off for Person B: drifted datasets for retraining (v2)
 
@@ -530,6 +652,54 @@ Round 2 (this change):
 * File level: `"rule"` (`A`). Per-building thresholds themselves are in `reports/phase3/building_thresholds.json`,
   not in the served file.
 
+Round 3 (2026-11-25):
+
+* `alerts[].recommended_action` ∈ `check_meter` / `monitor` / `retrain_candidate` on every alert (rule in section 2).
+* `alerts[].scope` gains `site`: site weather alerts, with `check: "site_weather"`, `site_id`, `feature`, `value` (KS)
+  and `threshold`; listed under every meter with a building at the site.
+* `alerts[].check` gains `dead_meter` (type `data_quality`, scope `building`; `value` = zero-or-missing hours,
+  `threshold` = 152). Dead-meter alerts also appear in `windows[].data_quality` with `check: "dead_meter"`.
+* `windows[].site_weather`: per weather feature, the meter's site furthest above its threshold:
+  `{"airTemperature": {"site_id": "Swan", "ks_over_threshold": 1.24}, ...}` (`null` when no site has a value).
+* `windows[].site_alerts`: number of site alerts in the window; `windows[].dead_meters`: buildings of the meter
+  that are dead that week (all of them, also in scenario windows).
+* `building_alerts_shared_with_none` now also counts site alerts identical to the real data's (they are listed once,
+  under `none`).
+* `thresholds.site_weather_ks` (`{site: {feature: threshold}}` for the meter's sites) and
+  `thresholds.dead_meter_min_hours` (152).
+* File size 6.4 → 15.1 MB (19,257 dead-meter alerts, 6.2 MB); served gzipped on Vercel (section 7).
+
+**`POST /api/v1/monitoring/check`** (live check of one building-meter week). Request: `building_id`, `meter`
+(default electricity), `window_start` (midnight, 2017-01-01 or later), `readings` (`[{timestamp, kwh}]`, at most 168,
+missing or null hours stay missing), optional `weather` (`[{timestamp, airTemperature, dewTemperature, windSpeed,
+cloudCoverage}]`, needed for the site check) and `forecasts` (`[{timestamp, kwh}]` Model 2 t+1 h, needed for the error
+check). Same validation as the other `/api/v1` routes (hourly naive timestamps, no duplicates, nothing outside the
+window: 422). Response:
+
+```json
+{
+  "building_id": "Hog_office_Eloise", "meter": "electricity", "site_id": "Hog",
+  "window_start": "2017-09-04T00:00:00", "window_end": "2017-09-10T23:00:00", "rule": "A",
+  "reference": {"from": "2016-08-22", "to": "2016-09-25", "note": "same calendar weeks of 2016 +-2 weeks"},
+  "scores": {"level_ratio": 1.341, "level_threshold_ratio": 1.1063, "schedule_change": -0.0109, "schedule_threshold": 0.034,
+             "error_ratio": null, "error_threshold": 1.2361, "error_note": "not computed: send Model 2 t+1 h forecasts for the window",
+             "stuck_hours": 0, "zero_run_hours": 0, "missing_run_hours": 0, "dq_thresholds_hours": {"stuck_value": 24, "zero_run": 24, "missing_run": 24},
+             "dead_hours": 0, "dead_meter_min_hours": 152,
+             "site_weather_ks": {"airTemperature": 0.3524, "dewTemperature": 0.4845, "windSpeed": 0.1905, "cloudCoverage": 0.1224},
+             "site_weather_thresholds": {"airTemperature": 0.6713, "dewTemperature": 0.6661, "windSpeed": 0.345, "cloudCoverage": 0.6179},
+             "site_weather_note": null},
+  "alerts": [{"type": "data_drift", "scope": "building", "check": "level", "building_id": "Hog_office_Eloise",
+              "feature": null, "severity": "moderate", "value": 0.2934, "threshold": 0.101,
+              "message": "Hog_office_Eloise: weekly use 1.34 x the same weeks of 2016 (threshold x1.11 or /1.11).",
+              "recommended_action": "monitor"}],
+  "not_computed": "pooled meter-level detectors and the portfolio alert (they need every building of the meter)"
+}
+```
+
+(Real response: Hog_office_Eloise's electricity readings of 2017-09-04 … 09-10 × 1.3 with the site weather, no
+forecasts.) Errors: 404 unknown building or no thresholds for that meter, 422 invalid input, 503
+reference files missing.
+
 Windows: `none` holds the 25 H1 weeks (the calibration weeks) and the 26 H2 weeks; scenarios hold the 26 H2 weeks.
 The H1 weeks are identical in every scenario because the drift is induced in H2 only.
 
@@ -558,7 +728,37 @@ Start: `.venv\Scripts\python.exe -m uvicorn src.green_building.api.app:app --por
    error goes up 11 % in the first week and then back to normal, because it rescales by the last week's average: it
    corrects itself and hides the change. So we watch the level against last year: 78 of the 159 buildings fire in
    week 0, and in an average week 36 % of affected buildings fire against 9.5 % of the others."
-6. **(1:40) Honest limits.** "Not caught at meter level: the heatwave on chilledwater, steam and solar, new
+6. **(1:30) Live check, one building.** `POST /api/v1/monitoring/check` in `/docs` with the example body (one
+   week of Hog_office_Eloise × 1.3): "the same per-building and site checks, on a week the caller sends, answered
+   in a fraction of a second on Vercel: weekly use 1.34 x last year, threshold 1.11, action `monitor` (it becomes
+   `retrain_candidate` after three weeks in a row)."
+   Or from the terminal, on a copy of real data, never touching it (4–7 s on this machine):
+   `python scripts/drift_live_demo.py --scenario heatwave --size 4 --meter electricity --weeks 3` (site weather
+   alerts for Bear, Gator, Lamb, Bull in weeks 1–3) or `--scenario sensor_fault --size 7 --meter gas --weeks 3`
+   (`[CHECK METER] … dead meter, zero or missing in 168 of 168 hours` from week 1).
+7. **(1:45) Honest limits.** "Not caught at meter level: the heatwave on solar (site weather now catches chilledwater and steam), new
    equipment on six meters, the schedule change on six meters. The schedule check finds 38 of 156 electricity
    buildings. Portfolio level alerts fire in most real H2 weeks on electricity, steam and hotwater: 2017 H2 differs
    from 2016, and that is open."
+
+## 11. Monitoring the live API
+
+Every `/api/v1` request writes one JSON line to stdout (`src/green_building/api/v1/request_log.py`, a middleware in
+`api/app.py`); Vercel collects stdout into the deployment's runtime logs.
+
+Format (the line `tests/unit/test_api_request_log.py` checks, with a stubbed model; time and latency vary):
+
+```json
+{"event":"api_v1_request","ts":"<UTC, ms>","method":"POST","endpoint":"/api/v1/predict/energy","status":200,
+ "latency_ms":<ms>,"building_id":"Bear_assembly_Jose","meter":"electricity","horizon":1,"model":"gba-prediction",
+ "model_version":"v7","prediction":123.4568,"unit":"kWh"}
+```
+
+Always: `event`, `ts` (UTC), `method`, `endpoint` (path only), `status`, `latency_ms`. Added by the route when known:
+`building_id`, `meter`, `horizon`, `model`, `model_version`, `prediction` (predict), `flagged_hours` (score/anomaly),
+`alerts` (monitoring/check), `scenario` (GET monitoring). Fields outside this list are dropped. Never logged:
+request or response bodies, query strings, headers (incl. `Authorization`), client addresses, environment or
+paths. A request that fails validation (422) is logged with status and latency only. Test:
+`tests/unit/test_api_request_log.py`.
+
+Search in Vercel: `"event":"api_v1_request"`, then filter by `status` or `endpoint`.

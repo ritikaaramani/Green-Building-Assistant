@@ -33,6 +33,9 @@ METERS = CFG["meters"]
 
 app = FastAPI(title="Green Building Assistant", version="1.0.0")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET", "POST"], allow_headers=["*"])
+from src.green_building.api.v1 import request_log as _request_log  # noqa: E402
+
+app.middleware("http")(_request_log.middleware)   # one JSON line per /api/v1 request on stdout (Vercel logs)
 log = logging.getLogger(__name__)
 
 

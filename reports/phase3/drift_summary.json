@@ -23,7 +23,13 @@
       "building_schedule_building_weeks": 0,
       "building_error_weeks": 0,
       "building_error_building_weeks": 0,
-      "portfolio_weeks": 0
+      "portfolio_weeks": 0,
+      "site_weather_weeks": 0,
+      "dead_meter_weeks": 25,
+      "dead_meter_building_weeks": 2453,
+      "site_weather_site_weeks": 0,
+      "retrain_candidate_weeks": 0,
+      "retrain_candidate_alerts": 0
      },
      "H2_headline": {
       "weeks": 26,
@@ -39,7 +45,13 @@
       "building_schedule_building_weeks": 1272,
       "building_error_weeks": 26,
       "building_error_building_weeks": 1717,
-      "portfolio_weeks": 23
+      "portfolio_weeks": 23,
+      "site_weather_weeks": 14,
+      "dead_meter_weeks": 26,
+      "dead_meter_building_weeks": 2516,
+      "site_weather_site_weeks": 30,
+      "retrain_candidate_weeks": 24,
+      "retrain_candidate_alerts": 2152
      }
     },
     "scenarios": {
@@ -53,6 +65,7 @@
       ],
       "checks_fired": [
        "meter:airTemperature",
+       "site:site_weather",
        "building:error"
       ],
       "max_error_ratio": 1.0596,
@@ -65,8 +78,11 @@
        "building_level": null,
        "building_schedule": null,
        "building_error": 0,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": 0,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": null
      },
      "sensor_fault": {
       "detected": true,
@@ -76,6 +92,7 @@
        "data_quality"
       ],
       "checks_fired": [
+       "building:dead_meter",
        "building:zero_run",
        "building:missing_run"
       ],
@@ -89,8 +106,11 @@
        "building_level": null,
        "building_schedule": null,
        "building_error": null,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": null,
+       "dead_meter": 0
+      },
+      "first_retrain_candidate_days": null
      },
      "new_equipment": {
       "detected": true,
@@ -114,8 +134,11 @@
        "building_level": 0,
        "building_schedule": null,
        "building_error": 0,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": null,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": 0
      },
      "schedule_change": {
       "detected": true,
@@ -142,8 +165,11 @@
        "building_level": 0,
        "building_schedule": 0,
        "building_error": 7,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": null,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": 7
      }
     }
    },
@@ -163,7 +189,13 @@
       "building_schedule_building_weeks": 0,
       "building_error_weeks": 0,
       "building_error_building_weeks": 0,
-      "portfolio_weeks": 0
+      "portfolio_weeks": 0,
+      "site_weather_weeks": 0,
+      "dead_meter_weeks": 25,
+      "dead_meter_building_weeks": 2341,
+      "site_weather_site_weeks": 0,
+      "retrain_candidate_weeks": 0,
+      "retrain_candidate_alerts": 0
      },
      "H2_headline": {
       "weeks": 26,
@@ -179,16 +211,26 @@
       "building_schedule_building_weeks": 371,
       "building_error_weeks": 26,
       "building_error_building_weeks": 633,
-      "portfolio_weeks": 4
+      "portfolio_weeks": 4,
+      "site_weather_weeks": 13,
+      "dead_meter_weeks": 26,
+      "dead_meter_building_weeks": 1567,
+      "site_weather_site_weeks": 23,
+      "retrain_candidate_weeks": 24,
+      "retrain_candidate_alerts": 357
      }
     },
     "scenarios": {
      "heatwave": {
-      "detected": false,
-      "first_alert_week": null,
-      "delay_days": null,
-      "detectors_fired": [],
-      "checks_fired": [],
+      "detected": true,
+      "first_alert_week": "2017-07-17",
+      "delay_days": 0,
+      "detectors_fired": [
+       "data_drift"
+      ],
+      "checks_fired": [
+       "site:site_weather"
+      ],
       "max_error_ratio": 1.9918,
       "max_error_increase_vs_none": 0.0213,
       "delay_by_detector": {
@@ -199,8 +241,11 @@
        "building_level": null,
        "building_schedule": null,
        "building_error": null,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": 0,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": null
      },
      "sensor_fault": {
       "detected": true,
@@ -210,6 +255,7 @@
        "data_quality"
       ],
       "checks_fired": [
+       "building:dead_meter",
        "building:zero_run",
        "building:missing_run"
       ],
@@ -223,8 +269,11 @@
        "building_level": null,
        "building_schedule": null,
        "building_error": null,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": null,
+       "dead_meter": 0
+      },
+      "first_retrain_candidate_days": null
      },
      "new_equipment": {
       "detected": true,
@@ -250,8 +299,11 @@
        "building_level": 0,
        "building_schedule": null,
        "building_error": 91,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": null,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": null
      },
      "schedule_change": {
       "detected": true,
@@ -276,8 +328,11 @@
        "building_level": 14,
        "building_schedule": 0,
        "building_error": 7,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": null,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": 14
      }
     }
    },
@@ -297,7 +352,13 @@
       "building_schedule_building_weeks": 0,
       "building_error_weeks": 0,
       "building_error_building_weeks": 0,
-      "portfolio_weeks": 0
+      "portfolio_weeks": 0,
+      "site_weather_weeks": 0,
+      "dead_meter_weeks": 25,
+      "dead_meter_building_weeks": 1281,
+      "site_weather_site_weeks": 0,
+      "retrain_candidate_weeks": 0,
+      "retrain_candidate_alerts": 0
      },
      "H2_headline": {
       "weeks": 26,
@@ -313,7 +374,13 @@
       "building_schedule_building_weeks": 321,
       "building_error_weeks": 26,
       "building_error_building_weeks": 594,
-      "portfolio_weeks": 19
+      "portfolio_weeks": 19,
+      "site_weather_weeks": 7,
+      "dead_meter_weeks": 26,
+      "dead_meter_building_weeks": 1551,
+      "site_weather_site_weeks": 12,
+      "retrain_candidate_weeks": 24,
+      "retrain_candidate_alerts": 624
      }
     },
     "scenarios": {
@@ -322,10 +389,12 @@
       "first_alert_week": "2017-07-17",
       "delay_days": 0,
       "detectors_fired": [
-       "performance_drift"
+       "performance_drift",
+       "data_drift"
       ],
       "checks_fired": [
-       "building:error"
+       "building:error",
+       "site:site_weather"
       ],
       "max_error_ratio": 1.6787,
       "max_error_increase_vs_none": 0.0187,
@@ -337,8 +406,11 @@
        "building_level": null,
        "building_schedule": null,
        "building_error": 0,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": 14,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": null
      },
      "sensor_fault": {
       "detected": true,
@@ -360,8 +432,11 @@
        "building_level": null,
        "building_schedule": null,
        "building_error": null,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": null,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": null
      },
      "new_equipment": {
       "detected": true,
@@ -386,8 +461,11 @@
        "building_level": 0,
        "building_schedule": null,
        "building_error": null,
-       "portfolio": 63
-      }
+       "portfolio": 63,
+       "site_weather": null,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": 0
      },
      "schedule_change": {
       "detected": true,
@@ -412,8 +490,11 @@
        "building_level": 7,
        "building_schedule": null,
        "building_error": 14,
-       "portfolio": 35
-      }
+       "portfolio": 35,
+       "site_weather": null,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": null
      }
     }
    },
@@ -433,7 +514,13 @@
       "building_schedule_building_weeks": 0,
       "building_error_weeks": 0,
       "building_error_building_weeks": 0,
-      "portfolio_weeks": 0
+      "portfolio_weeks": 0,
+      "site_weather_weeks": 0,
+      "dead_meter_weeks": 25,
+      "dead_meter_building_weeks": 1056,
+      "site_weather_site_weeks": 0,
+      "retrain_candidate_weeks": 0,
+      "retrain_candidate_alerts": 0
      },
      "H2_headline": {
       "weeks": 26,
@@ -449,7 +536,13 @@
       "building_schedule_building_weeks": 180,
       "building_error_weeks": 25,
       "building_error_building_weeks": 264,
-      "portfolio_weeks": 18
+      "portfolio_weeks": 18,
+      "site_weather_weeks": 9,
+      "dead_meter_weeks": 26,
+      "dead_meter_building_weeks": 1274,
+      "site_weather_site_weeks": 13,
+      "retrain_candidate_weeks": 24,
+      "retrain_candidate_alerts": 218
      }
     },
     "scenarios": {
@@ -463,6 +556,7 @@
       ],
       "checks_fired": [
        "meter:airTemperature",
+       "site:site_weather",
        "building:error"
       ],
       "max_error_ratio": 1.4911,
@@ -475,8 +569,11 @@
        "building_level": null,
        "building_schedule": null,
        "building_error": 14,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": 0,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": null
      },
      "sensor_fault": {
       "detected": true,
@@ -498,8 +595,11 @@
        "building_level": null,
        "building_schedule": null,
        "building_error": null,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": null,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": null
      },
      "new_equipment": {
       "detected": true,
@@ -523,8 +623,11 @@
        "building_level": 7,
        "building_schedule": null,
        "building_error": 98,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": null,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": 7
      },
      "schedule_change": {
       "detected": true,
@@ -549,8 +652,11 @@
        "building_level": 70,
        "building_schedule": 77,
        "building_error": 77,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": null,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": 77
      }
     }
    },
@@ -570,7 +676,13 @@
       "building_schedule_building_weeks": 0,
       "building_error_weeks": 0,
       "building_error_building_weeks": 0,
-      "portfolio_weeks": 0
+      "portfolio_weeks": 0,
+      "site_weather_weeks": 0,
+      "dead_meter_weeks": 25,
+      "dead_meter_building_weeks": 1353,
+      "site_weather_site_weeks": 0,
+      "retrain_candidate_weeks": 0,
+      "retrain_candidate_alerts": 0
      },
      "H2_headline": {
       "weeks": 26,
@@ -586,7 +698,13 @@
       "building_schedule_building_weeks": 151,
       "building_error_weeks": 26,
       "building_error_building_weeks": 113,
-      "portfolio_weeks": 0
+      "portfolio_weeks": 0,
+      "site_weather_weeks": 8,
+      "dead_meter_weeks": 26,
+      "dead_meter_building_weeks": 706,
+      "site_weather_site_weeks": 8,
+      "retrain_candidate_weeks": 21,
+      "retrain_candidate_alerts": 70
      }
     },
     "scenarios": {
@@ -600,6 +718,7 @@
       ],
       "checks_fired": [
        "meter:airTemperature",
+       "site:site_weather",
        "building:error"
       ],
       "max_error_ratio": 1.3161,
@@ -612,17 +731,21 @@
        "building_level": null,
        "building_schedule": null,
        "building_error": 7,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": 7,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": null
      },
      "sensor_fault": {
       "detected": true,
-      "first_alert_week": "2017-08-21",
-      "delay_days": 7,
+      "first_alert_week": "2017-08-14",
+      "delay_days": 0,
       "detectors_fired": [
        "data_quality"
       ],
       "checks_fired": [
+       "building:dead_meter",
        "building:missing_run",
        "portfolio:data_quality"
       ],
@@ -636,8 +759,11 @@
        "building_level": null,
        "building_schedule": null,
        "building_error": null,
-       "portfolio": 7
-      }
+       "portfolio": 7,
+       "site_weather": null,
+       "dead_meter": 0
+      },
+      "first_retrain_candidate_days": null
      },
      "new_equipment": {
       "detected": true,
@@ -659,8 +785,11 @@
        "building_level": 7,
        "building_schedule": null,
        "building_error": null,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": null,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": null
      },
      "schedule_change": {
       "detected": true,
@@ -684,8 +813,11 @@
        "building_level": null,
        "building_schedule": 0,
        "building_error": 70,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": null,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": 14
      }
     }
    },
@@ -705,7 +837,13 @@
       "building_schedule_building_weeks": 0,
       "building_error_weeks": 0,
       "building_error_building_weeks": 0,
-      "portfolio_weeks": 0
+      "portfolio_weeks": 0,
+      "site_weather_weeks": 0,
+      "dead_meter_weeks": 25,
+      "dead_meter_building_weeks": 878,
+      "site_weather_site_weeks": 0,
+      "retrain_candidate_weeks": 0,
+      "retrain_candidate_alerts": 0
      },
      "H2_headline": {
       "weeks": 26,
@@ -721,7 +859,13 @@
       "building_schedule_building_weeks": 94,
       "building_error_weeks": 22,
       "building_error_building_weeks": 200,
-      "portfolio_weeks": 6
+      "portfolio_weeks": 6,
+      "site_weather_weeks": 7,
+      "dead_meter_weeks": 26,
+      "dead_meter_building_weeks": 824,
+      "site_weather_site_weeks": 7,
+      "retrain_candidate_weeks": 24,
+      "retrain_candidate_alerts": 49
      }
     },
     "scenarios": {
@@ -735,7 +879,8 @@
       ],
       "checks_fired": [
        "building:error",
-       "meter:airTemperature"
+       "meter:airTemperature",
+       "site:site_weather"
       ],
       "max_error_ratio": 2.9651,
       "max_error_increase_vs_none": 0.1365,
@@ -747,8 +892,11 @@
        "building_level": null,
        "building_schedule": null,
        "building_error": 0,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": 7,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": null
      },
      "sensor_fault": {
       "detected": false,
@@ -766,8 +914,11 @@
        "building_level": null,
        "building_schedule": null,
        "building_error": null,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": null,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": null
      },
      "new_equipment": {
       "detected": true,
@@ -789,8 +940,11 @@
        "building_level": 14,
        "building_schedule": null,
        "building_error": null,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": null,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": 14
      },
      "schedule_change": {
       "detected": true,
@@ -815,8 +969,11 @@
        "building_level": 0,
        "building_schedule": 0,
        "building_error": 84,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": null,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": 14
      }
     }
    },
@@ -836,7 +993,13 @@
       "building_schedule_building_weeks": 0,
       "building_error_weeks": 0,
       "building_error_building_weeks": 0,
-      "portfolio_weeks": 0
+      "portfolio_weeks": 0,
+      "site_weather_weeks": 0,
+      "dead_meter_weeks": 25,
+      "dead_meter_building_weeks": 672,
+      "site_weather_site_weeks": 0,
+      "retrain_candidate_weeks": 0,
+      "retrain_candidate_alerts": 0
      },
      "H2_headline": {
       "weeks": 26,
@@ -852,7 +1015,13 @@
       "building_schedule_building_weeks": 12,
       "building_error_weeks": 12,
       "building_error_building_weeks": 22,
-      "portfolio_weeks": 4
+      "portfolio_weeks": 4,
+      "site_weather_weeks": 2,
+      "dead_meter_weeks": 26,
+      "dead_meter_building_weeks": 685,
+      "site_weather_site_weeks": 2,
+      "retrain_candidate_weeks": 3,
+      "retrain_candidate_alerts": 5
      }
     },
     "scenarios": {
@@ -867,7 +1036,8 @@
       "checks_fired": [
        "building:error",
        "portfolio:error",
-       "meter:airTemperature"
+       "meter:airTemperature",
+       "site:site_weather"
       ],
       "max_error_ratio": 3.0911,
       "max_error_increase_vs_none": 0.0766,
@@ -879,8 +1049,11 @@
        "building_level": null,
        "building_schedule": null,
        "building_error": 0,
-       "portfolio": 0
-      }
+       "portfolio": 0,
+       "site_weather": 7,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": null
      },
      "sensor_fault": {
       "detected": false,
@@ -898,8 +1071,11 @@
        "building_level": null,
        "building_schedule": null,
        "building_error": null,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": null,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": null
      },
      "new_equipment": {
       "detected": true,
@@ -923,8 +1099,11 @@
        "building_level": 84,
        "building_schedule": null,
        "building_error": 0,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": null,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": null
      },
      "schedule_change": {
       "detected": true,
@@ -947,8 +1126,11 @@
        "building_level": null,
        "building_schedule": null,
        "building_error": null,
-       "portfolio": 49
-      }
+       "portfolio": 49,
+       "site_weather": null,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": null
      }
     }
    },
@@ -968,7 +1150,13 @@
       "building_schedule_building_weeks": 0,
       "building_error_weeks": 0,
       "building_error_building_weeks": 0,
-      "portfolio_weeks": 0
+      "portfolio_weeks": 0,
+      "site_weather_weeks": 0,
+      "dead_meter_weeks": 25,
+      "dead_meter_building_weeks": 56,
+      "site_weather_site_weeks": 0,
+      "retrain_candidate_weeks": 0,
+      "retrain_candidate_alerts": 0
      },
      "H2_headline": {
       "weeks": 26,
@@ -984,7 +1172,13 @@
       "building_schedule_building_weeks": 0,
       "building_error_weeks": 1,
       "building_error_building_weeks": 1,
-      "portfolio_weeks": 0
+      "portfolio_weeks": 0,
+      "site_weather_weeks": 5,
+      "dead_meter_weeks": 26,
+      "dead_meter_building_weeks": 35,
+      "site_weather_site_weeks": 5,
+      "retrain_candidate_weeks": 0,
+      "retrain_candidate_alerts": 0
      }
     },
     "scenarios": {
@@ -1004,8 +1198,11 @@
        "building_level": null,
        "building_schedule": null,
        "building_error": null,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": null,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": null
      },
      "sensor_fault": {
       "detected": false,
@@ -1023,8 +1220,11 @@
        "building_level": null,
        "building_schedule": null,
        "building_error": null,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": null,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": null
      },
      "new_equipment": {
       "detected": false,
@@ -1042,8 +1242,11 @@
        "building_level": null,
        "building_schedule": null,
        "building_error": null,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": null,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": null
      },
      "schedule_change": {
       "detected": false,
@@ -1061,8 +1264,11 @@
        "building_level": null,
        "building_schedule": null,
        "building_error": null,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": null,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": null
      }
     }
    }
@@ -1084,7 +1290,13 @@
       "building_schedule_building_weeks": 1176,
       "building_error_weeks": 25,
       "building_error_building_weeks": 982,
-      "portfolio_weeks": 1
+      "portfolio_weeks": 1,
+      "site_weather_weeks": 17,
+      "dead_meter_weeks": 25,
+      "dead_meter_building_weeks": 2453,
+      "site_weather_site_weeks": 52,
+      "retrain_candidate_weeks": 0,
+      "retrain_candidate_alerts": 0
      },
      "H2_headline": {
       "weeks": 26,
@@ -1100,7 +1312,13 @@
       "building_schedule_building_weeks": 2568,
       "building_error_weeks": 26,
       "building_error_building_weeks": 2936,
-      "portfolio_weeks": 24
+      "portfolio_weeks": 24,
+      "site_weather_weeks": 23,
+      "dead_meter_weeks": 26,
+      "dead_meter_building_weeks": 2516,
+      "site_weather_site_weeks": 95,
+      "retrain_candidate_weeks": 24,
+      "retrain_candidate_alerts": 3272
      }
     },
     "scenarios": {
@@ -1114,6 +1332,7 @@
       ],
       "checks_fired": [
        "meter:airTemperature",
+       "site:site_weather",
        "building:error"
       ],
       "max_error_ratio": 1.0596,
@@ -1126,8 +1345,11 @@
        "building_level": null,
        "building_schedule": null,
        "building_error": 0,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": 0,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": 0
      },
      "sensor_fault": {
       "detected": true,
@@ -1137,6 +1359,7 @@
        "data_quality"
       ],
       "checks_fired": [
+       "building:dead_meter",
        "building:zero_run",
        "building:missing_run"
       ],
@@ -1150,8 +1373,11 @@
        "building_level": null,
        "building_schedule": null,
        "building_error": null,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": null,
+       "dead_meter": 0
+      },
+      "first_retrain_candidate_days": null
      },
      "new_equipment": {
       "detected": true,
@@ -1176,8 +1402,11 @@
        "building_level": 0,
        "building_schedule": null,
        "building_error": 0,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": null,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": 0
      },
      "schedule_change": {
       "detected": true,
@@ -1204,8 +1433,11 @@
        "building_level": 0,
        "building_schedule": 0,
        "building_error": 0,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": null,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": 7
      }
     }
    },
@@ -1225,7 +1457,13 @@
       "building_schedule_building_weeks": 398,
       "building_error_weeks": 25,
       "building_error_building_weeks": 379,
-      "portfolio_weeks": 0
+      "portfolio_weeks": 0,
+      "site_weather_weeks": 16,
+      "dead_meter_weeks": 25,
+      "dead_meter_building_weeks": 2341,
+      "site_weather_site_weeks": 29,
+      "retrain_candidate_weeks": 0,
+      "retrain_candidate_alerts": 0
      },
      "H2_headline": {
       "weeks": 26,
@@ -1241,7 +1479,13 @@
       "building_schedule_building_weeks": 758,
       "building_error_weeks": 26,
       "building_error_building_weeks": 961,
-      "portfolio_weeks": 5
+      "portfolio_weeks": 5,
+      "site_weather_weeks": 22,
+      "dead_meter_weeks": 26,
+      "dead_meter_building_weeks": 1567,
+      "site_weather_site_weeks": 43,
+      "retrain_candidate_weeks": 24,
+      "retrain_candidate_alerts": 612
      }
     },
     "scenarios": {
@@ -1255,6 +1499,7 @@
       ],
       "checks_fired": [
        "meter:airTemperature",
+       "site:site_weather",
        "building:error"
       ],
       "max_error_ratio": 1.9918,
@@ -1267,8 +1512,11 @@
        "building_level": null,
        "building_schedule": null,
        "building_error": 0,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": 0,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": null
      },
      "sensor_fault": {
       "detected": true,
@@ -1278,6 +1526,7 @@
        "data_quality"
       ],
       "checks_fired": [
+       "building:dead_meter",
        "building:zero_run",
        "building:missing_run"
       ],
@@ -1291,8 +1540,11 @@
        "building_level": null,
        "building_schedule": null,
        "building_error": null,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": null,
+       "dead_meter": 0
+      },
+      "first_retrain_candidate_days": null
      },
      "new_equipment": {
       "detected": true,
@@ -1319,8 +1571,11 @@
        "building_level": 0,
        "building_schedule": null,
        "building_error": null,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": null,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": 28
      },
      "schedule_change": {
       "detected": true,
@@ -1345,8 +1600,11 @@
        "building_level": 14,
        "building_schedule": 0,
        "building_error": 14,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": null,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": 14
      }
     }
    },
@@ -1366,7 +1624,13 @@
       "building_schedule_building_weeks": 276,
       "building_error_weeks": 23,
       "building_error_building_weeks": 244,
-      "portfolio_weeks": 0
+      "portfolio_weeks": 0,
+      "site_weather_weeks": 11,
+      "dead_meter_weeks": 25,
+      "dead_meter_building_weeks": 1281,
+      "site_weather_site_weeks": 16,
+      "retrain_candidate_weeks": 1,
+      "retrain_candidate_alerts": 1
      },
      "H2_headline": {
       "weeks": 26,
@@ -1382,7 +1646,13 @@
       "building_schedule_building_weeks": 622,
       "building_error_weeks": 26,
       "building_error_building_weeks": 985,
-      "portfolio_weeks": 20
+      "portfolio_weeks": 20,
+      "site_weather_weeks": 11,
+      "dead_meter_weeks": 26,
+      "dead_meter_building_weeks": 1551,
+      "site_weather_site_weeks": 19,
+      "retrain_candidate_weeks": 24,
+      "retrain_candidate_alerts": 984
      }
     },
     "scenarios": {
@@ -1391,10 +1661,12 @@
       "first_alert_week": "2017-07-17",
       "delay_days": 0,
       "detectors_fired": [
-       "performance_drift"
+       "performance_drift",
+       "data_drift"
       ],
       "checks_fired": [
        "meter:performance_drift",
+       "site:site_weather",
        "building:error"
       ],
       "max_error_ratio": 1.6787,
@@ -1407,8 +1679,11 @@
        "building_level": null,
        "building_schedule": null,
        "building_error": 0,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": 0,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": 0
      },
      "sensor_fault": {
       "detected": true,
@@ -1430,8 +1705,11 @@
        "building_level": null,
        "building_schedule": null,
        "building_error": null,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": null,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": null
      },
      "new_equipment": {
       "detected": true,
@@ -1456,8 +1734,11 @@
        "building_level": 0,
        "building_schedule": null,
        "building_error": 28,
-       "portfolio": 7
-      }
+       "portfolio": 7,
+       "site_weather": null,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": 14
      },
      "schedule_change": {
       "detected": true,
@@ -1482,8 +1763,11 @@
        "building_level": 0,
        "building_schedule": 7,
        "building_error": 14,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": null,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": 0
      }
     }
    },
@@ -1503,7 +1787,13 @@
       "building_schedule_building_weeks": 121,
       "building_error_weeks": 23,
       "building_error_building_weeks": 124,
-      "portfolio_weeks": 0
+      "portfolio_weeks": 0,
+      "site_weather_weeks": 10,
+      "dead_meter_weeks": 25,
+      "dead_meter_building_weeks": 1056,
+      "site_weather_site_weeks": 22,
+      "retrain_candidate_weeks": 1,
+      "retrain_candidate_alerts": 1
      },
      "H2_headline": {
       "weeks": 26,
@@ -1519,7 +1809,13 @@
       "building_schedule_building_weeks": 310,
       "building_error_weeks": 26,
       "building_error_building_weeks": 494,
-      "portfolio_weeks": 15
+      "portfolio_weeks": 15,
+      "site_weather_weeks": 18,
+      "dead_meter_weeks": 26,
+      "dead_meter_building_weeks": 1274,
+      "site_weather_site_weeks": 37,
+      "retrain_candidate_weeks": 24,
+      "retrain_candidate_alerts": 404
      }
     },
     "scenarios": {
@@ -1531,7 +1827,8 @@
        "data_drift"
       ],
       "checks_fired": [
-       "meter:airTemperature"
+       "meter:airTemperature",
+       "site:site_weather"
       ],
       "max_error_ratio": 1.4911,
       "max_error_increase_vs_none": 0.0049,
@@ -1543,8 +1840,11 @@
        "building_level": null,
        "building_schedule": null,
        "building_error": null,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": 0,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": null
      },
      "sensor_fault": {
       "detected": true,
@@ -1566,8 +1866,11 @@
        "building_level": null,
        "building_schedule": null,
        "building_error": null,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": null,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": null
      },
      "new_equipment": {
       "detected": true,
@@ -1592,8 +1895,11 @@
        "building_level": 7,
        "building_schedule": null,
        "building_error": null,
-       "portfolio": 14
-      }
+       "portfolio": 14,
+       "site_weather": null,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": 7
      },
      "schedule_change": {
       "detected": true,
@@ -1619,8 +1925,11 @@
        "building_level": 0,
        "building_schedule": 77,
        "building_error": 0,
-       "portfolio": 0
-      }
+       "portfolio": 0,
+       "site_weather": null,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": 77
      }
     }
    },
@@ -1640,7 +1949,13 @@
       "building_schedule_building_weeks": 143,
       "building_error_weeks": 19,
       "building_error_building_weeks": 142,
-      "portfolio_weeks": 1
+      "portfolio_weeks": 1,
+      "site_weather_weeks": 8,
+      "dead_meter_weeks": 25,
+      "dead_meter_building_weeks": 1353,
+      "site_weather_site_weeks": 13,
+      "retrain_candidate_weeks": 1,
+      "retrain_candidate_alerts": 1
      },
      "H2_headline": {
       "weeks": 26,
@@ -1656,7 +1971,13 @@
       "building_schedule_building_weeks": 317,
       "building_error_weeks": 26,
       "building_error_building_weeks": 189,
-      "portfolio_weeks": 2
+      "portfolio_weeks": 2,
+      "site_weather_weeks": 19,
+      "dead_meter_weeks": 26,
+      "dead_meter_building_weeks": 706,
+      "site_weather_site_weeks": 27,
+      "retrain_candidate_weeks": 24,
+      "retrain_candidate_alerts": 118
      }
     },
     "scenarios": {
@@ -1670,6 +1991,7 @@
       ],
       "checks_fired": [
        "meter:airTemperature",
+       "site:site_weather",
        "building:error"
       ],
       "max_error_ratio": 1.3161,
@@ -1682,17 +2004,21 @@
        "building_level": null,
        "building_schedule": null,
        "building_error": 14,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": 0,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": 14
      },
      "sensor_fault": {
       "detected": true,
-      "first_alert_week": "2017-08-21",
-      "delay_days": 7,
+      "first_alert_week": "2017-08-14",
+      "delay_days": 0,
       "detectors_fired": [
        "data_quality"
       ],
       "checks_fired": [
+       "building:dead_meter",
        "building:missing_run"
       ],
       "max_error_ratio": 1.3331,
@@ -1705,8 +2031,11 @@
        "building_level": null,
        "building_schedule": null,
        "building_error": null,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": null,
+       "dead_meter": 0
+      },
+      "first_retrain_candidate_days": null
      },
      "new_equipment": {
       "detected": true,
@@ -1728,8 +2057,11 @@
        "building_level": 7,
        "building_schedule": null,
        "building_error": null,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": null,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": null
      },
      "schedule_change": {
       "detected": true,
@@ -1753,8 +2085,11 @@
        "building_level": null,
        "building_schedule": 0,
        "building_error": 70,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": null,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": 14
      }
     }
    },
@@ -1774,7 +2109,13 @@
       "building_schedule_building_weeks": 105,
       "building_error_weeks": 13,
       "building_error_building_weeks": 93,
-      "portfolio_weeks": 0
+      "portfolio_weeks": 0,
+      "site_weather_weeks": 7,
+      "dead_meter_weeks": 25,
+      "dead_meter_building_weeks": 878,
+      "site_weather_site_weeks": 7,
+      "retrain_candidate_weeks": 0,
+      "retrain_candidate_alerts": 0
      },
      "H2_headline": {
       "weeks": 26,
@@ -1790,7 +2131,13 @@
       "building_schedule_building_weeks": 258,
       "building_error_weeks": 26,
       "building_error_building_weeks": 323,
-      "portfolio_weeks": 6
+      "portfolio_weeks": 6,
+      "site_weather_weeks": 13,
+      "dead_meter_weeks": 26,
+      "dead_meter_building_weeks": 824,
+      "site_weather_site_weeks": 14,
+      "retrain_candidate_weeks": 24,
+      "retrain_candidate_alerts": 99
      }
     },
     "scenarios": {
@@ -1804,7 +2151,8 @@
       ],
       "checks_fired": [
        "meter:airTemperature",
-       "building:error"
+       "building:error",
+       "site:site_weather"
       ],
       "max_error_ratio": 2.9651,
       "max_error_increase_vs_none": 0.1365,
@@ -1816,8 +2164,11 @@
        "building_level": null,
        "building_schedule": null,
        "building_error": 0,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": 7,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": 7
      },
      "sensor_fault": {
       "detected": false,
@@ -1835,8 +2186,11 @@
        "building_level": null,
        "building_schedule": null,
        "building_error": null,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": null,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": null
      },
      "new_equipment": {
       "detected": true,
@@ -1860,8 +2214,11 @@
        "building_level": 14,
        "building_schedule": null,
        "building_error": 0,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": null,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": 14
      },
      "schedule_change": {
       "detected": true,
@@ -1886,8 +2243,11 @@
        "building_level": 0,
        "building_schedule": 0,
        "building_error": 84,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": null,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": 14
      }
     }
    },
@@ -1907,7 +2267,13 @@
       "building_schedule_building_weeks": 14,
       "building_error_weeks": 11,
       "building_error_building_weeks": 16,
-      "portfolio_weeks": 0
+      "portfolio_weeks": 0,
+      "site_weather_weeks": 3,
+      "dead_meter_weeks": 25,
+      "dead_meter_building_weeks": 672,
+      "site_weather_site_weeks": 3,
+      "retrain_candidate_weeks": 1,
+      "retrain_candidate_alerts": 1
      },
      "H2_headline": {
       "weeks": 26,
@@ -1923,7 +2289,13 @@
       "building_schedule_building_weeks": 31,
       "building_error_weeks": 16,
       "building_error_building_weeks": 31,
-      "portfolio_weeks": 6
+      "portfolio_weeks": 6,
+      "site_weather_weeks": 6,
+      "dead_meter_weeks": 26,
+      "dead_meter_building_weeks": 685,
+      "site_weather_site_weeks": 6,
+      "retrain_candidate_weeks": 4,
+      "retrain_candidate_alerts": 7
      }
     },
     "scenarios": {
@@ -1938,6 +2310,7 @@
       "checks_fired": [
        "meter:performance_drift",
        "meter:airTemperature",
+       "site:site_weather",
        "building:error"
       ],
       "max_error_ratio": 3.0911,
@@ -1950,8 +2323,11 @@
        "building_level": null,
        "building_schedule": null,
        "building_error": 14,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": 7,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": 0
      },
      "sensor_fault": {
       "detected": false,
@@ -1969,8 +2345,11 @@
        "building_level": null,
        "building_schedule": null,
        "building_error": null,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": null,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": null
      },
      "new_equipment": {
       "detected": true,
@@ -1992,8 +2371,11 @@
        "building_level": 84,
        "building_schedule": null,
        "building_error": null,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": null,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": null
      },
      "schedule_change": {
       "detected": true,
@@ -2017,8 +2399,11 @@
        "building_level": 70,
        "building_schedule": null,
        "building_error": null,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": null,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": null
      }
     }
    },
@@ -2038,7 +2423,13 @@
       "building_schedule_building_weeks": 2,
       "building_error_weeks": 2,
       "building_error_building_weeks": 3,
-      "portfolio_weeks": 0
+      "portfolio_weeks": 0,
+      "site_weather_weeks": 2,
+      "dead_meter_weeks": 25,
+      "dead_meter_building_weeks": 56,
+      "site_weather_site_weeks": 2,
+      "retrain_candidate_weeks": 1,
+      "retrain_candidate_alerts": 1
      },
      "H2_headline": {
       "weeks": 26,
@@ -2054,7 +2445,13 @@
       "building_schedule_building_weeks": 1,
       "building_error_weeks": 3,
       "building_error_building_weeks": 3,
-      "portfolio_weeks": 0
+      "portfolio_weeks": 0,
+      "site_weather_weeks": 7,
+      "dead_meter_weeks": 26,
+      "dead_meter_building_weeks": 35,
+      "site_weather_site_weeks": 7,
+      "retrain_candidate_weeks": 0,
+      "retrain_candidate_alerts": 0
      }
     },
     "scenarios": {
@@ -2074,8 +2471,11 @@
        "building_level": null,
        "building_schedule": null,
        "building_error": null,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": null,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": null
      },
      "sensor_fault": {
       "detected": false,
@@ -2093,8 +2493,11 @@
        "building_level": null,
        "building_schedule": null,
        "building_error": null,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": null,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": null
      },
      "new_equipment": {
       "detected": false,
@@ -2112,8 +2515,11 @@
        "building_level": null,
        "building_schedule": null,
        "building_error": null,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": null,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": null
      },
      "schedule_change": {
       "detected": false,
@@ -2131,8 +2537,11 @@
        "building_level": null,
        "building_schedule": null,
        "building_error": null,
-       "portfolio": null
-      }
+       "portfolio": null,
+       "site_weather": null,
+       "dead_meter": null
+      },
+      "first_retrain_candidate_days": null
      }
     }
    }
@@ -2149,6 +2558,14 @@
       "affected_alerting": 134,
       "unaffected_alerting": 0,
       "weekly_alert_rate_affected": 0.0327,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 98,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0589,
       "weekly_alert_rate_unaffected": null,
       "median_delay_days": null
      },
@@ -2178,9 +2595,9 @@
      },
      "any_building_check": {
       "affected_caught": 6,
-      "affected_alerting": 398,
+      "affected_alerting": 485,
       "unaffected_alerting": 0,
-      "weekly_alert_rate_affected": 0.1295,
+      "weekly_alert_rate_affected": 0.1844,
       "weekly_alert_rate_unaffected": null,
       "median_delay_days": 10.5
      }
@@ -2193,6 +2610,14 @@
       "affected_alerting": 17,
       "unaffected_alerting": 0,
       "weekly_alert_rate_affected": 0.0168,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 41,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0679,
       "weekly_alert_rate_unaffected": null,
       "median_delay_days": null
      },
@@ -2222,9 +2647,9 @@
      },
      "any_building_check": {
       "affected_caught": 0,
-      "affected_alerting": 36,
+      "affected_alerting": 68,
       "unaffected_alerting": 0,
-      "weekly_alert_rate_affected": 0.0378,
+      "weekly_alert_rate_affected": 0.0949,
       "weekly_alert_rate_unaffected": null,
       "median_delay_days": null
      }
@@ -2237,6 +2662,14 @@
       "affected_alerting": 105,
       "unaffected_alerting": 0,
       "weekly_alert_rate_affected": 0.1477,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 94,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.245,
       "weekly_alert_rate_unaffected": null,
       "median_delay_days": null
      },
@@ -2266,9 +2699,9 @@
      },
      "any_building_check": {
       "affected_caught": 3,
-      "affected_alerting": 160,
+      "affected_alerting": 221,
       "unaffected_alerting": 0,
-      "weekly_alert_rate_affected": 0.282,
+      "weekly_alert_rate_affected": 0.4495,
       "weekly_alert_rate_unaffected": null,
       "median_delay_days": 0.0
      }
@@ -2281,6 +2714,14 @@
       "affected_alerting": 21,
       "unaffected_alerting": 0,
       "weekly_alert_rate_affected": 0.0649,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 71,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.3459,
       "weekly_alert_rate_unaffected": null,
       "median_delay_days": null
      },
@@ -2310,9 +2751,9 @@
      },
      "any_building_check": {
       "affected_caught": 1,
-      "affected_alerting": 65,
+      "affected_alerting": 124,
       "unaffected_alerting": 0,
-      "weekly_alert_rate_affected": 0.2216,
+      "weekly_alert_rate_affected": 0.5333,
       "weekly_alert_rate_unaffected": null,
       "median_delay_days": 14.0
      }
@@ -2325,6 +2766,14 @@
       "affected_alerting": 7,
       "unaffected_alerting": 0,
       "weekly_alert_rate_affected": 0.0207,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 50,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.2072,
       "weekly_alert_rate_unaffected": null,
       "median_delay_days": null
      },
@@ -2354,9 +2803,9 @@
      },
      "any_building_check": {
       "affected_caught": 1,
-      "affected_alerting": 23,
+      "affected_alerting": 61,
       "unaffected_alerting": 0,
-      "weekly_alert_rate_affected": 0.0697,
+      "weekly_alert_rate_affected": 0.2411,
       "weekly_alert_rate_unaffected": null,
       "median_delay_days": 7.0
      }
@@ -2369,6 +2818,14 @@
       "affected_alerting": 7,
       "unaffected_alerting": 0,
       "weekly_alert_rate_affected": 0.0183,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 35,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.2123,
       "weekly_alert_rate_unaffected": null,
       "median_delay_days": null
      },
@@ -2398,9 +2855,9 @@
      },
      "any_building_check": {
       "affected_caught": 9,
-      "affected_alerting": 40,
+      "affected_alerting": 64,
       "unaffected_alerting": 0,
-      "weekly_alert_rate_affected": 0.1164,
+      "weekly_alert_rate_affected": 0.2945,
       "weekly_alert_rate_unaffected": null,
       "median_delay_days": 7.0
      }
@@ -2413,6 +2870,14 @@
       "affected_alerting": 13,
       "unaffected_alerting": 0,
       "weekly_alert_rate_affected": 0.1532,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 31,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.7387,
       "weekly_alert_rate_unaffected": null,
       "median_delay_days": null
      },
@@ -2442,9 +2907,9 @@
      },
      "any_building_check": {
       "affected_caught": 1,
-      "affected_alerting": 14,
+      "affected_alerting": 32,
       "unaffected_alerting": 0,
-      "weekly_alert_rate_affected": 0.1622,
+      "weekly_alert_rate_affected": 0.7477,
       "weekly_alert_rate_unaffected": null,
       "median_delay_days": 0.0
      }
@@ -2457,6 +2922,14 @@
       "affected_alerting": 0,
       "unaffected_alerting": 0,
       "weekly_alert_rate_affected": 0.0,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 2,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.2667,
       "weekly_alert_rate_unaffected": null,
       "median_delay_days": null
      },
@@ -2486,9 +2959,9 @@
      },
      "any_building_check": {
       "affected_caught": 0,
-      "affected_alerting": 0,
+      "affected_alerting": 2,
       "unaffected_alerting": 0,
-      "weekly_alert_rate_affected": 0.0,
+      "weekly_alert_rate_affected": 0.2667,
       "weekly_alert_rate_unaffected": null,
       "median_delay_days": null
      }
@@ -2504,6 +2977,14 @@
       "unaffected_alerting": 34,
       "weekly_alert_rate_affected": 1.0,
       "weekly_alert_rate_unaffected": 0.011,
+      "median_delay_days": 0.0
+     },
+     "dead_meter": {
+      "affected_caught": 1,
+      "affected_alerting": 1,
+      "unaffected_alerting": 97,
+      "weekly_alert_rate_affected": 1.0,
+      "weekly_alert_rate_unaffected": 0.0585,
       "median_delay_days": 0.0
      },
      "building_level": {
@@ -2533,9 +3014,9 @@
      "any_building_check": {
       "affected_caught": 1,
       "affected_alerting": 1,
-      "unaffected_alerting": 427,
+      "unaffected_alerting": 515,
       "weekly_alert_rate_affected": 1.0,
-      "weekly_alert_rate_unaffected": 0.1446,
+      "weekly_alert_rate_unaffected": 0.1991,
       "median_delay_days": 0.0
      }
     },
@@ -2548,6 +3029,14 @@
       "unaffected_alerting": 16,
       "weekly_alert_rate_affected": 1.0,
       "weekly_alert_rate_unaffected": 0.0174,
+      "median_delay_days": 0.0
+     },
+     "dead_meter": {
+      "affected_caught": 1,
+      "affected_alerting": 1,
+      "unaffected_alerting": 36,
+      "weekly_alert_rate_affected": 1.0,
+      "weekly_alert_rate_unaffected": 0.0584,
       "median_delay_days": 0.0
      },
      "building_level": {
@@ -2577,9 +3066,9 @@
      "any_building_check": {
       "affected_caught": 1,
       "affected_alerting": 1,
-      "unaffected_alerting": 54,
+      "unaffected_alerting": 82,
       "weekly_alert_rate_affected": 1.0,
-      "weekly_alert_rate_unaffected": 0.0487,
+      "weekly_alert_rate_unaffected": 0.0975,
       "median_delay_days": 0.0
      }
     },
@@ -2593,6 +3082,14 @@
       "weekly_alert_rate_affected": 1.0,
       "weekly_alert_rate_unaffected": 0.0388,
       "median_delay_days": 7.0
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 1,
+      "unaffected_alerting": 73,
+      "weekly_alert_rate_affected": 1.0,
+      "weekly_alert_rate_unaffected": 0.1825,
+      "median_delay_days": null
      },
      "building_level": {
       "affected_caught": 0,
@@ -2621,9 +3118,9 @@
      "any_building_check": {
       "affected_caught": 1,
       "affected_alerting": 1,
-      "unaffected_alerting": 109,
+      "unaffected_alerting": 166,
       "weekly_alert_rate_affected": 1.0,
-      "weekly_alert_rate_unaffected": 0.1978,
+      "weekly_alert_rate_unaffected": 0.3496,
       "median_delay_days": 7.0
      }
     },
@@ -2637,6 +3134,14 @@
       "weekly_alert_rate_affected": 0.6667,
       "weekly_alert_rate_unaffected": 0.0978,
       "median_delay_days": 7.0
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 1,
+      "unaffected_alerting": 74,
+      "weekly_alert_rate_affected": 1.0,
+      "weekly_alert_rate_unaffected": 0.3569,
+      "median_delay_days": null
      },
      "building_level": {
       "affected_caught": 0,
@@ -2665,9 +3170,9 @@
      "any_building_check": {
       "affected_caught": 1,
       "affected_alerting": 1,
-      "unaffected_alerting": 58,
-      "weekly_alert_rate_affected": 0.6667,
-      "weekly_alert_rate_unaffected": 0.2101,
+      "unaffected_alerting": 113,
+      "weekly_alert_rate_affected": 1.0,
+      "weekly_alert_rate_unaffected": 0.5109,
       "median_delay_days": 7.0
      }
     },
@@ -2681,6 +3186,14 @@
       "weekly_alert_rate_affected": 0.6667,
       "weekly_alert_rate_unaffected": 0.0322,
       "median_delay_days": 7.0
+     },
+     "dead_meter": {
+      "affected_caught": 1,
+      "affected_alerting": 1,
+      "unaffected_alerting": 59,
+      "weekly_alert_rate_affected": 1.0,
+      "weekly_alert_rate_unaffected": 0.2917,
+      "median_delay_days": 0.0
      },
      "building_level": {
       "affected_caught": 0,
@@ -2709,10 +3222,10 @@
      "any_building_check": {
       "affected_caught": 1,
       "affected_alerting": 1,
-      "unaffected_alerting": 29,
-      "weekly_alert_rate_affected": 0.6667,
-      "weekly_alert_rate_unaffected": 0.0928,
-      "median_delay_days": 7.0
+      "unaffected_alerting": 73,
+      "weekly_alert_rate_affected": 1.0,
+      "weekly_alert_rate_unaffected": 0.3428,
+      "median_delay_days": 0.0
      }
     }
    },
@@ -2726,6 +3239,14 @@
       "unaffected_alerting": 294,
       "weekly_alert_rate_affected": 0.0281,
       "weekly_alert_rate_unaffected": 0.0249,
+      "median_delay_days": null
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 16,
+      "unaffected_alerting": 135,
+      "weekly_alert_rate_affected": 0.0647,
+      "weekly_alert_rate_unaffected": 0.0623,
       "median_delay_days": null
      },
      "building_level": {
@@ -2754,10 +3275,10 @@
      },
      "any_building_check": {
       "affected_caught": 79,
-      "affected_alerting": 117,
-      "unaffected_alerting": 968,
-      "weekly_alert_rate_affected": 0.4144,
-      "weekly_alert_rate_unaffected": 0.1733,
+      "affected_alerting": 126,
+      "unaffected_alerting": 1045,
+      "weekly_alert_rate_affected": 0.468,
+      "weekly_alert_rate_unaffected": 0.2255,
       "median_delay_days": 0.0
      }
     },
@@ -2770,6 +3291,14 @@
       "unaffected_alerting": 114,
       "weekly_alert_rate_affected": 0.0621,
       "weekly_alert_rate_unaffected": 0.044,
+      "median_delay_days": null
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 21,
+      "unaffected_alerting": 156,
+      "weekly_alert_rate_affected": 0.159,
+      "weekly_alert_rate_unaffected": 0.129,
       "median_delay_days": null
      },
      "building_level": {
@@ -2798,10 +3327,10 @@
      },
      "any_building_check": {
       "affected_caught": 5,
-      "affected_alerting": 32,
-      "unaffected_alerting": 368,
-      "weekly_alert_rate_affected": 0.1547,
-      "weekly_alert_rate_unaffected": 0.17,
+      "affected_alerting": 40,
+      "unaffected_alerting": 417,
+      "weekly_alert_rate_affected": 0.2647,
+      "weekly_alert_rate_unaffected": 0.2672,
       "median_delay_days": 84.0
      }
     },
@@ -2814,6 +3343,14 @@
       "unaffected_alerting": 74,
       "weekly_alert_rate_affected": 0.0223,
       "weekly_alert_rate_unaffected": 0.045,
+      "median_delay_days": null
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 9,
+      "unaffected_alerting": 92,
+      "weekly_alert_rate_affected": 0.1304,
+      "weekly_alert_rate_unaffected": 0.1335,
       "median_delay_days": null
      },
      "building_level": {
@@ -2842,10 +3379,10 @@
      },
      "any_building_check": {
       "affected_caught": 14,
-      "affected_alerting": 29,
-      "unaffected_alerting": 220,
-      "weekly_alert_rate_affected": 0.1797,
-      "weekly_alert_rate_unaffected": 0.1736,
+      "affected_alerting": 33,
+      "unaffected_alerting": 259,
+      "weekly_alert_rate_affected": 0.2957,
+      "weekly_alert_rate_unaffected": 0.2814,
       "median_delay_days": 17.5
      }
     },
@@ -2858,6 +3395,14 @@
       "unaffected_alerting": 75,
       "weekly_alert_rate_affected": 0.0745,
       "weekly_alert_rate_unaffected": 0.0817,
+      "median_delay_days": null
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 6,
+      "unaffected_alerting": 89,
+      "weekly_alert_rate_affected": 0.2314,
+      "weekly_alert_rate_unaffected": 0.217,
       "median_delay_days": null
      },
      "building_level": {
@@ -2886,10 +3431,10 @@
      },
      "any_building_check": {
       "affected_caught": 3,
-      "affected_alerting": 9,
-      "unaffected_alerting": 113,
-      "weekly_alert_rate_affected": 0.1686,
-      "weekly_alert_rate_unaffected": 0.1744,
+      "affected_alerting": 11,
+      "unaffected_alerting": 147,
+      "weekly_alert_rate_affected": 0.3333,
+      "weekly_alert_rate_unaffected": 0.3474,
       "median_delay_days": 84.0
      }
     },
@@ -2902,6 +3447,14 @@
       "unaffected_alerting": 14,
       "weekly_alert_rate_affected": 0.0131,
       "weekly_alert_rate_unaffected": 0.0189,
+      "median_delay_days": null
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 7,
+      "unaffected_alerting": 48,
+      "weekly_alert_rate_affected": 0.1634,
+      "weekly_alert_rate_unaffected": 0.1091,
       "median_delay_days": null
      },
      "building_level": {
@@ -2930,10 +3483,10 @@
      },
      "any_building_check": {
       "affected_caught": 2,
-      "affected_alerting": 8,
-      "unaffected_alerting": 63,
-      "weekly_alert_rate_affected": 0.1144,
-      "weekly_alert_rate_unaffected": 0.0721,
+      "affected_alerting": 12,
+      "unaffected_alerting": 83,
+      "weekly_alert_rate_affected": 0.2582,
+      "weekly_alert_rate_unaffected": 0.1691,
       "median_delay_days": 52.5
      }
     },
@@ -2946,6 +3499,14 @@
       "unaffected_alerting": 71,
       "weekly_alert_rate_affected": 0.1029,
       "weekly_alert_rate_unaffected": 0.0955,
+      "median_delay_days": null
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 8,
+      "unaffected_alerting": 83,
+      "weekly_alert_rate_affected": 0.1838,
+      "weekly_alert_rate_unaffected": 0.2235,
       "median_delay_days": null
      },
      "building_level": {
@@ -2974,10 +3535,10 @@
      },
      "any_building_check": {
       "affected_caught": 5,
-      "affected_alerting": 15,
-      "unaffected_alerting": 102,
-      "weekly_alert_rate_affected": 0.2904,
-      "weekly_alert_rate_unaffected": 0.1715,
+      "affected_alerting": 16,
+      "unaffected_alerting": 118,
+      "weekly_alert_rate_affected": 0.4044,
+      "weekly_alert_rate_unaffected": 0.3217,
       "median_delay_days": 63.0
      }
     },
@@ -2990,6 +3551,14 @@
       "unaffected_alerting": 16,
       "weekly_alert_rate_affected": 0.0706,
       "weekly_alert_rate_unaffected": 0.1121,
+      "median_delay_days": null
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 5,
+      "unaffected_alerting": 30,
+      "weekly_alert_rate_affected": 0.4824,
+      "weekly_alert_rate_unaffected": 0.7426,
       "median_delay_days": null
      },
      "building_level": {
@@ -3018,10 +3587,10 @@
      },
      "any_building_check": {
       "affected_caught": 2,
-      "affected_alerting": 3,
-      "unaffected_alerting": 20,
-      "weekly_alert_rate_affected": 0.1294,
-      "weekly_alert_rate_unaffected": 0.1415,
+      "affected_alerting": 5,
+      "unaffected_alerting": 31,
+      "weekly_alert_rate_affected": 0.5529,
+      "weekly_alert_rate_unaffected": 0.7574,
       "median_delay_days": 42.0
      }
     }
@@ -3037,6 +3606,14 @@
       "weekly_alert_rate_affected": 0.036,
       "weekly_alert_rate_unaffected": 0.0273,
       "median_delay_days": 14.0
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 13,
+      "unaffected_alerting": 136,
+      "weekly_alert_rate_affected": 0.0636,
+      "weekly_alert_rate_unaffected": 0.0648,
+      "median_delay_days": null
      },
      "building_level": {
       "affected_caught": 37,
@@ -3064,10 +3641,10 @@
      },
      "any_building_check": {
       "affected_caught": 58,
-      "affected_alerting": 94,
-      "unaffected_alerting": 863,
-      "weekly_alert_rate_affected": 0.3092,
-      "weekly_alert_rate_unaffected": 0.1762,
+      "affected_alerting": 101,
+      "unaffected_alerting": 944,
+      "weekly_alert_rate_affected": 0.3491,
+      "weekly_alert_rate_unaffected": 0.2298,
       "median_delay_days": 0.0
      }
     },
@@ -3080,6 +3657,14 @@
       "unaffected_alerting": 100,
       "weekly_alert_rate_affected": 0.0628,
       "weekly_alert_rate_unaffected": 0.0517,
+      "median_delay_days": null
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 17,
+      "unaffected_alerting": 154,
+      "weekly_alert_rate_affected": 0.1385,
+      "weekly_alert_rate_unaffected": 0.1576,
       "median_delay_days": null
      },
      "building_level": {
@@ -3108,10 +3693,10 @@
      },
      "any_building_check": {
       "affected_caught": 16,
-      "affected_alerting": 40,
-      "unaffected_alerting": 344,
-      "weekly_alert_rate_affected": 0.2115,
-      "weekly_alert_rate_unaffected": 0.1939,
+      "affected_alerting": 46,
+      "unaffected_alerting": 400,
+      "weekly_alert_rate_affected": 0.3038,
+      "weekly_alert_rate_unaffected": 0.3108,
       "median_delay_days": 56.0
      }
     },
@@ -3124,6 +3709,14 @@
       "unaffected_alerting": 61,
       "weekly_alert_rate_affected": 0.0276,
       "weekly_alert_rate_unaffected": 0.0428,
+      "median_delay_days": null
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 10,
+      "unaffected_alerting": 81,
+      "weekly_alert_rate_affected": 0.1558,
+      "weekly_alert_rate_unaffected": 0.1195,
       "median_delay_days": null
      },
      "building_level": {
@@ -3152,10 +3745,10 @@
      },
      "any_building_check": {
       "affected_caught": 4,
-      "affected_alerting": 17,
-      "unaffected_alerting": 191,
-      "weekly_alert_rate_affected": 0.0947,
-      "weekly_alert_rate_unaffected": 0.1657,
+      "affected_alerting": 24,
+      "unaffected_alerting": 229,
+      "weekly_alert_rate_affected": 0.2387,
+      "weekly_alert_rate_unaffected": 0.2621,
       "median_delay_days": 21.0
      }
     },
@@ -3168,6 +3761,14 @@
       "unaffected_alerting": 61,
       "weekly_alert_rate_affected": 0.0731,
       "weekly_alert_rate_unaffected": 0.083,
+      "median_delay_days": null
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 3,
+      "unaffected_alerting": 69,
+      "weekly_alert_rate_affected": 0.0692,
+      "weekly_alert_rate_unaffected": 0.2037,
       "median_delay_days": null
      },
      "building_level": {
@@ -3196,10 +3797,10 @@
      },
      "any_building_check": {
       "affected_caught": 3,
-      "affected_alerting": 12,
-      "unaffected_alerting": 96,
-      "weekly_alert_rate_affected": 0.1423,
-      "weekly_alert_rate_unaffected": 0.1655,
+      "affected_alerting": 13,
+      "unaffected_alerting": 122,
+      "weekly_alert_rate_affected": 0.2,
+      "weekly_alert_rate_unaffected": 0.3207,
       "median_delay_days": 77.0
      }
     },
@@ -3212,6 +3813,14 @@
       "unaffected_alerting": 14,
       "weekly_alert_rate_affected": 0.011,
       "weekly_alert_rate_unaffected": 0.0207,
+      "median_delay_days": null
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 3,
+      "unaffected_alerting": 46,
+      "weekly_alert_rate_affected": 0.1062,
+      "weekly_alert_rate_unaffected": 0.11,
       "median_delay_days": null
      },
      "building_level": {
@@ -3240,10 +3849,10 @@
      },
      "any_building_check": {
       "affected_caught": 4,
-      "affected_alerting": 6,
-      "unaffected_alerting": 62,
-      "weekly_alert_rate_affected": 0.1245,
-      "weekly_alert_rate_unaffected": 0.0922,
+      "affected_alerting": 8,
+      "unaffected_alerting": 83,
+      "weekly_alert_rate_affected": 0.2198,
+      "weekly_alert_rate_unaffected": 0.1884,
       "median_delay_days": 28.0
      }
     },
@@ -3256,6 +3865,14 @@
       "unaffected_alerting": 70,
       "weekly_alert_rate_affected": 0.0385,
       "weekly_alert_rate_unaffected": 0.1068,
+      "median_delay_days": null
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 6,
+      "unaffected_alerting": 84,
+      "weekly_alert_rate_affected": 0.1218,
+      "weekly_alert_rate_unaffected": 0.2313,
       "median_delay_days": null
      },
      "building_level": {
@@ -3284,10 +3901,10 @@
      },
      "any_building_check": {
       "affected_caught": 6,
-      "affected_alerting": 9,
-      "unaffected_alerting": 105,
-      "weekly_alert_rate_affected": 0.4423,
-      "weekly_alert_rate_unaffected": 0.1837,
+      "affected_alerting": 10,
+      "unaffected_alerting": 122,
+      "weekly_alert_rate_affected": 0.5321,
+      "weekly_alert_rate_unaffected": 0.3272,
       "median_delay_days": 0.0
      }
     },
@@ -3301,6 +3918,14 @@
       "weekly_alert_rate_affected": 0.1154,
       "weekly_alert_rate_unaffected": 0.1088,
       "median_delay_days": 0.0
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 4,
+      "unaffected_alerting": 23,
+      "weekly_alert_rate_affected": 0.5,
+      "weekly_alert_rate_unaffected": 0.7056,
+      "median_delay_days": null
      },
      "building_level": {
       "affected_caught": 0,
@@ -3328,10 +3953,10 @@
      },
      "any_building_check": {
       "affected_caught": 1,
-      "affected_alerting": 3,
-      "unaffected_alerting": 10,
-      "weekly_alert_rate_affected": 0.1442,
-      "weekly_alert_rate_unaffected": 0.1326,
+      "affected_alerting": 6,
+      "unaffected_alerting": 24,
+      "weekly_alert_rate_affected": 0.5288,
+      "weekly_alert_rate_unaffected": 0.7162,
       "median_delay_days": 0.0
      }
     }
@@ -3347,6 +3972,14 @@
       "affected_alerting": 151,
       "unaffected_alerting": 0,
       "weekly_alert_rate_affected": 0.0378,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 98,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0589,
       "weekly_alert_rate_unaffected": null,
       "median_delay_days": null
      },
@@ -3376,9 +4009,9 @@
      },
      "any_building_check": {
       "affected_caught": 10,
-      "affected_alerting": 570,
+      "affected_alerting": 655,
       "unaffected_alerting": 0,
-      "weekly_alert_rate_affected": 0.2038,
+      "weekly_alert_rate_affected": 0.2588,
       "weekly_alert_rate_unaffected": null,
       "median_delay_days": 3.5
      }
@@ -3391,6 +4024,14 @@
       "affected_alerting": 18,
       "unaffected_alerting": 0,
       "weekly_alert_rate_affected": 0.018,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 41,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.0679,
       "weekly_alert_rate_unaffected": null,
       "median_delay_days": null
      },
@@ -3420,9 +4061,9 @@
      },
      "any_building_check": {
       "affected_caught": 1,
-      "affected_alerting": 55,
+      "affected_alerting": 87,
       "unaffected_alerting": 0,
-      "weekly_alert_rate_affected": 0.0553,
+      "weekly_alert_rate_affected": 0.1123,
       "weekly_alert_rate_unaffected": null,
       "median_delay_days": 0.0
      }
@@ -3435,6 +4076,14 @@
       "affected_alerting": 115,
       "unaffected_alerting": 0,
       "weekly_alert_rate_affected": 0.1658,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 94,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.245,
       "weekly_alert_rate_unaffected": null,
       "median_delay_days": null
      },
@@ -3464,9 +4113,9 @@
      },
      "any_building_check": {
       "affected_caught": 3,
-      "affected_alerting": 192,
+      "affected_alerting": 246,
       "unaffected_alerting": 0,
-      "weekly_alert_rate_affected": 0.3748,
+      "weekly_alert_rate_affected": 0.527,
       "weekly_alert_rate_unaffected": null,
       "median_delay_days": 7.0
      }
@@ -3479,6 +4128,14 @@
       "affected_alerting": 27,
       "unaffected_alerting": 0,
       "weekly_alert_rate_affected": 0.0901,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 71,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.3459,
       "weekly_alert_rate_unaffected": null,
       "median_delay_days": null
      },
@@ -3508,9 +4165,9 @@
      },
      "any_building_check": {
       "affected_caught": 0,
-      "affected_alerting": 79,
+      "affected_alerting": 136,
       "unaffected_alerting": 0,
-      "weekly_alert_rate_affected": 0.3117,
+      "weekly_alert_rate_affected": 0.6126,
       "weekly_alert_rate_unaffected": null,
       "median_delay_days": null
      }
@@ -3523,6 +4180,14 @@
       "affected_alerting": 12,
       "unaffected_alerting": 0,
       "weekly_alert_rate_affected": 0.0358,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 50,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.2072,
       "weekly_alert_rate_unaffected": null,
       "median_delay_days": null
      },
@@ -3552,9 +4217,9 @@
      },
      "any_building_check": {
       "affected_caught": 1,
-      "affected_alerting": 39,
+      "affected_alerting": 71,
       "unaffected_alerting": 0,
-      "weekly_alert_rate_affected": 0.1205,
+      "weekly_alert_rate_affected": 0.2787,
       "weekly_alert_rate_unaffected": null,
       "median_delay_days": 14.0
      }
@@ -3567,6 +4232,14 @@
       "affected_alerting": 12,
       "unaffected_alerting": 0,
       "weekly_alert_rate_affected": 0.0388,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 35,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.2123,
       "weekly_alert_rate_unaffected": null,
       "median_delay_days": null
      },
@@ -3596,9 +4269,9 @@
      },
      "any_building_check": {
       "affected_caught": 14,
-      "affected_alerting": 57,
+      "affected_alerting": 79,
       "unaffected_alerting": 0,
-      "weekly_alert_rate_affected": 0.2146,
+      "weekly_alert_rate_affected": 0.379,
       "weekly_alert_rate_unaffected": null,
       "median_delay_days": 7.0
      }
@@ -3611,6 +4284,14 @@
       "affected_alerting": 16,
       "unaffected_alerting": 0,
       "weekly_alert_rate_affected": 0.1802,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 31,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.7387,
       "weekly_alert_rate_unaffected": null,
       "median_delay_days": null
      },
@@ -3640,9 +4321,9 @@
      },
      "any_building_check": {
       "affected_caught": 1,
-      "affected_alerting": 17,
+      "affected_alerting": 33,
       "unaffected_alerting": 0,
-      "weekly_alert_rate_affected": 0.1982,
+      "weekly_alert_rate_affected": 0.7748,
       "weekly_alert_rate_unaffected": null,
       "median_delay_days": 14.0
      }
@@ -3655,6 +4336,14 @@
       "affected_alerting": 0,
       "unaffected_alerting": 0,
       "weekly_alert_rate_affected": 0.0,
+      "weekly_alert_rate_unaffected": null,
+      "median_delay_days": null
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 2,
+      "unaffected_alerting": 0,
+      "weekly_alert_rate_affected": 0.2667,
       "weekly_alert_rate_unaffected": null,
       "median_delay_days": null
      },
@@ -3684,9 +4373,9 @@
      },
      "any_building_check": {
       "affected_caught": 0,
-      "affected_alerting": 1,
+      "affected_alerting": 2,
       "unaffected_alerting": 0,
-      "weekly_alert_rate_affected": 0.0667,
+      "weekly_alert_rate_affected": 0.2667,
       "weekly_alert_rate_unaffected": null,
       "median_delay_days": null
      }
@@ -3702,6 +4391,14 @@
       "unaffected_alerting": 42,
       "weekly_alert_rate_affected": 1.0,
       "weekly_alert_rate_unaffected": 0.0127,
+      "median_delay_days": 0.0
+     },
+     "dead_meter": {
+      "affected_caught": 1,
+      "affected_alerting": 1,
+      "unaffected_alerting": 97,
+      "weekly_alert_rate_affected": 1.0,
+      "weekly_alert_rate_unaffected": 0.0585,
       "median_delay_days": 0.0
      },
      "building_level": {
@@ -3731,9 +4428,9 @@
      "any_building_check": {
       "affected_caught": 1,
       "affected_alerting": 1,
-      "unaffected_alerting": 611,
+      "unaffected_alerting": 699,
       "weekly_alert_rate_affected": 1.0,
-      "weekly_alert_rate_unaffected": 0.2257,
+      "weekly_alert_rate_unaffected": 0.2803,
       "median_delay_days": 0.0
      }
     },
@@ -3746,6 +4443,14 @@
       "unaffected_alerting": 16,
       "weekly_alert_rate_affected": 1.0,
       "weekly_alert_rate_unaffected": 0.0174,
+      "median_delay_days": 0.0
+     },
+     "dead_meter": {
+      "affected_caught": 1,
+      "affected_alerting": 1,
+      "unaffected_alerting": 36,
+      "weekly_alert_rate_affected": 1.0,
+      "weekly_alert_rate_unaffected": 0.0584,
       "median_delay_days": 0.0
      },
      "building_level": {
@@ -3775,9 +4480,9 @@
      "any_building_check": {
       "affected_caught": 1,
       "affected_alerting": 1,
-      "unaffected_alerting": 91,
+      "unaffected_alerting": 119,
       "weekly_alert_rate_affected": 1.0,
-      "weekly_alert_rate_unaffected": 0.0842,
+      "weekly_alert_rate_unaffected": 0.133,
       "median_delay_days": 0.0
      }
     },
@@ -3791,6 +4496,14 @@
       "weekly_alert_rate_affected": 1.0,
       "weekly_alert_rate_unaffected": 0.0479,
       "median_delay_days": 7.0
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 1,
+      "unaffected_alerting": 73,
+      "weekly_alert_rate_affected": 1.0,
+      "weekly_alert_rate_unaffected": 0.1825,
+      "median_delay_days": null
      },
      "building_level": {
       "affected_caught": 0,
@@ -3819,9 +4532,9 @@
      "any_building_check": {
       "affected_caught": 1,
       "affected_alerting": 1,
-      "unaffected_alerting": 163,
+      "unaffected_alerting": 212,
       "weekly_alert_rate_affected": 1.0,
-      "weekly_alert_rate_unaffected": 0.3071,
+      "weekly_alert_rate_unaffected": 0.449,
       "median_delay_days": 7.0
      }
     },
@@ -3835,6 +4548,14 @@
       "weekly_alert_rate_affected": 0.6667,
       "weekly_alert_rate_unaffected": 0.1141,
       "median_delay_days": 7.0
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 1,
+      "unaffected_alerting": 74,
+      "weekly_alert_rate_affected": 1.0,
+      "weekly_alert_rate_unaffected": 0.3569,
+      "median_delay_days": null
      },
      "building_level": {
       "affected_caught": 0,
@@ -3863,9 +4584,9 @@
      "any_building_check": {
       "affected_caught": 1,
       "affected_alerting": 1,
-      "unaffected_alerting": 80,
-      "weekly_alert_rate_affected": 0.6667,
-      "weekly_alert_rate_unaffected": 0.2971,
+      "unaffected_alerting": 132,
+      "weekly_alert_rate_affected": 1.0,
+      "weekly_alert_rate_unaffected": 0.5833,
       "median_delay_days": 7.0
      }
     },
@@ -3879,6 +4600,14 @@
       "weekly_alert_rate_affected": 0.6667,
       "weekly_alert_rate_unaffected": 0.0511,
       "median_delay_days": 7.0
+     },
+     "dead_meter": {
+      "affected_caught": 1,
+      "affected_alerting": 1,
+      "unaffected_alerting": 59,
+      "weekly_alert_rate_affected": 1.0,
+      "weekly_alert_rate_unaffected": 0.2917,
+      "median_delay_days": 0.0
      },
      "building_level": {
       "affected_caught": 0,
@@ -3907,10 +4636,10 @@
      "any_building_check": {
       "affected_caught": 1,
       "affected_alerting": 1,
-      "unaffected_alerting": 50,
-      "weekly_alert_rate_affected": 0.6667,
-      "weekly_alert_rate_unaffected": 0.1837,
-      "median_delay_days": 7.0
+      "unaffected_alerting": 88,
+      "weekly_alert_rate_affected": 1.0,
+      "weekly_alert_rate_unaffected": 0.3996,
+      "median_delay_days": 0.0
      }
     }
    },
@@ -3924,6 +4653,14 @@
       "unaffected_alerting": 330,
       "weekly_alert_rate_affected": 0.0318,
       "weekly_alert_rate_unaffected": 0.0294,
+      "median_delay_days": null
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 16,
+      "unaffected_alerting": 135,
+      "weekly_alert_rate_affected": 0.0647,
+      "weekly_alert_rate_unaffected": 0.0623,
       "median_delay_days": null
      },
      "building_level": {
@@ -3952,10 +4689,10 @@
      },
      "any_building_check": {
       "affected_caught": 90,
-      "affected_alerting": 130,
-      "unaffected_alerting": 1133,
-      "weekly_alert_rate_affected": 0.4843,
-      "weekly_alert_rate_unaffected": 0.2545,
+      "affected_alerting": 139,
+      "unaffected_alerting": 1208,
+      "weekly_alert_rate_affected": 0.5379,
+      "weekly_alert_rate_unaffected": 0.3067,
       "median_delay_days": 0.0
      }
     },
@@ -3968,6 +4705,14 @@
       "unaffected_alerting": 126,
       "weekly_alert_rate_affected": 0.0654,
       "weekly_alert_rate_unaffected": 0.0492,
+      "median_delay_days": null
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 21,
+      "unaffected_alerting": 156,
+      "weekly_alert_rate_affected": 0.159,
+      "weekly_alert_rate_unaffected": 0.129,
       "median_delay_days": null
      },
      "building_level": {
@@ -3996,10 +4741,10 @@
      },
      "any_building_check": {
       "affected_caught": 13,
-      "affected_alerting": 41,
-      "unaffected_alerting": 423,
-      "weekly_alert_rate_affected": 0.2658,
-      "weekly_alert_rate_unaffected": 0.2543,
+      "affected_alerting": 47,
+      "unaffected_alerting": 460,
+      "weekly_alert_rate_affected": 0.3736,
+      "weekly_alert_rate_unaffected": 0.3479,
       "median_delay_days": 21.0
      }
     },
@@ -4012,6 +4757,14 @@
       "unaffected_alerting": 85,
       "weekly_alert_rate_affected": 0.0318,
       "weekly_alert_rate_unaffected": 0.0503,
+      "median_delay_days": null
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 9,
+      "unaffected_alerting": 92,
+      "weekly_alert_rate_affected": 0.1304,
+      "weekly_alert_rate_unaffected": 0.1335,
       "median_delay_days": null
      },
      "building_level": {
@@ -4040,10 +4793,10 @@
      },
      "any_building_check": {
       "affected_caught": 16,
-      "affected_alerting": 33,
-      "unaffected_alerting": 266,
-      "weekly_alert_rate_affected": 0.2734,
-      "weekly_alert_rate_unaffected": 0.248,
+      "affected_alerting": 36,
+      "unaffected_alerting": 300,
+      "weekly_alert_rate_affected": 0.3895,
+      "weekly_alert_rate_unaffected": 0.3529,
       "median_delay_days": 21.0
      }
     },
@@ -4056,6 +4809,14 @@
       "unaffected_alerting": 80,
       "weekly_alert_rate_affected": 0.0784,
       "weekly_alert_rate_unaffected": 0.099,
+      "median_delay_days": null
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 6,
+      "unaffected_alerting": 89,
+      "weekly_alert_rate_affected": 0.2314,
+      "weekly_alert_rate_unaffected": 0.217,
       "median_delay_days": null
      },
      "building_level": {
@@ -4084,10 +4845,10 @@
      },
      "any_building_check": {
       "affected_caught": 2,
-      "affected_alerting": 10,
-      "unaffected_alerting": 126,
-      "weekly_alert_rate_affected": 0.2706,
-      "weekly_alert_rate_unaffected": 0.2446,
+      "affected_alerting": 12,
+      "unaffected_alerting": 156,
+      "weekly_alert_rate_affected": 0.4275,
+      "weekly_alert_rate_unaffected": 0.4073,
       "median_delay_days": 21.0
      }
     },
@@ -4100,6 +4861,14 @@
       "unaffected_alerting": 18,
       "weekly_alert_rate_affected": 0.0163,
       "weekly_alert_rate_unaffected": 0.0252,
+      "median_delay_days": null
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 7,
+      "unaffected_alerting": 48,
+      "weekly_alert_rate_affected": 0.1634,
+      "weekly_alert_rate_unaffected": 0.1091,
       "median_delay_days": null
      },
      "building_level": {
@@ -4128,10 +4897,10 @@
      },
      "any_building_check": {
       "affected_caught": 3,
-      "affected_alerting": 11,
-      "unaffected_alerting": 95,
-      "weekly_alert_rate_affected": 0.183,
-      "weekly_alert_rate_unaffected": 0.1202,
+      "affected_alerting": 15,
+      "unaffected_alerting": 110,
+      "weekly_alert_rate_affected": 0.3268,
+      "weekly_alert_rate_unaffected": 0.209,
       "median_delay_days": 14.0
      }
     },
@@ -4144,6 +4913,14 @@
       "unaffected_alerting": 72,
       "weekly_alert_rate_affected": 0.1066,
       "weekly_alert_rate_unaffected": 0.1059,
+      "median_delay_days": null
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 8,
+      "unaffected_alerting": 83,
+      "weekly_alert_rate_affected": 0.1838,
+      "weekly_alert_rate_unaffected": 0.2235,
       "median_delay_days": null
      },
      "building_level": {
@@ -4173,9 +4950,9 @@
      "any_building_check": {
       "affected_caught": 8,
       "affected_alerting": 16,
-      "unaffected_alerting": 109,
-      "weekly_alert_rate_affected": 0.3897,
-      "weekly_alert_rate_unaffected": 0.2267,
+      "unaffected_alerting": 122,
+      "weekly_alert_rate_affected": 0.4963,
+      "weekly_alert_rate_unaffected": 0.371,
       "median_delay_days": 17.5
      }
     },
@@ -4188,6 +4965,14 @@
       "unaffected_alerting": 21,
       "weekly_alert_rate_affected": 0.0824,
       "weekly_alert_rate_unaffected": 0.1673,
+      "median_delay_days": null
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 5,
+      "unaffected_alerting": 30,
+      "weekly_alert_rate_affected": 0.4824,
+      "weekly_alert_rate_unaffected": 0.7426,
       "median_delay_days": null
      },
      "building_level": {
@@ -4216,10 +5001,10 @@
      },
      "any_building_check": {
       "affected_caught": 1,
-      "affected_alerting": 3,
-      "unaffected_alerting": 24,
-      "weekly_alert_rate_affected": 0.1412,
-      "weekly_alert_rate_unaffected": 0.2132,
+      "affected_alerting": 5,
+      "unaffected_alerting": 32,
+      "weekly_alert_rate_affected": 0.5647,
+      "weekly_alert_rate_unaffected": 0.7831,
       "median_delay_days": 84.0
      }
     }
@@ -4235,6 +5020,14 @@
       "weekly_alert_rate_affected": 0.0444,
       "weekly_alert_rate_unaffected": 0.0318,
       "median_delay_days": 7.0
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 13,
+      "unaffected_alerting": 136,
+      "weekly_alert_rate_affected": 0.0636,
+      "weekly_alert_rate_unaffected": 0.0648,
+      "median_delay_days": null
      },
      "building_level": {
       "affected_caught": 47,
@@ -4262,10 +5055,10 @@
      },
      "any_building_check": {
       "affected_caught": 77,
-      "affected_alerting": 116,
-      "unaffected_alerting": 1063,
-      "weekly_alert_rate_affected": 0.4053,
-      "weekly_alert_rate_unaffected": 0.2569,
+      "affected_alerting": 123,
+      "unaffected_alerting": 1143,
+      "weekly_alert_rate_affected": 0.4453,
+      "weekly_alert_rate_unaffected": 0.3105,
       "median_delay_days": 0.0
      }
     },
@@ -4278,6 +5071,14 @@
       "unaffected_alerting": 108,
       "weekly_alert_rate_affected": 0.0692,
       "weekly_alert_rate_unaffected": 0.0572,
+      "median_delay_days": null
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 17,
+      "unaffected_alerting": 154,
+      "weekly_alert_rate_affected": 0.1385,
+      "weekly_alert_rate_unaffected": 0.1576,
       "median_delay_days": null
      },
      "building_level": {
@@ -4306,10 +5107,10 @@
      },
      "any_building_check": {
       "affected_caught": 20,
-      "affected_alerting": 43,
-      "unaffected_alerting": 399,
-      "weekly_alert_rate_affected": 0.2641,
-      "weekly_alert_rate_unaffected": 0.2862,
+      "affected_alerting": 48,
+      "unaffected_alerting": 443,
+      "weekly_alert_rate_affected": 0.3551,
+      "weekly_alert_rate_unaffected": 0.3988,
       "median_delay_days": 35.0
      }
     },
@@ -4322,6 +5123,14 @@
       "unaffected_alerting": 73,
       "weekly_alert_rate_affected": 0.0276,
       "weekly_alert_rate_unaffected": 0.0479,
+      "median_delay_days": null
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 10,
+      "unaffected_alerting": 81,
+      "weekly_alert_rate_affected": 0.1558,
+      "weekly_alert_rate_unaffected": 0.1195,
       "median_delay_days": null
      },
      "building_level": {
@@ -4350,10 +5159,10 @@
      },
      "any_building_check": {
       "affected_caught": 6,
-      "affected_alerting": 23,
-      "unaffected_alerting": 232,
-      "weekly_alert_rate_affected": 0.1282,
-      "weekly_alert_rate_unaffected": 0.2331,
+      "affected_alerting": 29,
+      "unaffected_alerting": 264,
+      "weekly_alert_rate_affected": 0.2722,
+      "weekly_alert_rate_unaffected": 0.3281,
       "median_delay_days": 10.5
      }
     },
@@ -4366,6 +5175,14 @@
       "unaffected_alerting": 68,
       "weekly_alert_rate_affected": 0.0885,
       "weekly_alert_rate_unaffected": 0.097,
+      "median_delay_days": null
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 3,
+      "unaffected_alerting": 69,
+      "weekly_alert_rate_affected": 0.0692,
+      "weekly_alert_rate_unaffected": 0.2037,
       "median_delay_days": null
      },
      "building_level": {
@@ -4394,10 +5211,10 @@
      },
      "any_building_check": {
       "affected_caught": 7,
-      "affected_alerting": 15,
-      "unaffected_alerting": 112,
-      "weekly_alert_rate_affected": 0.2385,
-      "weekly_alert_rate_unaffected": 0.2294,
+      "affected_alerting": 16,
+      "unaffected_alerting": 136,
+      "weekly_alert_rate_affected": 0.2962,
+      "weekly_alert_rate_unaffected": 0.3744,
       "median_delay_days": 49.0
      }
     },
@@ -4410,6 +5227,14 @@
       "unaffected_alerting": 18,
       "weekly_alert_rate_affected": 0.0147,
       "weekly_alert_rate_unaffected": 0.0281,
+      "median_delay_days": null
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 3,
+      "unaffected_alerting": 46,
+      "weekly_alert_rate_affected": 0.1062,
+      "weekly_alert_rate_unaffected": 0.11,
       "median_delay_days": null
      },
      "building_level": {
@@ -4438,10 +5263,10 @@
      },
      "any_building_check": {
       "affected_caught": 6,
-      "affected_alerting": 10,
-      "unaffected_alerting": 93,
-      "weekly_alert_rate_affected": 0.1612,
-      "weekly_alert_rate_unaffected": 0.142,
+      "affected_alerting": 12,
+      "unaffected_alerting": 108,
+      "weekly_alert_rate_affected": 0.2564,
+      "weekly_alert_rate_unaffected": 0.2308,
       "median_delay_days": 17.5
      }
     },
@@ -4454,6 +5279,14 @@
       "unaffected_alerting": 72,
       "weekly_alert_rate_affected": 0.0449,
       "weekly_alert_rate_unaffected": 0.1148,
+      "median_delay_days": null
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 6,
+      "unaffected_alerting": 84,
+      "weekly_alert_rate_affected": 0.1218,
+      "weekly_alert_rate_unaffected": 0.2313,
       "median_delay_days": null
      },
      "building_level": {
@@ -4482,10 +5315,10 @@
      },
      "any_building_check": {
       "affected_caught": 5,
-      "affected_alerting": 9,
-      "unaffected_alerting": 114,
-      "weekly_alert_rate_affected": 0.4615,
-      "weekly_alert_rate_unaffected": 0.2354,
+      "affected_alerting": 10,
+      "unaffected_alerting": 127,
+      "weekly_alert_rate_affected": 0.5513,
+      "weekly_alert_rate_unaffected": 0.372,
       "median_delay_days": 0.0
      }
     },
@@ -4499,6 +5332,14 @@
       "weekly_alert_rate_affected": 0.1346,
       "weekly_alert_rate_unaffected": 0.1459,
       "median_delay_days": 0.0
+     },
+     "dead_meter": {
+      "affected_caught": 0,
+      "affected_alerting": 4,
+      "unaffected_alerting": 23,
+      "weekly_alert_rate_affected": 0.5,
+      "weekly_alert_rate_unaffected": 0.7056,
+      "median_delay_days": null
      },
      "building_level": {
       "affected_caught": 1,
@@ -4526,10 +5367,10 @@
      },
      "any_building_check": {
       "affected_caught": 2,
-      "affected_alerting": 4,
-      "unaffected_alerting": 16,
-      "weekly_alert_rate_affected": 0.1827,
-      "weekly_alert_rate_unaffected": 0.1777,
+      "affected_alerting": 7,
+      "unaffected_alerting": 26,
+      "weekly_alert_rate_affected": 0.5673,
+      "weekly_alert_rate_unaffected": 0.7268,
       "median_delay_days": 35.0
      }
     }
@@ -4553,7 +5394,13 @@
      "building_schedule_building_weeks": 0,
      "building_error_weeks": 0,
      "building_error_building_weeks": 0,
-     "portfolio_weeks": 0
+     "portfolio_weeks": 0,
+     "site_weather_weeks": 0,
+     "dead_meter_weeks": 0,
+     "dead_meter_building_weeks": 0,
+     "site_weather_site_weeks": 0,
+     "retrain_candidate_weeks": 0,
+     "retrain_candidate_alerts": 0
     },
     "H2_headline": {
      "weeks": 26,
@@ -4569,7 +5416,13 @@
      "building_schedule_building_weeks": 0,
      "building_error_weeks": 0,
      "building_error_building_weeks": 0,
-     "portfolio_weeks": 0
+     "portfolio_weeks": 0,
+     "site_weather_weeks": 0,
+     "dead_meter_weeks": 0,
+     "dead_meter_building_weeks": 0,
+     "site_weather_site_weeks": 0,
+     "retrain_candidate_weeks": 0,
+     "retrain_candidate_alerts": 0
     }
    },
    "scenarios": {
@@ -4593,8 +5446,11 @@
       "building_level": null,
       "building_schedule": null,
       "building_error": null,
-      "portfolio": null
-     }
+      "portfolio": null,
+      "site_weather": null,
+      "dead_meter": null
+     },
+     "first_retrain_candidate_days": null
     },
     "sensor_fault": {
      "detected": false,
@@ -4612,8 +5468,11 @@
       "building_level": null,
       "building_schedule": null,
       "building_error": null,
-      "portfolio": null
-     }
+      "portfolio": null,
+      "site_weather": null,
+      "dead_meter": null
+     },
+     "first_retrain_candidate_days": null
     },
     "new_equipment": {
      "detected": false,
@@ -4631,8 +5490,11 @@
       "building_level": null,
       "building_schedule": null,
       "building_error": null,
-      "portfolio": null
-     }
+      "portfolio": null,
+      "site_weather": null,
+      "dead_meter": null
+     },
+     "first_retrain_candidate_days": null
     },
     "schedule_change": {
      "detected": false,
@@ -4650,8 +5512,11 @@
       "building_level": null,
       "building_schedule": null,
       "building_error": null,
-      "portfolio": null
-     }
+      "portfolio": null,
+      "site_weather": null,
+      "dead_meter": null
+     },
+     "first_retrain_candidate_days": null
     }
    }
   },
@@ -4671,7 +5536,13 @@
      "building_schedule_building_weeks": 0,
      "building_error_weeks": 0,
      "building_error_building_weeks": 0,
-     "portfolio_weeks": 0
+     "portfolio_weeks": 0,
+     "site_weather_weeks": 0,
+     "dead_meter_weeks": 0,
+     "dead_meter_building_weeks": 0,
+     "site_weather_site_weeks": 0,
+     "retrain_candidate_weeks": 0,
+     "retrain_candidate_alerts": 0
     },
     "H2_headline": {
      "weeks": 26,
@@ -4687,7 +5558,13 @@
      "building_schedule_building_weeks": 0,
      "building_error_weeks": 0,
      "building_error_building_weeks": 0,
-     "portfolio_weeks": 0
+     "portfolio_weeks": 0,
+     "site_weather_weeks": 0,
+     "dead_meter_weeks": 0,
+     "dead_meter_building_weeks": 0,
+     "site_weather_site_weeks": 0,
+     "retrain_candidate_weeks": 1,
+     "retrain_candidate_alerts": 1
     }
    },
    "scenarios": {
@@ -4711,8 +5588,11 @@
       "building_level": null,
       "building_schedule": null,
       "building_error": null,
-      "portfolio": null
-     }
+      "portfolio": null,
+      "site_weather": null,
+      "dead_meter": null
+     },
+     "first_retrain_candidate_days": null
     },
     "sensor_fault": {
      "detected": false,
@@ -4730,8 +5610,11 @@
       "building_level": null,
       "building_schedule": null,
       "building_error": null,
-      "portfolio": null
-     }
+      "portfolio": null,
+      "site_weather": null,
+      "dead_meter": null
+     },
+     "first_retrain_candidate_days": null
     },
     "new_equipment": {
      "detected": false,
@@ -4749,8 +5632,11 @@
       "building_level": null,
       "building_schedule": null,
       "building_error": null,
-      "portfolio": null
-     }
+      "portfolio": null,
+      "site_weather": null,
+      "dead_meter": null
+     },
+     "first_retrain_candidate_days": null
     },
     "schedule_change": {
      "detected": false,
@@ -4768,8 +5654,11 @@
       "building_level": null,
       "building_schedule": null,
       "building_error": null,
-      "portfolio": null
-     }
+      "portfolio": null,
+      "site_weather": null,
+      "dead_meter": null
+     },
+     "first_retrain_candidate_days": null
     }
    }
   },
@@ -4789,7 +5678,13 @@
      "building_schedule_building_weeks": 0,
      "building_error_weeks": 0,
      "building_error_building_weeks": 0,
-     "portfolio_weeks": 0
+     "portfolio_weeks": 0,
+     "site_weather_weeks": 0,
+     "dead_meter_weeks": 0,
+     "dead_meter_building_weeks": 0,
+     "site_weather_site_weeks": 0,
+     "retrain_candidate_weeks": 0,
+     "retrain_candidate_alerts": 0
     },
     "H2_headline": {
      "weeks": 26,
@@ -4805,7 +5700,13 @@
      "building_schedule_building_weeks": 0,
      "building_error_weeks": 0,
      "building_error_building_weeks": 0,
-     "portfolio_weeks": 0
+     "portfolio_weeks": 0,
+     "site_weather_weeks": 0,
+     "dead_meter_weeks": 0,
+     "dead_meter_building_weeks": 0,
+     "site_weather_site_weeks": 0,
+     "retrain_candidate_weeks": 0,
+     "retrain_candidate_alerts": 0
     }
    },
    "scenarios": {
@@ -4829,8 +5730,11 @@
       "building_level": null,
       "building_schedule": null,
       "building_error": null,
-      "portfolio": null
-     }
+      "portfolio": null,
+      "site_weather": null,
+      "dead_meter": null
+     },
+     "first_retrain_candidate_days": null
     },
     "sensor_fault": {
      "detected": false,
@@ -4848,8 +5752,11 @@
       "building_level": null,
       "building_schedule": null,
       "building_error": null,
-      "portfolio": null
-     }
+      "portfolio": null,
+      "site_weather": null,
+      "dead_meter": null
+     },
+     "first_retrain_candidate_days": null
     },
     "new_equipment": {
      "detected": false,
@@ -4867,8 +5774,11 @@
       "building_level": null,
       "building_schedule": null,
       "building_error": null,
-      "portfolio": null
-     }
+      "portfolio": null,
+      "site_weather": null,
+      "dead_meter": null
+     },
+     "first_retrain_candidate_days": null
     },
     "schedule_change": {
      "detected": false,
@@ -4886,8 +5796,11 @@
       "building_level": null,
       "building_schedule": null,
       "building_error": null,
-      "portfolio": null
-     }
+      "portfolio": null,
+      "site_weather": null,
+      "dead_meter": null
+     },
+     "first_retrain_candidate_days": null
     }
    }
   },
@@ -4907,7 +5820,13 @@
      "building_schedule_building_weeks": 0,
      "building_error_weeks": 0,
      "building_error_building_weeks": 0,
-     "portfolio_weeks": 0
+     "portfolio_weeks": 0,
+     "site_weather_weeks": 0,
+     "dead_meter_weeks": 0,
+     "dead_meter_building_weeks": 0,
+     "site_weather_site_weeks": 0,
+     "retrain_candidate_weeks": 0,
+     "retrain_candidate_alerts": 0
     },
     "H2_headline": {
      "weeks": 26,
@@ -4923,7 +5842,13 @@
      "building_schedule_building_weeks": 0,
      "building_error_weeks": 0,
      "building_error_building_weeks": 0,
-     "portfolio_weeks": 0
+     "portfolio_weeks": 0,
+     "site_weather_weeks": 0,
+     "dead_meter_weeks": 0,
+     "dead_meter_building_weeks": 0,
+     "site_weather_site_weeks": 0,
+     "retrain_candidate_weeks": 0,
+     "retrain_candidate_alerts": 0
     }
    },
    "scenarios": {
@@ -4947,8 +5872,11 @@
       "building_level": null,
       "building_schedule": null,
       "building_error": null,
-      "portfolio": null
-     }
+      "portfolio": null,
+      "site_weather": null,
+      "dead_meter": null
+     },
+     "first_retrain_candidate_days": null
     },
     "sensor_fault": {
      "detected": false,
@@ -4966,8 +5894,11 @@
       "building_level": null,
       "building_schedule": null,
       "building_error": null,
-      "portfolio": null
-     }
+      "portfolio": null,
+      "site_weather": null,
+      "dead_meter": null
+     },
+     "first_retrain_candidate_days": null
     },
     "new_equipment": {
      "detected": false,
@@ -4985,8 +5916,11 @@
       "building_level": null,
       "building_schedule": null,
       "building_error": null,
-      "portfolio": null
-     }
+      "portfolio": null,
+      "site_weather": null,
+      "dead_meter": null
+     },
+     "first_retrain_candidate_days": null
     },
     "schedule_change": {
      "detected": false,
@@ -5004,8 +5938,11 @@
       "building_level": null,
       "building_schedule": null,
       "building_error": null,
-      "portfolio": null
-     }
+      "portfolio": null,
+      "site_weather": null,
+      "dead_meter": null
+     },
+     "first_retrain_candidate_days": null
     }
    }
   },
@@ -5025,7 +5962,13 @@
      "building_schedule_building_weeks": 0,
      "building_error_weeks": 0,
      "building_error_building_weeks": 0,
-     "portfolio_weeks": 0
+     "portfolio_weeks": 0,
+     "site_weather_weeks": 0,
+     "dead_meter_weeks": 0,
+     "dead_meter_building_weeks": 0,
+     "site_weather_site_weeks": 0,
+     "retrain_candidate_weeks": 0,
+     "retrain_candidate_alerts": 0
     },
     "H2_headline": {
      "weeks": 26,
@@ -5041,7 +5984,13 @@
      "building_schedule_building_weeks": 0,
      "building_error_weeks": 0,
      "building_error_building_weeks": 0,
-     "portfolio_weeks": 0
+     "portfolio_weeks": 0,
+     "site_weather_weeks": 0,
+     "dead_meter_weeks": 0,
+     "dead_meter_building_weeks": 0,
+     "site_weather_site_weeks": 0,
+     "retrain_candidate_weeks": 0,
+     "retrain_candidate_alerts": 0
     }
    },
    "scenarios": {
@@ -5065,8 +6014,11 @@
       "building_level": null,
       "building_schedule": null,
       "building_error": null,
-      "portfolio": null
-     }
+      "portfolio": null,
+      "site_weather": null,
+      "dead_meter": null
+     },
+     "first_retrain_candidate_days": null
     },
     "sensor_fault": {
      "detected": false,
@@ -5084,8 +6036,11 @@
       "building_level": null,
       "building_schedule": null,
       "building_error": null,
-      "portfolio": null
-     }
+      "portfolio": null,
+      "site_weather": null,
+      "dead_meter": null
+     },
+     "first_retrain_candidate_days": null
     },
     "new_equipment": {
      "detected": false,
@@ -5103,8 +6058,11 @@
       "building_level": null,
       "building_schedule": null,
       "building_error": null,
-      "portfolio": null
-     }
+      "portfolio": null,
+      "site_weather": null,
+      "dead_meter": null
+     },
+     "first_retrain_candidate_days": null
     },
     "schedule_change": {
      "detected": false,
@@ -5122,8 +6080,11 @@
       "building_level": null,
       "building_schedule": null,
       "building_error": null,
-      "portfolio": null
-     }
+      "portfolio": null,
+      "site_weather": null,
+      "dead_meter": null
+     },
+     "first_retrain_candidate_days": null
     }
    }
   },
@@ -5143,7 +6104,13 @@
      "building_schedule_building_weeks": 0,
      "building_error_weeks": 0,
      "building_error_building_weeks": 0,
-     "portfolio_weeks": 0
+     "portfolio_weeks": 0,
+     "site_weather_weeks": 0,
+     "dead_meter_weeks": 0,
+     "dead_meter_building_weeks": 0,
+     "site_weather_site_weeks": 0,
+     "retrain_candidate_weeks": 0,
+     "retrain_candidate_alerts": 0
     },
     "H2_headline": {
      "weeks": 26,
@@ -5159,7 +6126,13 @@
      "building_schedule_building_weeks": 0,
      "building_error_weeks": 0,
      "building_error_building_weeks": 0,
-     "portfolio_weeks": 0
+     "portfolio_weeks": 0,
+     "site_weather_weeks": 0,
+     "dead_meter_weeks": 0,
+     "dead_meter_building_weeks": 0,
+     "site_weather_site_weeks": 0,
+     "retrain_candidate_weeks": 2,
+     "retrain_candidate_alerts": 2
     }
    },
    "scenarios": {
@@ -5183,8 +6156,11 @@
       "building_level": null,
       "building_schedule": null,
       "building_error": null,
-      "portfolio": null
-     }
+      "portfolio": null,
+      "site_weather": null,
+      "dead_meter": null
+     },
+     "first_retrain_candidate_days": null
     },
     "sensor_fault": {
      "detected": false,
@@ -5202,8 +6178,11 @@
       "building_level": null,
       "building_schedule": null,
       "building_error": null,
-      "portfolio": null
-     }
+      "portfolio": null,
+      "site_weather": null,
+      "dead_meter": null
+     },
+     "first_retrain_candidate_days": null
     },
     "new_equipment": {
      "detected": false,
@@ -5221,8 +6200,11 @@
       "building_level": null,
       "building_schedule": null,
       "building_error": null,
-      "portfolio": null
-     }
+      "portfolio": null,
+      "site_weather": null,
+      "dead_meter": null
+     },
+     "first_retrain_candidate_days": null
     },
     "schedule_change": {
      "detected": false,
@@ -5240,8 +6222,11 @@
       "building_level": null,
       "building_schedule": null,
       "building_error": null,
-      "portfolio": null
-     }
+      "portfolio": null,
+      "site_weather": null,
+      "dead_meter": null
+     },
+     "first_retrain_candidate_days": null
     }
    }
   },
@@ -5261,7 +6246,13 @@
      "building_schedule_building_weeks": 0,
      "building_error_weeks": 0,
      "building_error_building_weeks": 0,
-     "portfolio_weeks": 0
+     "portfolio_weeks": 0,
+     "site_weather_weeks": 0,
+     "dead_meter_weeks": 0,
+     "dead_meter_building_weeks": 0,
+     "site_weather_site_weeks": 0,
+     "retrain_candidate_weeks": 0,
+     "retrain_candidate_alerts": 0
     },
     "H2_headline": {
      "weeks": 26,
@@ -5277,7 +6268,13 @@
      "building_schedule_building_weeks": 0,
      "building_error_weeks": 0,
      "building_error_building_weeks": 0,
-     "portfolio_weeks": 0
+     "portfolio_weeks": 0,
+     "site_weather_weeks": 0,
+     "dead_meter_weeks": 0,
+     "dead_meter_building_weeks": 0,
+     "site_weather_site_weeks": 0,
+     "retrain_candidate_weeks": 2,
+     "retrain_candidate_alerts": 2
     }
    },
    "scenarios": {
@@ -5301,8 +6298,11 @@
       "building_level": null,
       "building_schedule": null,
       "building_error": null,
-      "portfolio": null
-     }
+      "portfolio": null,
+      "site_weather": null,
+      "dead_meter": null
+     },
+     "first_retrain_candidate_days": null
     },
     "sensor_fault": {
      "detected": false,
@@ -5320,8 +6320,11 @@
       "building_level": null,
       "building_schedule": null,
       "building_error": null,
-      "portfolio": null
-     }
+      "portfolio": null,
+      "site_weather": null,
+      "dead_meter": null
+     },
+     "first_retrain_candidate_days": null
     },
     "new_equipment": {
      "detected": false,
@@ -5339,8 +6342,11 @@
       "building_level": null,
       "building_schedule": null,
       "building_error": null,
-      "portfolio": null
-     }
+      "portfolio": null,
+      "site_weather": null,
+      "dead_meter": null
+     },
+     "first_retrain_candidate_days": null
     },
     "schedule_change": {
      "detected": false,
@@ -5358,8 +6364,11 @@
       "building_level": null,
       "building_schedule": null,
       "building_error": null,
-      "portfolio": null
-     }
+      "portfolio": null,
+      "site_weather": null,
+      "dead_meter": null
+     },
+     "first_retrain_candidate_days": null
     }
    }
   },
@@ -5379,7 +6388,13 @@
      "building_schedule_building_weeks": 0,
      "building_error_weeks": 0,
      "building_error_building_weeks": 0,
-     "portfolio_weeks": 0
+     "portfolio_weeks": 0,
+     "site_weather_weeks": 0,
+     "dead_meter_weeks": 0,
+     "dead_meter_building_weeks": 0,
+     "site_weather_site_weeks": 0,
+     "retrain_candidate_weeks": 0,
+     "retrain_candidate_alerts": 0
     },
     "H2_headline": {
      "weeks": 26,
@@ -5395,7 +6410,13 @@
      "building_schedule_building_weeks": 0,
      "building_error_weeks": 0,
      "building_error_building_weeks": 0,
-     "portfolio_weeks": 0
+     "portfolio_weeks": 0,
+     "site_weather_weeks": 0,
+     "dead_meter_weeks": 0,
+     "dead_meter_building_weeks": 0,
+     "site_weather_site_weeks": 0,
+     "retrain_candidate_weeks": 0,
+     "retrain_candidate_alerts": 0
     }
    },
    "scenarios": {
@@ -5419,8 +6440,11 @@
       "building_level": null,
       "building_schedule": null,
       "building_error": null,
-      "portfolio": null
-     }
+      "portfolio": null,
+      "site_weather": null,
+      "dead_meter": null
+     },
+     "first_retrain_candidate_days": null
     },
     "sensor_fault": {
      "detected": false,
@@ -5438,8 +6462,11 @@
       "building_level": null,
       "building_schedule": null,
       "building_error": null,
-      "portfolio": null
-     }
+      "portfolio": null,
+      "site_weather": null,
+      "dead_meter": null
+     },
+     "first_retrain_candidate_days": null
     },
     "new_equipment": {
      "detected": false,
@@ -5457,8 +6484,11 @@
       "building_level": null,
       "building_schedule": null,
       "building_error": null,
-      "portfolio": null
-     }
+      "portfolio": null,
+      "site_weather": null,
+      "dead_meter": null
+     },
+     "first_retrain_candidate_days": null
     },
     "schedule_change": {
      "detected": false,
@@ -5476,8 +6506,11 @@
       "building_level": null,
       "building_schedule": null,
       "building_error": null,
-      "portfolio": null
-     }
+      "portfolio": null,
+      "site_weather": null,
+      "dead_meter": null
+     },
+     "first_retrain_candidate_days": null
     }
    }
   }
@@ -5847,6 +6880,13 @@
   "chilledwater:Fox_education_Kim": [
    {
     "week": "2017-08-14",
+    "check": "dead_meter",
+    "hours": 168,
+    "threshold": 152,
+    "also_in_none": false
+   },
+   {
+    "week": "2017-08-14",
     "check": "zero_run",
     "hours": 168,
     "threshold": 24,
@@ -5854,9 +6894,23 @@
    },
    {
     "week": "2017-08-21",
+    "check": "dead_meter",
+    "hours": 168,
+    "threshold": 152,
+    "also_in_none": false
+   },
+   {
+    "week": "2017-08-21",
     "check": "missing_run",
     "hours": 168,
     "threshold": 24,
+    "also_in_none": false
+   },
+   {
+    "week": "2017-08-28",
+    "check": "dead_meter",
+    "hours": 168,
+    "threshold": 152,
     "also_in_none": false
    },
    {
@@ -5870,6 +6924,13 @@
   "electricity:Lamb_assembly_Rosa": [
    {
     "week": "2017-08-14",
+    "check": "dead_meter",
+    "hours": 168,
+    "threshold": 152,
+    "also_in_none": false
+   },
+   {
+    "week": "2017-08-14",
     "check": "zero_run",
     "hours": 168,
     "threshold": 24,
@@ -5877,9 +6938,23 @@
    },
    {
     "week": "2017-08-21",
+    "check": "dead_meter",
+    "hours": 168,
+    "threshold": 152,
+    "also_in_none": false
+   },
+   {
+    "week": "2017-08-21",
     "check": "missing_run",
     "hours": 168,
     "threshold": 24,
+    "also_in_none": false
+   },
+   {
+    "week": "2017-08-28",
+    "check": "dead_meter",
+    "hours": 168,
+    "threshold": 152,
     "also_in_none": false
    },
    {
@@ -5892,6 +6967,34 @@
   ],
   "gas:Lamb_assembly_Dudley": [
    {
+    "week": "2017-07-03",
+    "check": "dead_meter",
+    "hours": 154,
+    "threshold": 152,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-07-10",
+    "check": "dead_meter",
+    "hours": 163,
+    "threshold": 152,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-08-14",
+    "check": "dead_meter",
+    "hours": 168,
+    "threshold": 152,
+    "also_in_none": false
+   },
+   {
+    "week": "2017-08-21",
+    "check": "dead_meter",
+    "hours": 168,
+    "threshold": 152,
+    "also_in_none": false
+   },
+   {
     "week": "2017-08-21",
     "check": "missing_run",
     "hours": 168,
@@ -5900,14 +7003,84 @@
    },
    {
     "week": "2017-08-28",
+    "check": "dead_meter",
+    "hours": 168,
+    "threshold": 152,
+    "also_in_none": false
+   },
+   {
+    "week": "2017-08-28",
     "check": "missing_run",
     "hours": 168,
     "threshold": 24,
     "also_in_none": false
+   },
+   {
+    "week": "2017-12-25",
+    "check": "dead_meter",
+    "hours": 162,
+    "threshold": 152,
+    "also_in_none": true
    }
   ],
   "hotwater:Eagle_lodging_Blake": [
    {
+    "week": "2017-07-03",
+    "check": "dead_meter",
+    "hours": 168,
+    "threshold": 152,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-07-10",
+    "check": "dead_meter",
+    "hours": 168,
+    "threshold": 152,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-07-17",
+    "check": "dead_meter",
+    "hours": 168,
+    "threshold": 152,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-07-24",
+    "check": "dead_meter",
+    "hours": 168,
+    "threshold": 152,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-07-31",
+    "check": "dead_meter",
+    "hours": 168,
+    "threshold": 152,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-08-07",
+    "check": "dead_meter",
+    "hours": 168,
+    "threshold": 152,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-08-14",
+    "check": "dead_meter",
+    "hours": 168,
+    "threshold": 152,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-08-21",
+    "check": "dead_meter",
+    "hours": 168,
+    "threshold": 152,
+    "also_in_none": true
+   },
+   {
     "week": "2017-08-21",
     "check": "missing_run",
     "hours": 168,
@@ -5916,18 +7089,158 @@
    },
    {
     "week": "2017-08-28",
+    "check": "dead_meter",
+    "hours": 168,
+    "threshold": 152,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-08-28",
     "check": "missing_run",
     "hours": 168,
     "threshold": 24,
     "also_in_none": false
+   },
+   {
+    "week": "2017-09-04",
+    "check": "dead_meter",
+    "hours": 168,
+    "threshold": 152,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-09-11",
+    "check": "dead_meter",
+    "hours": 168,
+    "threshold": 152,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-09-18",
+    "check": "dead_meter",
+    "hours": 168,
+    "threshold": 152,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-09-25",
+    "check": "dead_meter",
+    "hours": 168,
+    "threshold": 152,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-10-02",
+    "check": "dead_meter",
+    "hours": 168,
+    "threshold": 152,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-10-09",
+    "check": "dead_meter",
+    "hours": 168,
+    "threshold": 152,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-10-16",
+    "check": "dead_meter",
+    "hours": 168,
+    "threshold": 152,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-10-23",
+    "check": "dead_meter",
+    "hours": 168,
+    "threshold": 152,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-10-30",
+    "check": "dead_meter",
+    "hours": 168,
+    "threshold": 152,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-11-06",
+    "check": "dead_meter",
+    "hours": 168,
+    "threshold": 152,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-11-13",
+    "check": "dead_meter",
+    "hours": 168,
+    "threshold": 152,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-11-20",
+    "check": "dead_meter",
+    "hours": 168,
+    "threshold": 152,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-11-27",
+    "check": "dead_meter",
+    "hours": 168,
+    "threshold": 152,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-12-04",
+    "check": "dead_meter",
+    "hours": 168,
+    "threshold": 152,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-12-11",
+    "check": "dead_meter",
+    "hours": 168,
+    "threshold": 152,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-12-18",
+    "check": "dead_meter",
+    "hours": 168,
+    "threshold": 152,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-12-25",
+    "check": "dead_meter",
+    "hours": 168,
+    "threshold": 152,
+    "also_in_none": true
    }
   ],
   "steam:Hog_office_Guadalupe": [
    {
     "week": "2017-07-03",
+    "check": "dead_meter",
+    "hours": 167,
+    "threshold": 152,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-07-03",
     "check": "zero_run",
     "hours": 111,
     "threshold": 89,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-07-10",
+    "check": "dead_meter",
+    "hours": 165,
+    "threshold": 152,
     "also_in_none": true
    },
    {
@@ -5939,9 +7252,23 @@
    },
    {
     "week": "2017-07-17",
+    "check": "dead_meter",
+    "hours": 168,
+    "threshold": 152,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-07-17",
     "check": "zero_run",
     "hours": 168,
     "threshold": 89,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-07-24",
+    "check": "dead_meter",
+    "hours": 167,
+    "threshold": 152,
     "also_in_none": true
    },
    {
@@ -5953,9 +7280,23 @@
    },
    {
     "week": "2017-07-31",
+    "check": "dead_meter",
+    "hours": 166,
+    "threshold": 152,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-07-31",
     "check": "zero_run",
     "hours": 129,
     "threshold": 89,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-08-07",
+    "check": "dead_meter",
+    "hours": 168,
+    "threshold": 152,
     "also_in_none": true
    },
    {
@@ -5967,9 +7308,23 @@
    },
    {
     "week": "2017-08-14",
+    "check": "dead_meter",
+    "hours": 168,
+    "threshold": 152,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-08-14",
     "check": "zero_run",
     "hours": 168,
     "threshold": 89,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-08-21",
+    "check": "dead_meter",
+    "hours": 168,
+    "threshold": 152,
     "also_in_none": true
    },
    {
@@ -5981,6 +7336,13 @@
    },
    {
     "week": "2017-08-28",
+    "check": "dead_meter",
+    "hours": 168,
+    "threshold": 152,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-08-28",
     "check": "missing_run",
     "hours": 168,
     "threshold": 24,
@@ -5988,9 +7350,23 @@
    },
    {
     "week": "2017-09-04",
+    "check": "dead_meter",
+    "hours": 168,
+    "threshold": 152,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-09-04",
     "check": "zero_run",
     "hours": 168,
     "threshold": 89,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-09-11",
+    "check": "dead_meter",
+    "hours": 168,
+    "threshold": 152,
     "also_in_none": true
    },
    {
@@ -6002,9 +7378,23 @@
    },
    {
     "week": "2017-09-18",
+    "check": "dead_meter",
+    "hours": 168,
+    "threshold": 152,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-09-18",
     "check": "zero_run",
     "hours": 168,
     "threshold": 89,
+    "also_in_none": true
+   },
+   {
+    "week": "2017-09-25",
+    "check": "dead_meter",
+    "hours": 168,
+    "threshold": 152,
     "also_in_none": true
    },
    {
@@ -6015,5 +7405,324 @@
     "also_in_none": true
    }
   ]
+ },
+ "site_weather": {
+  "A": {
+   "site_weeks": 494,
+   "h2_false_alarm_site_weeks": 30,
+   "h2_false_alarm_weeks_any_site": 14,
+   "h2_false_alarm_by_feature": {
+    "airTemperature": 7,
+    "dewTemperature": 20,
+    "windSpeed": 3,
+    "cloudCoverage": 3
+   },
+   "heatwave_attributable_sites_by_week": {
+    "2017-07-10": [],
+    "2017-07-17": [
+     "Bear",
+     "Swan"
+    ],
+    "2017-07-24": [
+     "Bear",
+     "Gator",
+     "Lamb",
+     "Panther",
+     "Swan"
+    ],
+    "2017-07-31": [
+     "Bear",
+     "Bull",
+     "Gator",
+     "Panther",
+     "Swan"
+    ],
+    "2017-08-07": [],
+    "2017-08-14": []
+   },
+   "h2_false_alarm_rate": 0.0607
+  },
+  "B": {
+   "site_weeks": 494,
+   "h2_false_alarm_site_weeks": 95,
+   "h2_false_alarm_weeks_any_site": 23,
+   "h2_false_alarm_by_feature": {
+    "airTemperature": 14,
+    "dewTemperature": 29,
+    "windSpeed": 18,
+    "cloudCoverage": 38
+   },
+   "heatwave_attributable_sites_by_week": {
+    "2017-07-10": [],
+    "2017-07-17": [
+     "Bear",
+     "Bull",
+     "Eagle",
+     "Lamb",
+     "Swan"
+    ],
+    "2017-07-24": [
+     "Bear",
+     "Bull",
+     "Gator",
+     "Lamb",
+     "Panther",
+     "Swan"
+    ],
+    "2017-07-31": [
+     "Bear",
+     "Bull",
+     "Gator",
+     "Lamb",
+     "Panther",
+     "Swan"
+    ],
+    "2017-08-07": [],
+    "2017-08-14": []
+   },
+   "h2_false_alarm_rate": 0.1923
+  }
+ },
+ "dead_meters": {
+  "electricity": {
+   "2016": {
+    "building_meters": 1578,
+    "weeks": 51,
+    "with_a_dead_week": 438,
+    "dead_all_year": 47,
+    "of_which_no_reading_all_year": 46,
+    "dead_building_weeks": 7100,
+    "building_weeks": 80478,
+    "dead_share_of_building_weeks": 0.0882
+   },
+   "2017": {
+    "building_meters": 1578,
+    "weeks": 52,
+    "with_a_dead_week": 274,
+    "dead_all_year": 33,
+    "of_which_no_reading_all_year": 31,
+    "dead_building_weeks": 5058,
+    "building_weeks": 82056,
+    "dead_share_of_building_weeks": 0.0616
+   }
+  },
+  "chilledwater": {
+   "2016": {
+    "building_meters": 555,
+    "weeks": 51,
+    "with_a_dead_week": 321,
+    "dead_all_year": 49,
+    "of_which_no_reading_all_year": 34,
+    "dead_building_weeks": 5762,
+    "building_weeks": 28305,
+    "dead_share_of_building_weeks": 0.2036
+   },
+   "2017": {
+    "building_meters": 555,
+    "weeks": 52,
+    "with_a_dead_week": 229,
+    "dead_all_year": 16,
+    "of_which_no_reading_all_year": 7,
+    "dead_building_weeks": 3949,
+    "building_weeks": 28860,
+    "dead_share_of_building_weeks": 0.1368
+   }
+  },
+  "steam": {
+   "2016": {
+    "building_meters": 370,
+    "weeks": 51,
+    "with_a_dead_week": 197,
+    "dead_all_year": 39,
+    "of_which_no_reading_all_year": 33,
+    "dead_building_weeks": 3656,
+    "building_weeks": 18870,
+    "dead_share_of_building_weeks": 0.1937
+   },
+   "2017": {
+    "building_meters": 370,
+    "weeks": 52,
+    "with_a_dead_week": 131,
+    "dead_all_year": 25,
+    "of_which_no_reading_all_year": 19,
+    "dead_building_weeks": 2907,
+    "building_weeks": 19240,
+    "dead_share_of_building_weeks": 0.1511
+   }
+  },
+  "hotwater": {
+   "2016": {
+    "building_meters": 185,
+    "weeks": 51,
+    "with_a_dead_week": 126,
+    "dead_all_year": 28,
+    "of_which_no_reading_all_year": 17,
+    "dead_building_weeks": 2912,
+    "building_weeks": 9435,
+    "dead_share_of_building_weeks": 0.3086
+   },
+   "2017": {
+    "building_meters": 185,
+    "weeks": 52,
+    "with_a_dead_week": 117,
+    "dead_all_year": 9,
+    "of_which_no_reading_all_year": 2,
+    "dead_building_weeks": 2390,
+    "building_weeks": 9620,
+    "dead_share_of_building_weeks": 0.2484
+   }
+  },
+  "gas": {
+   "2016": {
+    "building_meters": 177,
+    "weeks": 51,
+    "with_a_dead_week": 81,
+    "dead_all_year": 14,
+    "of_which_no_reading_all_year": 7,
+    "dead_building_weeks": 1408,
+    "building_weeks": 9027,
+    "dead_share_of_building_weeks": 0.156
+   },
+   "2017": {
+    "building_meters": 177,
+    "weeks": 52,
+    "with_a_dead_week": 132,
+    "dead_all_year": 7,
+    "of_which_no_reading_all_year": 0,
+    "dead_building_weeks": 2089,
+    "building_weeks": 9204,
+    "dead_share_of_building_weeks": 0.227
+   }
+  },
+  "water": {
+   "2016": {
+    "building_meters": 146,
+    "weeks": 51,
+    "with_a_dead_week": 82,
+    "dead_all_year": 21,
+    "of_which_no_reading_all_year": 3,
+    "dead_building_weeks": 1956,
+    "building_weeks": 7446,
+    "dead_share_of_building_weeks": 0.2627
+   },
+   "2017": {
+    "building_meters": 146,
+    "weeks": 52,
+    "with_a_dead_week": 103,
+    "dead_all_year": 19,
+    "of_which_no_reading_all_year": 2,
+    "dead_building_weeks": 1738,
+    "building_weeks": 7592,
+    "dead_share_of_building_weeks": 0.2289
+   }
+  },
+  "irrigation": {
+   "2016": {
+    "building_meters": 37,
+    "weeks": 51,
+    "with_a_dead_week": 37,
+    "dead_all_year": 19,
+    "of_which_no_reading_all_year": 0,
+    "dead_building_weeks": 1320,
+    "building_weeks": 1887,
+    "dead_share_of_building_weeks": 0.6995
+   },
+   "2017": {
+    "building_meters": 37,
+    "weeks": 52,
+    "with_a_dead_week": 35,
+    "dead_all_year": 19,
+    "of_which_no_reading_all_year": 1,
+    "dead_building_weeks": 1385,
+    "building_weeks": 1924,
+    "dead_share_of_building_weeks": 0.7199
+   }
+  },
+  "solar": {
+   "2016": {
+    "building_meters": 5,
+    "weeks": 51,
+    "with_a_dead_week": 4,
+    "dead_all_year": 1,
+    "of_which_no_reading_all_year": 1,
+    "dead_building_weeks": 76,
+    "building_weeks": 255,
+    "dead_share_of_building_weeks": 0.298
+   },
+   "2017": {
+    "building_meters": 5,
+    "weeks": 52,
+    "with_a_dead_week": 5,
+    "dead_all_year": 1,
+    "of_which_no_reading_all_year": 1,
+    "dead_building_weeks": 92,
+    "building_weeks": 260,
+    "dead_share_of_building_weeks": 0.3538
+   }
+  }
+ },
+ "sensor_fault_dead_meter": {
+  "chilledwater:Fox_education_Kim": {
+   "real_2017_weeks_dead": 0,
+   "real_2017_weeks": 51,
+   "fault_weeks_flagged_dead": [
+    "2017-08-14",
+    "2017-08-21",
+    "2017-08-28"
+   ],
+   "attributable_to_the_fault": [
+    "2017-08-14",
+    "2017-08-21",
+    "2017-08-28"
+   ]
+  },
+  "electricity:Lamb_assembly_Rosa": {
+   "real_2017_weeks_dead": 0,
+   "real_2017_weeks": 51,
+   "fault_weeks_flagged_dead": [
+    "2017-08-14",
+    "2017-08-21",
+    "2017-08-28"
+   ],
+   "attributable_to_the_fault": [
+    "2017-08-14",
+    "2017-08-21",
+    "2017-08-28"
+   ]
+  },
+  "gas:Lamb_assembly_Dudley": {
+   "real_2017_weeks_dead": 21,
+   "real_2017_weeks": 51,
+   "fault_weeks_flagged_dead": [
+    "2017-08-14",
+    "2017-08-21",
+    "2017-08-28"
+   ],
+   "attributable_to_the_fault": [
+    "2017-08-14",
+    "2017-08-21",
+    "2017-08-28"
+   ]
+  },
+  "hotwater:Eagle_lodging_Blake": {
+   "real_2017_weeks_dead": 51,
+   "real_2017_weeks": 51,
+   "fault_weeks_flagged_dead": [
+    "2017-08-14",
+    "2017-08-21",
+    "2017-08-28"
+   ],
+   "attributable_to_the_fault": []
+  },
+  "steam:Hog_office_Guadalupe": {
+   "real_2017_weeks_dead": 13,
+   "real_2017_weeks": 51,
+   "fault_weeks_flagged_dead": [
+    "2017-08-14",
+    "2017-08-21",
+    "2017-08-28"
+   ],
+   "attributable_to_the_fault": []
+  }
  }
 }

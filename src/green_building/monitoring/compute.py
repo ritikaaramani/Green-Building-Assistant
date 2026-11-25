@@ -81,18 +81,33 @@ def load_predictions(f: Path, index: pd.DatetimeIndex, cols: dict[str, int], out
                         index, cols, out)
 
 
-def load_meter(meter: str, cfg: Optional[dict] = None) -> MeterData:
+FULL_INDEX = pd.date_range("2016-01-01", "2017-12-31 23:00", freq="h")
+
+
+def load_readings(meter: str, cfg: Optional[dict] = None, buildings: Optional[list[str]] = None
+                  ) -> tuple[pd.DatetimeIndex, list[str], np.ndarray]:
+    """Readings of one meter as a T x B array over 2016-2017 (NaN = missing), optionally for a subset of buildings."""
+    cfg = cfg or load_config()
+    flt = ds.field("meter_type") == meter
+    if buildings is not None:
+        flt = flt & ds.field("building_id").isin(list(buildings))
+    t = ds.dataset(path("unified", cfg) / "meter_readings", format="parquet", partitioning="hive").to_table(
+        columns=["building_id", "timestamp", "value"], filter=flt).to_pandas()
+    t["building_id"] = t["building_id"].astype(str)
+    blds = sorted(t["building_id"].unique())
+    cols = {b: i for i, b in enumerate(blds)}
+    y = np.full((len(FULL_INDEX), len(blds)), np.nan, dtype="float32")
+    _wide_from_long(t, "value", FULL_INDEX, cols, y)
+    return FULL_INDEX, blds, y
+
+
+def load_meter(meter: str, cfg: Optional[dict] = None, buildings: Optional[list[str]] = None) -> MeterData:
+    """All buildings of `meter` (or the given subset) with weather of their sites and the stored t+1 h forecasts."""
     cfg = cfg or load_config()
     unified = path("unified", cfg)
-    t = ds.dataset(unified / "meter_readings", format="parquet", partitioning="hive").to_table(
-        columns=["building_id", "timestamp", "value"], filter=ds.field("meter_type") == meter).to_pandas()
-    t["building_id"] = t["building_id"].astype(str)
-    buildings = sorted(t["building_id"].unique())
-    index = pd.date_range("2016-01-01", "2017-12-31 23:00", freq="h")
+    subset = buildings is not None
+    index, buildings, y = load_readings(meter, cfg, buildings)
     cols = {b: i for i, b in enumerate(buildings)}
-    y = np.full((len(index), len(buildings)), np.nan, dtype="float32")
-    _wide_from_long(t, "value", index, cols, y)
-    del t
     meta = pd.read_parquet(unified / "buildings.parquet", columns=["building_id", "site_id"]).set_index("building_id")
     sites = meta.loc[buildings, "site_id"].astype(str).to_numpy()
     w = pd.read_parquet(unified / "weather_hourly.parquet", columns=["site_id", "timestamp", *WEATHER_FEATURES])
@@ -108,8 +123,52 @@ def load_meter(meter: str, cfg: Optional[dict] = None) -> MeterData:
         scale = np.nanmean(y[tr], axis=0)
     scale[~(scale > 0)] = np.nan
     pred = np.full_like(y, np.nan)
-    load_predictions(prediction_file(meter, 1, cfg), index, cols, pred)
+    if subset:   # a few buildings: read only their row groups (the files are sorted by building)
+        f = pq.read_table(prediction_file(meter, 1, cfg), columns=["building_id", "timestamp", "xgboost"],
+                          filters=[("building_id", "in", buildings)]).to_pandas()
+        _wide_from_long(f, "xgboost", index, cols, pred)
+    else:
+        load_predictions(prediction_file(meter, 1, cfg), index, cols, pred)
     return MeterData(meter, index, buildings, sites, y, scale.astype("float32"), site_idx, weather, pred)
+
+
+# ------------------------------------------------------------------ site weather (one series per site, all meters)
+@dataclass
+class SiteWeather:
+    index: pd.DatetimeIndex
+    sites: list[str]
+    weather: dict[str, np.ndarray]   # var -> T x S
+
+    def t(self, ts) -> int:
+        return int((pd.Timestamp(ts) - self.index[0]) / H)
+
+
+def site_weather(frame: pd.DataFrame, index: pd.DatetimeIndex = FULL_INDEX) -> SiteWeather:
+    """T x S arrays of the weather features from a weather_hourly-like frame (site_id, timestamp, features)."""
+    frame = frame.assign(site_id=frame["site_id"].astype(str))
+    sites = sorted(frame["site_id"].unique())
+    w = {v: frame.pivot(index="timestamp", columns="site_id", values=v).reindex(index=index, columns=sites)
+         .to_numpy(dtype="float32") for v in WEATHER_FEATURES}
+    return SiteWeather(index, sites, w)
+
+
+def load_site_weather(cfg: Optional[dict] = None) -> SiteWeather:
+    w = pd.read_parquet(path("unified", cfg or load_config()) / "weather_hourly.parquet",
+                        columns=["site_id", "timestamp", *WEATHER_FEATURES])
+    return site_weather(w)
+
+
+def site_week(sw: SiteWeather, week_start: pd.Timestamp, sites: Optional[list[str]] = None) -> dict[str, dict[str, float]]:
+    """KS statistic per site and weather feature: the site's hourly values in the week vs the same 2016 weeks +-2
+    (the per-meter reference span, so a site alert means the same thing as the pooled weather KS). NaN when either
+    side has no observed hour (e.g. cloud cover at sites that do not report it)."""
+    a = sw.t(week_start)
+    ra, rb = reference_span(sw, week_start, "seasonal")
+    out = {}
+    for s in sites or sw.sites:
+        j = sw.sites.index(s)
+        out[s] = {f: drift.ks(sw.weather[f][ra:rb, j], sw.weather[f][a:a + 168, j])[0] for f in WEATHER_FEATURES}
+    return out
 
 
 # ------------------------------------------------------------------ feature values
@@ -291,4 +350,5 @@ def building_week(md: MeterData, week_start: pd.Timestamp, h1_nmae: np.ndarray) 
     with np.errstate(invalid="ignore", divide="ignore"):
         level = np.where((lc > 0) & (lr > 0), np.log(lc / lr), np.nan)
         err = building_nmae(md, a, a + 168) / h1_nmae
-    return {"level": level, "schedule": sc - sr, "error": err, **drift.longest_runs(md.y[a:a + 168])}
+    return {"level": level, "schedule": sc - sr, "error": err, **drift.longest_runs(md.y[a:a + 168]),
+            "dead_hours": drift.dead_hours(md.y[a:a + 168])}
