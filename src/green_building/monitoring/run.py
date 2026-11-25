@@ -57,8 +57,9 @@ FEATURE_LABEL = {"airTemperature": "Air temperature", "dewTemperature": "Dew poi
 CHECK_LABEL = {"stuck_value": "stuck at one value", "zero_run": "reading zero", "missing_run": "missing"}
 SITE_FEATURES = c.WEATHER_FEATURES   # site-level weather drift: one KS per site and feature, shared by every meter there
 DEAD_MIN_HOURS = int(np.floor(drift.DEAD_SHARE * 168)) + 1   # 152 of 168 h zero or missing = dead meter (fixed rule)
-ACTIONS = ["check_meter", "monitor", "retrain_candidate"]
-PERSIST_WEEKS = 3   # a per-building level/schedule/error alert in 3 consecutive weeks = lasting change
+ACTIONS = ["check_meter", "monitor", "investigate_building", "retrain_candidate"]
+RETRAIN_WEEKS = 2       # the meter's pooled error-ratio alert in 2 consecutive weeks = a model problem
+INVESTIGATE_WEEKS = 3   # a per-building level/schedule/error alert in 3 consecutive weeks = one building changed
 
 
 def _f(x, nd: int = 4):
@@ -350,30 +351,38 @@ def evaluate(allvals: dict, thr: dict, ref: str = "seasonal") -> dict:
     return out
 
 
-def recommended_action(a: dict, persistent: bool) -> str:
-    """check_meter: data-quality alerts (stuck / zero / missing runs, dead meter): the measurement is suspect, fix it
-    before trusting or retraining anything. retrain_candidate: the model's pooled error ratio is above every normal
-    week, or one building's level / schedule / own error alert has fired in PERSIST_WEEKS consecutive weeks (a lasting
-    change, which Model 2's 168-hour rescaling hides from its error). monitor: everything else (input and weather drift,
-    prediction PSI, a one- or two-week building alert, the experimental portfolio alert)."""
+def recommended_action(a: dict, streak: int) -> str:
+    """Action for one alert; `streak` = consecutive weekly windows (this one included) in which the same alert fired.
+    check_meter: data-quality alerts (stuck / zero / missing runs, dead meter): the measurement is suspect.
+    retrain_candidate: the meter's pooled error-ratio alert in RETRAIN_WEEKS consecutive weeks: Model 2, which is
+    shared by every building of the meter, is worse than in every normal week, twice in a row (a model problem).
+    investigate_building: one building's level / schedule / own-error alert in INVESTIGATE_WEEKS consecutive weeks: the
+    building changed lastingly (an operational question for that building, not a reason to retrain the meter's model).
+    monitor: everything else (input and site weather drift, prediction PSI, shorter streaks, portfolio counts)."""
     if a["type"] == "data_quality":
         return "check_meter"
-    if a["scope"] == "meter" and a["type"] == "performance_drift":
+    if a["scope"] == "meter" and a["type"] == "performance_drift" and streak >= RETRAIN_WEEKS:
         return "retrain_candidate"
-    if a["scope"] == "building" and a.get("check") in BUILDING_CHECKS and persistent:
-        return "retrain_candidate"
+    if a["scope"] == "building" and a.get("check") in BUILDING_CHECKS and streak >= INVESTIGATE_WEEKS:
+        return "investigate_building"
     return "monitor"
 
 
 def assign_actions(recs: dict) -> None:
-    """Set `recommended_action` on every alert of one meter-scenario ({week: alerts}); persistence = the same alert key
-    in each of the PERSIST_WEEKS - 1 previous weekly windows."""
+    """Set `recommended_action` on every alert of one meter-scenario ({week: alerts}); the streak counts the previous
+    weekly windows with the same alert key, without a gap."""
     keys = {w: {tuple(a["key"]) for a in al} for w, al in recs.items()}
+    depth = max(RETRAIN_WEEKS, INVESTIGATE_WEEKS)
     for w, al in recs.items():
-        prev = [str((pd.Timestamp(w) - pd.Timedelta(days=7 * k)).date()) for k in range(1, PERSIST_WEEKS)]
+        prev = [str((pd.Timestamp(w) - pd.Timedelta(days=7 * k)).date()) for k in range(1, depth)]
         for a in al:
-            persistent = all(tuple(a["key"]) in keys.get(p, ()) for p in prev)
-            a["recommended_action"] = recommended_action(a, persistent)
+            k = tuple(a["key"])
+            streak = 1
+            for p in prev:
+                if k not in keys.get(p, ()):
+                    break
+                streak += 1
+            a["recommended_action"] = recommended_action(a, streak)
 
 
 def drift_period(s: str) -> tuple[str, str]:
@@ -435,8 +444,9 @@ def outcome(alerts: dict, allvals: dict) -> dict:
                 if d in ("data_quality", "building_level", "building_schedule", "building_error", "dead_meter"):
                     fa[f"{d}_building_weeks"] = sum(len({x["building_id"] for x in a if detector(tuple(x["key"])) == d}) for a in ws.values())
             fa["site_weather_site_weeks"] = sum(len({x["site_id"] for x in a if x["scope"] == "site"}) for a in ws.values())
-            fa["retrain_candidate_weeks"] = sum(any(x.get("recommended_action") == "retrain_candidate" for x in a) for a in ws.values())
-            fa["retrain_candidate_alerts"] = sum(x.get("recommended_action") == "retrain_candidate" for a in ws.values() for x in a)
+            for act in ACTIONS:
+                fa[f"{act}_weeks"] = sum(any(x.get("recommended_action") == act for x in a) for a in ws.values())
+                fa[f"{act}_alerts"] = sum(x.get("recommended_action") == act for a in ws.values() for x in a)
             r["false_alarms"][split] = fa
         for s in SCENARIOS:
             sm = summary(m, s, alerts[m][s], allvals)
@@ -446,10 +456,16 @@ def outcome(alerts: dict, allvals: dict) -> dict:
                               any(detector(tuple(x["key"])) == d and not x["also_in_none"] for x in alerts[m][s][w])), None)
                 per[d] = None if first is None else (pd.Timestamp(first) - pd.Timestamp(manifest(s)["start"])).days
             st = manifest(s)["start"]
-            rc = next((w for w in sorted(alerts[m][s]) if w >= st and any(
-                x.get("recommended_action") == "retrain_candidate" and not x["also_in_none"] for x in alerts[m][s][w])), None)
-            r["scenarios"][s] = {**sm, "delay_by_detector": per,
-                                 "first_retrain_candidate_days": None if rc is None else (pd.Timestamp(rc) - pd.Timestamp(st)).days}
+            acts = {}
+            for act in ACTIONS:   # attributable alerts (not also in the real data that week) from the drift start on
+                hits = {w: [x for x in alerts[m][s][w] if x.get("recommended_action") == act and not x["also_in_none"]]
+                        for w in sorted(alerts[m][s]) if w >= st}
+                first = next((w for w, h in hits.items() if h), None)
+                acts[act] = {"first_days": None if first is None else (pd.Timestamp(first) - pd.Timestamp(st)).days,
+                             "weeks": sum(bool(h) for h in hits.values()), "alerts": sum(len(h) for h in hits.values()),
+                             "buildings": len({x["building_id"] for h in hits.values() for x in h if x.get("building_id")})}
+            r["scenarios"][s] = {**sm, "delay_by_detector": per, "actions": acts,
+                                 "first_retrain_candidate_days": acts["retrain_candidate"]["first_days"]}
         res[m] = r
     return res
 
@@ -641,9 +657,11 @@ site_weather_features: {list(SITE_FEATURES)}
 site_thresholds_file: reports/phase3/site_thresholds.json
 
 # Recommended action on each alert (docs/DRIFT.md "Alert actions"): check_meter = data quality incl. dead meter;
-# retrain_candidate = pooled error ratio, or a per-building level/schedule/error alert in {PERSIST_WEEKS} consecutive weeks;
+# retrain_candidate = the meter's pooled error-ratio alert in {RETRAIN_WEEKS} consecutive weeks (a model problem);
+# investigate_building = a per-building level/schedule/error alert in {INVESTIGATE_WEEKS} consecutive weeks (one building changed);
 # monitor = everything else.
-retrain_persist_weeks: {PERSIST_WEEKS}
+retrain_persist_weeks: {RETRAIN_WEEKS}
+investigate_persist_weeks: {INVESTIGATE_WEEKS}
 
 # Portfolio alert: more than N buildings of the meter fire the same per-building check in one week. N = the rule's
 # value of the 25 normal H1 weekly counts (no margin; counts are integers).

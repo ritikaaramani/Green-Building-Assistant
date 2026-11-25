@@ -100,6 +100,13 @@ Known exception:
 - Coverage thresholds decide who is assessed. Sensitivity across 40–70% coverage and 20–24 h: electricity 1,363–1,372
   assessed, band agreement 0.886–0.890 (`reports/phase1/sensitivity/coverage_m1.json`, summarised in `CLAUDE.md`).
 - BDG2's cleaned electricity turned every zero into NaN (`docs/DATA_CARD.md`).
+- **Meters dead all of 2016 that report zeros are ranked as the most efficient.** 66 building-meters (chilledwater
+  15, water 16, irrigation 13, hotwater 10, gas 7, steam 5; none on electricity, whose zeros BDG2 removed) send
+  zeros through all of 2016 (`scripts/dead_meters_in_models.py`, `reports/phase3/dead_meters_in_models.{json,csv}`; set = building-meters dead (≥ 152 of 168 h zero or missing) in every 2016 week that report zeros, not gaps). Zeros count as valid daily totals, so **all 66 are assessed**: 61 have an
+  intensity of exactly 0, and the bands are 63 `efficient`, 2 `uncertain`, 1 `typical`. The `check_data` band only
+  catches intensities above 5× the peer median, not near zero. They sit in 26 peer groups with 490 other
+  building-meters, whose percentiles count them as peers with lower use. Not changed (report only); excluding dead
+  meters before ranking is the fix to decide on.
 
 ## Owner & version
 

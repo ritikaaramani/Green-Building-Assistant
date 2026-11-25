@@ -42,7 +42,8 @@ SCEN = {"heatwave": ("2017-07-17", 4.0, "°C added to the air temperature at eve
         "sensor_fault": ("2017-08-14", 7.0, "days the meter reads 0, then missing to the end of the drift"),
         "new_equipment": ("2017-09-04", 0.3, "relative increase in use"),
         "schedule_change": ("2017-10-02", 1.0, "share of the gap to the weekday level closed at weekends")}
-ACTION_TAG = {"check_meter": "CHECK METER", "monitor": "monitor", "retrain_candidate": "RETRAIN CANDIDATE"}
+ACTION_TAG = {"check_meter": "CHECK METER", "monitor": "monitor", "investigate_building": "INVESTIGATE BUILDING",
+              "retrain_candidate": "RETRAIN CANDIDATE"}
 
 
 def apply_drift(name: str, size: float, d: c.MeterData, sw: c.SiteWeather, a: int, b: int, share: float,
@@ -172,7 +173,7 @@ def main(argv=None) -> int:
         new = [x for x in drifted[ws] if tuple(x["key"]) not in rk]
         phase = "before the drift" if w < start else f"drift week {(w - start).days // 7 + 1}"
         print(f"Week of {ws} ({phase}): {len(new)} new alert(s); {len(real[ws])} also raised by the real data that week (not listed)")
-        order = {"check_meter": 0, "retrain_candidate": 1, "monitor": 2}
+        order = {"check_meter": 0, "retrain_candidate": 1, "investigate_building": 2, "monitor": 3}
         for x in sorted(new, key=lambda x: (order[x["recommended_action"]], x["scope"], x["message"]))[:12]:
             print(f"   [{ACTION_TAG[x['recommended_action']]}] {x['message']}")
             first.setdefault(R.detector(tuple(x["key"])), ws)

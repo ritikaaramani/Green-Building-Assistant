@@ -146,8 +146,8 @@ def site_week_values(start: pd.Timestamp, site: str, weather: Optional[pd.DataFr
 
 def check_week(building_id: str, meter: str, site: str, start: pd.Timestamp, readings: np.ndarray,
                weather: Optional[pd.DataFrame], forecasts: Optional[np.ndarray], root: str = str(ROOT)) -> dict:
-    """Scores and alerts of one building-meter week (alerts carry recommended_action; persistence needs consecutive
-    weeks, so a single window never yields retrain_candidate from a per-building check)."""
+    """Scores and alerts of one building-meter week (alerts carry recommended_action; a single window has no previous
+    weeks, so its streak is 1: never investigate_building, and the pooled error ratio is not computed here)."""
     t = thresholds(root)
     bt = t["building"].get(meter, {})
     if building_id not in bt.get("missing_run", {}):
@@ -162,7 +162,7 @@ def check_week(building_id: str, meter: str, site: str, start: pd.Timestamp, rea
     alerts = R.week_alerts(meter, [building_id], wk, thr, nan)
     for a in alerts:
         a.pop("key", None)
-        a["recommended_action"] = R.recommended_action(a, persistent=False)
+        a["recommended_action"] = R.recommended_action(a, streak=1)
     b = {k: thr["building"][k][0] for k in thr["building"]}
     f = lambda x: None if x is None or not np.isfinite(x) else round(float(x), 4)  # noqa: E731
     w16, lo, hi = reference_span(start)
