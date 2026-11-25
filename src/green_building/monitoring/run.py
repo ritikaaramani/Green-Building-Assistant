@@ -55,6 +55,7 @@ FEATURE_LABEL = {"airTemperature": "Air temperature", "dewTemperature": "Dew poi
                  "lag_24h": "Consumption 24 h earlier", "lag_168h": "Consumption 1 week earlier", "hour": "Hour of day",
                  "day_of_week": "Day of week"}
 CHECK_LABEL = {"stuck_value": "stuck at one value", "zero_run": "reading zero", "missing_run": "missing"}
+DEAD_MIN_HOURS = int(np.floor(drift.DEAD_SHARE * 168)) + 1   # 152 of 168 h zero or missing = dead meter (fixed rule)
 
 
 def _f(x, nd: int = 4):
@@ -238,6 +239,13 @@ def week_alerts(m: str, buildings: list[str], wk: dict, thr: dict, te: float, re
     if ref != "seasonal":
         return alerts
     bv, bt = wk["bld"], thr["building"]
+    if "dead_hours" in bv:
+        for i in np.nonzero(drift.is_dead(bv["dead_hours"], 168))[0]:
+            b, n = buildings[i], int(bv["dead_hours"][i])
+            alerts.append({"type": "data_quality", "scope": "building", "check": "dead_meter", "building_id": b, "feature": None,
+                           "severity": "significant", "value": n, "threshold": DEAD_MIN_HOURS,
+                           "message": f"{b}: dead meter, zero or missing in {n} of 168 hours (more than 90 %).",
+                           "key": ("dq", "dead_meter", b)})
     for k in DQ_CHECKS:
         for i in np.nonzero(bv[k] >= bt[k])[0]:
             b = buildings[i]
@@ -328,7 +336,7 @@ def summary(m: str, s: str, alerts: dict, allvals: dict) -> dict:
 
 DETECTOR_OF = {("ks",): "ks", ("prediction",): "prediction_psi", ("error_ratio",): "error_ratio", ("dq",): "data_quality",
                ("bld", "level"): "building_level", ("bld", "schedule"): "building_schedule", ("bld", "error"): "building_error",
-               ("portfolio",): "portfolio"}
+               ("portfolio",): "portfolio", ("dq", "dead_meter"): "dead_meter"}
 
 
 def detector(key: tuple) -> str:
@@ -338,7 +346,8 @@ def detector(key: tuple) -> str:
 def outcome(alerts: dict, allvals: dict) -> dict:
     """Per meter: false alarms (H1 and real H2) per detector and each scenario's detection (overall and per detector)."""
     res: dict = {}
-    dets = ["ks", "prediction_psi", "error_ratio", "data_quality", "building_level", "building_schedule", "building_error", "portfolio"]
+    dets = ["ks", "prediction_psi", "error_ratio", "data_quality", "building_level", "building_schedule", "building_error",
+            "portfolio", "dead_meter"]
     for m in alerts:
         r: dict = {"false_alarms": {}, "scenarios": {}}
         for split, (lo, hi) in {"H1_calibration": ("2017-01-01", "2017-07-01"), "H2_headline": ("2017-07-01", "2018-01-01")}.items():
@@ -346,7 +355,7 @@ def outcome(alerts: dict, allvals: dict) -> dict:
             fa = {"weeks": len(ws), "building_weeks_observed": sum(allvals[m]["scenarios"]["none"][w]["observed"] for w in ws)}
             for d in dets:
                 fa[f"{d}_weeks"] = sum(any(detector(tuple(x["key"])) == d for x in a) for a in ws.values())
-                if d in ("data_quality", "building_level", "building_schedule", "building_error"):
+                if d in ("data_quality", "building_level", "building_schedule", "building_error", "dead_meter"):
                     fa[f"{d}_building_weeks"] = sum(len({x["building_id"] for x in a if detector(tuple(x["key"])) == d}) for a in ws.values())
             r["false_alarms"][split] = fa
         for s in SCENARIOS:
@@ -376,7 +385,7 @@ def building_catches(alerts: dict, allvals: dict) -> dict:
             bl = set(allvals[m]["buildings"])
             row = {"affected": len(aff), "unaffected": len(bl - aff)}
             period = [w for w in alerts[m][s] if lo <= w < hi]
-            for d in ["data_quality", "building_level", "building_schedule", "building_error", "any_building_check"]:
+            for d in ["data_quality", "dead_meter", "building_level", "building_schedule", "building_error", "any_building_check"]:
                 caught, other, delays, aff_any = set(), set(), {}, set()
                 wk_aff, wk_un = [], []
                 for w in period:
@@ -458,6 +467,7 @@ def windows_json(m: str, s: str, allvals: dict, alerts: dict, thr: dict) -> list
             al = [a for a in al if not (a["scope"] == "building" and a["also_in_none"])]
         bt = thr[m]["building"]
         out.append({"week_start": w, "meter": m, "buildings_observed": wk["observed"], "features": feats,
+                    "dead_meters": int(drift.is_dead(wk["bld"]["dead_hours"], 168).sum()) if "dead_hours" in wk["bld"] else None,
                     "prediction_psi": _f(p["prediction_psi"]), "error_ratio": _f(drift.error_ratio(p["error"], vals["test_error"])),
                     "error": _f(p["error"], 6),
                     "data_quality": [{"building_id": a["building_id"], "check": a["check"], "hours": a["value"],
@@ -478,7 +488,7 @@ def meter_thresholds_json(t: dict) -> dict:
             "data_quality_per_building": True, "dq_min_run_hours": DQ_MIN_RUN_HOURS,
             "building_checks": {k: {"median": _f(float(np.nanmedian(t["building"][k]))) if np.isfinite(t["building"][k]).any() else None,
                                     "buildings_monitored": int(np.isfinite(t["building"][k]).sum())} for k in BUILDING_CHECKS},
-            "portfolio": t["portfolio"]}
+            "portfolio": t["portfolio"], "dead_meter_min_hours": DEAD_MIN_HOURS}
 
 
 def _json(path, obj, indent=None) -> None:
@@ -531,6 +541,9 @@ dq_min_run_hours: {DQ_MIN_RUN_HOURS}
 building_thresholds_file: reports/phase3/building_thresholds.json
 {block({"building_checks_summary": {m: {k: {"median_threshold": _f(float(np.nanmedian(t["building"][k]))) if np.isfinite(t["building"][k]).any() else None, "buildings_monitored": int(np.isfinite(t["building"][k]).sum()), "buildings": len(t["building"][k])} for k in [*DQ_CHECKS, *BUILDING_CHECKS]} for m, t in thr.items()}})}
 
+# Dead meter (fixed rule, not calibrated): zero or missing in more than 90 % of a week's hours, i.e. >= this many of 168.
+dead_meter_min_hours: {DEAD_MIN_HOURS}
+
 # Portfolio alert: more than N buildings of the meter fire the same per-building check in one week. N = the rule's
 # value of the 25 normal H1 weekly counts (no margin; counts are integers).
 {block({"portfolio_N": {m: t["portfolio"] for m, t in thr.items()}})}
@@ -563,6 +576,44 @@ def calibration_numbers(allvals: dict, margin: float) -> dict:
                         "threshold_A": _f(rule_value(ser.values, "A", margin)), "threshold_B": _f(rule_value(ser.values, "B", margin))}
             out[m][ref] = r
     return out
+
+
+def year_weeks(year: int) -> list[pd.Timestamp]:
+    """Monday-aligned weeks lying fully inside a calendar year (2016: 51, 2017: 52)."""
+    first = pd.Timestamp(f"{year}-01-01")
+    first += pd.Timedelta(days=(7 - first.dayofweek) % 7)
+    return [w for w in pd.date_range(first, f"{year}-12-31", freq="7D") if w + pd.Timedelta(days=7) <= pd.Timestamp(f"{year + 1}-01-01")]
+
+
+def dead_meter_census(cfg: dict) -> tuple[pd.DataFrame, dict]:
+    """Dead-meter rule on the REAL data, every meter, 2016 and 2017: one row per building-meter-year with at least one
+    dead week, and counts per meter and year."""
+    rows, summ = [], {}
+    for m in cfg["meters"]:
+        idx, blds, y = c.load_readings(m, cfg)
+        summ[m] = {}
+        for year in (2016, 2017):
+            wks = year_weeks(year)
+            t = [int((w - idx[0]) / pd.Timedelta(hours=1)) for w in wks]
+            dh = np.stack([drift.dead_hours(y[a:a + 168]) for a in t])                 # W x B
+            zh = np.stack([(y[a:a + 168] == 0).sum(0) for a in t])
+            dead = drift.is_dead(dh, 168)
+            yr = y[t[0]:t[-1] + 168]
+            no_data = ~np.isfinite(yr).any(0)
+            for j in np.nonzero(dead.any(0))[0]:
+                dw = np.nonzero(dead[:, j])[0]
+                rows.append({"meter": m, "building_id": blds[j], "year": year, "weeks": len(wks), "dead_weeks": int(dw.size),
+                             "dead_weeks_mostly_zero": int((zh[dw, j] * 2 > dh[dw, j]).sum()),
+                             "first_dead_week": str(wks[dw[0]].date()), "last_dead_week": str(wks[dw[-1]].date()),
+                             "dead_all_year": bool(dw.size == len(wks)), "no_reading_all_year": bool(no_data[j])})
+            summ[m][str(year)] = {"building_meters": len(blds), "weeks": len(wks),
+                                  "with_a_dead_week": int(dead.any(0).sum()), "dead_all_year": int(dead.all(0).sum()),
+                                  "of_which_no_reading_all_year": int((dead.all(0) & no_data).sum()),
+                                  "dead_building_weeks": int(dead.sum()), "building_weeks": int(dead.size),
+                                  "dead_share_of_building_weeks": _f(float(dead.mean()))}
+        del y
+        gc.collect()
+    return pd.DataFrame(rows), summ
 
 
 def main(argv=None) -> int:
@@ -602,6 +653,19 @@ def main(argv=None) -> int:
                                                      for w, al in act[m]["sensor_fault"].items() for x in al
                                                      if x["type"] == "data_quality" and x.get("building_id") == b]
                                          for m, bs in manifest("sensor_fault")["affected"].items() for b in bs}}
+    t0 = time.time()
+    census, report["dead_meters"] = dead_meter_census(cfg)
+    census.to_csv(REPORTS / "dead_meters.csv", index=False, lineterminator="\n")
+    print(f"dead-meter census in {time.time() - t0:.0f}s", flush=True)
+    report["sensor_fault_dead_meter"] = {
+        f"{m}:{b}": {"real_2017_weeks_dead": sum(any(x.get("check") == "dead_meter" and x.get("building_id") == b for x in al)
+                                               for al in act[m]["none"].values()),
+                     "real_2017_weeks": len(act[m]["none"]),
+                     "fault_weeks_flagged_dead": [w for w, al in act[m]["sensor_fault"].items() if "2017-08-14" <= w < "2017-09-04"
+                                                  and any(x.get("check") == "dead_meter" and x.get("building_id") == b for x in al)],
+                     "attributable_to_the_fault": [w for w, al in act[m]["sensor_fault"].items() if any(
+                         x.get("check") == "dead_meter" and x.get("building_id") == b and not x["also_in_none"] for x in al)]}
+        for m, bs in manifest("sensor_fault")["affected"].items() for b in bs}
     _json(REPORTS / "drift_summary.json", report, indent=1)
     _json(REPORTS / "calibration.json", calibration_numbers(allvals, a.margin), indent=1)
     _json(REPORTS / "building_thresholds.json",
