@@ -105,6 +105,7 @@ def load_meter(meter: str, cfg: Optional[dict] = None, buildings: Optional[list[
     """All buildings of `meter` (or the given subset) with weather of their sites and the stored t+1 h forecasts."""
     cfg = cfg or load_config()
     unified = path("unified", cfg)
+    subset = buildings is not None
     index, buildings, y = load_readings(meter, cfg, buildings)
     cols = {b: i for i, b in enumerate(buildings)}
     meta = pd.read_parquet(unified / "buildings.parquet", columns=["building_id", "site_id"]).set_index("building_id")
@@ -122,7 +123,12 @@ def load_meter(meter: str, cfg: Optional[dict] = None, buildings: Optional[list[
         scale = np.nanmean(y[tr], axis=0)
     scale[~(scale > 0)] = np.nan
     pred = np.full_like(y, np.nan)
-    load_predictions(prediction_file(meter, 1, cfg), index, cols, pred)
+    if subset:   # a few buildings: read only their row groups (the files are sorted by building)
+        f = pq.read_table(prediction_file(meter, 1, cfg), columns=["building_id", "timestamp", "xgboost"],
+                          filters=[("building_id", "in", buildings)]).to_pandas()
+        _wide_from_long(f, "xgboost", index, cols, pred)
+    else:
+        load_predictions(prediction_file(meter, 1, cfg), index, cols, pred)
     return MeterData(meter, index, buildings, sites, y, scale.astype("float32"), site_idx, weather, pred)
 
 

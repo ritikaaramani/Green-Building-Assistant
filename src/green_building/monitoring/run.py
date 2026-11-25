@@ -131,7 +131,8 @@ def meter_values(m: str, cfg: dict) -> dict:
     md = c.load_meter(m, cfg)
     h1 = c.h1_building_nmae(md)
     det = Detector()
-    out = {"buildings": list(md.buildings), "sites": [str(s) for s in md.sites], "test_error": c.test_error(md), "scenarios": {}}
+    out = {"buildings": list(md.buildings), "sites": [str(s) for s in md.sites], "test_error": c.test_error(md),
+           "h1_nmae": [float(x) for x in h1], "scenarios": {}}
     for s in ["none", *SCENARIOS]:
         smd = md if s == "none" else scenario_meter(md, s)
         wins = c.weeks("validation") + c.weeks("test") if s == "none" else c.weeks("test")
@@ -797,6 +798,9 @@ def main(argv=None) -> int:
         for m, bs in manifest("sensor_fault")["affected"].items() for b in bs}
     _json(REPORTS / "drift_summary.json", report, indent=1)
     _json(REPORTS / "site_thresholds.json", site_thr, indent=1)
+    _json(REPORTS / "live_reference.json",   # per-building denominators for POST /api/v1/monitoring/check
+          {m: {"h1_nmae": {b: _f(x, 6) for b, x in zip(v["buildings"], v.get("h1_nmae", [])) if np.isfinite(x)},
+               "test_error": _f(v["test_error"], 6)} for m, v in allvals.items()}, indent=0)
     _json(REPORTS / "calibration.json", calibration_numbers(allvals, a.margin), indent=1)
     _json(REPORTS / "building_thresholds.json",
           {r: {m: {k: {b: _f(float(x)) for b, x in zip(allvals[m]["buildings"], t["building"][k]) if np.isfinite(x)}
