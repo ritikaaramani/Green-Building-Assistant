@@ -20,3 +20,5 @@ __pycache__/
 /frontend/
 /examples/
 /data pipeline/
+# slide images (Phase 3 drift); not served by the API or site
+/reports/phase3/figures/
