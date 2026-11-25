@@ -86,3 +86,15 @@ def test_file_change_is_picked_up(client, tmp_path):
     st = f.stat()
     os.utime(f, ns=(st.st_atime_ns, st.st_mtime_ns + 10_000_000))
     assert client.get("/api/v1/monitoring", params={"meter": "steam"}).status_code == 404
+
+
+def test_gzipped_file_is_served(client, tmp_path):
+    """Vercel stores the results gzipped (deployment/vercel/fetch_data.py GZIP); same response as the plain file."""
+    import gzip
+    f = tmp_path / "data" / "monitoring" / "drift_results.json"
+    plain = client.get("/api/v1/monitoring", params={"scenario": "heatwave"}).json()
+    with gzip.open(f.with_name(f.name + ".gz"), "wb") as fh:
+        fh.write(f.read_bytes())
+    f.unlink()
+    mon._cache.update(key=None, data=None)
+    assert client.get("/api/v1/monitoring", params={"scenario": "heatwave"}).json() == plain

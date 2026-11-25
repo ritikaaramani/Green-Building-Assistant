@@ -84,6 +84,20 @@ class Remote:
         return len(body)
 
 
+# Fetched files stored gzipped in the bundle (the API reads <file>.gz when <file> is absent). drift_results.json is
+# 15 MB of JSON and compresses about 10x; the md5 is checked on the fetched bytes before compressing.
+GZIP = {"data/monitoring/drift_results.json"}
+
+
+def gzip_in_place(target: Path) -> int:
+    import gzip
+    gz = target.with_name(target.name + ".gz")
+    with open(target, "rb") as src, gzip.open(gz, "wb", compresslevel=9) as dst:
+        dst.write(src.read())
+    target.unlink()
+    return gz.stat().st_size
+
+
 def main() -> None:
     if os.environ.get("GBA_SKIP_DATA_FETCH") == "1":
         print("[fetch] GBA_SKIP_DATA_FETCH=1: building without data")
@@ -106,6 +120,8 @@ def main() -> None:
             n = sum(remote.file(e["md5"], ROOT / out / e["relpath"]) for e in entries)
         else:
             n = remote.file(md5, ROOT / out)
+            if out in GZIP:
+                n = gzip_in_place(ROOT / out)
         total += n
         print(f"[fetch] {out}: {n / 1e6:.1f} MB")
     print(f"[fetch] total {total / 1e6:.1f} MB")

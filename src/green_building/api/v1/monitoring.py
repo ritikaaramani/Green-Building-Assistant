@@ -36,6 +36,9 @@ def results_file() -> Path:
 
 def _load() -> dict:
     f = results_file()
+    gz = f.with_name(f.name + ".gz")   # Vercel stores the file gzipped (deployment/vercel/fetch_data.py)
+    if not f.exists() and gz.exists():
+        f = gz
     if not f.exists():
         try:  # Vercel: DVC outputs missing locally are read from DagsHub when credentials are set
             from src.green_building import remote_data as rd
@@ -47,7 +50,12 @@ def _load() -> dict:
         raise HTTPException(503, "drift results not available in this deployment (data/monitoring/drift_results.json)")
     key = (str(f), f.stat().st_mtime_ns)
     if _cache["key"] != key:
-        _cache["data"] = json.loads(f.read_text(encoding="utf-8"))
+        if f.suffix == ".gz":
+            import gzip
+            with gzip.open(f, "rt", encoding="utf-8") as fh:
+                _cache["data"] = json.load(fh)
+        else:
+            _cache["data"] = json.loads(f.read_text(encoding="utf-8"))
         _cache["key"] = key
     return _cache["data"]
 
