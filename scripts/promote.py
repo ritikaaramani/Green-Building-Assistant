@@ -2,6 +2,7 @@
 
     python scripts/promote.py --model gba-prediction --version v1 [--metrics-root reports] [--alias production] [--dry-run]
     python scripts/promote.py --model gba-prediction-steam --version v0     # per-meter models (gates with `meter: steam`)
+    [--label v2] [--reason "..."] [--by NAME]   # history: reports/phase3/model_versions.json (docs/MODEL_VERSIONING.md)
 
 ``check_gates()`` evaluates the model's gates from ``configs/quality_gates.yaml`` (Part 1,
 ``src/green_building/quality_gates.py``) on a metrics folder laid out like ``reports/``: the committed
@@ -25,6 +26,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from src.green_building import quality_gates as qg  # noqa: E402
+from src.green_building import versioning  # noqa: E402
 from src.green_building.tracking.wandb_utils import REGISTRY  # noqa: E402
 
 MODELS = {v: k for k, v in REGISTRY.items()}   # gba-prediction -> prediction
@@ -105,6 +107,9 @@ def main(argv: Optional[list[str]] = None) -> int:
     ap.add_argument("--metrics-root", type=Path, help="metrics folder laid out like reports/ (default: the committed reports/)")
     ap.add_argument("--alias", default="production")
     ap.add_argument("--dry-run", action="store_true", help="report what would change without saving")
+    ap.add_argument("--label", help="our label of the registered version (default: the record with this W&B version)")
+    ap.add_argument("--reason", help="why this version is promoted (written to the version history)")
+    ap.add_argument("--by", help="who promotes it (written to the version history)")
     args = ap.parse_args(argv)
     if args.model not in MODELS and not PER_METER.match(args.model):
         ap.error(f"--model must be one of {sorted(MODELS)} or gba-prediction-<meter> / gba-anomaly-<meter>, got {args.model!r}")
@@ -118,7 +123,26 @@ def main(argv: Optional[list[str]] = None) -> int:
         print(f"refused: {exc}", file=sys.stderr)
         return 2
     print(qg.format_table(results))
-    print(json.dumps(move_alias(args.model, args.version, args.alias, args.dry_run)))
+    hist_in, hist_out = versioning.read_file(args.dry_run), versioning.write_file(args.dry_run)   # dry run: demo copy
+    history = versioning.load(hist_in)
+    try:  # the version must be registered in the history before the alias moves
+        target = versioning.find(history, args.model, args.label, args.version)
+    except versioning.VersionError as exc:
+        print(f"refused: {exc}", file=sys.stderr)
+        return 2
+    try:
+        moved = move_alias(args.model, args.version, args.alias, args.dry_run)
+    except Exception as exc:  # a dry run needs no W&B: report from the history when W&B cannot be read
+        if not args.dry_run:
+            raise
+        cur = versioning.production(history, args.model)
+        moved = {"model": args.model, "alias": args.alias, "from_version": cur["wandb_version"] if cur else None,
+                 "to_version": args.version, "dry_run": True, "wandb": f"not read ({type(exc).__name__}); versions from the history"}
+    print(json.dumps(moved))
+    if args.alias == "production":
+        versioning.apply_promotion(history, target, by=args.by, reason=args.reason, gates=versioning.gate_summary(results),
+                                   dry_run=args.dry_run, wandb_result=moved)
+        print(f"history: {args.model} {target['label']} -> production (dry_run={args.dry_run}) in {versioning.save(history, hist_out)}")
     return 0
 
 

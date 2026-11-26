@@ -1,9 +1,9 @@
 """Structured JSON log line per /api/v1 request, written to stdout (Vercel collects stdout into its runtime logs).
 
 One line per request: {"event": "api_v1_request", "ts", "method", "endpoint", "status", "latency_ms", ...} plus what
-the route adds with `note()`: building_id, meter, horizon, model, model_version, prediction (or the number of flagged
-hours / alerts). Never logged: request or response bodies, query strings, headers, client addresses, environment or
-credentials. A route only notes fields from the validated request and from its own result.
+the route adds with `note()`: building_id, meter, horizon, model, model_version, model_label (our version label from
+reports/phase3/model_versions.json), prediction (or the number of flagged hours / alerts). Never logged: request or
+response bodies, query strings, headers, client addresses, environment or credentials. A route only notes fields from the validated request and from its own result.
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from starlette.requests import Request
 
 LOGGER = logging.getLogger("gba.api.v1.requests")
 PREFIX = "/api/v1"
-ALLOWED = {"building_id", "meter", "horizon", "model", "model_version", "prediction", "unit", "scenario",
+ALLOWED = {"building_id", "meter", "horizon", "model", "model_version", "model_label", "prediction", "unit", "scenario",
            "flagged_hours", "alerts", "error"}
 _fields: contextvars.ContextVar[Optional[dict]] = contextvars.ContextVar("gba_v1_log_fields", default=None)
 
@@ -52,7 +52,9 @@ def note(**fields: Any) -> None:
 
 def note_model(info: Optional[dict], prefix: str = "model") -> None:
     if info:
-        note(**{prefix: info.get("name"), f"{prefix}_version": info.get("version")})
+        from src.green_building.versioning import label_for
+        note(**{prefix: info.get("name"), f"{prefix}_version": info.get("version"),
+                f"{prefix}_label": label_for(info.get("name"), info.get("version"), info.get("source"))})
 
 
 async def middleware(request: Request, call_next):

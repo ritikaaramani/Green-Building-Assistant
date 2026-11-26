@@ -40,6 +40,25 @@ def history_file() -> Path:
     return Path(os.environ.get(ENV_FILE) or DEFAULT_FILE)
 
 
+# Dry runs never write the committed history: without GBA_VERSIONS_FILE they read and write this copy (created from
+# the committed file by the first dry run, then extended by later ones).
+DEMO_FILE = ROOT / "reports" / "phase3" / "demo" / "model_versions_dryrun.json"
+
+
+def read_file(dry_run: bool) -> Path:
+    """The history a promote/rollback reads: GBA_VERSIONS_FILE if set; for a dry run the demo copy once it exists."""
+    if os.environ.get(ENV_FILE) or not dry_run:
+        return history_file()
+    return DEMO_FILE if DEMO_FILE.exists() else DEFAULT_FILE
+
+
+def write_file(dry_run: bool) -> Path:
+    """The history a promote/rollback writes: GBA_VERSIONS_FILE if set; the demo copy for a dry run; else committed."""
+    if os.environ.get(ENV_FILE) or not dry_run:
+        return history_file()
+    return DEMO_FILE
+
+
 def now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
@@ -147,6 +166,114 @@ def add_event(data: dict[str, Any], action: str, **fields: Any) -> dict[str, Any
 
 def collections(data: dict[str, Any]) -> list[str]:
     return sorted({r["model"] for r in data["versions"]})
+
+
+def find(data: dict[str, Any], model: str, label: Optional[str] = None, wandb_version: Optional[str] = None) -> dict[str, Any]:
+    """The record a promotion targets: by our label, else by its W&B version. VersionError if it is not registered."""
+    if label:
+        return get(data, model, label)
+    hits = [r for r in data["versions"] if r["model"] == model and wandb_version and r["wandb_version"] == wandb_version]
+    if len(hits) != 1:
+        raise VersionError(f"{model}: no single registered version with W&B version {wandb_version!r}; "
+                           "register it first or pass --label")
+    return hits[0]
+
+
+def gate_summary(results: list) -> dict[str, Any]:
+    """`gates` field from quality_gates.GateResult objects (the gates promote.py just evaluated)."""
+    failed = [r.id for r in results if not r.passed]
+    return {"status": "pass" if results and not failed else ("fail" if failed else "unavailable"),
+            "passed": len(results) - len(failed), "total": len(results), "failed": failed,
+            "reason": None if results else "no gates evaluated"}
+
+
+def _set_alias(r: dict[str, Any], alias: str, on: bool) -> None:
+    a = [x for x in r["aliases"] if x != alias]
+    r["aliases"] = a + [alias] if on else a
+
+
+def apply_promotion(data: dict[str, Any], target: dict[str, Any], *, by: Optional[str], reason: Optional[str],
+                    gates: dict[str, Any], dry_run: bool, wandb_result: dict[str, Any]) -> dict[str, Any]:
+    """target -> production; the current production version -> archived; one `promote` event. Returns the event."""
+    model, when = target["model"], now()
+    current = production(data, model)
+    if current is not None and current is not target:
+        current["status"] = "archived"
+        _set_alias(current, "production", False)
+        current["dry_run"] = current["dry_run"] or dry_run
+    if current is not target:
+        target["previous_version"] = current["label"] if current else None
+        target["nulls"].pop("previous_version", None)
+        if current is None:
+            target["nulls"]["previous_version"] = "no production version before this promotion"
+    target.update(status="production", promoted_at=when, promoted_by=by, promotion_reason=reason, gates=gates,
+                  dry_run=dry_run, rollback_reason=None)
+    _set_alias(target, "production", True)
+    for f in ("promoted_at", "promoted_by", "promotion_reason"):
+        target["nulls"].pop(f, None)
+    if not by:
+        target["nulls"]["promoted_by"] = "no --by given"
+    if not reason:
+        target["nulls"]["promotion_reason"] = "no --reason given"
+    target.setdefault("sources", {}).update(promoted_at="scripts/promote.py", promoted_by="scripts/promote.py --by",
+                                            promotion_reason="scripts/promote.py --reason", gates="scripts/promote.py check_gates()")
+    validate(data)
+    return add_event(data, "promote", model=model, label=target["label"], wandb_version=target["wandb_version"],
+                     from_label=current["label"] if current else None,
+                     from_wandb_version=current["wandb_version"] if current else None,
+                     by=by, reason=reason, dry_run=dry_run, gates=gates, wandb=wandb_result, git_sha=git_sha())
+
+
+def rollback_target(data: dict[str, Any], model: str) -> tuple[dict[str, Any], dict[str, Any]]:
+    """(current production, the version it replaced). VersionError when there is nothing to roll back to."""
+    if model not in collections(data):
+        raise VersionError(f"unknown model {model!r}")
+    current = production(data, model)
+    if current is None:
+        raise VersionError(f"{model} has no production version to roll back")
+    prev_label = current.get("previous_version")
+    if not prev_label:
+        raise VersionError(f"{model} {current['label']} has no previous version to roll back to")
+    prev = get(data, model, prev_label)
+    if not prev.get("wandb_version"):
+        raise VersionError(f"{model} {prev_label}: W&B version unknown, so the production alias cannot be moved back to it")
+    return current, prev
+
+
+def apply_rollback(data: dict[str, Any], current: dict[str, Any], prev: dict[str, Any], *, by: Optional[str], reason: str,
+                   dry_run: bool, wandb_result: dict[str, Any]) -> dict[str, Any]:
+    """current -> rolled_back (with the reason); prev -> production again; one `rollback` event. Returns the event."""
+    current.update(status="rolled_back", rollback_reason=reason, dry_run=current["dry_run"] or dry_run)
+    _set_alias(current, "production", False)
+    prev.update(status="production", dry_run=prev["dry_run"] or dry_run)
+    _set_alias(prev, "production", True)
+    validate(data)
+    return add_event(data, "rollback", model=current["model"], label=prev["label"], wandb_version=prev["wandb_version"],
+                     from_label=current["label"], from_wandb_version=current["wandb_version"], by=by, reason=reason,
+                     dry_run=dry_run, wandb=wandb_result, git_sha=git_sha())
+
+
+_label_cache: dict[str, Any] = {}
+
+
+def label_for(model: Optional[str], wandb_version: Optional[str], source: Optional[str]) -> Optional[str]:
+    """Our label of the version being served, for the /api/v1 request log.
+
+    Registry source: the record of `model` with that W&B version. Local source: v0, because local serving reads the
+    Phase 1 files (artifacts/models/phase1/...), which are v0 of every collection. None when unknown; never raises."""
+    if not model:
+        return None
+    if source == "local":
+        return "v0"
+    try:
+        p = history_file()
+        key = (str(p), p.stat().st_mtime)
+        if _label_cache.get("key") != key:
+            _label_cache.update(key=key, data=json.loads(p.read_text(encoding="utf-8")))
+        hits = [r["label"] for r in _label_cache["data"]["versions"] if r["model"] == model and r["wandb_version"] == wandb_version]
+        return hits[0] if len(hits) == 1 else None
+    except (OSError, ValueError, KeyError):
+        return None
 
 
 PUBLIC_DROP = ("sources",)   # repo file names behind each value: kept in the file, not served

@@ -630,3 +630,16 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   `dvc pull` (download only) of `unified/meter_readings`, `unified/panel_hourly`, `data/monitoring/scenarios`, `data/outputs/prediction`
   for Phases 3-4. Checked CI-equivalent (`run_quality_checks.py -- -m "not data"`) on macOS: ALL CHECKS PASSED; the full-data run shows
   6 `test_site_api` failures (2 need `artifacts/models/phase1/anomaly`, not pulled; 4 depend on test order / API cache), unrelated to versioning.
+- 2026-11-27 — Versioning Phase 2 (`phase3-versioning`). `scripts/promote.py` (+24/−1 lines; gates unchanged): new `--label`,
+  `--reason`, `--by`; the version must be registered in `reports/phase3/model_versions.json` before the alias moves (else
+  exit 2); after the move the history records the promotion (target production, old production archived, `promote` event
+  with gate result and `dry_run`); a `--dry-run` that cannot read W&B reports the move from the history. New one-command
+  `scripts/rollback.py --model … --reason … [--dry-run]` (target = production's `previous_version`; refuses with no
+  production / no previous version / unknown W&B version; gates not re-run). Logic in `src/green_building/versioning.py`
+  (`apply_promotion`, `rollback_target`, `apply_rollback`, `label_for`). `api/v1/request_log.py` (Person A's file, owner-approved,
+  +7/−5 lines): log field `model_label` = our label (from the history by `(model, wandb_version)`; `v0` for local files).
+  `tests/unit/test_promote.py` autouse fixture now uses a temporary history copy (+3/−1 lines); new
+  `tests/unit/test_promote_rollback.py` (11, W&B stubbed). Everything dry-run until "W&B ready"; the committed history
+  file was not written in this phase. Dry runs never write the committed history: without `GBA_VERSIONS_FILE` they read/write
+  `reports/phase3/demo/model_versions_dryrun.json` (created from it by the first dry run; not created in this commit).
+  `docs/MODEL_VERSIONING.md` §5–6.

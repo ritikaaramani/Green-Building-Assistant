@@ -1,8 +1,8 @@
 # Model versioning (Phase 3, Person B)
 
-Status: Phase 1 of the versioning plan. The history, its backfill and `GET /api/v1/versions` exist; promotion with
-history, the one-command rollback and the new Model 2 versions (v1, v2) are added in the next phases and documented here
-when they exist.
+Status: Phase 2 of the versioning plan. The history, its backfill, `GET /api/v1/versions`, promotion with history and
+the one-command rollback exist; the new Model 2 versions (v1, v2) are added in the next phases and documented here when
+they exist. Until W&B write access exists, promotions and rollbacks are run with `--dry-run` (section 6).
 
 ## 1. Why versioning matters
 
@@ -25,8 +25,8 @@ when they exist.
 | Writer | What it writes |
 |---|---|
 | `scripts/backfill_versions.py` | One record per version that existed before Phase 3 (from `reports/phase1/tracking*.json`, `dvc.lock`, the committed metrics and the facts recorded in CLAUDE.md). `--check` verifies the file still matches those sources. Re-running it replaces only its own records (`origin: "backfill"`). |
-| `scripts/promote.py` (Phase 2) | A promotion: the new production record, the old one archived, an event. |
-| `scripts/rollback.py` (Phase 2) | A rollback: production back to `previous_version`, an event. |
+| `scripts/promote.py` | A promotion: the new production record, the old one archived, an event. |
+| `scripts/rollback.py` | A rollback: production back to `previous_version`, an event. |
 
 All of them go through `src/green_building/versioning.py`, which validates every record against the contract below
 before writing. In the file each record also has `sources` (which file or record each value came from) and `origin`;
@@ -140,3 +140,54 @@ gas and water v2 variants). Never set it to `latest`.
 
 `/api/v1` request logs (`api/v1/request_log.py`) carry `model_version` = the W&B version served (`null` when local
 files are served); match it to a record by `(model, wandb_version)`.
+
+`/api/v1` request logs also carry `model_label`, our label of the version that answered (looked up in the history by
+`(model, wandb_version)`; `v0` when local files are served, because local serving reads the Phase 1 files, which are v0
+of every collection). It is left out when the version is not in the history.
+
+## 6. Promote and roll back
+
+```text
+            register (candidate)            promote.py: gates pass               rollback.py
+  new model ───────────────────► candidate ──────────────────────► production ─────────────────► rolled_back
+                                     │        old production ─► archived           previous ─► production
+                                     └── gates fail: refused (exit 2), nothing changes
+```
+
+**Promote** (gates exactly as in `configs/quality_gates.yaml`; unchanged):
+
+```bash
+python scripts/promote.py --model gba-prediction --version <W&B version> [--label v2] \
+    --reason "why" --by NAME [--metrics-root FOLDER] [--dry-run]
+```
+
+1. The model's quality gates are evaluated (`check_gates`). Any failure: `refused: ...`, exit 2, nothing changes.
+2. The version must be registered in the history (found by `--label`, else by its W&B version); otherwise exit 2.
+3. The `production` alias is moved (`move_alias`; skipped with `--dry-run`).
+4. The history is written: the target becomes `production` (`promoted_at`, `promoted_by`, `promotion_reason`, `gates`
+   from step 1, `previous_version` = the label it replaces, `dry_run`), the old production record becomes
+   `archived`, and a `promote` event is appended.
+
+**Roll back** (one command):
+
+```bash
+python scripts/rollback.py --model gba-prediction --reason "why" [--by NAME] [--dry-run]
+```
+
+The target is the current production record's `previous_version`. Refused (exit 2, nothing changes) when the collection
+has no production version, the production version has no previous version, or the previous version's W&B version is
+unknown. Gates are not re-run: the target passed them when it was promoted (kept in its record), and a rollback must work
+when the newer version's metrics are the problem. The history gets the current record `rolled_back` (with
+`rollback_reason`), the previous record `production` again, and a `rollback` event.
+
+**Events** (`events[]`, append-only): `promote` and `rollback` carry `at`, `model`, `label` and `wandb_version` (the
+version that holds production afterwards), `from_label` and `from_wandb_version` (the one it replaced), `by`, `reason`,
+`dry_run`, `wandb` (what the alias move did or would do: `from_version`, `to_version`) and `git_sha`; `promote` also
+carries `gates`.
+
+**Dry run.** `--dry-run` never moves a W&B alias. When W&B cannot be read at all (no API key), the reported move is
+taken from the history and says so in `wandb`. A dry run never writes the committed history: it writes the demo copy
+`reports/phase3/demo/model_versions_dryrun.json` (created from the committed file by the first dry run, then extended),
+with `dry_run: true` on the records and the event, and prints which file it wrote. A real run writes
+`reports/phase3/model_versions.json`; `GBA_VERSIONS_FILE` overrides both. Without `--dry-run`, a W&B failure stops the command
+before the history is written.

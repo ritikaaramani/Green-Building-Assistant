@@ -12,6 +12,7 @@ import pytest
 
 from scripts import promote
 from src.green_building import quality_gates as qg
+from tests.unit.test_promote_rollback import history_with_candidate
 
 REPO = Path(__file__).resolve().parents[2]
 EXPECTED_GATES = {
@@ -34,8 +35,9 @@ def _worsened_copy(tmp_path: Path) -> Path:
 
 
 @pytest.fixture(autouse=True)
-def no_wandb(monkeypatch):
+def no_wandb(monkeypatch, tmp_path):
     monkeypatch.delenv(qg.ENV_ROOT, raising=False)
+    history_with_candidate(monkeypatch, tmp_path, "gba-prediction", "v1")   # never the committed history file
     monkeypatch.setattr(promote, "move_alias", lambda *a, **k: pytest.fail("W&B must not be touched in this test"))
 
 
