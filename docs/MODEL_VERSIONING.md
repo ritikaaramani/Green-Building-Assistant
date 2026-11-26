@@ -1,0 +1,142 @@
+# Model versioning (Phase 3, Person B)
+
+Status: Phase 1 of the versioning plan. The history, its backfill and `GET /api/v1/versions` exist; promotion with
+history, the one-command rollback and the new Model 2 versions (v1, v2) are added in the next phases and documented here
+when they exist.
+
+## 1. Why versioning matters
+
+* **Reproducibility.** Each version records the data it was trained on (dataset, scenario, dates, md5 of the DVC
+  inputs), the code (git SHA) and the W&B run, so it can be rebuilt and checked.
+* **Rollback.** The production model is a pointer (the W&B Registry alias `production`). Keeping every earlier
+  version and which one it replaced (`previous_version`) means a bad promotion is undone by moving the pointer back,
+  without retraining.
+* **Comparison.** Every Model 2 version carries the same metrics (MAE and median nMAE against persistence, per
+  horizon) and says exactly which rows they come from (`metrics_test_set`), so versions are compared on equal terms.
+* **Audit trail.** Promotions and rollbacks are appended to an event log with who, when, why and the gate result;
+  nothing is overwritten.
+* **Safe promotion.** A version reaches `production` only through `scripts/promote.py`, which runs that model's
+  quality gates (`configs/quality_gates.yaml`) first and refuses on any failure.
+
+## 2. Where the history lives
+
+`reports/phase3/model_versions.json`, written only by scripts, never by hand:
+
+| Writer | What it writes |
+|---|---|
+| `scripts/backfill_versions.py` | One record per version that existed before Phase 3 (from `reports/phase1/tracking*.json`, `dvc.lock`, the committed metrics and the facts recorded in CLAUDE.md). `--check` verifies the file still matches those sources. Re-running it replaces only its own records (`origin: "backfill"`). |
+| `scripts/promote.py` (Phase 2) | A promotion: the new production record, the old one archived, an event. |
+| `scripts/rollback.py` (Phase 2) | A rollback: production back to `previous_version`, an event. |
+
+All of them go through `src/green_building/versioning.py`, which validates every record against the contract below
+before writing. In the file each record also has `sources` (which file or record each value came from) and `origin`;
+the API does not return those two.
+
+## 3. Contract with the dashboard (Person C) {#contract}
+
+`GET /api/v1/versions?model=<collection>` returns one collection; without `model`, every collection.
+404 for an unknown collection, 503 when the history file is missing or empty. No server paths or secrets.
+
+Example: the real response for `gba-prediction` today (`collections` shortened).
+
+```json
+{
+  "model": "gba-prediction",
+  "collections": ["gba-anomaly", "gba-anomaly-chilledwater", "gba-anomaly-gas", "..."],
+  "production": {"gba-prediction": "v0"},
+  "versions": [
+    {
+      "model": "gba-prediction",
+      "component": "prediction",
+      "meter": "electricity",
+      "label": "v0",
+      "wandb_version": "v0",
+      "aliases": ["production"],
+      "status": "production",
+      "trained_on": {"dataset": "BDG2 unified tables (real data)", "scenario": null,
+                     "date_range": ["2016-01-01", "2017-01-01"], "buildings": {"1": 1528, "24": 1528}},
+      "data_md5": {"unified.buildings": "ac44c5bb5ba26cebc8112b14b0ba689a",
+                   "unified.panel_hourly": "02ba63d09b9ca7130f9ce6d5d928f371.dir",
+                   "model_files": "f8a39e1ce290cc3e77b432402144aa27.dir"},
+      "git_sha": "eab08f9bf043ee2e5bcb87ecfe47f9e7d296ce2f",
+      "wandb_run_id": "6wmyo776",
+      "created_at": "2026-11-09T19:08:43+00:00",
+      "promoted_at": null,
+      "promoted_by": null,
+      "promotion_reason": null,
+      "rollback_reason": null,
+      "previous_version": null,
+      "metrics": {
+        "1": {"mae": 5.766229121110321, "persistence_mae": 7.076504039618965, "mae_unit": "kWh",
+              "median_nmae": 0.05070876702666283, "persistence_median_nmae": 0.06464877724647522},
+        "24": {"mae": 11.87917485975286, "persistence_mae": 15.125744728261523, "mae_unit": "kWh",
+               "median_nmae": 0.09750549495220184, "persistence_median_nmae": 0.12517040967941284}
+      },
+      "metrics_test_set": {"split": "test", "date_range": ["2017-07-01", "2018-01-01"],
+                           "rows": {"1": 6158601, "24": 6135514}, "buildings": {"1": 1493, "24": 1492},
+                           "description": "Phase 1 test split, eligible rows only (models.prediction.train.eligible); mae over all rows (kWh); median_nmae = median over buildings of MAE / the building's mean use"},
+      "gates": {"status": "pass", "passed": 2, "total": 2, "failed": [], "reason": null},
+      "dry_run": false,
+      "notes": "Phase 1 model, trained on real data; the committed metrics and DVC outputs are this version's.",
+      "nulls": {"promoted_at": "time of the first promotion is not recorded in the repo",
+                "promoted_by": "not recorded in the repo",
+                "promotion_reason": "not recorded; reports/phase1/tracking.json records the run linked at :production",
+                "previous_version": "first version of the collection"}
+    }
+  ],
+  "events": []
+}
+```
+
+### Field rules
+
+* Every record has every field. A field the history does not know is `null`, and `nulls[<field>]` says why
+  (sub-fields as `nulls["trained_on.buildings"]`). Exceptions, null by nature until an event fills them:
+  `promoted_at`, `promoted_by`, `promotion_reason`, `rollback_reason`, `previous_version`, `notes`.
+* `model` = the W&B Registry collection (`gba-efficiency`, `gba-prediction`, `gba-anomaly`, `gba-performance`,
+  `gba-prediction-<meter>`, `gba-anomaly-<meter>`); `component` = the key `/api/v1/models` uses for it.
+* `label` is **our** name (v0, v1, v2, ...); `wandb_version` is what W&B calls the same version. W&B numbers versions
+  itself, so the two can differ; show both. `(model, label)` is unique.
+* `status` ∈ `production` (holds the `production` alias; at most one per collection) / `candidate` (registered, never
+  promoted, or refused by the gates) / `archived` (was production, replaced by a promotion) / `rolled_back` (was
+  production, demoted by a rollback).
+* `aliases` = the Registry aliases as recorded. W&B also puts `latest` on the newest version of a collection by
+  itself; it is listed where it was recorded (the `train_variant.py` v2 of gas and water).
+* `trained_on` = `{dataset, scenario, date_range [start, end), buildings}`; `scenario` is a drift scenario name from
+  docs/DRIFT.md or `null` for real data.
+* `data_md5` = md5 (from `dvc.lock`, or of the new files) of each training input and of the model files, keyed by a
+  dataset name (`unified.panel_hourly`, ..., `model_files`); `.dir` marks a DVC directory hash.
+* `metrics` (Model 2 only) per horizon `"1"`, `"24"`: `mae` and `persistence_mae` in `mae_unit` (kWh; `null` when no
+  series of the meter has a confirmed unit), `median_nmae` and `persistence_median_nmae`. For Models 1, 3 and 4
+  `metrics` is `null` (their checks are in `gates`).
+* `metrics_test_set` says which rows the metrics come from: `split`, `date_range`, rows and buildings per horizon.
+  Two versions are comparable only when their `metrics_test_set` is the same.
+* `gates` = `{status pass|fail|unavailable, passed, total, failed [gate ids], reason}`, same shape as
+  `/api/v1/models`. For a per-meter collection a known exception counts as failed (that is why those were refused).
+* `dry_run` = `true` when the W&B action behind the record was only simulated (until W&B write access exists).
+* `production` (top level) maps each collection to the label of its production version, `null` when none.
+* `events` = append-only, oldest first: `{at, action backfill|register|promote|rollback, model, by, reason, dry_run,
+  ...}`; promote/rollback events also carry the versions moved from and to and the gate result. Filtered by `model`
+  when one is asked for.
+
+New fields will only be added, never removed or renamed; each addition will be listed in this section.
+
+## 4. What the history holds today
+
+From `scripts/backfill_versions.py` (nothing read from W&B: there is no W&B access on the machine that wrote it):
+
+* 18 collections, 22 records: the four Phase 1 collections (v0, `production`), 14 per-meter collections (v0;
+  `production` for prediction chilledwater, gas, steam, water and anomaly chilledwater, hotwater, steam, `candidate` for
+  the seven that `promote.py` refused on a known exception) and the four unpromoted `train_variant.py` versions of
+  `gba-prediction-gas` and `gba-prediction-water` (v1, v2, `candidate`).
+* `wandb_version` is `null` where the repo does not record it (gba-efficiency, gba-anomaly, gba-performance and the
+  seven refused per-meter collections); it will be filled from a read-only W&B API call once W&B access works.
+
+## 5. Serving and the `latest` alias
+
+Serving resolves `production` (`serving/registry.py`; `GBA_MODEL_ALIAS` overrides it). W&B moves its automatic
+`latest` alias to every newly linked version, so `GBA_MODEL_ALIAS=latest` would serve an unpromoted model (today the
+gas and water v2 variants). Never set it to `latest`.
+
+`/api/v1` request logs (`api/v1/request_log.py`) carry `model_version` = the W&B version served (`null` when local
+files are served); match it to a record by `(model, wandb_version)`.

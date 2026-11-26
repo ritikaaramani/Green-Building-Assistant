@@ -42,6 +42,7 @@ components feeding a recommendation engine and a dashboard:
 | `site-model-tabs` (from `all-meters-site` `15a6efc`, 2026-11-13) | Saakshi | Model tabs redesigned for non-ML viewers: What it does / See it working / How good is it / Technical details, footer glossary. Not merged |
 | `phase3-monitoring` (from `all-meters-site` `7f2e5ce`, 2026-11-23; owner's choice, `main` untouched) | shared | Phase 3 integration branch; only change: CI also runs on `phase3-*` pushes |
 | `phase3-drift` (from `phase3-monitoring`, 2026-11-23) | Ritika | Phase 3 Part A: drift detection + monitoring (`monitoring/`, `scripts/induce_drift.py`, `/api/v1/monitoring`, `docs/DRIFT.md`). PR #9 merged into `phase3-monitoring` 2026-11-24 (merge commit) |
+| `phase3-versioning` (from `phase3-monitoring`, fast-forwarded to `90823a3` on 2026-11-26; upstream unset on purpose) | Saakshi | Phase 3 Person B: model versioning (history file, `GET /api/v1/versions`, promote history, rollback, Model 2 electricity v1/v2). Reaches `phase3-monitoring` only by a PR Saakshi opens |
 | `main` | shared | Production branch on Vercel. PR #5 (`phase2-inference`, merged 2026-11-12 06:16), PR #6 (Saawan, `fix/render-dvc-data`: `deployment/docker/start.sh`), then `phase2-inference` again via PR #7 (Render entrypoint + Vercel) |
 
 Remotes: Git → GitHub `ritikaaramani/Green-Building-Assistant`; DVC → DagsHub
@@ -616,3 +617,16 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   **496.53 MB of 500 MB (3.47 MB left)**, function 225.25 MB, fetched data 54.7 MB (was 488.15 MB). Repo files shipped +3.92 MB
   since `d97e180` (`reports/phase3` +1.64, `reports/phase1` +1.59); the remaining ~4.4 MB is not attributed (no committed
   `uv.lock`). README §10 updated.
+- 2026-11-26 — Phase 3 Person B (model versioning), branch `phase3-versioning`, Phase 1. `phase3-versioning` fast-forwarded to
+  `origin/phase3-monitoring` `90823a3`. Version history `reports/phase3/model_versions.json` (one record per collection x version +
+  append-only events; written only through `src/green_building/versioning.py`), backfilled read-only by
+  `scripts/backfill_versions.py` from `tracking*.json`, `dvc.lock`, the committed metrics, `configs/quality_gates.yaml` and the W&B
+  facts recorded in this change log (gba-prediction production = v0; gas/water `train_variant.py` v1/v2): 18 collections, 22
+  records; unknown values null with a reason (`wandb_version` of gba-efficiency/-anomaly/-performance and the 7 refused per-meter
+  collections, to be read from W&B once access works). `--check` re-derives the file from its sources. `GET /api/v1/versions?model=`
+  (schemas `VersionsResponse` etc. appended to `api/v1/schemas.py`, route appended to `api/v1/routes.py`; no `sources`, no server
+  paths). Contract: `docs/MODEL_VERSIONING.md`. Tests `tests/unit/test_versions.py` (15, offline). No W&B access on this Mac yet
+  (no API key): nothing read from or written to W&B. macOS `.venv` updated to the pinned `wandb==0.31.0` (`uv pip install ".[dev]"`).
+  `dvc pull` (download only) of `unified/meter_readings`, `unified/panel_hourly`, `data/monitoring/scenarios`, `data/outputs/prediction`
+  for Phases 3-4. Checked CI-equivalent (`run_quality_checks.py -- -m "not data"`) on macOS: ALL CHECKS PASSED; the full-data run shows
+  6 `test_site_api` failures (2 need `artifacts/models/phase1/anomaly`, not pulled; 4 depend on test order / API cache), unrelated to versioning.

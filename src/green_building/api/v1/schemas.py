@@ -283,3 +283,76 @@ class AnomalyScoreResponse(BaseModel):
     episodes: list[AnomalyEpisode]
     model: ModelInfo = Field(description="The Model 3 detector source.")
     forecast_model: Optional[ModelInfo] = Field(None, description="The Model 2 source when forecasts were computed here; null when the request supplied them.")
+
+
+# ------------------------------------------------------------------ GET /api/v1/versions (docs/MODEL_VERSIONING.md)
+VersionStatus = Literal["production", "candidate", "archived", "rolled_back"]
+
+
+class TrainedOn(BaseModel):
+    dataset: str = Field(description="What the version was trained on, e.g. 'BDG2 unified tables (real data)'.")
+    scenario: Optional[str] = Field(None, description="Drift scenario of the training data (docs/DRIFT.md), null for real data.")
+    date_range: Optional[list[str]] = Field(None, description="[start, end) of the training period, ISO dates.")
+    buildings: Optional[int | dict[str, Optional[int]]] = Field(None, description="Buildings in the training sample (per horizon for Model 2); null if not recorded (see `nulls`).")
+
+
+class VersionHorizonMetrics(BaseModel):
+    mae: Optional[float] = Field(None, description="Mean absolute error of the version over the test rows, in `mae_unit`; null when no series has a confirmed unit.")
+    persistence_mae: Optional[float] = Field(None, description="Same, for persistence (the reading at the issue time) on the same rows.")
+    mae_unit: Optional[str] = Field(None, description="kWh, or null when the meter's unit is not confirmed.")
+    median_nmae: Optional[float] = Field(None, description="Median over buildings of MAE / the building's mean use.")
+    persistence_median_nmae: Optional[float] = Field(None, description="Same, for persistence.")
+
+
+class VersionTestSet(BaseModel):
+    split: str = Field(description="Which rows the metrics come from: 'test' (Phase 1 split) or a named held-out period.")
+    date_range: list[str] = Field(description="[start, end) of the rows, ISO dates.")
+    rows: dict[str, Optional[int]] = Field(default_factory=dict, description="Scored rows per horizon ('1', '24').")
+    buildings: dict[str, Optional[int]] = Field(default_factory=dict, description="Buildings per horizon.")
+    description: Optional[str] = Field(None, description="How the rows were chosen.")
+
+
+class VersionRecord(BaseModel):
+    model_config = ConfigDict(extra="ignore", protected_namespaces=())
+    model: str = Field(description="Registry collection, e.g. gba-prediction, gba-prediction-gas.")
+    component: str = Field(description="Component key used by /api/v1/models (prediction, prediction_gas, ...).")
+    meter: str = Field(description="BDG2 meter the version serves.")
+    label: str = Field(description="Our label (v0, v1, v2, ...). W&B numbers versions itself; see wandb_version.")
+    wandb_version: Optional[str] = Field(None, description="W&B Registry version (v0, v1, ...); null if not known (see `nulls`).")
+    aliases: list[str] = Field(default_factory=list, description="Registry aliases on this version as recorded (production, latest, ...).")
+    status: VersionStatus = Field(description="production = holds the production alias; candidate = registered, not promoted; archived = replaced; rolled_back = demoted by a rollback.")
+    trained_on: Optional[TrainedOn] = None
+    data_md5: Optional[dict[str, Optional[str]]] = Field(None, description="md5 (dvc.lock or the new files) of each training input and of the model files, keyed by dataset name.")
+    git_sha: Optional[str] = None
+    wandb_run_id: Optional[str] = None
+    created_at: Optional[str] = Field(None, description="ISO 8601 date or date-time.")
+    promoted_at: Optional[str] = None
+    promoted_by: Optional[str] = None
+    promotion_reason: Optional[str] = None
+    rollback_reason: Optional[str] = None
+    previous_version: Optional[str] = Field(None, description="Our label of the production version this one replaced (what a rollback returns to).")
+    metrics: Optional[dict[str, VersionHorizonMetrics]] = Field(None, description="Model 2: per horizon ('1', '24'). Null for the other models (their checks are in `gates`).")
+    metrics_test_set: Optional[VersionTestSet] = None
+    gates: GateStatus
+    dry_run: bool = Field(description="true when the W&B action of this record (register / promote / rollback) was only simulated.")
+    notes: Optional[str] = None
+    nulls: dict[str, str] = Field(default_factory=dict, description="Why each null field (or sub-field such as trained_on.buildings) is unknown.")
+
+
+class VersionEvent(BaseModel):
+    model_config = ConfigDict(extra="allow", protected_namespaces=())
+    at: str = Field(description="UTC time of the event, ISO 8601.")
+    action: Literal["backfill", "register", "promote", "rollback"]
+    model: Optional[str] = None
+    by: Optional[str] = None
+    reason: Optional[str] = None
+    dry_run: bool = False
+
+
+class VersionsResponse(BaseModel):
+    model_config = ConfigDict(protected_namespaces=())
+    model: Optional[str] = Field(None, description="The collection asked for; null = all.")
+    collections: list[str] = Field(description="Every collection in the history.")
+    production: dict[str, Optional[str]] = Field(description="Collection -> our label of its production version (null if none).")
+    versions: list[VersionRecord]
+    events: list[VersionEvent] = Field(description="Append-only audit trail (promotions, rollbacks, registrations), oldest first.")
