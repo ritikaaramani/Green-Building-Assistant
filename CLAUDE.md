@@ -643,3 +643,15 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   file was not written in this phase. Dry runs never write the committed history: without `GBA_VERSIONS_FILE` they read/write
   `reports/phase3/demo/model_versions_dryrun.json` (created from it by the first dry run; not created in this commit).
   `docs/MODEL_VERSIONING.md` §5–6.
+- 2026-11-27 — Versioning Phase 3 (`phase3-versioning`, owner-approved training): Model 2 electricity v1 = v0 recipe
+  (`train.py` sample/split/hyperparameters/seed) with the all-meter "full" features (`train_meters.build_design_x`; 68 / 67
+  features at h1 / h24) on all 1,528 eligible buildings. New `scripts/train_m2_version.py` (`train`, `finalize`) +
+  `tests/unit/test_train_m2_version.py` (4). This Mac: h24 4,202 s / peak RSS 5.15 GB, h1 10,101 s / 6.52 GB. Same test rows
+  (2017 H2): t+1 h MAE v1 5.805 / v0 5.766 / persistence 7.077 kWh, median nMAE 0.05099 / 0.05071 / 0.06465; t+24 h MAE
+  11.892 / 11.879 / 15.126, median nMAE 0.09756 / 0.09751 / 0.12517 (v1 not better than v0). v0 re-scored = stored
+  predictions on every row (max diff 0.0 kWh). Gates on `--metrics-root reports/phase3/versions/v1`: 2/2 PASS. Registered in the
+  committed `reports/phase3/model_versions.json` as `candidate` (`dry_run` false, `wandb_version` null: W&B access pending;
+  `/api/v1` cannot serve the full-feature row). Model folder `artifacts/models/phase3/prediction/v1` tracked with `dvc add`
+  (`v1.dvc`; no stage, so `dvc repro` never re-runs a 4-hour training), not pushed. Phase 1 models/reports md5 unchanged.
+  `docs/MODEL_VERSIONING.md` §7. `test_promote_rollback.py`: the "committed history never written" test now compares the file's
+  bytes at import with the end (it had assumed the last event is the backfill, which the real v1 `register` broke).

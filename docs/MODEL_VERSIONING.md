@@ -1,8 +1,7 @@
 # Model versioning (Phase 3, Person B)
 
-Status: Phase 2 of the versioning plan. The history, its backfill, `GET /api/v1/versions`, promotion with history and
-the one-command rollback exist; the new Model 2 versions (v1, v2) are added in the next phases and documented here when
-they exist. Until W&B write access exists, promotions and rollbacks are run with `--dry-run` (section 6).
+Status: Phase 3 of the versioning plan. The history, its backfill, `GET /api/v1/versions`, promotion with history,
+the one-command rollback and Model 2 electricity v1 (candidate, section 7) exist; v2 is added in the next phase. Until W&B write access exists, promotions and rollbacks are run with `--dry-run` (section 6).
 
 ## 1. Why versioning matters
 
@@ -25,6 +24,7 @@ they exist. Until W&B write access exists, promotions and rollbacks are run with
 | Writer | What it writes |
 |---|---|
 | `scripts/backfill_versions.py` | One record per version that existed before Phase 3 (from `reports/phase1/tracking*.json`, `dvc.lock`, the committed metrics and the facts recorded in CLAUDE.md). `--check` verifies the file still matches those sources. Re-running it replaces only its own records (`origin: "backfill"`). |
+| `scripts/train_m2_version.py finalize` | A new Model 2 electricity version as `candidate` and a `register` event (local registration, `dry_run: false`, `wandb_version` null until it is logged). |
 | `scripts/promote.py` | A promotion: the new production record, the old one archived, an event. |
 | `scripts/rollback.py` | A rollback: production back to `previous_version`, an event. |
 
@@ -129,6 +129,7 @@ From `scripts/backfill_versions.py` (nothing read from W&B: there is no W&B acce
   `production` for prediction chilledwater, gas, steam, water and anomaly chilledwater, hotwater, steam, `candidate` for
   the seven that `promote.py` refused on a known exception) and the four unpromoted `train_variant.py` versions of
   `gba-prediction-gas` and `gba-prediction-water` (v1, v2, `candidate`).
+* Since Phase 3 also `gba-prediction` v1 (`candidate`, section 7): 18 collections, 23 records; events: the backfill and the v1 `register`.
 * `wandb_version` is `null` where the repo does not record it (gba-efficiency, gba-anomaly, gba-performance and the
   seven refused per-meter collections); it will be filled from a read-only W&B API call once W&B access works.
 
@@ -191,3 +192,50 @@ taken from the history and says so in `wandb`. A dry run never writes the commit
 with `dry_run: true` on the records and the event, and prints which file it wrote. A real run writes
 `reports/phase3/model_versions.json`; `GBA_VERSIONS_FILE` overrides both. Without `--dry-run`, a W&B failure stops the command
 before the history is written.
+
+## 7. Model 2 electricity v1 (candidate)
+
+v1 = Model 2 electricity, t+1 h and t+24 h, with the all-meter "full" features of the per-meter ablation
+(`train_meters.load_inputs(..., "full")` + `train_meters.build_design_x`: the other meters' lag and 24-h roll over
+their 168-h mean, `has_*` flags, precipitation and its trace flag, wind sin/cos, metadata; 68 features at h1, 67 at
+h24, against v0's 31 and 30), trained on all eligible electricity buildings (1,528) with v0's recipe unchanged
+(`models.prediction.train`: `eligible`, `stratified_sample` 2,500 rows per building with seed 42+h, `fit_xgb` with
+early stopping on 2017 H1 and the 0.999 target clip, same hyperparameters; train 2016, validation 2017 H1, test 2017 H2).
+
+```bash
+WANDB_MODE=disabled python scripts/train_m2_version.py train --label v1 --horizon 24   # then --horizon 1
+python scripts/train_m2_version.py finalize --label v1 --notes "..."
+```
+
+| | t+24 h | t+1 h |
+|---|---|---|
+| fit time (this Mac, 10 CPUs) | 4,202 s | 10,101 s |
+| peak RSS | 5.15 GB | 6.52 GB |
+| best iteration | 93 | 327 |
+
+Outputs: model `artifacts/models/phase3/prediction/v1/` (`xgb_h{1,24}.json`, `features_h{1,24}.json`; tracked with
+`dvc add`, `v1.dvc`, not pushed), results `reports/phase3/versions/v1/m2_electricity_h{1,24}.json`, and a gate folder
+`reports/phase3/versions/v1/` laid out like `reports/` (v1's `phase1/prediction/metrics.json` plus byte copies of the
+other models' gate files) so `promote.py --metrics-root reports/phase3/versions/v1` evaluates v1. Phase 1 models,
+outputs and reports are untouched (md5 of `artifacts/models/phase1/prediction` and of `reports/` outside `phase3`
+equal before and after).
+
+**Same test rows** (2017 H2, `eligible`; v0 re-scored from its saved model on the same design; it equals the stored
+`predictions_h*.parquet` on every row, max difference 0.0 kWh at both horizons):
+
+| horizon | rows / buildings | model | MAE kWh | median nMAE | mean nMAE |
+|---|---|---|---|---|---|
+| t+1 h | 6,158,601 / 1,493 | v1 | 5.805 | 0.05099 | 0.06362 |
+| | | v0 | 5.766 | 0.05071 | 0.06328 |
+| | | persistence | 7.077 | 0.06465 | 0.07659 |
+| t+24 h | 6,135,514 / 1,492 | v1 | 11.892 | 0.09756 | 0.11844 |
+| | | v0 | 11.879 | 0.09751 | 0.11853 |
+| | | persistence | 15.126 | 0.12517 | 0.15144 |
+
+v1 passes both Model 2 gates (2/2) but is not better than v0: slightly worse at t+1 h on all three measures, equal
+within 0.1 % at t+24 h (mean nMAE marginally better). The all-meter features helped in the 500-building ablation; on all
+buildings they do not.
+
+**Status `candidate`, not production:** `/api/v1` builds the base electricity row (`m2.build_design`), so it cannot serve
+v1 without API changes. `wandb_version` and `wandb_run_id` are null ("not logged yet: W&B access pending"); the
+`register` event has `dry_run: false` because the registration is local and real, only W&B is pending.

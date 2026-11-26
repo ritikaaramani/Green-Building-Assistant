@@ -18,6 +18,7 @@ from src.green_building import versioning as V
 
 REPO = Path(__file__).resolve().parents[2]
 COMMITTED = REPO / "reports" / "phase3" / "model_versions.json"
+COMMITTED_AT_IMPORT = COMMITTED.read_bytes()   # the tests below must leave it byte-identical
 
 
 def history_with_candidate(monkeypatch, tmp_path: Path, model: str, label: str) -> Path:
@@ -133,7 +134,7 @@ def test_rollback_refused_without_production_or_unknown_model(history, alias_cal
 
 
 def test_committed_history_is_never_written_by_these_tests():
-    assert V.load(COMMITTED)["events"][-1]["action"] == "backfill"
+    assert COMMITTED.read_bytes() == COMMITTED_AT_IMPORT
 
 
 def test_request_log_label_matches_the_history(history):
