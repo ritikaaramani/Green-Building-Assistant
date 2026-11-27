@@ -21,7 +21,6 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from src.green_building.api.v1 import request_log
 from src.green_building.api.v1.schemas import METER_FIELD_DESC, Forecast, Meter, Reading, WeatherHour, _fmt, _no_duplicates, _on_the_hour
-from src.green_building.config import ROOT
 
 router = APIRouter(prefix="/api/v1", tags=["v1 monitoring"])
 
@@ -31,7 +30,10 @@ _cache: dict[str, Any] = {"key": None, "data": None}
 
 
 def results_file() -> Path:
-    return Path(os.environ.get("GBA_ROOT", ROOT)) / RESULTS
+    if os.environ.get("GBA_ROOT"):
+        return Path(os.environ["GBA_ROOT"]) / RESULTS
+    from src.green_building.runtime_files import repo_path
+    return repo_path(RESULTS.as_posix())
 
 
 def _load() -> dict:

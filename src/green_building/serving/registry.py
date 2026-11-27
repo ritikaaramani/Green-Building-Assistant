@@ -180,10 +180,14 @@ def source(component: str) -> ModelSource:
             except Exception as exc:  # no wandb, no credentials, network, missing alias ...
                 reason = f"{type(exc).__name__}: {exc}"[:240]
         local = _local_root(component)
-        try:
-            name = str(local.relative_to(ROOT).as_posix())
-        except ValueError:
-            name = str(local)
+        from src.green_building.runtime_files import data_root
+        name = str(local)
+        for base in (ROOT, data_root()):
+            try:
+                name = str(local.relative_to(base).as_posix())
+                break
+            except ValueError:
+                pass
         src = ModelSource(component, "local", name, None, str(local), None, reason)
         log.warning("%s model served from local files %s (%s)", component, name, reason)
         _sources[component] = src

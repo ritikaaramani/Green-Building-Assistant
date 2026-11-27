@@ -6,7 +6,7 @@
 |---|---|
 | Approval date | **TODO (project owner)** |
 | Approved by | **TODO (project owner)** |
-| License confirmed for this use | **TODO (project owner)**: see License below |
+| License confirmed for this use | CC BY-SA 4.0 (project owner, 2026-11-27); see License below |
 
 ## Source and citation
 
@@ -22,7 +22,24 @@
 
 The `LICENSE` file in the downloaded repository is headed **"Attribution-ShareAlike 4.0"**, i.e. Creative
 Commons BY-SA 4.0. That means attribution is required and derived data must be shared under the same license.
-**TODO (project owner): confirm the license and that our use (and DagsHub hosting of derived tables) complies.**
+Confirmed by the project owner on 2026-11-27: the license is CC BY-SA 4.0.
+
+Derived data published on DagsHub (tables, model outputs and models in the DVC remote) is shared under CC BY-SA 4.0,
+with attribution to Miller et al. 2020 (citation above).
+
+
+## Public DagsHub repository
+
+DagsHub public: BDG2 is CC BY-SA 4.0 (the `LICENSE` file of the BDG2 download, see License above), no personal
+data. The DagsHub repo (its mirror of this Git repository and the DVC remote) is public while GitHub is private. The
+data are building-level meter readings, weather and building metadata with pseudonymous building names (e.g.
+`Bear_assembly_Angel`), plus models and outputs derived from them; no occupant or personal records. Checked
+2026-11-27 over all 204 commits of every pushed branch and tag: no access tokens or keys (the DagsHub token and the
+W&B key do not occur in any revision), no credential files (`.env`, `config.local`, netrc, key files) ever
+committed. One personal path remains in Git history only: old versions of `reports/phase1/tracking_log.txt` (before
+the 2026-11-11 fix) contain W&B's login line with the local Windows user folder (no credential); the tips of
+`part1-model-testing` and the tag `backup/phase1-integration-before-split` still carry that version. Removing it
+from history needs a history rewrite of shared refs on GitHub and DagsHub (owner decision; not done).
 
 ## Acquisition
 

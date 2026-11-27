@@ -4,7 +4,7 @@ A peer benchmark (no invented labels; BDG2 has no usable efficiency label). For 
 use intensity (annualised monthly consumption per m² of floor area) is placed in the distribution of its peer group
 (electricity: same primary use; other meters: same site and use, falling back to the site). The percentile gives the
 band: efficient (< 33.3), typical, inefficient (> 66.7). Bootstrap resampling of days gives a confidence; low
-confidence -> "uncertain"; more than 5x the peer median -> "check_data". The fitted "model" is the 2016 peer
+confidence -> "uncertain"; more than 5x the peer median -> "check_data" (too_high); dead all of 2016 or intensity 0 -> "check_data" (no_valid_readings), not ranked and not a peer. The fitted "model" is the 2016 peer
 distributions (artifacts/models/phase1/efficiency/peer_distributions.parquet: n, median, p33, p67 per group).
 
     from src.green_building.models.efficiency import model

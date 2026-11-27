@@ -297,30 +297,48 @@ Render builds `deployment/docker/Dockerfile.api` directly and ignores `docker-co
    plans (free, starter) run out of memory; `render.yaml` uses `standard` (2 GB).
 
 ### 10. Deploying on Vercel
-A Vercel Python function is capped at 500 MB, and the full pipeline output (~2.7 GB) does not fit. So the function ships
-the small tables (54.7 MB) and reads the large ones per building from DagsHub when they are requested (item 5).
+A Vercel Python function is capped at 500 MB **in total** (code + dependencies + files), and the full pipeline output
+(~2.7 GB) does not fit. Since 2026-11-27 **no data file is in the function bundle**: the small tables, models and
+reports (14 DVC files, 159 report files) are downloaded once per cold start, and the large tables are read per
+building from DagsHub (item 5).
+
+> DagsHub public: BDG2 is CC BY-SA 4.0, no personal data (the reports and data fetched at runtime come from the
+> public DagsHub repo; `docs/DATA_CARD.md` "Public DagsHub repository").
+
+> **Rule: nothing new goes into the function bundle.** A new file the API reads is a DVC output (add it to `OUTPUTS`
+> in `deployment/vercel/fetch_data.py`, or read it per building through `remote_data.py`) or a git file under
+> `reports/` (fetched automatically); anything else large goes into `.vercelignore`. A new dependency needs a
+> `vercel build` size check, and `uv.lock` must be regenerated (`uv lock`; CI runs `uv lock --check`).
+
 1. In Vercel: **Add New → Project**, import this repo and pick the branch. Leave the framework preset on FastAPI and the
    install/build commands on their defaults; `vercel.json` sets the build command.
-2. Add the env vars `DAGSHUB_USER` and `DAGSHUB_TOKEN` (DagsHub access token) to the project. Without them the build stops
-   and says so; set `GBA_SKIP_DATA_FETCH=1` to deploy with no data.
+2. Add the env vars `DAGSHUB_USER` and `DAGSHUB_TOKEN` (DagsHub access token) to the project, for the build **and**
+   at runtime. Without them the build stops and says so; set `GBA_SKIP_DATA_FETCH=1` to deploy with no data.
 3. What happens:
-   - Install: Vercel installs the base dependencies from `pyproject.toml`. W&B, DVC and matplotlib are in the `pipeline`
-     extra, which Vercel does not install. On Linux, xgboost comes as `xgboost-cpu`, because the `xgboost` wheel pulls in
-     ~200 MB of CUDA.
-   - Build: `deployment/vercel/fetch_data.py` downloads 54.7 MB of DVC objects from DagsHub over HTTPS (md5 checked
-     against `dvc.lock`). The entrypoint is `[tool.vercel]` in `pyproject.toml`.
-   - Bundle: the total is **496.53 MB of the 500 MB limit (3.47 MB left)**, measured 2026-11-26 on `phase3-drift`
-     after PR #12 (488.15 MB on 2026-11-12). Vercel keeps 225.25 MB in the function (scipy, pydantic, fastapi, code,
-     data). It installs the rest (pandas, numpy, pyarrow, scikit-learn, xgboost-cpu, ...) into `/tmp` on a cold start.
-     Of the +8.38 MB, +3.92 MB is shipped repo files (`reports/phase3` +1.64, `reports/phase1` +1.59, `src` +0.25,
-     `docs` +0.23) and +0.1 MB fetched data. The rest is not attributed: the heavy dependencies are pinned, but there is
-     no committed `uv.lock`, so smaller ones can resolve to newer versions. **Anything new shipped in the function
-     (data, reports, dependencies) can now push it over 500 MB**; add large files to `.vercelignore` or read them
-     through `remote_data.py`.
+   - Install: Vercel installs the base dependencies from the committed **`uv.lock`** (build log: "Installing required
+     dependencies from uv.lock"), i.e. the exact versions of every package, not a fresh resolution of `pyproject.toml`.
+     W&B, DVC and matplotlib are in the `pipeline` extra, which Vercel does not install. On Linux, xgboost comes as
+     `xgboost-cpu`, because the `xgboost` wheel pulls in ~200 MB of CUDA.
+   - Build: `deployment/vercel/fetch_data.py` downloads nothing. It writes `deployment/vercel/runtime_manifest.json`
+     (the DVC files of its `OUTPUTS` with their md5 from `dvc.lock`, and every git file under `reports/` with its
+     sha256 and the deployed commit) and deletes `reports/` from the build directory. `GBA_BUNDLE_DATA=1` restores the
+     old behaviour (download into the bundle). The legacy `models/` folder is in `.vercelignore`.
+   - Cold start: `src/green_building/runtime_files.py` downloads the manifest into `/tmp/gba_runtime` in the
+     background: DVC objects from DagsHub's DVC remote (md5 checked), report files from DagsHub's mirror of this repo
+     at the deployed commit (sha256 checked; falls back to the branch if the mirror is behind), all with gzip transfer
+     encoding. `/api/*` and `/reports/*` requests wait for it (503 "still loading" after 90 s or on a failed DVC
+     file; a report file that cannot be fetched is logged and its endpoint says "not available"). Pages and `/docs`
+     do not wait.
+   - Bundle (`vercel build`, 2026-11-27): **427.16 MB of 500 MB (72.84 MB headroom)**; it was 496.53 MB (3.47 MB
+     left). Moved out: 54.7 MB of DVC files, 7.2 MB of reports, 6.2 MB legacy Model 2 model (never loaded on Vercel).
    - Do not add a custom install command: with one, Vercel caps the function at 225 MB and the build fails.
-4. Measured with `vercel build` (CLI 65.14.0) and the built function run under Vercel's Python runtime:
-   - A cold start takes ~11 s (5.4 s of it installs packages; measured 2026-11-12). Warm requests take 0.01–0.6 s.
-   - `/tmp` use is 316 of 500 MB.
+4. Measured with `vercel build` (CLI 65.14.0, `@vercel/python` 31.0.1, uv 0.11.3) and the built function run under
+   Vercel's Python runtime with an empty `/tmp` (2026-11-27):
+   - Cold start ~11 s (package install ~4 s), then the first `/api` request waits ~8 s for the runtime files (74 MB on
+     disk; 16 DVC + 64 report downloads in parallel). Warm requests take 0.01–0.6 s as before.
+   - `/tmp` use is 326 of 500 MB (packages 251, runtime files 74, remote cache 2).
+   - 31 endpoints answered 200; 9 sampled responses (efficiency, recommendations, building daily and anomalies, demo
+     predict, site portfolio and Model 1, `/api/v1/models`, evaluation) are identical to a local full-data run.
 5. Everything works, including the per-building hourly, prediction and anomaly views, the live demo and
    `POST /api/v1/score/anomaly`. The large tables (`panel_hourly`, `meter_readings`, stored predictions and anomaly scores,
    the Model 3 detectors) are not in the function. `src/green_building/remote_data.py` reads only the requested building's

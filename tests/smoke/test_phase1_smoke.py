@@ -57,7 +57,9 @@ def test_rf_drivers_load_and_predict():
 def test_efficiency_and_recommendation_outputs():
     eff = pd.read_parquet(OUTPUTS / "efficiency" / "efficiency.parquet")
     eff = eff[eff["efficiency_band"] != "indicative"]  # solar generation rows have no peer percentile
-    assert eff["efficiency_percentile"].between(0, 100).all()
+    nv = eff["check_data_reason"] == "no_valid_readings"   # dead all of 2016 / intensity 0: not ranked
+    assert eff.loc[nv, "efficiency_percentile"].isna().all()
+    assert eff.loc[~nv, "efficiency_percentile"].between(0, 100).all()
     recs = pd.read_parquet(OUTPUTS / "recommendations" / "recommendations.parquet")
     assert recs["score_basis"].eq("assumption").all()
     assert recs["building_id"].isin(pd.read_parquet(path("unified", CFG) / "buildings.parquet")["building_id"]).all()

@@ -22,3 +22,6 @@ __pycache__/
 /data pipeline/
 # slide images (Phase 3 drift); not served by the API or site
 /reports/phase3/figures/
+# legacy Model 2 API (/model2-legacy): its 6.2 MB model is never loaded on Vercel, because its feature table
+# (data/processed/bdg2/features) is not deployed, so the mount is skipped (api/app.py)
+/models/

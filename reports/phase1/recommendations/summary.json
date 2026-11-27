@@ -1,47 +1,47 @@
 {
-  "generated": "2026-11-12T18:26:56.445773+00:00",
+  "generated": "2026-11-27T07:34:55.307434+00:00",
   "buildings": 1636,
   "buildings_with_recommendations": 1453,
-  "recommendations": 4649,
+  "recommendations": 4650,
   "by_action": {
     "Inspect building equipment": 1098,
     "Audit always-on equipment and baseload": 760,
     "Optimize HVAC schedules, including weekends": 655,
-    "Upgrade lighting to LEDs": 550,
-    "Review building insulation": 536,
+    "Upgrade lighting to LEDs": 549,
+    "Review building insulation": 537,
     "Align weekend operating schedules": 422,
     "Investigate excessive demand": 332,
     "Review cooling plant and controls": 116,
-    "Review heating plant and controls": 104,
+    "Review heating plant and controls": 105,
     "Optimize HVAC schedules": 76
   },
   "by_severity": {
-    "medium": 3467,
+    "medium": 3466,
     "high": 1111,
-    "low": 71
+    "low": 73
   },
   "recommendations_citing_each_model": {
-    "Model 1 efficiency": 1046,
-    "Model 2 prediction + Model 4 performance": 195,
+    "Model 1 efficiency": 1045,
+    "Model 2 prediction + Model 4 performance": 196,
     "Model 3 anomaly": 2297,
-    "Model 4 performance": 1678
+    "Model 4 performance": 1679
   },
   "recommendations_combining_2plus_models": 532,
   "buildings_with_evidence_from_n_models": {
     "0": 183,
     "1": 462,
     "2": 615,
-    "3": 352,
-    "4": 24
+    "3": 353,
+    "4": 23
   },
   "evidence_items_by_meter": {
     "electricity": 3161,
-    "chilledwater": 1259,
-    "steam": 839,
-    "gas": 363,
-    "hotwater": 362,
+    "chilledwater": 1258,
+    "steam": 837,
+    "gas": 361,
+    "hotwater": 361,
     "water": 287,
-    "irrigation": 34
+    "irrigation": 36
   },
   "conditions": {
     "nighttime_anomaly": 397,
@@ -53,7 +53,7 @@
     "weather_sensitive_heating": 148,
     "weather_sensitive_cooling": 155
   },
-  "inefficient_buildings": 556,
+  "inefficient_buildings": 555,
   "high_energy_buildings": 83,
   "merged_hvac_weekend": 655,
   "with_energy_impact": 3335,

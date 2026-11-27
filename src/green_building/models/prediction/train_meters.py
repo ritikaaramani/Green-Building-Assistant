@@ -39,7 +39,7 @@ import numpy as np
 import pandas as pd
 from sklearn.dummy import DummyRegressor
 
-from src.green_building.config import ROOT, load_config, path, splits
+from src.green_building.config import load_config, path, splits
 from src.green_building.features import timeseries as fts
 from src.green_building.models.prediction import train as m2
 
@@ -56,7 +56,12 @@ def kwh_sites(meter: str, root: Path | None = None) -> set[str] | None:
         return None
     if meter not in ("chilledwater", "hotwater"):
         return set()
-    p = (root or ROOT) / "reports" / "phase1" / "data" / "units_check_kaggle.csv"  # committed check, not a run output
+    rel = "reports/phase1/data/units_check_kaggle.csv"  # committed check, not a run output
+    if root is None:
+        from src.green_building.runtime_files import repo_path   # Vercel: reports are a runtime download
+        p = repo_path(rel)
+    else:
+        p = root / rel
     u = pd.read_csv(p)
     return set(u.loc[u["meter"] == meter, "site"])  # DATA_CARD: raw/ = Kaggle x wiki factor -> kWh at these sites
 

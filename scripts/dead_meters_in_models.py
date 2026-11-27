@@ -6,8 +6,10 @@ Set: building-meters dead (>= 152 of 168 h zero or missing) in every 2016 week, 
 2016, and zero in most hours of every dead week, i.e. they report zeros, not gaps (reports/phase3/dead_meters.csv,
 `dead_all_year` and `dead_weeks_mostly_zero == dead_weeks`).
 
-Model 1 (peer benchmark, data/outputs/efficiency/efficiency.parquet): is the building-meter assessed, its 2016
-intensity, percentile and band, and its peer group (the peer distribution every other member is ranked against).
+Model 1 (peer benchmark, data/outputs/efficiency/efficiency.parquet): is the building-meter ranked (has a peer group),
+its 2016 intensity, percentile and band, and its peer group (the peer distribution every other member is ranked
+against). Since 2026-11-27 Model 1 bands these meters "check_data" (reason no_valid_readings) and keeps them out of the
+peer groups, so `assessed` (ranked) is 0 and `check_data_no_valid_readings` counts them.
 
 Model 2 (per-meter XGBoost, models/prediction/train_meters.py): training rows are the 2016 hours that
 `train.eligible` accepts (observed target, persistence and seasonal baselines defined, past-168-h mean > EPS_SCALE),
@@ -47,11 +49,12 @@ def model1(dead: pd.DataFrame, cfg: dict) -> tuple[pd.DataFrame, dict]:
     e = pd.read_parquet(path("outputs", cfg) / "efficiency" / "efficiency.parquet")
     e = e.rename(columns={"meter_type": "meter"})
     m = dead.merge(e[["meter", "building_id", "peer_group", "peer_n", "intensity_per_sqm_yr", "efficiency_percentile",
-                      "efficiency_band", "band_2017"]], on=["meter", "building_id"], how="left")
+                      "efficiency_band", "band_2017", "check_data_reason"]], on=["meter", "building_id"], how="left")
     m["m1_assessed"] = m["peer_group"].notna()
     groups = m.loc[m["m1_assessed"], ["meter", "peer_group"]].drop_duplicates()
     others = e.merge(groups, on=["meter", "peer_group"]).merge(dead.assign(_d=1), on=["meter", "building_id"], how="left")
     summ = {"assessed": int(m["m1_assessed"].sum()), "of": len(m),
+            "check_data_no_valid_readings": int((m["check_data_reason"] == "no_valid_readings").sum()),
             "bands": {k: int(v) for k, v in m.loc[m["m1_assessed"], "efficiency_band"].value_counts().items()},
             "peer_groups_with_one": len(groups),
             "other_building_meters_ranked_in_those_groups": int(others["_d"].isna().sum())}

@@ -32,9 +32,14 @@ def load_config(path: str | None = None) -> dict[str, Any]:
 
 
 def path(key: str, cfg: dict[str, Any] | None = None, root: Path | None = None) -> Path:
-    """Resolve a configured path relative to the repo root (or GBA_ROOT for tests)."""
+    """Resolve a configured path relative to the repo root (or GBA_ROOT for tests; on Vercel the runtime download
+    directory, see runtime_files.py)."""
     cfg = cfg or load_config()
-    base = Path(os.environ.get("GBA_ROOT", root or ROOT))
+    if os.environ.get("GBA_ROOT") or root is not None:
+        base = Path(os.environ.get("GBA_ROOT", root or ROOT))
+    else:
+        from src.green_building import runtime_files
+        base = runtime_files.data_root()
     return base / cfg["paths"][key]
 
 

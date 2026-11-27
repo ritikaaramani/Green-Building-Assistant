@@ -29,6 +29,18 @@ UNIFIED, OUTPUTS, REPORTS = path("unified", CFG), path("outputs", CFG), path("re
 METERS: list[str] = CFG["meters"]
 REPO_URL = "https://github.com/ritikaaramani/Green-Building-Assistant"  # git remote `origin` (Vercel has no .git to read it from)
 CHECK_DATA_RATIO = 5.0  # mirrors efficiency.check_data_ratio (M1 "check data" band)
+# why Model 1 says "check data": use per m2 above CHECK_DATA_RATIO x the peer median, or no valid readings in the
+# reference year (dead all year or intensity exactly 0; not ranked, not a peer)
+CHECK_DATA_REASONS = ("too_high", "no_valid_readings")
+
+
+def _check_data(eff: pd.DataFrame) -> pd.DataFrame:
+    """Model 1 "check data" rows: too high first (largest ratio first), then no valid readings."""
+    c = eff[eff["efficiency_band"] == "check_data"].copy()
+    if "check_data_reason" not in c:
+        c["check_data_reason"] = "too_high"
+    c["_o"] = c["check_data_reason"].map({k: i for i, k in enumerate(CHECK_DATA_REASONS)})
+    return c.sort_values(["_o", "intensity_vs_peer_median"], ascending=[True, False]).drop(columns="_o")
 router = APIRouter(prefix="/api/site", tags=["site"])
 cards_router = APIRouter(tags=["site"])
 
@@ -160,7 +172,7 @@ def portfolio(meter: str = "electricity", n: int = 8) -> dict:
     eff, rec = a.efficiency(), a.recommendations()
     n = int(np.clip(n, 3, 25))
     e = eff[eff["meter_type"] == meter]
-    check = eff[eff["efficiency_band"] == "check_data"].sort_values("intensity_vs_peer_median", ascending=False)
+    check = _check_data(eff)
     least = e[e["efficiency_band"] == "inefficient"].sort_values("intensity_vs_peer_median", ascending=False)
     eps = _episodes(meter)
     eps = eps[(eps["split"] == "test") & (eps["excess_kwh"] > 0)] if len(eps) else eps
@@ -179,8 +191,9 @@ def portfolio(meter: str = "electricity", n: int = 8) -> dict:
         "least_efficient": [{"building_id": r.building_id, "site_id": r.site_id, "ratio": r.intensity_vs_peer_median,
                              "percentile": r.efficiency_percentile, "peer_group": r.peer_group} for r in least.head(n).itertuples()],
         "check_data": [{"building_id": r.building_id, "meter_type": r.meter_type, "ratio": r.intensity_vs_peer_median,
-                        "peer_group": r.peer_group} for r in check.head(n).itertuples()],
+                        "peer_group": r.peer_group, "reason": r.check_data_reason} for r in check.head(n).itertuples()],
         "check_data_total": int(len(check)),
+        "check_data_by_reason": {str(k): int(v) for k, v in check["check_data_reason"].value_counts().items()},
         "anomaly_energy": [{"building_id": r.building_id, "excess": r.excess, "episodes": int(r.episodes),
                             **unit_for(meter, sites.get(r.building_id, ""))} for r in energy.itertuples()] if len(energy) else [],
         "anomaly_energy_available": bool(len(_episodes(meter))),
@@ -430,9 +443,11 @@ def m1_view(building_id: str, meter: str = "electricity") -> dict:
         out["building"] = a.records(me)[0]
         out["peers"] = [{"building_id": p.building_id, "intensity": p.intensity_per_sqm_yr, "percentile": p.efficiency_percentile,
                          "band": p.efficiency_band, "band_raw": p.efficiency_band_raw} for p in peers.itertuples()]
-    chk = e[e["efficiency_band"] == "check_data"].sort_values("intensity_vs_peer_median", ascending=False)
-    out["check_data"] = [{"building_id": r.building_id, "ratio": r.intensity_vs_peer_median} for r in chk.head(5).itertuples()]
+    chk = _check_data(e)
+    out["check_data"] = [{"building_id": r.building_id, "ratio": r.intensity_vs_peer_median, "reason": r.check_data_reason}
+                         for r in pd.concat([chk[chk["check_data_reason"] == k].head(5) for k in CHECK_DATA_REASONS]).itertuples()]
     out["check_data_total"] = int(len(chk))
+    out["check_data_by_reason"] = {k: int((chk["check_data_reason"] == k).sum()) for k in CHECK_DATA_REASONS}
     st = e.dropna(subset=["efficiency_percentile", "efficiency_percentile_2017"])
     out["stability"] = [[round(float(x), 1), round(float(y), 1)] for x, y in zip(st["efficiency_percentile"], st["efficiency_percentile_2017"])]
     return a.clean(out)
