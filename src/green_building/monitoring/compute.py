@@ -101,6 +101,22 @@ def load_readings(meter: str, cfg: Optional[dict] = None, buildings: Optional[li
     return FULL_INDEX, blds, y
 
 
+def year_weeks(year: int) -> list[pd.Timestamp]:
+    """Monday-aligned weeks lying fully inside a calendar year (2016: 51, 2017: 52)."""
+    first = pd.Timestamp(f"{year}-01-01")
+    first += pd.Timedelta(days=(7 - first.dayofweek) % 7)
+    return [w for w in pd.date_range(first, f"{year}-12-31", freq="7D") if w + pd.Timedelta(days=7) <= pd.Timestamp(f"{year + 1}-01-01")]
+
+
+def dead_all_year(meter: str, year: int, cfg: Optional[dict] = None) -> set[str]:
+    """Building ids of `meter` that are dead (drift.is_dead: > DEAD_SHARE of 168 h zero or missing) in every week of
+    `year` (the fixed dead-meter rule of the monitoring census, reports/phase3/dead_meters.csv `dead_all_year`)."""
+    idx, blds, y = load_readings(meter, cfg)
+    t = [int((w - idx[0]) / pd.Timedelta(hours=1)) for w in year_weeks(year)]
+    dead = np.stack([drift.is_dead(drift.dead_hours(y[a:a + 168]), 168) for a in t])
+    return {b for b, d in zip(blds, dead.all(0)) if d}
+
+
 def load_meter(meter: str, cfg: Optional[dict] = None, buildings: Optional[list[str]] = None) -> MeterData:
     """All buildings of `meter` (or the given subset) with weather of their sites and the stored t+1 h forecasts."""
     cfg = cfg or load_config()
@@ -342,7 +358,9 @@ def building_week(md: MeterData, week_start: pd.Timestamp, h1_nmae: np.ndarray) 
     * schedule: weekend/weekday ratio this week minus the same ratio in the 2016 weeks (a difference, because a
       building that is off at weekends has a ratio of 0);
     * error: per-building nMAE this week / the building's own 2017 H1 nMAE;
-    * stuck_value / zero_run / missing_run: longest runs (hours)."""
+    * stuck_value / zero_run / missing_run: longest runs (hours);
+    * week_mean / ref_mean: mean hourly reading this week and over the same 2016 weeks +-2, in the meter's own unit
+      (NaN with < 50 % observed hours; missing hours are never read as zero). Used for the energy-impact ranking."""
     a = md.t(week_start)
     ra, rb = reference_span(md, week_start, "seasonal")
     lc, sc = _level_and_schedule(md, a, a + 168)
@@ -351,4 +369,11 @@ def building_week(md: MeterData, week_start: pd.Timestamp, h1_nmae: np.ndarray) 
         level = np.where((lc > 0) & (lr > 0), np.log(lc / lr), np.nan)
         err = building_nmae(md, a, a + 168) / h1_nmae
     return {"level": level, "schedule": sc - sr, "error": err, **drift.longest_runs(md.y[a:a + 168]),
-            "dead_hours": drift.dead_hours(md.y[a:a + 168])}
+            "dead_hours": drift.dead_hours(md.y[a:a + 168]), "week_mean": lc, "ref_mean": lr}
+
+
+def building_means(md: MeterData, week_start: pd.Timestamp) -> tuple[np.ndarray, np.ndarray]:
+    """week_mean and ref_mean of building_week() alone (backfill for values computed before they were stored)."""
+    a = md.t(week_start)
+    ra, rb = reference_span(md, week_start, "seasonal")
+    return _level_and_schedule(md, a, a + 168)[0], _level_and_schedule(md, ra, rb)[0]

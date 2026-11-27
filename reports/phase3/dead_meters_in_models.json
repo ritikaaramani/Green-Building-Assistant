@@ -9,15 +9,12 @@
   "water": 16
  },
  "model1": {
-  "assessed": 66,
+  "assessed": 0,
   "of": 66,
-  "bands": {
-   "efficient": 63,
-   "uncertain": 2,
-   "typical": 1
-  },
-  "peer_groups_with_one": 26,
-  "other_building_meters_ranked_in_those_groups": 490
+  "check_data_no_valid_readings": 66,
+  "bands": {},
+  "peer_groups_with_one": 0,
+  "other_building_meters_ranked_in_those_groups": 0
  },
  "model2": {
   "chilledwater": {

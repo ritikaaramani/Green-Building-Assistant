@@ -21,11 +21,14 @@ Inefficient bands feed the recommendation engine.
   total needs ≥ 20 of 24 observed hours (`data.daily_min_hours`).
 - Split (`configs/phase1.yaml` → `splits`): peers and percentiles from 2016 (train). 2017 (validation + test) is
   re-scored against the same 2016 peers to measure stability.
-- Assessed series (`meters.<meter>.assessed`): electricity 1,371, chilledwater 506, steam 328, gas 160, hotwater 157,
-  water 133, irrigation 32.
+- Assessed series (`meters.<meter>.assessed`, ranked + `check_data`): electricity 1,371, chilledwater 497, steam 328,
+  gas 160, hotwater 157, water 133, irrigation 32. Of these, `no_valid_readings` (not ranked, not peers;
+  `meters.<meter>.no_valid_readings`): chilledwater 15, water 17, irrigation 15, hotwater 11, gas 7, steam 6.
 
 ## Method
 
+- No valid readings first: a meter dead all of 2016 (fixed dead-meter rule) or with intensity exactly 0 is banded
+  `check_data` (`check_data_reason = no_valid_readings`) and kept out of the peer groups.
 - Peer groups: electricity by primary space usage (fallback: all buildings). Other meters by site × usage (fallback:
   site), because their units are unconfirmed. A group needs ≥ 10 buildings (`efficiency.min_peer_group`).
 - Percentile of the building's 2016 intensity within its peer group. Bands are cut at 33.333 / 66.667
@@ -48,14 +51,16 @@ Stability, 2016 vs 2017 (`meters.<meter>`):
 | Meter | Assessed | Spearman 2016 vs 2017 | Band agreement 2017 | Band agreement, high confidence |
 |---|---|---|---|---|
 | electricity | 1,371 | **0.958** | **0.887** | 0.903 |
-| chilledwater | 506 | 0.874 | 0.825 | 0.872 |
-| steam | 328 | 0.9 | 0.795 | 0.849 |
-| gas | 160 | 0.783 | 0.669 | 0.722 |
-| hotwater | 157 | 0.845 | 0.787 | 0.822 |
-| water | 133 | 0.942 | 0.842 | 0.911 |
-| irrigation | 32 | 0.87 | 0.897 | 0.923 |
+| chilledwater | 497 | 0.897 | 0.84 | 0.891 |
+| steam | 328 | 0.901 | 0.801 | 0.853 |
+| gas | 160 | 0.775 | 0.641 | 0.685 |
+| hotwater | 157 | 0.852 | 0.785 | 0.818 |
+| water | 133 | 0.924 | 0.819 | 0.899 |
+| irrigation | 32 | 0.944 | 0.733 | 0.769 |
 
-Electricity bands: efficient 445, typical 447, inefficient 446, uncertain 33 (`meters.electricity.bands`).
+Electricity bands: efficient 445, typical 447, inefficient 403, check data 43 (all too high), uncertain 33
+(`meters.electricity.bands`). `check_data` over all meters: 183 series (112 too high, 71 no valid readings), 160
+buildings (`meters.<meter>.check_data_reasons`).
 
 External labels, electricity (`external_validity_electricity`; used only as checks, never for fitting):
 
@@ -100,13 +105,17 @@ Known exception:
 - Coverage thresholds decide who is assessed. Sensitivity across 40–70% coverage and 20–24 h: electricity 1,363–1,372
   assessed, band agreement 0.886–0.890 (`reports/phase1/sensitivity/coverage_m1.json`, summarised in `CLAUDE.md`).
 - BDG2's cleaned electricity turned every zero into NaN (`docs/DATA_CARD.md`).
-- **Meters dead all of 2016 that report zeros are ranked as the most efficient.** 66 building-meters (chilledwater
-  15, water 16, irrigation 13, hotwater 10, gas 7, steam 5; none on electricity, whose zeros BDG2 removed) send
-  zeros through all of 2016 (`scripts/dead_meters_in_models.py`, `reports/phase3/dead_meters_in_models.{json,csv}`; set = building-meters dead (≥ 152 of 168 h zero or missing) in every 2016 week that report zeros, not gaps). Zeros count as valid daily totals, so **all 66 are assessed**: 61 have an
-  intensity of exactly 0, and the bands are 63 `efficient`, 2 `uncertain`, 1 `typical`. The `check_data` band only
-  catches intensities above 5× the peer median, not near zero. They sit in 26 peer groups with 490 other
-  building-meters, whose percentiles count them as peers with lower use. Not changed (report only); excluding dead
-  meters before ranking is the fix to decide on.
+- **No valid readings → "check data", not ranked** (owner-approved change, 2026-11-27). A building-meter dead in every
+  2016 week (the fixed dead-meter rule of `docs/DRIFT.md`: > 90 % of 168 h zero or missing,
+  `monitoring.compute.dead_all_year`) or with a 2016 intensity of exactly 0 gets band `check_data` with
+  `check_data_reason = no_valid_readings`, no percentile, and is left out of the peer groups. Before, these 71
+  building-meters were ranked (66 `efficient`) and counted as low-use peers. Effects of the change: of the 490 other
+  building-meters in the peer groups that held them, 480 changed percentile (mean +4.6 points), 98 changed band, and
+  9 (Bobcat chilledwater) are no longer assessed because their peer group and its fallback fell below 10 buildings.
+  Electricity is unchanged (no electricity meter is affected).
+- Small meters' stability is lower once the dead meters are out (irrigation band agreement 0.897 → 0.733, gas
+  0.669 → 0.641, water 0.842 → 0.819): a dead meter is trivially "efficient" in both years, so it had inflated
+  agreement. These meters have no gates; the electricity gates are unchanged.
 
 ## Owner & version
 

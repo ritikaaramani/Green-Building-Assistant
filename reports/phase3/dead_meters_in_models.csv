@@ -1,67 +1,67 @@
-meter,building_id,peer_group,peer_n,intensity_per_sqm_yr,efficiency_percentile,efficiency_band,band_2017,m1_assessed,m2_train_eligible_rows_h1,m2_train_eligible_rows_h24,m2_train_eligible_rows_zero_target_h1,m2_train_eligible_rows_zero_target_h24,m2_train_rows_sampled_h1,m2_train_rows_sampled_h24
-chilledwater,Bobcat_assembly_Billy,Bobcat / all usages,8,0.0,81.25,efficient,typical,True,0.0,0.0,0.0,0.0,0.0,0.0
-chilledwater,Bobcat_education_Dylan,Bobcat / Education,12,0.0,70.83,efficient,inefficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-chilledwater,Bobcat_education_Emile,Bobcat / Education,12,0.0,70.83,efficient,inefficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-chilledwater,Bobcat_education_Karin,Bobcat / Education,12,0.0,70.83,efficient,inefficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-chilledwater,Bobcat_education_Marisha,Bobcat / Education,12,0.0,70.83,efficient,inefficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-chilledwater,Bobcat_education_Monte,Bobcat / Education,12,0.0,70.83,efficient,inefficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-chilledwater,Bobcat_education_Rosalva,Bobcat / Education,12,0.0006592441777920299,29.17,uncertain,inefficient,True,620.0,620.0,614.0,616.0,620.0,620.0
-chilledwater,Bobcat_education_Toni,Bobcat / Education,12,0.0,70.83,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-chilledwater,Bobcat_education_Whitney,Bobcat / Education,12,0.0,70.83,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-chilledwater,Bobcat_office_Kassandra,Bobcat / all usages,8,0.0,81.25,efficient,typical,True,0.0,0.0,0.0,0.0,0.0,0.0
-chilledwater,Bobcat_public_Angie,Bobcat / all usages,8,0.0,81.25,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-chilledwater,Eagle_lodging_Blake,Eagle / all usages,33,0.0,98.48,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-chilledwater,Hog_assembly_Arlie,Hog / all usages,19,0.0,92.11,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-chilledwater,Hog_lodging_Brian,Hog / all usages,19,0.0,92.11,efficient,typical,True,0.0,0.0,0.0,0.0,0.0,0.0
-chilledwater,Hog_lodging_Ora,Hog / all usages,19,0.0,92.11,efficient,typical,True,0.0,0.0,0.0,0.0,0.0,0.0
-steam,Eagle_office_Henriette,Eagle / Office,14,0.0,96.43,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-steam,Hog_assembly_Arlie,Hog / all usages,26,0.0,94.23,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-steam,Hog_office_Simon,Hog / Office,43,0.0,98.84,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-steam,Hog_science_Max,Hog / all usages,26,0.0,94.23,efficient,typical,True,0.0,0.0,0.0,0.0,0.0,0.0
-steam,Hog_services_Cory,Hog / all usages,26,0.0,94.23,efficient,typical,True,0.0,0.0,0.0,0.0,0.0,0.0
-hotwater,Bobcat_education_Angela,Bobcat / Education,11,0.004331283549688389,95.45,efficient,efficient,True,3343.0,3298.0,3287.0,3239.0,2500.0,2500.0
-hotwater,Eagle_education_Cassie,Eagle / Education,13,0.0,96.15,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-hotwater,Eagle_health_Reba,Eagle / all usages,21,0.0,95.24,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-hotwater,Eagle_lodging_Blake,Eagle / all usages,21,0.0,95.24,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-hotwater,Fox_education_Ashli,Fox / Education,37,0.0,94.59,efficient,typical,True,168.0,168.0,168.0,168.0,168.0,168.0
-hotwater,Fox_education_Dominique,Fox / Education,37,0.0,94.59,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-hotwater,Fox_education_John,Fox / Education,37,0.0,94.59,efficient,efficient,True,117.0,94.0,117.0,94.0,117.0,94.0
-hotwater,Fox_lodging_Morris,Fox / Lodging/residential,11,0.0,95.45,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-hotwater,Fox_office_Rowena,Fox / all usages,20,0.0,97.5,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-hotwater,Robin_education_Audrea,Robin / all usages,15,0.0,96.67,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-gas,Lamb_education_Debby,Lamb / Education,75,0.0,99.33,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-gas,Lamb_office_Bertha,Lamb / all usages,18,0.0,94.44,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-gas,Lamb_office_Jo,Lamb / all usages,18,0.0,94.44,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-gas,Panther_education_Alecia,Panther / Education,10,0.0,90.0,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-gas,Panther_education_Ivan,Panther / Education,10,0.2477070453978733,75.0,efficient,efficient,True,2121.0,2102.0,2053.0,2037.0,2121.0,2102.0
-gas,Panther_education_Joyce,Panther / Education,10,0.0,90.0,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-gas,Panther_office_Christin,Panther / all usages,21,0.0,97.62,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-water,Bobcat_education_Karin,Bobcat / Education,12,0.0,87.5,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-water,Bobcat_education_Miki,Bobcat / Education,12,0.0,87.5,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-water,Bobcat_education_Rodrick,Bobcat / Education,12,0.0,87.5,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-water,Bobcat_office_Kassandra,Bobcat / all usages,15,0.0,90.0,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-water,Bobcat_public_Angie,Bobcat / all usages,15,0.0,90.0,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-water,Bobcat_science_Tammy,Bobcat / all usages,15,0.0,90.0,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-water,Panther_education_Misty,Panther / Education,27,0.0,94.44,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-water,Panther_education_Tina,Panther / Education,27,0.0,94.44,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-water,Panther_lodging_Alyssa,Panther / Lodging/residential,29,0.0,98.28,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-water,Panther_office_Bryce,Panther / Office,15,0.0,96.67,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-water,Panther_other_Bethel,Panther / all usages,19,0.0,84.21,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-water,Panther_other_Lula,Panther / all usages,19,0.0,84.21,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-water,Panther_parking_Asia,Panther / all usages,19,0.0,84.21,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-water,Panther_parking_Charlene,Panther / all usages,19,0.0,84.21,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-water,Panther_parking_Clarence,Panther / all usages,19,0.0,84.21,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-water,Panther_retail_Jeanette,Panther / all usages,19,0.0,84.21,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-irrigation,Panther_education_Aurora,Panther / all usages,18,0.0,80.56,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-irrigation,Panther_education_Lacey,Panther / all usages,18,0.0,80.56,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-irrigation,Panther_education_Richard,Panther / all usages,18,0.0,80.56,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-irrigation,Panther_lodging_Georgie,Panther / Lodging/residential,14,0.0,85.71,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-irrigation,Panther_lodging_Heather,Panther / Lodging/residential,14,0.0,85.71,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-irrigation,Panther_lodging_Juliet,Panther / Lodging/residential,14,0.0,85.71,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-irrigation,Panther_lodging_Marlyn,Panther / Lodging/residential,14,51.542940643413296,67.86,uncertain,efficient,True,6170.0,6156.0,6070.0,6072.0,2500.0,2500.0
-irrigation,Panther_lodging_Shelia,Panther / Lodging/residential,14,0.0,85.71,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-irrigation,Panther_office_Valarie,Panther / all usages,18,0.0,80.56,efficient,,True,0.0,0.0,0.0,0.0,0.0,0.0
-irrigation,Panther_other_Bethel,Panther / all usages,18,0.0,80.56,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-irrigation,Panther_other_Iva,Panther / all usages,18,0.0,80.56,efficient,inefficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-irrigation,Panther_parking_Asia,Panther / all usages,18,0.0,80.56,efficient,efficient,True,0.0,0.0,0.0,0.0,0.0,0.0
-irrigation,Panther_parking_Clarence,Panther / all usages,18,0.385183845902512,58.33,typical,typical,True,2135.0,2030.0,2102.0,1998.0,2135.0,2030.0
+meter,building_id,peer_group,peer_n,intensity_per_sqm_yr,efficiency_percentile,efficiency_band,band_2017,check_data_reason,m1_assessed,m2_train_eligible_rows_h1,m2_train_eligible_rows_h24,m2_train_eligible_rows_zero_target_h1,m2_train_eligible_rows_zero_target_h24,m2_train_rows_sampled_h1,m2_train_rows_sampled_h24
+chilledwater,Bobcat_assembly_Billy,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+chilledwater,Bobcat_education_Dylan,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+chilledwater,Bobcat_education_Emile,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+chilledwater,Bobcat_education_Karin,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+chilledwater,Bobcat_education_Marisha,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+chilledwater,Bobcat_education_Monte,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+chilledwater,Bobcat_education_Rosalva,,,0.0006592441777920299,,check_data,,no_valid_readings,False,620.0,620.0,614.0,616.0,620.0,620.0
+chilledwater,Bobcat_education_Toni,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+chilledwater,Bobcat_education_Whitney,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+chilledwater,Bobcat_office_Kassandra,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+chilledwater,Bobcat_public_Angie,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+chilledwater,Eagle_lodging_Blake,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+chilledwater,Hog_assembly_Arlie,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+chilledwater,Hog_lodging_Brian,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+chilledwater,Hog_lodging_Ora,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+steam,Eagle_office_Henriette,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+steam,Hog_assembly_Arlie,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+steam,Hog_office_Simon,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+steam,Hog_science_Max,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+steam,Hog_services_Cory,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+hotwater,Bobcat_education_Angela,,,0.004331283549688389,,check_data,,no_valid_readings,False,3343.0,3298.0,3287.0,3239.0,2500.0,2500.0
+hotwater,Eagle_education_Cassie,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+hotwater,Eagle_health_Reba,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+hotwater,Eagle_lodging_Blake,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+hotwater,Fox_education_Ashli,,,0.0,,check_data,,no_valid_readings,False,168.0,168.0,168.0,168.0,168.0,168.0
+hotwater,Fox_education_Dominique,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+hotwater,Fox_education_John,,,0.0,,check_data,,no_valid_readings,False,117.0,94.0,117.0,94.0,117.0,94.0
+hotwater,Fox_lodging_Morris,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+hotwater,Fox_office_Rowena,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+hotwater,Robin_education_Audrea,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+gas,Lamb_education_Debby,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+gas,Lamb_office_Bertha,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+gas,Lamb_office_Jo,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+gas,Panther_education_Alecia,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+gas,Panther_education_Ivan,,,0.2477070453978733,,check_data,,no_valid_readings,False,2121.0,2102.0,2053.0,2037.0,2121.0,2102.0
+gas,Panther_education_Joyce,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+gas,Panther_office_Christin,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+water,Bobcat_education_Karin,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+water,Bobcat_education_Miki,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+water,Bobcat_education_Rodrick,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+water,Bobcat_office_Kassandra,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+water,Bobcat_public_Angie,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+water,Bobcat_science_Tammy,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+water,Panther_education_Misty,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+water,Panther_education_Tina,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+water,Panther_lodging_Alyssa,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+water,Panther_office_Bryce,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+water,Panther_other_Bethel,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+water,Panther_other_Lula,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+water,Panther_parking_Asia,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+water,Panther_parking_Charlene,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+water,Panther_parking_Clarence,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+water,Panther_retail_Jeanette,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+irrigation,Panther_education_Aurora,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+irrigation,Panther_education_Lacey,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+irrigation,Panther_education_Richard,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+irrigation,Panther_lodging_Georgie,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+irrigation,Panther_lodging_Heather,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+irrigation,Panther_lodging_Juliet,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+irrigation,Panther_lodging_Marlyn,,,51.542940643413296,,check_data,,no_valid_readings,False,6170.0,6156.0,6070.0,6072.0,2500.0,2500.0
+irrigation,Panther_lodging_Shelia,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+irrigation,Panther_office_Valarie,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+irrigation,Panther_other_Bethel,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+irrigation,Panther_other_Iva,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+irrigation,Panther_parking_Asia,,,0.0,,check_data,,no_valid_readings,False,0.0,0.0,0.0,0.0,0.0,0.0
+irrigation,Panther_parking_Clarence,,,0.385183845902512,,check_data,,no_valid_readings,False,2135.0,2030.0,2102.0,1998.0,2135.0,2030.0

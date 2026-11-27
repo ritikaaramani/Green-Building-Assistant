@@ -64,7 +64,8 @@ def metrics_root(cfg: dict, root: Path | str | None = None) -> Path:
         return Path(root)
     if os.environ.get(ENV_ROOT):
         return Path(os.environ[ENV_ROOT])
-    return REPO / cfg["metrics_root"]
+    from src.green_building.runtime_files import repo_path   # Vercel: reports are a runtime download
+    return repo_path(cfg["metrics_root"])
 
 
 def resolve(root: Path, file: str, keys: list[str]) -> float:

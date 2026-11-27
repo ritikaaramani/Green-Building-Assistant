@@ -126,6 +126,72 @@ def scenario_meter(md: c.MeterData, name: str) -> c.MeterData:
     return s
 
 
+def add_building_means(allvals: dict, cfg: dict) -> None:
+    """Values cached before 2026-11-27 lack week_mean/ref_mean; compute them with the same code (readings only)."""
+    for m, v in allvals.items():
+        if all("week_mean" in wk["bld"] for sc in v["scenarios"].values() for wk in sc.values()):
+            continue
+        t0 = time.time()
+        md = c.load_meter(m, cfg)
+        for s, sc in v["scenarios"].items():
+            smd = md if s == "none" else scenario_meter(md, s)
+            for w, wk in sc.items():
+                wk["bld"]["week_mean"], wk["bld"]["ref_mean"] = c.building_means(smd, pd.Timestamp(w))
+            if s != "none":
+                del smd
+                gc.collect()
+        del md
+        gc.collect()
+        print(f"weekly means {m} in {time.time() - t0:.0f}s", flush=True)
+
+
+# ------------------------------------------------------------------ energy impact (ranking for the dashboard)
+TOP_N = 10
+# DATA_CARD: electricity and solar are kWh; the others are the meter's native unit (kWh at some sites only)
+ENERGY_UNIT = {"electricity": "kWh", "solar": "kWh"}
+
+
+def energy_impact(week_mean: float, ref_mean: float) -> tuple[float | None, str | None]:
+    """One building-week's energy at stake, in the meter's own unit per week (never summed across meters):
+    * "change": |this week's use - the same 2016 weeks' use| (both observed on >= 50 % of hours);
+    * "unmeasured": the 2016 reference use, when this week has too few readings for a mean (dead or missing meter:
+      that energy is no longer measured; missing hours are not read as zero);
+    * None when the building has no reference."""
+    if np.isfinite(week_mean) and np.isfinite(ref_mean):
+        return float(abs(week_mean - ref_mean) * 168), "change"
+    if np.isfinite(ref_mean):
+        return float(ref_mean * 168), "unmeasured"
+    return None, None
+
+
+def rank_by_energy(m: str, buildings: list[str], bld: dict, alerts: list[dict]) -> list[dict]:
+    """Set energy_impact / energy_impact_basis / energy_impact_rank on every building alert of one meter-week and
+    return the TOP_N buildings (one row per building, all its checks), largest impact first."""
+    idx = {b: i for i, b in enumerate(buildings)}
+    per = {}
+    for a in alerts:
+        if a.get("scope") != "building":
+            continue
+        b = a["building_id"]
+        if b not in per:
+            i = idx[b]
+            per[b] = energy_impact(float(bld["week_mean"][i]), float(bld["ref_mean"][i]))
+        imp, basis = per[b]
+        a["energy_impact"], a["energy_impact_basis"] = _f(imp, 1) if imp is not None else None, basis
+    order = sorted((b for b in per if per[b][0] is not None), key=lambda b: (-per[b][0], b))
+    rank = {b: r + 1 for r, b in enumerate(order)}
+    for a in alerts:
+        if a.get("scope") == "building":
+            a["energy_impact_rank"] = rank.get(a["building_id"])
+    top = []
+    for b in order[:TOP_N]:
+        mine = [a for a in alerts if a.get("scope") == "building" and a["building_id"] == b]
+        top.append({"rank": rank[b], "building_id": b, "energy_impact": _f(per[b][0], 1), "energy_impact_basis": per[b][1],
+                    "checks": sorted({a["check"] for a in mine}),
+                    "recommended_actions": sorted({a["recommended_action"] for a in mine if a.get("recommended_action")})})
+    return top
+
+
 # ------------------------------------------------------------------ values (computed once)
 def meter_values(m: str, cfg: dict) -> dict:
     """All detector values of one meter: {scenario: {week_start: {"seasonal", "full_year", "bld", "observed"}}}."""
@@ -561,6 +627,7 @@ def windows_json(m: str, s: str, allvals: dict, alerts: dict, thr: dict) -> list
                   "ks_p": _f(p["features"][f]["ks_p"], 6), "status": drift.psi_status(p["features"][f]["psi"], 0.1, 0.25),
                   "ks_threshold": t["ks_stat"][f]} for f in c.FEATURES]
         al = [{k: v for k, v in a.items() if k != "key"} for a in alerts[m][s][w]]
+        top = rank_by_energy(m, vals["buildings"], wk["bld"], al)   # ranked on all of the week's building alerts
         shared = 0
         if s != "none":   # per-building and site alerts identical to the real data's are listed once, under "none"
             shared = sum(a["scope"] in ("building", "site") and a["also_in_none"] for a in al)
@@ -580,6 +647,9 @@ def windows_json(m: str, s: str, allvals: dict, alerts: dict, thr: dict) -> list
                                       "threshold": a["threshold"]} for a in al if a["type"] == "data_quality" and a["scope"] == "building"],
                     "buildings_firing": {k: int(_fires(k, wk["bld"], bt).sum()) for k in [*BUILDING_CHECKS, "data_quality"]},
                     **({"building_alerts_shared_with_none": shared} if s != "none" else {}),
+                    "energy_unit": ENERGY_UNIT.get(m, "native"), "buildings_alerting": len({a["building_id"] for a in
+                                                                                           alerts[m][s][w] if a["scope"] == "building"}),
+                    "top_by_energy_impact": top,
                     "alerts": al})
     return out
 
@@ -697,11 +767,7 @@ def calibration_numbers(allvals: dict, margin: float) -> dict:
     return out
 
 
-def year_weeks(year: int) -> list[pd.Timestamp]:
-    """Monday-aligned weeks lying fully inside a calendar year (2016: 51, 2017: 52)."""
-    first = pd.Timestamp(f"{year}-01-01")
-    first += pd.Timedelta(days=(7 - first.dayofweek) % 7)
-    return [w for w in pd.date_range(first, f"{year}-12-31", freq="7D") if w + pd.Timedelta(days=7) <= pd.Timestamp(f"{year + 1}-01-01")]
+year_weeks = c.year_weeks   # moved to compute.py (shared with Model 1's dead-meter exclusion)
 
 
 def dead_meter_census(cfg: dict) -> tuple[pd.DataFrame, dict]:
@@ -777,6 +843,10 @@ def main(argv=None) -> int:
         if cache:
             with open(cache, "wb") as fh:
                 pickle.dump(allvals, fh)
+    add_building_means(allvals, cfg)
+    if cache:   # keep the cache complete
+        with open(cache, "wb") as fh:
+            pickle.dump(allvals, fh)
     meta = pd.read_parquet(c.path("unified", cfg) / "buildings.parquet", columns=["building_id", "site_id"]).set_index("building_id")
     for v in allvals.values():   # values cached before sites were stored
         v.setdefault("sites", meta.loc[v["buildings"], "site_id"].astype(str).tolist())

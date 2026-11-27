@@ -48,7 +48,7 @@ const TIPS = {
   buildings: "Buildings in the Building Data Genome 2 dataset.",
   meters: "Kinds of meter (electricity, chilled water, steam, …); different meters are never added together.",
   recs: "Actions suggested by the assistant, each backed by evidence from one or more of the four models.",
-  checkdata: "Buildings whose use per m² is more than 5 times their peers' median: more likely a metering or floor-area error than a real difference.",
+  checkdata: "Meters Model 1 does not rank: use per m² more than 5 times the peers' median (more likely a metering or floor-area error than a real difference), or no valid readings in 2016 (dead all year or zero use; left out of the peer groups).",
   percentile: "The share of similar buildings that use more energy per m² than this one: higher is better.",
   band: "Efficient = top third of its peers, typical = middle third, inefficient = bottom third.",
   intensity: "Energy used in 2016 divided by floor area.",
@@ -309,6 +309,7 @@ function bEfficiency(b, mi) {
   const e = b.efficiency.find(r => r.meter_type === state.meter), u = unitPerM2(mi.unit);
   let line;
   if (!e) line = `Not assessed for ${esc(state.meter)}: fewer than half of the 2016 days have a valid daily total, or there are fewer than 10 similar buildings.`;
+  else if (e.efficiency_band === "check_data" && e.check_data_reason === "no_valid_readings") line = `<span class="pill check_data">check data</span> Its ${esc(state.meter)} meter sent no valid readings in 2016 (dead all year or zero use), so it is not ranked and not used as a peer.`;
   else if (e.efficiency_band === "check_data") line = `<span class="pill check_data">check data</span> Its ${esc(state.meter)} ${tip("use per m²", "intensity")} is ${nf(e.intensity_vs_peer_median, 1)}× the median of its ${nf(e.peer_n, 0)} peers (${esc(e.peer_group)}): more likely a metering or floor-area error than a real difference.`;
   else line = `<span class="pill ${esc(e.efficiency_band)}">${esc(BAND_LABEL[e.efficiency_band])}</span> ${tip(`${ordinal(e.efficiency_percentile)} percentile`, "percentile")}: ${nf(e.efficiency_percentile, 0)}% of its ${nf(e.peer_n, 0)} peers (${esc(e.peer_group)}) use more ${esc(state.meter)} per m² (${nf(e.intensity_per_sqm_yr, 1)} vs a peer median of ${nf(e.peer_median_intensity, 1)} ${u})${e.efficiency_band === "uncertain" ? "; the band is uncertain because it changes when the 2016 days are resampled" : ""}.`;
   document.getElementById("b-eff").innerHTML = `<h3>${tip("Efficiency", "band")}</h3><p class="hl-s">${line}</p>`;
@@ -375,11 +376,12 @@ TAB.m1 = {
     const d = await once(`m1:${b.building_id}:${state.meter}`, () => api(`/api/site/m1/${encodeURIComponent(b.building_id)}?meter=${state.meter}`));
     const unit = unitPerM2(d.unit), e = d.building, C = COLOR();
     el.innerHTML = `<div class="card"><h3>Where this building sits among its peers</h3>
-        ${e ? `<p class="sub">${nf(e.peer_n, 0)} peers: ${esc(e.peer_group)}.</p>${legendHtml([["Peer buildings", C.guess], ["This building", C.model, "line"]])}
+        ${e && e.check_data_reason === "no_valid_readings" ? `<p class="sub">${esc(b.building_id)} is not ranked for ${esc(state.meter)}: the meter sent no valid readings in 2016 (dead all year or zero use), so it is marked "check data" and left out of the peer groups.</p>`
+          : e ? `<p class="sub">${nf(e.peer_n, 0)} peers: ${esc(e.peer_group)}.</p>${legendHtml([["Peer buildings", C.guess], ["This building", C.model, "line"]])}
           <div class="chart"><canvas id="c-m1-hist" role="img" aria-label="Histogram of peer energy use per square metre, this building marked"></canvas></div>`
           : `<p class="sub">${esc(b.building_id)} is not assessed for ${esc(state.meter)}: fewer than half of the 2016 days have a valid daily total, or there are fewer than 10 similar buildings.</p>`}
         <h3 style="margin-top:16px">${tip("Check data", "checkdata")}: ${plural(d.check_data_total, `${state.meter} building`)}</h3>
-        ${d.check_data.length ? `<ol class="chk">${d.check_data.map(x => `<li><button class="link" onclick="gbaSelect('${esc(x.building_id)}')">${esc(x.building_id)}</button> <span class="muted">${nf(x.ratio, 1)}× the peer median</span></li>`).join("")}</ol>` : `<p class="sub">None.</p>`}</div>`;
+        ${d.check_data.length ? `<ol class="chk">${d.check_data.map(x => `<li><button class="link" onclick="gbaSelect('${esc(x.building_id)}')">${esc(x.building_id)}</button> <span class="muted">${x.reason === "no_valid_readings" ? "no valid readings (no data)" : `too high: ${nf(x.ratio, 1)}× the peer median`}</span></li>`).join("")}</ol>` : `<p class="sub">None.</p>`}</div>`;
     if (!e || !d.peers.length) return;
     const vals = d.peers.map(p => p.intensity).filter(isNum).sort((x, y) => x - y);
     const q97 = vals[Math.floor(0.97 * (vals.length - 1))];

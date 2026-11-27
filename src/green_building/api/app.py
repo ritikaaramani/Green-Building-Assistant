@@ -24,6 +24,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from src.green_building import remote_data as rd
+from src.green_building import runtime_files
 from src.green_building.config import ROOT, load_config, path
 
 CFG = load_config()
@@ -37,6 +38,24 @@ from src.green_building.api.v1 import request_log as _request_log  # noqa: E402
 
 app.middleware("http")(_request_log.middleware)   # one JSON line per /api/v1 request on stdout (Vercel logs)
 log = logging.getLogger(__name__)
+
+# Vercel: the data files, models and reports are not in the function bundle; they are downloaded once per cold
+# start (runtime_files.py). The download starts now; /api and /reports requests wait for it (no-op elsewhere).
+runtime_files.start()
+
+
+@app.middleware("http")
+async def _runtime_files_ready(request: Request, call_next):
+    p = request.url.path
+    if runtime_files.active() and (p.startswith("/api") or p.startswith("/reports")):
+        import asyncio
+        try:
+            await asyncio.to_thread(runtime_files.wait, 90)
+        except RuntimeError as exc:
+            log.error("runtime files not ready: %s", exc)
+            return JSONResponse({"detail": "The data of this deployment is still loading or unavailable; try again shortly."},
+                                status_code=503)
+    return await call_next(request)
 
 
 @app.exception_handler(FileNotFoundError)
@@ -309,8 +328,8 @@ def evaluation() -> dict:
         "performance": _json(REPORTS / "performance" / "metrics.json"),
         "recommendations": _json(REPORTS / "recommendations" / "summary.json"),
         "tracking": _json(REPORTS / "tracking.json"),
-        "legacy": {"model2_original": _json(ROOT / "reports" / "model2_results.json").get("models"),
-                   "model1_cbecs": _json(ROOT / "reports" / "model1" / "models" / "final_metrics.json").get("test_all_buildings")},
+        "legacy": {"model2_original": _json(runtime_files.repo_path("reports/model2_results.json")).get("models"),
+                   "model1_cbecs": _json(runtime_files.repo_path("reports/model1/models/final_metrics.json")).get("test_all_buildings")},
     })
 
 
@@ -357,7 +376,7 @@ except Exception as exc:  # legacy inputs missing must not break the platform
     print(f"legacy Model 2 API not mounted: {exc}")
 
 app.mount("/dashboard", StaticFiles(directory=DASHBOARD, html=True), name="dashboard")
-app.mount("/reports", StaticFiles(directory=ROOT / "reports"), name="reports")
+app.mount("/reports", StaticFiles(directory=runtime_files.repo_path("reports"), check_dir=False), name="reports")
 
 
 @app.get("/", include_in_schema=False)

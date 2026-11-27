@@ -1,7 +1,10 @@
 """Dead-meter rule (fixed: zero or missing in more than 90 % of a week's hours), synthetic data."""
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
+import pytest
 
 from src.green_building.monitoring import compute as c
 from src.green_building.monitoring import drift
@@ -48,3 +51,18 @@ def test_dead_meter_alert_even_when_learned_zero_threshold_is_high():
 def test_year_weeks():
     assert len(R.year_weeks(2016)) == 51 and str(R.year_weeks(2016)[0].date()) == "2016-01-04"
     assert len(R.year_weeks(2017)) == 52 and str(R.year_weeks(2017)[-1].date()) == "2017-12-25"
+
+
+_READINGS = c.path("unified") / "meter_readings"
+
+
+@pytest.mark.data
+@pytest.mark.skipif(not _READINGS.exists(), reason="needs DVC data (dvc pull dvc.yaml): meter_readings")
+def test_dead_all_year_is_the_census_rule():
+    """Model 1's exclusion (compute.dead_all_year) and the monitoring census (reports/phase3/dead_meters.csv) agree."""
+    import pandas as pd
+    census = pd.read_csv(Path(c.__file__).resolve().parents[3] / "reports" / "phase3" / "dead_meters.csv")
+    for meter in ("gas", "water"):
+        want = set(census.loc[(census["meter"] == meter) & (census["year"] == 2016) & census["dead_all_year"], "building_id"])
+        assert c.dead_all_year(meter, 2016) == want
+    assert R.year_weeks is c.year_weeks and len(c.year_weeks(2016)) == 51
