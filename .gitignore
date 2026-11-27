@@ -46,3 +46,6 @@ artifacts/models/registry/
 
 # Build metadata created by `uv pip install ".[dev]"`
 *.egg-info/
+
+# written by the Vercel build (deployment/vercel/fetch_data.py)
+deployment/vercel/runtime_manifest.json

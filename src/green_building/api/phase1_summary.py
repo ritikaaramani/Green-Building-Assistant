@@ -19,6 +19,7 @@ from typing import Any
 
 import yaml
 
+from src.green_building.runtime_files import repo_path
 from src.green_building.config import ROOT, load_config, path
 
 SECTION_KEYS = ["header", "acquisition", "exploration", "features", "models", "git", "dvc", "tracking", "open_items"]
@@ -47,14 +48,14 @@ class _Ctx:
             self.not_available.append(name)
 
     def json(self, rel: str) -> dict:
-        p = ROOT / rel
+        p = repo_path(rel)
         if not p.exists():
             self.na(rel)
             return {}
         return json.loads(p.read_text(encoding="utf-8"))
 
     def text(self, rel: str) -> str:
-        p = ROOT / rel
+        p = repo_path(rel)
         if not p.exists():
             self.na(rel)
             return ""
@@ -203,7 +204,7 @@ def _exploration(c: _Ctx) -> dict:
         m = re.match(r"^!\[(.*?)\]\((.+?)\)", line.strip())
         if m:
             rel = f"reports/phase1/{m.group(2)}"
-            exists = (ROOT / rel).exists()
+            exists = repo_path(rel).exists()
             if not exists:
                 c.na(rel)
             figures.append({"caption": heading, "alt": m.group(1), "url": "/" + rel, "exists": exists})
@@ -351,7 +352,7 @@ def _models(c: _Ctx) -> dict:
 
 
 def _junit_raw() -> dict | None:
-    p = ROOT / JUNIT
+    p = repo_path(str(JUNIT))
     if not p.exists():
         return None
     root = ET.parse(p).getroot()

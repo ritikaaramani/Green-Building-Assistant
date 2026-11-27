@@ -23,6 +23,7 @@ import pandas as pd
 import pyarrow.parquet as pq
 import yaml
 
+from src.green_building.runtime_files import repo_path
 from src.green_building.config import ROOT, load_config, path
 from src.green_building.monitoring import compute as c
 from src.green_building.monitoring import drift
@@ -46,7 +47,8 @@ def thresholds(root: str = str(ROOT)) -> dict:
     r = Path(root)
     cfg = yaml.safe_load((r / "configs" / "monitoring.yaml").read_text(encoding="utf-8"))
     rule = cfg["rule"]
-    rd = lambda f: json.loads((r / "reports" / "phase3" / f).read_text(encoding="utf-8"))  # noqa: E731
+    rep = (r / "reports" / "phase3") if root != str(ROOT) else repo_path("reports/phase3")   # Vercel: runtime copy
+    rd = lambda f: json.loads((rep / f).read_text(encoding="utf-8"))  # noqa: E731
     return {"rule": rule, "config": cfg, "building": rd("building_thresholds.json")[rule], "site": rd("site_thresholds.json")[rule],
             "live": rd("live_reference.json")}
 

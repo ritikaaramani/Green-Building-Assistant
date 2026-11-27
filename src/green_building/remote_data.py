@@ -77,10 +77,13 @@ def rel(p: PathLike) -> str:
     """Repo-relative POSIX path ('data/outputs/...') for an absolute or relative path."""
     p = Path(p)
     if p.is_absolute():
-        try:
-            p = p.relative_to(ROOT)
-        except ValueError:
-            return p.as_posix()
+        from src.green_building.runtime_files import runtime_root
+        for base in (ROOT, runtime_root()):   # runtime_root: Vercel's download directory (runtime_files.py)
+            try:
+                return p.relative_to(base).as_posix()
+            except ValueError:
+                pass
+        return p.as_posix()
     return p.as_posix()
 
 
