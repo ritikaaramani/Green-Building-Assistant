@@ -771,3 +771,5 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   prevention = PR #20 guards + PR #19 alias guard). Linked from README Documentation. Docs only.
 - 2026-11-27 — `docs/INCIDENTS.md` Impact: Vercel logs for 10:22–10:50 UTC no longer retained (plan keeps ~1 h), so whether the site served v2
   is unknown (owner-checked). Prevention: check Vercel's runtime logs immediately after an incident. Docs only.
+- 2026-11-27 — `docs/INCIDENTS.md` Impact: Render "not affected" (`render.yaml` `GBA_MODEL_SOURCE=local` + `WANDB_MODE=disabled` →
+  `wandb_allowed()` False, never reads the alias); the repo does not show whether a Render service is deployed. Docs only.

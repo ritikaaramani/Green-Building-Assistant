@@ -36,7 +36,11 @@ put back on v0 and three guards were added, so a test can no longer reach the re
   with `WANDB_MODE=disabled` and served local files.
 * Vercel: unknown. The Vercel runtime logs for 10:22–10:50 were checked afterwards, but on our plan Vercel keeps only the
   last hour, so that window was no longer available. Whether the deployed site served v2 cannot be established.
-* Render: not checked.
+* Render: not affected. `render.yaml` sets `GBA_MODEL_SOURCE=local` (and `WANDB_MODE=disabled`); either one makes
+  `serving/registry.py` `wandb_allowed()` return False, so Render serves the model files pulled from DVC and never reads
+  the W&B `production` alias. The repo does not show whether a Render service is actually deployed (no service URL or
+  deploy record); deployed or not, the promotion could not reach it, assuming the dashboard does not override these
+  Blueprint values.
 * The committed version history (`reports/phase3/model_versions.json`) was never wrong: the test wrote only a
   temporary copy. Only the Registry, and PR #18's description, were out of step with it.
 * No data, model files or metrics were changed.
