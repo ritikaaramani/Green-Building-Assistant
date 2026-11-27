@@ -46,3 +46,6 @@ artifacts/models/registry/
 
 # Build metadata created by `uv pip install ".[dev]"`
 *.egg-info/
+
+# dry-run copy of the version history (scripts/promote.py / rollback.py --dry-run; docs/MODEL_VERSIONING.md §9)
+reports/phase3/demo/

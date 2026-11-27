@@ -3,6 +3,8 @@
     python scripts/promote.py --model gba-prediction --version v1 [--metrics-root reports] [--alias production] [--dry-run]
     python scripts/promote.py --model gba-prediction-steam --version v0     # per-meter models (gates with `meter: steam`)
     [--label v2] [--reason "..."] [--by NAME]   # history: reports/phase3/model_versions.json (docs/MODEL_VERSIONING.md)
+    python scripts/promote.py --model gba-prediction --label v2 --metrics-root reports/phase3/versions/v2 --dry-run
+                                                # --version may be left out with --label: the record's W&B version
 
 ``check_gates()`` evaluates the model's gates from ``configs/quality_gates.yaml`` (Part 1,
 ``src/green_building/quality_gates.py``) on a metrics folder laid out like ``reports/``: the committed
@@ -11,6 +13,10 @@ A gate passes when the model beats its baseline and is not more than the configu
 its recorded reference. Any failing gate, a model without gates, or a metrics file the config cannot read
 refuses the promotion before W&B is touched (exit code 2), so an unchecked model never ends up behind
 ``/api/v1``.
+
+A version retrained on a drift scenario (history record ``trained_on.scenario`` set) must also pass the retrain gates
+of ``configs/retrain_gates.yaml`` (``src/green_building/retrain_gates.py``, rule C) on ``--metrics-root``; their rule,
+numbers and result are recorded in the ``promote`` event (``retrain_gates``).
 """
 from __future__ import annotations
 
@@ -26,6 +32,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from src.green_building import quality_gates as qg  # noqa: E402
+from src.green_building import retrain_gates as rg  # noqa: E402
 from src.green_building import versioning  # noqa: E402
 from src.green_building.tracking.wandb_utils import REGISTRY  # noqa: E402
 
@@ -103,7 +110,7 @@ def move_alias(model_name: str, version: str, alias_name: str, dry_run: bool) ->
 def main(argv: Optional[list[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--model", required=True, help="registry collection, e.g. gba-prediction or gba-prediction-steam")
-    ap.add_argument("--version", required=True, help="artifact version to promote, e.g. v1")
+    ap.add_argument("--version", help="artifact version to promote, e.g. v1 (default with --label: the record's W&B version)")
     ap.add_argument("--metrics-root", type=Path, help="metrics folder laid out like reports/ (default: the committed reports/)")
     ap.add_argument("--alias", default="production")
     ap.add_argument("--dry-run", action="store_true", help="report what would change without saving")
@@ -113,7 +120,9 @@ def main(argv: Optional[list[str]] = None) -> int:
     args = ap.parse_args(argv)
     if args.model not in MODELS and not PER_METER.match(args.model):
         ap.error(f"--model must be one of {sorted(MODELS)} or gba-prediction-<meter> / gba-anomaly-<meter>, got {args.model!r}")
-    if not VERSION_RE.match(args.version):
+    if args.version is None and not args.label:
+        ap.error("--version is required unless --label names a registered version")
+    if args.version is not None and not VERSION_RE.match(args.version):
         ap.error(f"--version must look like v3, got {args.version!r}")
     if args.metrics_root is not None and not args.metrics_root.is_dir():
         raise FileNotFoundError(f"--metrics-root {args.metrics_root} is not a folder")
@@ -130,18 +139,40 @@ def main(argv: Optional[list[str]] = None) -> int:
     except versioning.VersionError as exc:
         print(f"refused: {exc}", file=sys.stderr)
         return 2
+    version = args.version or target["wandb_version"]
+    retrain = None
+    if (target.get("trained_on") or {}).get("scenario"):   # retrained on a drift scenario: rule C as well
+        try:
+            if args.metrics_root is None:
+                raise rg.RetrainGateError("a version trained on a drift scenario needs --metrics-root (its version folder)")
+            res = rg.evaluate(args.model, target["label"], args.metrics_root)
+        except rg.RetrainGateError as exc:
+            print(f"refused: retrain gates could not be evaluated: {exc}", file=sys.stderr)
+            return 2
+        print(rg.format_table(res))
+        retrain = rg.summary(res)
+        if retrain["status"] != "pass":
+            print(f"refused: {args.model} {target['label']} fails the retrain gates: {', '.join(retrain['failed']) or 'none defined'}",
+                  file=sys.stderr)
+            return 2
+    if version is None and not args.dry_run:
+        print(f"refused: {args.model} {target['label']} has no W&B version (not logged yet); log it before a real promotion",
+              file=sys.stderr)
+        return 2
     try:
-        moved = move_alias(args.model, args.version, args.alias, args.dry_run)
+        if version is None:
+            raise LookupError(f"{target['label']} has no W&B version yet")
+        moved = move_alias(args.model, version, args.alias, args.dry_run)
     except Exception as exc:  # a dry run needs no W&B: report from the history when W&B cannot be read
         if not args.dry_run:
             raise
         cur = versioning.production(history, args.model)
         moved = {"model": args.model, "alias": args.alias, "from_version": cur["wandb_version"] if cur else None,
-                 "to_version": args.version, "dry_run": True, "wandb": f"not read ({type(exc).__name__}); versions from the history"}
+                 "to_version": version, "dry_run": True, "wandb": f"not read ({type(exc).__name__}); versions from the history"}
     print(json.dumps(moved))
     if args.alias == "production":
         versioning.apply_promotion(history, target, by=args.by, reason=args.reason, gates=versioning.gate_summary(results),
-                                   dry_run=args.dry_run, wandb_result=moved)
+                                   dry_run=args.dry_run, wandb_result=moved, retrain_gates=retrain)
         print(f"history: {args.model} {target['label']} -> production (dry_run={args.dry_run}) in {versioning.save(history, hist_out)}")
     return 0
 

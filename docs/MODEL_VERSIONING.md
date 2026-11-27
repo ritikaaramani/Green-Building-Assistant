@@ -1,7 +1,8 @@
 # Model versioning (Phase 3, Person B)
 
 Status: Phase 3 of the versioning plan. The history, its backfill, `GET /api/v1/versions`, promotion with history,
-the one-command rollback and Model 2 electricity v1 and v2 (candidates, sections 7 and 8) exist. Until W&B write access exists, promotions and rollbacks are run with `--dry-run` (section 6).
+the one-command rollback, Model 2 electricity v1 and v2 (candidates, sections 7 and 8), the retrain gate (rule C) and
+the promote-serve-rollback demo (section 9, dry run) exist. Until W&B write access exists, promotions and rollbacks are run with `--dry-run` (section 6).
 
 ## 1. Why versioning matters
 
@@ -120,6 +121,10 @@ Example: the real response for `gba-prediction` today (`collections` shortened).
   when one is asked for.
 
 New fields will only be added, never removed or renamed; each addition will be listed in this section.
+
+Additions: `promote` events of a version trained on a drift scenario carry `retrain_gates` = `{status, failed, gates:
+[{id, rule, description, metric, max_worse, checks: [{horizon, group, rows, mae, persistence, v0, limit,
+worse_than_reference, passed}], passed}]}` (section 9).
 
 ## 4. What the history holds today
 
@@ -324,3 +329,81 @@ Outputs: `artifacts/models/phase3/prediction/v2/` (`dvc add`, `v2.dvc`, not push
 History: `candidate`, `trained_on.scenario = new_equipment`, `metrics_test_set.split = "held-out drifted weeks"`,
 `wandb_version` null ("not logged yet: W&B access pending"), `register` event `dry_run: false`. Phase 1, v1 and scenario
 files: md5 identical before and after.
+
+## 9. Retrain gate (rule C) and the promote-serve-rollback demo
+
+**Retrain gate.** `configs/retrain_gates.yaml` (evaluated by `src/green_building/retrain_gates.py`), owner decision
+2026-11-27: per horizon, on the same held-out drifted rows, separately for the scenario's drifted buildings and all other
+buildings, the version must beat persistence AND its MAE may be at most 1 % worse than v0's. `promote.py` applies it
+only when the version's record has `trained_on.scenario` set, after the unchanged 33 quality gates, and needs
+`--metrics-root` (the version folder, which holds `m2_electricity_h{1,24}.json`); any failed or unreadable check refuses
+with exit 2 and nothing is written. Rule, numbers and result go into the `promote` event (`retrain_gates`). It is a
+separate file because it reads per-version files that do not exist under `reports/`, so `run_quality_checks.py` and the
+quality-gate tests never load it. v2: 4/4 PASS (h1 drifted +0.67 %, other +0.74 %; h24 drifted +0.04 %, other −0.05 %
+vs v0; persistence beaten everywhere).
+
+**History-driven serving (opt-in).** `GBA_MODEL_SOURCE=history` makes `serving/registry.py` read `gba-prediction`
+(electricity Model 2 only) from the folder of the history's production label (`GBA_VERSIONS_FILE`): v0 →
+`artifacts/models/phase1/prediction`, vN → `artifacts/models/phase3/prediction/vN`. No production label, a label that is
+not vN, or a missing folder raise `HistorySourceError` (never a silent fallback to v0). The source is resolved once per
+process, so restart the API after a promotion or rollback. The API reports these files as `source: "local"`; the
+request log's `model_label` is the history's production label. Unset or any other value: serving is unchanged. This is
+for the dry-run demo; a real run serves from the W&B `production` alias as before.
+
+`promote.py --label vN` may leave out `--version` (the record's W&B version is used); a real promotion of a version
+without a W&B version is refused (exit 2) before W&B is touched.
+
+### Demo script, dry run (no W&B; the committed history is never written)
+
+```bash
+export WANDB_MODE=disabled GBA_VERSIONS_FILE=reports/phase3/demo/model_versions_dryrun.json   # git-ignored
+mkdir -p reports/phase3/demo && cp reports/phase3/model_versions.json "$GBA_VERSIONS_FILE"   # fresh demo copy
+# 1. promote v2: the M2 quality gates + retrain gate rule C
+python scripts/promote.py --model gba-prediction --label v2 --metrics-root reports/phase3/versions/v2 --dry-run \
+    --reason "demo: v2 retrained on the new_equipment drift; quality gates and retrain gate rule C pass on the held-out drifted weeks" --by Saakshi
+# 2. serve: v2 is production in the demo copy
+GBA_MODEL_SOURCE=history python -m uvicorn src.green_building.api.app:app --port 8000 &
+curl -s "http://127.0.0.1:8000/api/v1/versions?model=gba-prediction"                      # production: v2
+curl -s -X POST -H 'Content-Type: application/json' --data @predict_body.json http://127.0.0.1:8000/api/v1/predict/energy
+kill %1                                                                                    # log line: "model_label":"v2"
+# 3. roll back with one command
+python scripts/rollback.py --model gba-prediction --dry-run --by Saakshi \
+    --reason "v2 trained on synthetic new_equipment drift and gains nothing over v0 on held-out drifted weeks; production must be a real-data model"
+# 4. serve again: v0
+GBA_MODEL_SOURCE=history python -m uvicorn src.green_building.api.app:app --port 8000 &
+curl -s "http://127.0.0.1:8000/api/v1/versions?model=gba-prediction"                      # production: v0
+curl -s -X POST ... /api/v1/predict/energy                                                 # v0's stored value, "model_label":"v0"
+kill %1
+# 5. the audit trail
+python -c "import json; print(json.dumps(json.load(open('$GBA_VERSIONS_FILE'))['events'][-2:], indent=1))"
+```
+
+`predict_body.json`: one `/api/v1/predict/energy` request (Bear_assembly_Angel, t+1 h for 2017-07-01 13:00, 401 hourly
+readings + 48 weather hours from `tests/fixtures/v1_parity`).
+
+Result of the run on 2026-11-27 (this Mac):
+
+| Step | `production` | t+1 h prediction, Bear_assembly_Angel 2017-07-01 13:00 | `model_label` |
+|---|---|---|---|
+| after promote | v2 (v0 `archived`) | 494.0355 kWh | v2 |
+| after rollback | v0 (v2 `rolled_back`, with the reason) | 490.6877 kWh = v0's stored prediction | v0 |
+
+The demo copy holds a `promote` event (by Saakshi, reason, `gates` 2/2 pass, `retrain_gates` rule C 4/4 pass,
+`from_label` v0, `dry_run` true) and then a `rollback` event (by Saakshi, the rollback reason, `from_label` v2, `label`
+v0); v2's record has `previous_version` v0. The committed `reports/phase3/model_versions.json` was byte-identical before
+and after (md5 `f3a6ab9e7a1dafcf08bec46af4b6a7d8`).
+
+### Real run, later (once W&B write access exists: "W&B ready")
+
+```bash
+unset WANDB_MODE GBA_VERSIONS_FILE GBA_MODEL_SOURCE      # real W&B, the committed history, serving from the Registry
+# 0. log v2 to W&B and link it into gba-prediction (no alias), then fill its wandb_version / wandb_run_id in the
+#    history from a read-only W&B API call (not implemented yet: needs W&B access)
+# 1. promote (moves the Registry production alias; the history records it)
+python scripts/promote.py --model gba-prediction --label v2 --metrics-root reports/phase3/versions/v2 \
+    --reason "..." --by Saakshi
+# 2. serve: restart the API; serving/registry.py resolves gba-prediction:production from W&B
+python -m uvicorn src.green_building.api.app:app --port 8000
+# 3. roll back (moves the alias back to v0's W&B version)
+python scripts/rollback.py --model gba-prediction --reason "..." --by Saakshi
+```

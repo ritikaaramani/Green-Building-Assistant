@@ -193,8 +193,10 @@ def _set_alias(r: dict[str, Any], alias: str, on: bool) -> None:
 
 
 def apply_promotion(data: dict[str, Any], target: dict[str, Any], *, by: Optional[str], reason: Optional[str],
-                    gates: dict[str, Any], dry_run: bool, wandb_result: dict[str, Any]) -> dict[str, Any]:
-    """target -> production; the current production version -> archived; one `promote` event. Returns the event."""
+                    gates: dict[str, Any], dry_run: bool, wandb_result: dict[str, Any],
+                    retrain_gates: Optional[dict[str, Any]] = None) -> dict[str, Any]:
+    """target -> production; the current production version -> archived; one `promote` event. Returns the event.
+    `retrain_gates` (configs/retrain_gates.yaml result, only for versions trained on a drift scenario) goes into the event."""
     model, when = target["model"], now()
     current = production(data, model)
     if current is not None and current is not target:
@@ -221,7 +223,8 @@ def apply_promotion(data: dict[str, Any], target: dict[str, Any], *, by: Optiona
     return add_event(data, "promote", model=model, label=target["label"], wandb_version=target["wandb_version"],
                      from_label=current["label"] if current else None,
                      from_wandb_version=current["wandb_version"] if current else None,
-                     by=by, reason=reason, dry_run=dry_run, gates=gates, wandb=wandb_result, git_sha=git_sha())
+                     by=by, reason=reason, dry_run=dry_run, gates=gates, wandb=wandb_result, git_sha=git_sha(),
+                     **({"retrain_gates": retrain_gates} if retrain_gates is not None else {}))
 
 
 def rollback_target(data: dict[str, Any], model: str) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -260,9 +263,17 @@ def label_for(model: Optional[str], wandb_version: Optional[str], source: Option
     """Our label of the version being served, for the /api/v1 request log.
 
     Registry source: the record of `model` with that W&B version. Local source: v0, because local serving reads the
-    Phase 1 files (artifacts/models/phase1/...), which are v0 of every collection. None when unknown; never raises."""
+    Phase 1 files (artifacts/models/phase1/...), which are v0 of every collection. History mode (GBA_MODEL_SOURCE=history,
+    gba-prediction only; the API reports it as local): the production label of the history. None when unknown; never raises."""
     if not model:
         return None
+    if source == "history" or (source == "local" and model == "gba-prediction"
+                               and os.environ.get("GBA_MODEL_SOURCE", "").lower() == "history"):
+        try:   # serving/registry.py history mode: the files of the history's production label are served
+            r = production(load(), model)
+            return r["label"] if r else None
+        except (OSError, ValueError, KeyError, VersionError):
+            return None
     if source == "local":
         return "v0"
     try:

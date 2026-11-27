@@ -17,6 +17,12 @@ Per meter: electricity keeps the components "prediction" / "anomaly" (Registry `
 component ``prediction_<meter>`` / ``anomaly_<meter>`` (Registry ``gba-prediction-<meter>`` / ``gba-anomaly-<meter>``,
 local ``models/prediction_meters/<meter>`` / ``models/anomaly_meters/<meter>``).
 
+Opt-in history mode (``GBA_MODEL_SOURCE=history``, docs/MODEL_VERSIONING.md §9): electricity Model 2 ("prediction",
+``gba-prediction``) is read from the folder of the production label in the version history (``GBA_VERSIONS_FILE``,
+e.g. the dry-run demo copy): v0 -> ``paths.models/prediction``, vN -> ``artifacts/models/phase3/prediction/vN``. A
+missing production label, a label that is not vN or a missing folder raises ``HistorySourceError``; it never falls
+back to v0. Every other component loads as above. Unset (or any other value): unchanged.
+
 Loaded model objects are cached in-process after the first load. Nothing here trains or writes
 model files. The alias is moved by ``scripts/promote.py``, which first checks the model's quality
 gates (``configs/quality_gates.yaml``); this module trusts whatever the alias points at.
@@ -42,6 +48,13 @@ CACHE_DIR = ROOT / "artifacts" / "models" / "registry"
 log = logging.getLogger(__name__)
 DEFAULT_ALIAS = "production"
 API_TIMEOUT_S = 30
+HISTORY_SOURCE = "history"                       # GBA_MODEL_SOURCE=history (opt-in)
+HISTORY_COMPONENTS = {"prediction": "gba-prediction"}
+VERSIONS_ROOT = ROOT / "artifacts" / "models" / "phase3" / "prediction"   # vN folders (scripts/train_m2_version.py)
+
+
+class HistorySourceError(RuntimeError):
+    """GBA_MODEL_SOURCE=history cannot be honoured; raised instead of serving a version the history does not name."""
 
 
 @dataclass(frozen=True)
@@ -88,6 +101,29 @@ def registry_name(comp: str) -> str:
     raise ValueError(f"unknown component {comp!r}; expected one of {sorted(REGISTRY)} or prediction_<meter> / anomaly_<meter>")
 
 
+def history_mode() -> bool:
+    return os.environ.get("GBA_MODEL_SOURCE", "").lower() == HISTORY_SOURCE
+
+
+def _history_source(comp: str) -> "ModelSource":
+    """The production version of the history for a HISTORY_COMPONENTS component, or HistorySourceError."""
+    import re
+    from src.green_building import versioning
+    model = HISTORY_COMPONENTS[comp]
+    hist = versioning.history_file()
+    rec = versioning.production(versioning.load(hist), model)
+    if rec is None:
+        raise HistorySourceError(f"GBA_MODEL_SOURCE=history: {model} has no production version in {hist.name}")
+    label = rec["label"]
+    if not re.fullmatch(r"v\d+", label or ""):
+        raise HistorySourceError(f"GBA_MODEL_SOURCE=history: production label {label!r} of {model} is not vN")
+    root = _local_root(comp) if label == "v0" else VERSIONS_ROOT / label
+    if not root.is_dir():
+        raise HistorySourceError(f"GBA_MODEL_SOURCE=history: model folder of {model} {label} is missing; not falling back to v0")
+    log.warning("%s model served from the version history: %s %s", comp, model, label)
+    return ModelSource(comp, HISTORY_SOURCE, f"history:{model}:{label}", rec["wandb_version"], str(root), rec.get("git_sha"))
+
+
 def _local_root(comp: str) -> Path:
     if comp in REGISTRY:
         return path("models", load_config()) / comp
@@ -124,6 +160,9 @@ def source(component: str) -> ModelSource:
     with _lock:
         if component in _sources:
             return _sources[component]
+        if history_mode() and component in HISTORY_COMPONENTS:   # opt-in; raises instead of falling back
+            _sources[component] = src = _history_source(component)
+            return src
         reason: Optional[str]
         if not wandb_allowed():
             reason = (f"W&B not used: WANDB_MODE={os.environ.get('WANDB_MODE', '')!r}, "

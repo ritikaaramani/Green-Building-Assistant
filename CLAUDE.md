@@ -42,7 +42,7 @@ components feeding a recommendation engine and a dashboard:
 | `site-model-tabs` (from `all-meters-site` `15a6efc`, 2026-11-13) | Saakshi | Model tabs redesigned for non-ML viewers: What it does / See it working / How good is it / Technical details, footer glossary. Not merged |
 | `phase3-monitoring` (from `all-meters-site` `7f2e5ce`, 2026-11-23; owner's choice, `main` untouched) | shared | Phase 3 integration branch; only change: CI also runs on `phase3-*` pushes |
 | `phase3-drift` (from `phase3-monitoring`, 2026-11-23) | Ritika | Phase 3 Part A: drift detection + monitoring (`monitoring/`, `scripts/induce_drift.py`, `/api/v1/monitoring`, `docs/DRIFT.md`). PR #9 merged into `phase3-monitoring` 2026-11-24 (merge commit) |
-| `phase3-versioning` (from `phase3-monitoring`, fast-forwarded to `90823a3` on 2026-11-26; upstream unset on purpose) | Saakshi | Phase 3 Person B: model versioning (history file, `GET /api/v1/versions`, promote history, rollback, Model 2 electricity v1/v2). Reaches `phase3-monitoring` only by a PR Saakshi opens |
+| `phase3-versioning` (from `phase3-monitoring`, fast-forwarded to `90823a3` on 2026-11-26; upstream unset on purpose) | Saakshi | Phase 3 Person B: model versioning (history file, `GET /api/v1/versions`, promote history, rollback, Model 2 electricity v1/v2 candidates, retrain gate rule C, opt-in history-driven serving, dry-run demo). Reaches `phase3-monitoring` only by a PR Saakshi opens |
 | `main` | shared | Production branch on Vercel. PR #5 (`phase2-inference`, merged 2026-11-12 06:16), PR #6 (Saawan, `fix/render-dvc-data`: `deployment/docker/start.sh`), then `phase2-inference` again via PR #7 (Render entrypoint + Vercel) |
 
 Remotes: Git → GitHub `ritikaaramani/Green-Building-Assistant`; DVC → DagsHub
@@ -666,3 +666,15 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   (v2's `splits.test` = held-out drifted rows). `/api/v1` serves v2 unchanged (parity fixture, folder swapped). Registered in
   the committed history as `candidate` (`dry_run` false, W&B null). `dvc add` of `artifacts/models/phase3/prediction/v2`, not
   pushed. Phase 1, v1 and scenario md5 unchanged. `docs/MODEL_VERSIONING.md` §8.
+- 2026-11-27 — Versioning Phase 5 (`phase3-versioning`): retrain gate rule C (owner decision) in new `configs/retrain_gates.yaml`
+  + `src/green_building/retrain_gates.py`: per horizon and group (drifted / other buildings) on the held-out drifted rows,
+  beat persistence and MAE ≤ 1 % worse than v0; applied by `promote.py` only to records with `trained_on.scenario`, result in
+  the `promote` event (`retrain_gates`). The 33 quality gates unchanged. `promote.py`: `--version` optional with `--label`;
+  a real promotion without a W&B version is refused. `serving/registry.py` (Ritika's file, owner-approved): opt-in
+  `GBA_MODEL_SOURCE=history` serves `gba-prediction` from the folder of the history's production label (v0 → phase1,
+  vN → `artifacts/models/phase3/prediction/vN`), `HistorySourceError` instead of any fallback; unset = unchanged (existing
+  serving tests pass unchanged). `versioning.label_for` returns the production label in that mode. Tests
+  `test_retrain_gates.py` (7), `test_registry_history.py` (8). Dry-run demo on `reports/phase3/demo/model_versions_dryrun.json`
+  (now git-ignored): promote v2 (gates 2/2, rule C 4/4) → API serves v2 (Bear_assembly_Angel t+1 h 494.0355 kWh,
+  `model_label` v2) → rollback → API serves v0 (490.6877 = stored, `model_label` v0). Committed history md5 unchanged.
+  `docs/MODEL_VERSIONING.md` §9.
