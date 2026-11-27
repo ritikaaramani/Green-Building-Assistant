@@ -65,7 +65,10 @@ stages:
     cmd: python -m src.green_building.models.efficiency.benchmark
     deps:
       - src/green_building/models/efficiency/benchmark.py
+      - src/green_building/monitoring/compute.py
+      - src/green_building/monitoring/drift.py
       - data/processed/unified/building_daily.parquet
+      - data/processed/unified/meter_readings
       - data/processed/unified/buildings.parquet
     params:
       - configs/phase1.yaml:

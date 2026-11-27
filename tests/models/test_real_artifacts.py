@@ -59,6 +59,17 @@ def test_real_m1_loads_and_ranges():
     ind = eff["efficiency_band"] == "indicative"  # solar generation per m2: listed, never ranked against peers
     assert set(eff.loc[ind, "meter_type"]) <= {"solar"} and eff.loc[ind, "efficiency_percentile"].isna().all()
     eff = eff[~ind]
+    # no valid readings (dead all of 2016 or intensity 0): "check_data", no percentile, not a peer
+    nv = eff["check_data_reason"] == "no_valid_readings"
+    x = eff[nv]
+    assert (x["efficiency_band"] == "check_data").all() and x["efficiency_percentile"].isna().all() and x["peer_group"].isna().all()
+    assert (x["dead_all_reference_year"] | (x["intensity_per_sqm_yr"] == 0)).all()
+    assert set(eff.loc[eff["efficiency_band"] == "check_data", "check_data_reason"]) <= {"too_high", "no_valid_readings"}
+    assessed_all = eff["meter_type"].value_counts().to_dict()
+    eff = eff[~nv]
+    sizes = eff.groupby(["meter_type", "peer_group"]).size().rename("ranked").reset_index()
+    assert (sizes.merge(peers, on=["meter_type", "peer_group"])[["ranked", "n"]].diff(axis=1)["n"] == 0).all(), \
+        "peer group sizes count only ranked rows"
     assert not peers.duplicated(["meter_type", "peer_group"]).any()
     j = eff.merge(peers, on=["meter_type", "peer_group"], how="left", validate="many_to_one")
     assert j["n"].notna().all() and (j["n"] == j["peer_n"]).all()
@@ -67,7 +78,7 @@ def test_real_m1_loads_and_ranges():
     assert set(eff["efficiency_band"]) <= BANDS
     assert eff["confidence"].between(0, 1).all()
     assessed = {m: v["assessed"] for m, v in _metrics("efficiency")["meters"].items() if not v.get("indicative_only")}
-    assert eff["meter_type"].value_counts().to_dict() == assessed
+    assert assessed_all == assessed
 
 
 # =============================================================================== M2

@@ -38,6 +38,7 @@ import pandas as pd
 from scipy.stats import spearmanr
 
 from src.green_building.config import load_config, path, splits
+from src.green_building.monitoring.compute import dead_all_year
 
 BANDS = ("inefficient", "typical", "efficient")
 RATING_ORDER = {"A": 1, "B": 2, "C": 3, "C1": 3, "D": 4, "D1": 4, "E": 5, "F": 6, "G": 7}
@@ -130,6 +131,7 @@ def run(cfg: dict | None = None) -> dict:
     usage = buildings["primaryspaceusage"].fillna("Missing")
 
     outputs, peers_rows, evaluation = [], [], {"generated": datetime.now(timezone.utc).isoformat(), "meters": {}}
+    excluded_rows, no_valid = [], {}
     for meter in cfg["consumption_meters"]:
         t16 = intensities(daily, meter, train, buildings, min_cov)
         if t16.empty:
@@ -137,6 +139,24 @@ def run(cfg: dict | None = None) -> dict:
         t16["site_id"] = t16["building_id"].map(buildings["site_id"])
         t16["usage"] = t16["building_id"].map(usage)
         elig = t16.dropna(subset=["intensity"]).copy()
+        # no valid readings: dead in every week of the reference year (fixed dead-meter rule) or intensity exactly 0.
+        # Such a meter would rank as the most efficient of its peers; it gets band "check_data" (reason
+        # no_valid_readings) instead of a percentile and is left out of the peer groups.
+        ref_year = pd.Timestamp(train[0]).year
+        dead = dead_all_year(meter, ref_year, cfg)
+        novalid = elig["building_id"].isin(dead) | (elig["intensity"] == 0)
+        for _, r in elig[novalid].iterrows():
+            excluded_rows.append({
+                "building_id": r["building_id"], "meter_type": meter, "unit": cfg["units"][meter], "site_id": r["site_id"],
+                "primaryspaceusage": r["usage"], "peer_group": None, "peer_n": np.nan,
+                "train_coverage": round(r["coverage"], 4), "intensity_per_sqm_yr": r["intensity"],
+                "peer_median_intensity": np.nan, "intensity_vs_peer_median": np.nan, "efficiency_percentile": np.nan,
+                "efficiency_band_raw": None, "confidence": np.nan, "percentile_ci_low": np.nan, "percentile_ci_high": np.nan,
+                "intensity_2017": np.nan, "efficiency_percentile_2017": np.nan, "global_percentile_baseline": np.nan,
+                "dead_all_reference_year": r["building_id"] in dead})
+        no_valid[meter] = {"dead_all_reference_year": int(elig.loc[novalid, "building_id"].isin(dead).sum()),
+                           "intensity_zero": int((elig.loc[novalid, "intensity"] == 0).sum()), "excluded": int(novalid.sum())}
+        elig = elig[~novalid]
         # peer group assignment (learned on 2016)
         if meter == "electricity":
             key = elig["usage"]
@@ -185,7 +205,14 @@ def run(cfg: dict | None = None) -> dict:
     # far outside the peer group (strictly above check_data_ratio x the peer median): far more often a metering or
     # floor-area error than a real difference -> "check_data", not ranked as inefficient. efficiency_band_raw (and so
     # the stability / band-agreement evaluation) is unchanged.
-    out["efficiency_band"] = np.where(out["intensity_vs_peer_median"] > ec.get("check_data_ratio", np.inf), "check_data", out["efficiency_band"])
+    too_high = out["intensity_vs_peer_median"] > ec.get("check_data_ratio", np.inf)
+    out["efficiency_band"] = np.where(too_high, "check_data", out["efficiency_band"])
+    out["check_data_reason"] = np.where(too_high, "too_high", None)
+    out["dead_all_reference_year"] = False
+    if excluded_rows:
+        nv = pd.DataFrame(excluded_rows).assign(confidence_level="n/a", efficiency_band="check_data",
+                                                check_data_reason="no_valid_readings")
+        out = pd.concat([out, nv[out.columns]], ignore_index=True)
     solar = solar_indicative(daily, buildings, train, year2, min_cov, cfg)
     if len(solar):
         out = pd.concat([out, solar], ignore_index=True)
@@ -199,6 +226,8 @@ def run(cfg: dict | None = None) -> dict:
         conf_hi = both[both["confidence_level"] == "high"]
         evaluation["meters"][meter] = {
             "assessed": int(len(g)), "bands": g["efficiency_band"].value_counts().to_dict(),
+            "check_data_reasons": g["check_data_reason"].value_counts().to_dict(),
+            "no_valid_readings": no_valid.get(meter, {}),
             "confidence_levels": g["confidence_level"].value_counts().to_dict(),
             "stability_spearman_2016_vs_2017": float(spearmanr(both["efficiency_percentile"], both["efficiency_percentile_2017"]).correlation) if len(both) > 5 else None,
             "band_agreement_2017": float((both["efficiency_band_raw"] == both["band_2017"]).mean()) if len(both) else None,

@@ -37,6 +37,10 @@ def live_check(meter: str, out: pd.DataFrame, daily: pd.DataFrame, buildings: pd
         c.add(f"{meter}: {label} intensity recomputed (buildings)", int((both & ~np.isnan(got)).sum()), int(both.sum()))
         c.add(f"{meter}: {label} intensity max rel. diff", float(np.nanmax(np.abs(got[both] - ref[both]) / np.maximum(1e-9, np.abs(ref[both])))),
               0.0, abs_tol=1e-9)
+    nv = g["check_data_reason"].eq("no_valid_readings").to_numpy() if "check_data_reason" in g else np.zeros(len(g), bool)
+    c.add(f"{meter}: no-valid-readings rows unranked (no peer group, no percentile)",
+          int((g["peer_group"].isna() & g["efficiency_percentile"].isna()).to_numpy()[nv].sum()), int(nv.sum()))
+    g = g[~nv]   # ranked rows only: the no-valid-readings meters are not peers
     peers = {k: v["intensity_per_sqm_yr"].to_numpy() for k, v in g.groupby("peer_group")}
     saved = m1.load(cfg)
     saved = saved[saved["meter_type"] == meter].set_index("peer_group")

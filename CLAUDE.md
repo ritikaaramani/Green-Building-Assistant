@@ -160,7 +160,7 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
 | Model 1 efficiency (legacy) | `src/green_building/models/efficiency/model1_*` | CBECS, LR+XGB soft vote: test acc 0.808, macro-F1 0.793; 0.873 acc at 77.6% coverage. Cannot score BDG2 (needs survey features) |
 | Model 2 prediction (legacy) | `src/green_building/models/energy_prediction/` | XGBoost t+1h test MAE 23.79 / RMSE 152.93 / R² 0.695 vs Dummy MAE 149.42. Trained on first 1M rows = 156 of 1,578 buildings |
 | Model 3 anomaly (legacy prototype) | `src/models/train_anomaly_detector_v3.py`, `configs/anomaly_detection.yaml` | Only 5 Robin buildings |
-| **M1 efficiency (integrated)** | `models/efficiency/benchmark.py` | Peer benchmark, no invented labels. Electricity: 1,371 assessed, Spearman 2016 vs 2017 0.958, band agreement 0.887. Band `check_data` above 5× the peer median (133 series, 119 buildings); solar generation per m² `indicative` (4) |
+| **M1 efficiency (integrated)** | `models/efficiency/benchmark.py` | Peer benchmark, no invented labels. Electricity: 1,371 assessed, Spearman 2016 vs 2017 0.958, band agreement 0.887. Band `check_data` (`check_data_reason`): above 5× the peer median (`too_high`, 112 series) or, since 2026-11-27, no valid readings (dead all of 2016 by the fixed dead-meter rule or intensity 0: `no_valid_readings`, 71 series, not ranked and not in peer groups); 183 series, 160 buildings; solar generation per m² `indicative` (4) |
 | **M2 per meter** | `models/prediction/train_meters.py` (stage `prediction_meters`) | One XGBoost per meter × horizon, "full" features (other meters, precipitation, wind, metadata). Test median nMAE vs persistence: beats it for chilledwater, steam, gas, water (h1+h24) and solar h1; hotwater, irrigation, solar h24 do not (known exceptions). Electricity is ablation-only (500-building sample): h24 0.1142 → 0.1047 with the new features |
 | **M2 prediction (integrated)** | `models/prediction/train.py` | Trained on 1,528 buildings. Test t+1h MAE 5.77 / RMSE 19.88 / R² 0.994 (persistence MAE 7.08, seasonal-naive 17.23, dummy 144.99). t+24h MAE 11.88 / R² 0.958 (persistence 15.13) |
 | **M3 anomaly (integrated)** | `models/anomaly/{detector,train}.py` | 1,514 detectors on M2 residuals (unchanged since Phase 1). Since 2026-11-12: z-only hours capped at low; transition suppression kept (injected hour F1 0.294 → 0.3035, raw z-score 0.162 / time-of-week 0.185). Real test flag rate 3.49%, 59,017 episodes (7,999 high). Per meter (`--meter`, stage `anomaly_meters`): F1 chilledwater 0.141, steam 0.096, hotwater 0.093 beat both baselines; gas, water, irrigation, solar lose to time-of-week (known exceptions) |
@@ -616,3 +616,11 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   **496.53 MB of 500 MB (3.47 MB left)**, function 225.25 MB, fetched data 54.7 MB (was 488.15 MB). Repo files shipped +3.92 MB
   since `d97e180` (`reports/phase3` +1.64, `reports/phase1` +1.59); the remaining ~4.4 MB is not attributed (no committed
   `uv.lock`). README §10 updated.
+- 2026-11-27 — Model 1 no-valid-readings rule (owner-approved model change): a building-meter dead in every 2016 week (fixed
+  dead-meter rule, shared as `monitoring.compute.dead_all_year`; `run.year_weeks` moved there) or with intensity exactly 0 gets band
+  `check_data` (`check_data_reason = no_valid_readings`) and is excluded from the peer groups. `efficiency` stage deps + meter_readings
+  and the two monitoring modules. `dvc repro -s efficiency` then `-s recommendations`. Before → after: 71 excluded (all dead all year,
+  63 intensity 0; the 66 of the dead-meter report included; 66 had been `efficient`); of the 490 other building-meters in those peer
+  groups 480 changed percentile, 98 band, 9 Bobcat chilledwater no longer assessed (peer group < 10); electricity unchanged;
+  `check_data` 133 → 183 series (too high 133 → 112, as peer medians rise). Recommendations 4,649 → 4,650 (M1 evidence 1,046 →
+  1,045). 33/33 gates PASS (M1 gates are electricity-only). Site: check-data lists carry the reason (too high vs no data).

@@ -101,6 +101,22 @@ def load_readings(meter: str, cfg: Optional[dict] = None, buildings: Optional[li
     return FULL_INDEX, blds, y
 
 
+def year_weeks(year: int) -> list[pd.Timestamp]:
+    """Monday-aligned weeks lying fully inside a calendar year (2016: 51, 2017: 52)."""
+    first = pd.Timestamp(f"{year}-01-01")
+    first += pd.Timedelta(days=(7 - first.dayofweek) % 7)
+    return [w for w in pd.date_range(first, f"{year}-12-31", freq="7D") if w + pd.Timedelta(days=7) <= pd.Timestamp(f"{year + 1}-01-01")]
+
+
+def dead_all_year(meter: str, year: int, cfg: Optional[dict] = None) -> set[str]:
+    """Building ids of `meter` that are dead (drift.is_dead: > DEAD_SHARE of 168 h zero or missing) in every week of
+    `year` (the fixed dead-meter rule of the monitoring census, reports/phase3/dead_meters.csv `dead_all_year`)."""
+    idx, blds, y = load_readings(meter, cfg)
+    t = [int((w - idx[0]) / pd.Timedelta(hours=1)) for w in year_weeks(year)]
+    dead = np.stack([drift.is_dead(drift.dead_hours(y[a:a + 168]), 168) for a in t])
+    return {b for b, d in zip(blds, dead.all(0)) if d}
+
+
 def load_meter(meter: str, cfg: Optional[dict] = None, buildings: Optional[list[str]] = None) -> MeterData:
     """All buildings of `meter` (or the given subset) with weather of their sites and the stored t+1 h forecasts."""
     cfg = cfg or load_config()

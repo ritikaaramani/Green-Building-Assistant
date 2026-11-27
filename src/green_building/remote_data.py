@@ -154,8 +154,10 @@ def _size(md5: str) -> int:
 # ------------------------------------------------------------------ dvc.lock index
 @lru_cache(maxsize=1)
 def _lock_outs() -> dict[str, str]:
-    text = (ROOT / "dvc.lock").read_text(encoding="utf-8")
-    return dict(re.findall(r"- path: (\S+)\n\s+hash: md5\n\s+md5: (\S+)", text))
+    """path -> md5 of every stage output (outputs, not deps: a stage that was not re-run can list an older md5)."""
+    import yaml
+    lock = yaml.safe_load((ROOT / "dvc.lock").read_text(encoding="utf-8"))
+    return {o["path"]: o["md5"] for st in lock.get("stages", {}).values() for o in st.get("outs", []) if "md5" in o}
 
 
 @lru_cache(maxsize=64)

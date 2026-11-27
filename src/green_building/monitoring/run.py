@@ -697,11 +697,7 @@ def calibration_numbers(allvals: dict, margin: float) -> dict:
     return out
 
 
-def year_weeks(year: int) -> list[pd.Timestamp]:
-    """Monday-aligned weeks lying fully inside a calendar year (2016: 51, 2017: 52)."""
-    first = pd.Timestamp(f"{year}-01-01")
-    first += pd.Timedelta(days=(7 - first.dayofweek) % 7)
-    return [w for w in pd.date_range(first, f"{year}-12-31", freq="7D") if w + pd.Timedelta(days=7) <= pd.Timestamp(f"{year + 1}-01-01")]
+year_weeks = c.year_weeks   # moved to compute.py (shared with Model 1's dead-meter exclusion)
 
 
 def dead_meter_census(cfg: dict) -> tuple[pd.DataFrame, dict]:

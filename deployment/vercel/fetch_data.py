@@ -43,12 +43,21 @@ OUTPUTS = [
 
 
 def lock_md5s() -> dict[str, str]:
-    """path -> md5 for every dep/out in dvc.lock (a path has the same md5 wherever it appears)."""
-    text = (ROOT / "dvc.lock").read_text(encoding="utf-8")
+    """path -> md5 of every stage *output* in dvc.lock. Outputs are authoritative: a stage that was not re-run (e.g.
+    `track`) can still list an older md5 of the same file among its deps."""
     found: dict[str, str] = {}
-    for p, md5 in re.findall(r"- path: (\S+)\n\s+hash: md5\n\s+md5: (\S+)", text):
-        if found.setdefault(p, md5) != md5:
-            sys.exit(f"[fetch] dvc.lock has two md5s for {p}")
+    section = None
+    lines = (ROOT / "dvc.lock").read_text(encoding="utf-8").splitlines()
+    for i, line in enumerate(lines):
+        m = re.match(r"^    (deps|outs|params|metrics):\s*$", line)
+        if m:
+            section = m.group(1)
+            continue
+        m = re.match(r"^    - path: (\S+)$", line)
+        if m and section == "outs":
+            md5 = next((re.match(r"^\s+md5: (\S+)$", x).group(1) for x in lines[i + 1:i + 4] if re.match(r"^\s+md5: ", x)), None)
+            if md5 and found.setdefault(m.group(1), md5) != md5:
+                sys.exit(f"[fetch] dvc.lock has two outputs {m.group(1)} with different md5s")
     return found
 
 
