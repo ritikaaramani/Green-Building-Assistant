@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -167,7 +168,11 @@ def format_champion(cc: dict) -> str:
 
 
 def move_alias(model_name: str, version: str, alias_name: str, dry_run: bool) -> dict[str, Any]:
-    """Point ``alias_name`` at ``version`` in the registry collection (only reachable after check_gates passes)."""
+    """Point ``alias_name`` at ``version`` in the registry collection (only reachable after check_gates passes).
+    A real move is refused under WANDB_MODE=disabled/offline: wandb.Api ignores WANDB_MODE and would use the machine's
+    login (a test once moved gba-prediction:production this way, 2026-11-27)."""
+    if not dry_run and os.environ.get("WANDB_MODE", "").lower() in ("disabled", "offline"):
+        raise RuntimeError(f"refused to move {model_name}:{alias_name}: WANDB_MODE={os.environ['WANDB_MODE']}")
     import wandb
     api = wandb.Api(timeout=60)
     target = api.artifact(f"{COLLECTION}/{model_name}:{version}")
