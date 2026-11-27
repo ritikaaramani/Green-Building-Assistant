@@ -10,19 +10,20 @@ from __future__ import annotations
 
 import re
 import time
-from typing import Any, Callable
+from typing import Callable
+
+from fastapi import APIRouter
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import Response
-from fastapi import APIRouter
 
 try:
     from prometheus_client import (
+        CONTENT_TYPE_LATEST,
         Counter,
         Gauge,
         Histogram,
         generate_latest,
-        CONTENT_TYPE_LATEST,
     )
     HAS_PROMETHEUS = True
 except ImportError:

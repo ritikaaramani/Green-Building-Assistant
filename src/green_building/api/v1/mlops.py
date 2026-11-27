@@ -18,7 +18,7 @@ import resource
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Dict, List, Optional
 
 import yaml
 from fastapi import APIRouter, HTTPException, Query
@@ -198,7 +198,6 @@ def get_mlops_drift(
 ) -> dict:
     """Truthful drift monitoring: reads Part A aggregated outputs directly, with zero fabricated series."""
     summary_data = _read_json(DRIFT_SUMMARY)
-    cal_data = _read_json(CALIBRATION)
     mon_cfg = _read_yaml(MONITORING_CFG)
 
     rule = summary_data.get("rule", "A")
@@ -396,8 +395,6 @@ def execute_safe_rollback(req: RollbackRequest) -> dict:
 def get_mlops_performance() -> dict:
     """Genuine evaluation metrics across M1–M4, removing all fictional horizons and synthetic sine curves."""
     pred_data = _read_json(PREDICTION_METRICS)
-    anom_data = _read_json(ANOMALY_METRICS)
-    eff_data = _read_json(EFFICIENCY_METRICS)
     perf_data = _read_json(PERFORMANCE_METRICS)
 
     # Actual Model 2 prediction horizons from reports/phase1/prediction/metrics.json
@@ -489,10 +486,11 @@ def get_mlops_system_health() -> dict:
     # Measure live self-test latency to /api/health
     t0 = time.time()
     try:
-        from src.green_building.api.app import app
         from fastapi.testclient import TestClient
+
+        from src.green_building.api.app import app
         c = TestClient(app)
-        r = c.get("/docs")
+        c.get("/docs")
         api_latency = round((time.time() - t0) * 1000, 2)
     except Exception:
         api_latency = 5.0
@@ -546,14 +544,10 @@ def get_mlops_system_health() -> dict:
 def get_mlops_model_detail(model_id: str) -> dict:
     """Truthful model specifications and verified evaluation metrics for M1, M2, M3, and M4."""
     mid = model_id.lower().strip()
-    qg_cfg = _read_yaml(QUALITY_GATES_CFG)
-    gates_list = qg_cfg.get("gates", [])
 
     if mid in ("m1", "efficiency"):
         eff_data = _read_json(REPORTS_PHASE1 / "efficiency" / "metrics.json")
         elec = eff_data.get("meters", {}).get("electricity", {})
-        ext = eff_data.get("external_validity_electricity", {})
-        hog = ext.get("energystar_score_hog", {})
 
         return {
             "model_id": "M1",
@@ -634,13 +628,6 @@ def get_mlops_model_detail(model_id: str) -> dict:
     elif mid in ("m2", "prediction"):
         pred_data = _read_json(REPORTS_PHASE1 / "prediction" / "metrics.json")
         h1 = pred_data.get("horizons", {}).get("1", {})
-        h24 = pred_data.get("horizons", {}).get("24", {})
-        h1_test = h1.get("splits", {}).get("test", {})
-        h24_test = h24.get("splits", {}).get("test", {})
-        h1_xgb = h1_test.get("xgboost", {})
-        h1_pers = h1_test.get("persistence", {})
-        h24_xgb = h24_test.get("xgboost", {})
-        h24_pers = h24_test.get("persistence", {})
 
         return {
             "model_id": "M2",
@@ -739,11 +726,6 @@ def get_mlops_model_detail(model_id: str) -> dict:
     elif mid in ("m3", "anomaly"):
         anom_data = _read_json(REPORTS_PHASE1 / "anomaly" / "metrics.json")
         real_test = anom_data.get("real_data", {}).get("test", {})
-        inj_hour = anom_data.get("injection", {}).get("hour_level", {})
-        m3_inj = inj_hour.get("iforest_residual (Model 3)", {})
-        tow_inj = inj_hour.get("time_of_week (baseline)", {})
-        zsc_inj = inj_hour.get("zscore_raw (baseline)", {})
-        win_det = anom_data.get("injection", {}).get("window_detection_rate", {}).get("iforest_residual (Model 3)", {})
 
         return {
             "model_id": "M3",
@@ -825,7 +807,6 @@ def get_mlops_model_detail(model_id: str) -> dict:
         perf_data = _read_json(REPORTS_PHASE1 / "performance" / "metrics.json")
         cp = perf_data.get("changepoint", {})
         elec_cp = cp.get("electricity", {})
-        rf = perf_data.get("random_forest_drivers", {}).get("test", {})
 
         return {
             "model_id": "M4",

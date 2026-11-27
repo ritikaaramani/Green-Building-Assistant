@@ -46,7 +46,11 @@ from src.green_building.api.v1 import request_log as _request_log  # noqa: E402
 app.middleware("http")(_request_log.middleware)   # one JSON line per /api/v1 request on stdout (Vercel logs)
 
 # Prometheus metrics middleware and /metrics scraping endpoint
-from src.green_building.api.metrics import PrometheusMiddleware, metrics_router, record_ml_prediction  # noqa: E402
+from src.green_building.api.metrics import (  # noqa: E402
+    PrometheusMiddleware,
+    metrics_router,
+    record_ml_prediction,
+)
 app.add_middleware(PrometheusMiddleware)
 app.include_router(metrics_router)
 
