@@ -808,6 +808,12 @@ listed once).
 Start: `.venv\Scripts\python.exe -m uvicorn src.green_building.api.app:app --port 8000`, then open the URLs below
 (or `/docs`).
 
+**Warm the site a few minutes before presenting.** On Vercel a cold start takes ~11 s and the first `/api` request
+then waits ~8 s while the data files download (README section 10); each building's first hourly, prediction or
+anomaly view adds 2–6 s of DagsHub reads. So 2–5 minutes before the demo, open the site, `/present`,
+`/api/v1/monitoring?meter=electricity` and the buildings you will show; repeat views of a warm function take
+0.01–0.6 s. Locally, the first request of each kind also loads its tables once.
+
 1. **(0:00) The problem.** "Model 2 was trained on 2016. We check every week whether 2017 still looks like 2016,
    per meter, against the same weeks of 2016, so summer is compared with summer."
 2. **(0:15) Normal weeks.** `/api/v1/monitoring?scenario=none&meter=electricity`. "25 normal H1 weeks set every
