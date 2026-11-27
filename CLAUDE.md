@@ -196,15 +196,14 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   chilledwater/hotwater are kWh there; steam is volume (lbs×0.305 → "litres") at Bull, Cockatoo, Eagle, Hog, Peacock,
   unknown at Moose. Gas, water, irrigation, solar and Mouse/Shrew/Swan unverifiable. Default unchanged (native, within-site).
   Team decides whether to allow cross-site chilledwater/hotwater comparison.
-- License: BDG2's own `LICENSE` file is CC BY-SA 4.0, while the owner's note (2026-11-27) said CC BY 4.0; the docs use the
-  file's CC BY-SA 4.0. Owner to confirm (ShareAlike applies to the derived tables on the public DagsHub repo).
+- License: CC BY-SA 4.0 (BDG2's `LICENSE` file; owner-confirmed 2026-11-27). Derived data on DagsHub is shared under CC BY-SA 4.0
+  with attribution to Miller et al. 2020 (`docs/DATA_CARD.md`).
 - `rating`: BDG2 says only "Other building energy ratings"; DEC-consistent but unconfirmed. External check only.
 - Coverage thresholds: `min_train_coverage` is used only by M1 (share of 2016 days with a valid daily total);
   20/24 h feeds M1 and M4. M1 sensitivity (`reports/phase1/sensitivity/coverage_m1.json`): electricity assessed
   1,363–1,372, band agreement 0.886–0.890 across 40–70% and 20–24 h → proposal: keep.
 - W&B team entity and CI secrets; fate of CBECS Model 1 and ENB2012 pipeline; owner of the recovered integration code.
-- Owner/team TODOs (not for Claude): DATA_CARD approval date, approver, license confirmation (the only "Open" item on
-  `/present`); Rvk1110 pushes the two ENB2012 DVC objects (Saakshi's four CBECS objects pushed 2026-11-10); team sign-off on the architecture; review and merge PR #5 (`phase2-inference` → `main`, opened 2026-11-12).
+- Owner/team TODOs (not for Claude): DATA_CARD approval date, approver (license confirmed 2026-11-27); Rvk1110 pushes the two ENB2012 DVC objects (Saakshi's four CBECS objects pushed 2026-11-10); team sign-off on the architecture; review and merge PR #5 (`phase2-inference` → `main`, opened 2026-11-12).
 - Architecture text above says `configs/splits.yaml`; the implemented split lives in `configs/phase1.yaml` (`splits:`).
 - `/api/v1` trusts whatever the `production` alias points at; `scripts/promote.py` moves the alias only after the model's Part 1
   gates pass (`check_gates()`, `docs/TRACKING.md` "Promoting a version"). Part 3 scope not recorded in the repo. Part 4 notes
@@ -656,3 +655,6 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   path (Windows user folder in W&B's login line) in old `reports/phase1/tracking_log.txt` versions, still at the tips of
   `part1-model-testing` and tag `backup/phase1-integration-before-split`; history not rewritten (owner decision).
   `docs/DATA_CARD.md` "Public DagsHub repository", README §10 note, DRIFT.md §10 "warm the site" step.
+- 2026-11-27 — License (owner): BDG2 is CC BY-SA 4.0. `docs/DATA_CARD.md` license field filled in, the License section's TODO replaced by
+  the owner's confirmation and one line: derived data on DagsHub is shared under CC BY-SA 4.0 with attribution to Miller et al. 2020.
+  No other file said CC BY 4.0 (README already said CC BY-SA 4.0). Old personal path in Git history left as it is (owner).

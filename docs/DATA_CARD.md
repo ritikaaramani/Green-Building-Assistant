@@ -6,7 +6,7 @@
 |---|---|
 | Approval date | **TODO (project owner)** |
 | Approved by | **TODO (project owner)** |
-| License confirmed for this use | **TODO (project owner)**: see License below |
+| License confirmed for this use | CC BY-SA 4.0 (project owner, 2026-11-27); see License below |
 
 ## Source and citation
 
@@ -22,7 +22,10 @@
 
 The `LICENSE` file in the downloaded repository is headed **"Attribution-ShareAlike 4.0"**, i.e. Creative
 Commons BY-SA 4.0. That means attribution is required and derived data must be shared under the same license.
-**TODO (project owner): confirm the license and that our use (and DagsHub hosting of derived tables) complies.**
+Confirmed by the project owner on 2026-11-27: the license is CC BY-SA 4.0.
+
+Derived data published on DagsHub (tables, model outputs and models in the DVC remote) is shared under CC BY-SA 4.0,
+with attribution to Miller et al. 2020 (citation above).
 
 
 ## Public DagsHub repository
