@@ -759,3 +759,10 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   local files). Reason: W&B's automatic `latest` sits on unpromoted candidates (gba-prediction v2). `tests/unit/test_registry_alias_guard.py`
   (9); `test_registry.py` alias test now sets the opt-in. Deploy configs set no alias (`.env.example` `production`). MODEL_VERSIONING.md §5,
   TRACKING.md.
+- 2026-11-27 — Incident + fix: during a local test run (before PR #18 merged) `tests/unit/test_retrain_gates.py`
+  `test_real_promotion_without_a_wandb_version_is_refused` ran a real `promote.py` on the committed history, in which v2 had just been logged
+  as W&B v2, and moved **gba-prediction:production v0 → v2 in the real Registry** through this machine's netrc (`wandb.Api` ignores
+  `WANDB_MODE`; CI has no credentials). Found after PR #19; restored with `promote.move_alias(gba-prediction, v0, production)`; the
+  committed history already said v0 (the test wrote only a temp copy). API afterwards: v0 from the Registry, 490.6877 kWh. Fix:
+  `move_alias` refuses a real move under `WANDB_MODE=disabled|offline`; `tests/conftest.py` autouse fixture makes `wandb.Api` raise;
+  `tests/unit/test_promote_wandb_guard.py` (3). PR #18's description ("production v0") was wrong at merge time.
