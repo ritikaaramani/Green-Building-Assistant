@@ -98,7 +98,7 @@ Both are kept unchanged as history. Nothing writes to them any more.
 ## Serving from the Registry (Phase 2, Part 2)
 
 The inference service (`/api/v1`, `src/green_building/serving/registry.py`) loads models from the Registry
-alias `gba-<component>:production` (`GBA_MODEL_ALIAS` overrides). Only the files a request needs are
+alias `gba-<component>:production` (`GBA_MODEL_ALIAS` may name another alias only together with `GBA_ALLOW_NON_PRODUCTION_ALIAS=1`; otherwise serving refuses with `AliasNotAllowedError`). Only the files a request needs are
 downloaded, into the git-ignored `artifacts/models/registry/<component>/<version>/`, and reused afterwards.
 When W&B cannot be used (`WANDB_MODE=disabled|offline`, `GBA_MODEL_SOURCE=local`, no credentials, network
 or API errors, no artifact behind the alias) the local files under `artifacts/models/phase1/` are used; the reason

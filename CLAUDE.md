@@ -101,7 +101,7 @@ $//' dvc.lock` after it. Check: `git ls-files --eol | grep -c w/crlf` must be 0.
   CI: `gh run list --branch phase1-integration`, `gh run view <id> --log-failed`.
 - Model loading for serving (`serving/registry.py`): W&B Registry `gba-*:production` first (per-file download into
   git-ignored `artifacts/models/registry/`), local `artifacts/models/phase1/` otherwise. Env: `WANDB_MODE=disabled|offline`
-  or `GBA_MODEL_SOURCE=local` forces local; `GBA_MODEL_ALIAS` picks another alias. Live check 2026-11-10: alias resolves in
+  or `GBA_MODEL_SOURCE=local` forces local; `GBA_MODEL_ALIAS` picks another alias only with `GBA_ALLOW_NON_PRODUCTION_ALIAS=1` (else `AliasNotAllowedError`, logged, no fallback). Live check 2026-11-10: alias resolves in
   ~8 s, `xgb_h24.json` (3.3 MB) in ~6 s, one detector + index from the 1.1 GB anomaly bundle in ~6 s.
 - `dvc pull` fails on two objects in no reachable cache: the two ENB2012 files (Rvk1110; legacy, out of Phase 1
   scope). The four CBECS Model 1 pointers were pushed by Saakshi on 2026-11-10 and are now on DagsHub. Details + md5s:
@@ -754,3 +754,8 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   lifecycle fields set by promote/rollback (a re-run had reset an archived v0 to production). Gates 3/3 PASS; champion v0 vs v1 on the
   same 1,371 electricity series: 0.9582 / 0.8865 / 0.5141 both, all not worse (the rule changed non-electricity meters only). W&B v1
   (run btsuzfyq) → production, v0 archived (`promotion_type: normal`). `tests/unit/test_m1_versions.py` (3). MODEL_VERSIONING.md §4, §11.
+- 2026-11-27 — Alias guard (owner-requested): `serving/registry.py` `alias()` raises `AliasNotAllowedError` for any `GBA_MODEL_ALIAS` other
+  than `production` unless `GBA_ALLOW_NON_PRODUCTION_ALIAS=1`; `source()` logs it as an error and serves nothing (no fallback to production or
+  local files). Reason: W&B's automatic `latest` sits on unpromoted candidates (gba-prediction v2). `tests/unit/test_registry_alias_guard.py`
+  (9); `test_registry.py` alias test now sets the opt-in. Deploy configs set no alias (`.env.example` `production`). MODEL_VERSIONING.md §5,
+  TRACKING.md.

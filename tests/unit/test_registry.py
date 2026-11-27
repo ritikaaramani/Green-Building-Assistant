@@ -113,6 +113,9 @@ def test_gate_status_reports_unavailable_when_metrics_missing(monkeypatch, tmp_p
 
 def test_alias_override_and_unknown_component(monkeypatch):
     monkeypatch.setenv("GBA_MODEL_ALIAS", "staging")
+    with pytest.raises(registry.AliasNotAllowedError):          # refused without the explicit opt-in
+        registry.alias()
+    monkeypatch.setenv(registry.ALLOW_ALIAS_ENV, "1")
     assert registry.alias() == "staging"
     with pytest.raises(ValueError, match="unknown component"):
         registry.source("efficiencyy")

@@ -154,7 +154,7 @@ From `scripts/backfill_versions.py` (nothing read from W&B: there is no W&B acce
 
 ## 5. Serving and the `latest` alias
 
-Serving resolves `production` (`serving/registry.py`; `GBA_MODEL_ALIAS` overrides it). W&B moves its automatic
+Serving resolves `production` (`serving/registry.py`). `GBA_MODEL_ALIAS` set to any other alias is refused with `AliasNotAllowedError` (logged as an error, nothing served, no fallback) unless `GBA_ALLOW_NON_PRODUCTION_ALIAS=1` is also set. W&B moves its automatic
 `latest` alias to every newly linked version, so `GBA_MODEL_ALIAS=latest` would serve an unpromoted model (today the
 gas and water v2 variants). Never set it to `latest`.
 
