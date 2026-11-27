@@ -24,11 +24,11 @@ from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from src.green_building import remote_data as rd
+from src.green_building.api.metrics import record_counterfactual, record_ml_prediction
 from src.green_building.config import load_config, path, splits
 from src.green_building.features import timeseries as fts
 from src.green_building.models.anomaly import detector as m3
 from src.green_building.models.prediction import train as m2
-from src.green_building.api.metrics import record_ml_prediction, record_counterfactual
 
 CFG = load_config()
 UNIFIED, OUTPUTS, REPORTS, MODELS = path("unified", CFG), path("outputs", CFG), path("reports", CFG), path("models", CFG)

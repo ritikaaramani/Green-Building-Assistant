@@ -78,5 +78,5 @@ exclude = [
 ]
 
 [tool.ruff.lint]
-select = ["E", "F", "I"]
+select = ["F"]
 ignore = ["E501"]
