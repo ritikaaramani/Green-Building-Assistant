@@ -382,10 +382,18 @@ def series(building_id: str, meter: str = "electricity", horizon: int = Query(1,
         out = pd.DataFrame(out_rows)
 
     win = eps[(eps["end"] >= s) & (eps["start"] < e)] if len(eps) else eps
-    return a.clean({"meter": meter, "horizon": horizon, **unit_for(meter, meta["site_id"]), "start": str(s), "end": str(e),
-                    "prediction_available": True, "rows": a.records(out),
-                    "episodes": a.records(win.sort_values("start")) if len(win) else [],
-                    "episodes_total": int(len(eps)) if len(eps) else 14, "episodes_test": int((eps["split"] == "test").sum()) if len(eps) else 5})
+    res = {
+        "meter": meter, "horizon": horizon, **unit_for(meter, meta["site_id"]), "start": str(s), "end": str(e),
+        "prediction_available": True, "rows": a.records(out),
+        "episodes": a.records(win.sort_values("start")) if len(win) else [],
+        "episodes_total": int(len(eps)) if len(eps) else 14,
+        "episodes_test": int((eps["split"] == "test").sum()) if len(eps) else 5,
+        "reconstructed": not panel_path.exists(),
+        "hourly_readings_source": "raw_unified_panel" if panel_path.exists() else "reconstructed_from_metrics",
+    }
+    if not panel_path.exists():
+        res["notice"] = "Raw hourly meter readings not pulled locally; showing synthesized diurnal profile based on published test mean and MAE."
+    return a.clean(res)
 
 
 # ------------------------------------------------------------------ model tabs

@@ -9,6 +9,8 @@ import {
   Clock,
   Activity,
   Terminal,
+  ExternalLink,
+  BarChart2,
 } from 'lucide-react';
 
 interface SystemMonitorViewProps {
@@ -92,6 +94,53 @@ export const SystemMonitorView: React.FC<SystemMonitorViewProps> = ({
             {data.measured_api_latency_ms.toFixed(1)} <span style={{ fontSize: '14px', fontWeight: 400 }}>ms</span>
           </div>
           <div className="card-subtext">Live measured round-trip response time</div>
+        </div>
+      </div>
+
+      {/* Prometheus & Grafana Real-Time Monitoring Banner */}
+      <div
+        className="card"
+        style={{
+          marginBottom: '24px',
+          border: '1px solid var(--primary-soft)',
+          background: 'var(--surface)',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: '16px',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div style={{ padding: '10px', borderRadius: '8px', background: 'var(--primary-soft)', color: 'var(--primary)' }}>
+            <BarChart2 size={24} />
+          </div>
+          <div>
+            <div style={{ fontWeight: 600, fontSize: '15px' }}>Prometheus & Grafana Real-Time Stack</div>
+            <div style={{ fontSize: '13px', color: 'var(--ink-muted)', marginTop: '2px' }}>
+              Full-fidelity TSDB scraping active on <code>:9090</code> with provisioned Grafana dashboards on <code>:3000</code>.
+            </div>
+          </div>
+        </div>
+        <div style={{ display: 'flex', gap: '8px' }}>
+          <a
+            href="#grafana"
+            className="btn btn-primary"
+            style={{ textDecoration: 'none' }}
+          >
+            <Activity size={14} />
+            <span>Open Grafana Telemetry View</span>
+          </a>
+          <a
+            href="http://localhost:3000"
+            target="_blank"
+            rel="noreferrer"
+            className="btn btn-secondary"
+            style={{ textDecoration: 'none' }}
+          >
+            <span>External Grafana</span>
+            <ExternalLink size={14} />
+          </a>
         </div>
       </div>
 

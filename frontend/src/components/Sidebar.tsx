@@ -27,6 +27,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, onSelectTab }) => {
     { id: 'performance', label: 'Model Performance', icon: <BarChart2 size={18} /> },
     { id: 'governance', label: 'Governance & Audits', icon: <Shield size={18} /> },
     { id: 'system', label: 'System Monitoring', icon: <Server size={18} /> },
+    { id: 'grafana', label: 'Grafana & Telemetry', icon: <Activity size={18} /> },
   ];
 
   return (

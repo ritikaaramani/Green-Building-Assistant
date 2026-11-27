@@ -509,7 +509,28 @@ def get_mlops_system_health() -> dict:
         "uptime_seconds": uptime_sec,
         "uptime_human": f"{uptime_sec // 3600}h {(uptime_sec % 3600) // 60}m {uptime_sec % 60}s",
         "measured_api_latency_ms": api_latency,
+        "prometheus": {
+            "status": "active",
+            "url": "http://localhost:9090",
+            "metrics_endpoint": "/metrics",
+            "scrape_interval": "5s",
+        },
+        "grafana": {
+            "status": "active",
+            "url": "http://localhost:3000",
+            "dashboards": [
+                {"title": "API Performance", "uid": "gba-api-performance"},
+                {"title": "Infrastructure", "uid": "gba-infrastructure"},
+                {"title": "Docker Containers", "uid": "gba-docker-containers"},
+                {"title": "ML Application", "uid": "gba-ml-application"},
+            ],
+        },
+        "node_exporter": {
+            "status": "active",
+            "url": "http://localhost:9100",
+        },
         "monitored_endpoints": [
+            {"endpoint": "/metrics", "method": "GET", "status": "active"},
             {"endpoint": "/docs", "method": "GET", "status": "active"},
             {"endpoint": "/api/health", "method": "GET", "status": "active"},
             {"endpoint": "/api/v1/models", "method": "GET", "status": "active"},

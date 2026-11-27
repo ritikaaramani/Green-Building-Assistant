@@ -215,6 +215,24 @@ export interface SystemHealthData {
   uptime_seconds: number;
   uptime_human: string;
   measured_api_latency_ms: number;
+  prometheus?: {
+    status: string;
+    url: string;
+    metrics_endpoint: string;
+    scrape_interval: string;
+  };
+  grafana?: {
+    status: string;
+    url: string;
+    dashboards: Array<{
+      title: string;
+      uid: string;
+    }>;
+  };
+  node_exporter?: {
+    status: string;
+    url: string;
+  };
   monitored_endpoints: Array<{
     endpoint: string;
     method: string;

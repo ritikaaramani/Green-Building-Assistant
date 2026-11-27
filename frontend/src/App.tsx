@@ -7,6 +7,7 @@ import { ModelVersioningView } from './components/ModelVersioningView';
 import { ModelPerformanceView } from './components/ModelPerformanceView';
 import { GovernanceView } from './components/GovernanceView';
 import { SystemMonitorView } from './components/SystemMonitorView';
+import { GrafanaMonitorView } from './components/GrafanaMonitorView';
 import { ModelDetailView } from './components/ModelDetailView';
 import { mlopsApi } from './services/api';
 import {
@@ -100,7 +101,7 @@ export const App: React.FC = () => {
 
     const handleHash = () => {
       const hash = window.location.hash.replace(/^#\/?/, '').toLowerCase();
-      if (['m1', 'm2', 'm3', 'm4', 'pipeline', 'drift', 'versioning', 'performance', 'governance', 'system'].includes(hash)) {
+      if (['m1', 'm2', 'm3', 'm4', 'pipeline', 'drift', 'versioning', 'performance', 'governance', 'system', 'grafana'].includes(hash)) {
         setActiveTab(hash);
       }
     };
@@ -178,6 +179,14 @@ export const App: React.FC = () => {
 
           {activeTab === 'system' && (
             <SystemMonitorView data={systemData} loading={loading} />
+          )}
+
+          {activeTab === 'grafana' && (
+            <GrafanaMonitorView
+              systemData={systemData}
+              loading={loading}
+              onRefresh={loadData}
+            />
           )}
 
           {['m1', 'm2', 'm3', 'm4'].includes(activeTab) && (
