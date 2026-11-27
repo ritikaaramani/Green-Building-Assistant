@@ -1,7 +1,7 @@
 # Model versioning (Phase 3, Person B)
 
 Status: Phase 3 of the versioning plan. The history, its backfill, `GET /api/v1/versions`, promotion with history,
-the one-command rollback and Model 2 electricity v1 (candidate, section 7) exist; v2 is added in the next phase. Until W&B write access exists, promotions and rollbacks are run with `--dry-run` (section 6).
+the one-command rollback and Model 2 electricity v1 and v2 (candidates, sections 7 and 8) exist. Until W&B write access exists, promotions and rollbacks are run with `--dry-run` (section 6).
 
 ## 1. Why versioning matters
 
@@ -129,7 +129,8 @@ From `scripts/backfill_versions.py` (nothing read from W&B: there is no W&B acce
   `production` for prediction chilledwater, gas, steam, water and anomaly chilledwater, hotwater, steam, `candidate` for
   the seven that `promote.py` refused on a known exception) and the four unpromoted `train_variant.py` versions of
   `gba-prediction-gas` and `gba-prediction-water` (v1, v2, `candidate`).
-* Since Phase 3 also `gba-prediction` v1 (`candidate`, section 7): 18 collections, 23 records; events: the backfill and the v1 `register`.
+* Since Phase 3/4 also `gba-prediction` v1 and v2 (`candidate`, sections 7, 8): 18 collections, 24 records; events: the
+  backfill and the `register` of v1 and v2.
 * `wandb_version` is `null` where the repo does not record it (gba-efficiency, gba-anomaly, gba-performance and the
   seven refused per-meter collections); it will be filled from a read-only W&B API call once W&B access works.
 
@@ -239,3 +240,87 @@ buildings they do not.
 **Status `candidate`, not production:** `/api/v1` builds the base electricity row (`m2.build_design`), so it cannot serve
 v1 without API changes. `wandb_version` and `wandb_run_id` are null ("not logged yet: W&B access pending"); the
 `register` event has `dry_run: false` because the registration is local and real, only W&B is pending.
+
+## 8. Model 2 electricity v2 (candidate, synthetic drift)
+
+**Why v2 exists.** Manual demo experiment. Person A's drift monitor raised level alerts for `new_equipment` (78 of 159
+electricity buildings in week 0) but no `retrain_candidate`: Model 2 rescales every input by the building's last
+168 h, so its error is +11 % in the first drifted week and then back to normal (docs/DRIFT.md §5, §8). v2 tests whether
+retraining on the drifted data would have helped anyway. Drift code and thresholds are unchanged.
+
+**The scenario** (`data/monitoring/scenarios/new_equipment/manifest.json`, `scripts/induce_drift.py`): from
+2017-09-04 to the end of 2017 (17 Monday weeks), every consumption meter of 164 of 1,636 buildings is multiplied by
+1.3; 159 of them have electricity (153 change; the other 6 read 0 or nothing in the period). Solar and the weather are
+unchanged. Applied here by `train_m2_version.apply_scenario`: the 2017 H2 block of every meter is replaced by the
+scenario's copy (docs/DRIFT.md §8), checked: every changed cell is ×1.3, from 2017-09-04, only affected buildings.
+
+**v2 = v0 except the training rows.** v0's 31 / 30 base features, `stratified_sample` (2,500 per building, seed
+42+h), `fit_xgb` with the same hyperparameters, early stopping on real 2017 H1. Training rows: 2016 + the first 8
+drifted weeks (2017-09-04 .. 2017-10-29). Held out: the last 9 drifted weeks (2017-10-30 .. 2017-12-31), never used for
+training or early stopping. A row's inputs are at least `h` hours older than its target, so no target after the cutoff
+is seen in training.
+
+```bash
+WANDB_MODE=disabled python scripts/train_m2_version.py train --label v2 --horizon 24 --scenario new_equipment --cutoff 2017-10-30
+WANDB_MODE=disabled python scripts/train_m2_version.py train --label v2 --horizon 1  --scenario new_equipment --cutoff 2017-10-30
+python scripts/train_m2_version.py finalize --label v2 --notes "manual demo experiment; ..."
+```
+
+| | t+24 h | t+1 h |
+|---|---|---|
+| run time (this Mac) / peak RSS | 95 s / 5.61 GB | 142 s / 6.31 GB |
+| best iteration (v0) | 88 (92) | 260 (424) |
+| training rows / of them in the drift-period weeks (all buildings) | 3,851,235 / 557,634 | 3,852,836 / 556,917 |
+| training buildings (v0) | 1,565 (1,528) | 1,565 (1,528) |
+
+37 more training buildings than v0: they have eligible rows in the drift-period weeks but none in 2016.
+
+**Same held-out rows** (drifted copy, 2017-10-30 .. 2017-12-31, `eligible`). v0 recomputed on the drifted copy equals
+what is stored on every row: the Phase 1 predictions for unchanged series (h1 1,874,546 rows, h24 1,867,378; max
+difference 0.0 kWh) and the scenario's re-run forecasts for the drifted series (h1 210,823 rows; max 0.0; the
+scenario stores no t+24 h re-run).
+
+| horizon | group (rows, buildings) | model | MAE kWh | median nMAE | mean nMAE |
+|---|---|---|---|---|---|
+| t+1 h | drifted (210,823, 147) | v2 | 6.803 | 0.04553 | 0.06331 |
+| | | v1 | 6.799 | 0.04655 | 0.06324 |
+| | | v0 | 6.758 | 0.04695 | 0.06291 |
+| | | persistence | 8.237 | 0.05909 | 0.07072 |
+| | other (1,874,546, 1,301) | v2 | 5.367 | 0.05003 | 1.718 |
+| | | v1 | 5.352 | 0.04972 | 1.753 |
+| | | v0 | 5.328 | 0.04932 | 2.047 |
+| | | persistence | 6.619 | 0.06169 | 0.07266 |
+| | all (2,085,369, 1,448) | v2 / v1 / v0 / persistence | 5.513 / 5.498 / 5.472 / 6.783 | 0.04993 / 0.04957 / 0.04911 / 0.06163 | 1.550 / 1.581 / 1.846 / 0.0725 |
+| t+24 h | drifted (210,112, 146) | v2 | 13.430 | 0.09276 | 0.10634 |
+| | | v1 | 13.441 | 0.09245 | 0.10636 |
+| | | v0 | 13.425 | 0.09255 | 0.10638 |
+| | | persistence | 16.559 | 0.11547 | 0.12965 |
+| | other (1,867,378, 1,301) | v2 | 10.461 | 0.09731 | 22.49 |
+| | | v1 | 10.489 | 0.09768 | 23.52 |
+| | | v0 | 10.466 | 0.09703 | 24.45 |
+| | | persistence | 13.489 | 0.12182 | 0.14579 |
+| | all (2,077,490, 1,447) | v2 / v1 / v0 / persistence | 10.762 / 10.788 / 10.766 / 13.799 | 0.09703 / 0.09702 / 0.09682 / 0.12166 | 20.23 / 21.16 / 21.99 / 0.1442 |
+
+Mean nMAE of the "other" group is dominated by 53 Lamb buildings whose real electricity reads at most 0.0046 kWh per hour
+in the held-out weeks (mean < 0.01): any model error divided by that mean is huge, while persistence repeats the near-zero
+value. Use MAE and median nMAE to compare the models there.
+
+**Result: v2 gains nothing measurable.** On the drifted buildings it is 0.7 % worse than v0 in MAE at t+1 h (median
+nMAE 3 % better) and equal within 0.1 % at t+24 h; on all other buildings it is 0.7 % worse (t+1 h) and 0.0 % (t+24 h).
+This matches docs/DRIFT.md: by the held-out weeks (8+ weeks after the step) v0's 168-h rescaling has already absorbed
+the +30 %. Every model beats persistence on every group.
+
+**Gates** (`configs/quality_gates.yaml`, unchanged) on `--metrics-root reports/phase3/versions/v2`, where v2's
+`splits.test` is the held-out drifted rows (the real 2017 H2 test split overlaps v2's training weeks): 2/2 PASS. h1 5.512
+< persistence 6.783, h24 10.76 < 13.80; the regression reference (v0 5.766 / 11.88) was measured on the Phase 1 test
+split, not on these rows.
+
+**Serving.** v2 has v0's format and feature names, so `/api/v1` serves it unchanged. Checked with the parity fixture
+(Bear_assembly_Angel, 3 hours × 2 horizons) and serving pointed at the v2 folder: HTTP 200, the same 31/30-feature row as
+v0, a different prediction (e.g. t+1 h 2017-07-01 13:00: v0 490.69, v2 494.04 kWh); with v0 the API returns the stored
+value exactly.
+
+Outputs: `artifacts/models/phase3/prediction/v2/` (`dvc add`, `v2.dvc`, not pushed), `reports/phase3/versions/v2/`.
+History: `candidate`, `trained_on.scenario = new_equipment`, `metrics_test_set.split = "held-out drifted weeks"`,
+`wandb_version` null ("not logged yet: W&B access pending"), `register` event `dry_run: false`. Phase 1, v1 and scenario
+files: md5 identical before and after.

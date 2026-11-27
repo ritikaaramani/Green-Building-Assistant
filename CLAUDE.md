@@ -655,3 +655,14 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   (`v1.dvc`; no stage, so `dvc repro` never re-runs a 4-hour training), not pushed. Phase 1 models/reports md5 unchanged.
   `docs/MODEL_VERSIONING.md` §7. `test_promote_rollback.py`: the "committed history never written" test now compares the file's
   bytes at import with the end (it had assumed the last event is the backfill, which the real v1 `register` broke).
+- 2026-11-27 — Versioning Phase 4 (`phase3-versioning`): Model 2 electricity v2 = v0's base features/recipe/seed trained on
+  2016 + the `new_equipment` drifted weeks 2017-09-04 .. 2017-10-29 (synthetic, ×1.3 on 159 electricity buildings); early
+  stopping on real 2017 H1; held out 2017-10-30 .. 2017-12-31 of the drifted copy (9 of 17 drifted weeks). `train_m2_version.py`
+  `train --scenario --cutoff` (`apply_scenario` refuses scenarios that change the weather) + 4 tests. h24 95 s / 5.61 GB, h1
+  142 s / 6.31 GB on this Mac. Held-out MAE kWh (v2 / v1 / v0 / persistence): drifted buildings t+1 h 6.803 / 6.799 / 6.758 /
+  8.237, t+24 h 13.430 / 13.441 / 13.425 / 16.559; other buildings t+1 h 5.367 / 5.352 / 5.328 / 6.619, t+24 h 10.461 / 10.489 /
+  10.466 / 13.489: v2 gains nothing. Mean nMAE of the other buildings is dominated by 53 Lamb buildings reading ≤ 0.0046 kWh in
+  the held-out weeks. v0 recomputed on the drifted copy = stored (Phase 1 + scenario re-run), max diff 0.0. Gates 2/2 PASS
+  (v2's `splits.test` = held-out drifted rows). `/api/v1` serves v2 unchanged (parity fixture, folder swapped). Registered in
+  the committed history as `candidate` (`dry_run` false, W&B null). `dvc add` of `artifacts/models/phase3/prediction/v2`, not
+  pushed. Phase 1, v1 and scenario md5 unchanged. `docs/MODEL_VERSIONING.md` §8.

@@ -824,6 +824,95 @@
    }
   },
   {
+   "model": "gba-prediction",
+   "component": "prediction",
+   "meter": "electricity",
+   "label": "v2",
+   "wandb_version": null,
+   "aliases": [],
+   "status": "candidate",
+   "trained_on": {
+    "dataset": "BDG2 unified tables 2016 + new_equipment drifted copy 2017-09-04 .. 2017-10-30 (synthetic drift, not real data); early stopping on real 2017 H1",
+    "scenario": "new_equipment",
+    "date_range": [
+     "2016-01-01",
+     "2017-10-30"
+    ],
+    "buildings": {
+     "1": 1565,
+     "24": 1565
+    }
+   },
+   "data_md5": {
+    "unified.meter_readings": "9a3976ce2d06e28618c212109342f2b6.dir",
+    "unified.weather_hourly": "49a9504636362bdd7fb811f599b2a657",
+    "unified.buildings": "ac44c5bb5ba26cebc8112b14b0ba689a",
+    "model_files": "b4ff0886404c51ee97be8cbfa82c160e",
+    "monitoring.scenarios": "89424e9458daccfa04574a6c930d5581.dir"
+   },
+   "git_sha": "c8ebcdffd803180a077e5ca8ba0718de20ec6f22",
+   "wandb_run_id": null,
+   "created_at": "2026-11-27T06:43:41+00:00",
+   "promoted_at": null,
+   "promoted_by": null,
+   "promotion_reason": null,
+   "rollback_reason": null,
+   "previous_version": null,
+   "metrics": {
+    "1": {
+     "mae": 5.512477959167342,
+     "persistence_mae": 6.782743993325874,
+     "mae_unit": "kWh",
+     "median_nmae": 0.049931131303310394,
+     "persistence_median_nmae": 0.06162847578525543
+    },
+    "24": {
+     "mae": 10.76165839217026,
+     "persistence_mae": 13.799349405686659,
+     "mae_unit": "kWh",
+     "median_nmae": 0.09703180193901062,
+     "persistence_median_nmae": 0.12166138738393784
+    }
+   },
+   "metrics_test_set": {
+    "split": "held-out drifted weeks",
+    "date_range": [
+     "2017-10-30",
+     "2018-01-01"
+    ],
+    "rows": {
+     "1": 2085369,
+     "24": 2077490
+    },
+    "buildings": {
+     "1": 1448,
+     "24": 1447
+    },
+    "description": "new_equipment drifted copy, [2017-10-30, 2018-01-01), eligible rows (train.eligible) of v0's base design; never used for training or early stopping; v0, v1, this version and persistence scored on identical rows"
+   },
+   "gates": {
+    "status": "pass",
+    "passed": 2,
+    "total": 2,
+    "failed": [],
+    "reason": null
+   },
+   "dry_run": false,
+   "notes": "manual demo experiment; Person A's monitoring raised no retrain_candidate for new_equipment (docs/DRIFT.md §8). Model 2 electricity with v0's base features, recipe, hyperparameters and seed, trained on 2016 + the new_equipment drifted weeks 2017-09-04 .. 2017-10-29 (synthetic drift, not real data); held out 2017-10-30 .. 2017-12-31 of the drifted copy.",
+   "origin": "train_m2_version",
+   "nulls": {
+    "wandb_version": "not logged yet: W&B access pending",
+    "wandb_run_id": "not logged yet: W&B access pending",
+    "previous_version": "never promoted"
+   },
+   "sources": {
+    "metrics": "reports/phase3/versions/v2/m2_electricity_h*.json",
+    "data_md5": "dvc.lock + model files",
+    "gates": "scripts/promote.py check_gates on reports/phase3/versions/v2",
+    "v0_reference": "v0 metrics in this record's source files are on the same rows (v0)"
+   }
+  },
+  {
    "model": "gba-prediction-chilledwater",
    "component": "prediction_chilledwater",
    "meter": "chilledwater",
@@ -1750,6 +1839,24 @@
     "reason": null
    },
    "git_sha": "86bb156f681884ead3869688c1b172537b77f59a"
+  },
+  {
+   "at": "2026-11-27T06:45:10+00:00",
+   "action": "register",
+   "model": "gba-prediction",
+   "label": "v2",
+   "wandb_version": null,
+   "by": "scripts/train_m2_version.py",
+   "reason": "manual demo experiment; Person A's monitoring raised no retrain_candidate for new_equipment (docs/DRIFT.md §8). Model 2 electricity with v0's base features, recipe, hyperparameters and seed, trained on 2016 + the new_equipment drifted weeks 2017-09-04 .. 2017-10-29 (synthetic drift, not real data); held out 2017-10-30 .. 2017-12-31 of the drifted copy.",
+   "dry_run": false,
+   "gates": {
+    "status": "pass",
+    "passed": 2,
+    "total": 2,
+    "failed": [],
+    "reason": null
+   },
+   "git_sha": "c8ebcdffd803180a077e5ca8ba0718de20ec6f22"
   }
  ]
 }
