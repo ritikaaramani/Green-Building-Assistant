@@ -530,7 +530,8 @@
    "data_md5": {
     "unified.building_daily": "d3b1fb296d65573ec8b51b920ecd486a",
     "unified.buildings": "ac44c5bb5ba26cebc8112b14b0ba689a",
-    "model_files": "08fb536ffcdd28eb588de6af70161ae6.dir"
+    "unified.meter_readings": "9a3976ce2d06e28618c212109342f2b6.dir",
+    "model_files": "47af8151278a669bf523be99867c03bf.dir"
    },
    "git_sha": "eab08f9bf043ee2e5bcb87ecfe47f9e7d296ce2f",
    "wandb_run_id": "krintimk",

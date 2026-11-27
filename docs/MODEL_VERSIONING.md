@@ -180,10 +180,33 @@ python scripts/promote.py --model gba-prediction --version <W&B version> [--labe
 
 1. The model's quality gates are evaluated (`check_gates`). Any failure: `refused: ...`, exit 2, nothing changes.
 2. The version must be registered in the history (found by `--label`, else by its W&B version); otherwise exit 2.
-3. The `production` alias is moved (`move_alias`; skipped with `--dry-run`).
-4. The history is written: the target becomes `production` (`promoted_at`, `promoted_by`, `promotion_reason`, `gates`
+3. **Champion vs challenger** (owner rule, 2026-11-27): the new version (challenger) must not be worse than the current
+   production version (champion) on any of its gate metrics, compared **on the same rows**. Worse on any one: `refused`,
+   exit 2, nothing changes; `--force-demo` promotes anyway and records it as a demo promotion (below).
+4. Versions trained on a drift scenario: retrain gate rule C (section 9).
+5. The `production` alias is moved (`move_alias`; skipped with `--dry-run`).
+6. The history is written: the target becomes `production` (`promoted_at`, `promoted_by`, `promotion_reason`, `gates`
    from step 1, `previous_version` = the label it replaces, `dry_run`), the old production record becomes
-   `archived`, and a `promote` event is appended.
+   `archived`, and a `promote` event is appended with `promotion_type` (`normal` | `demo`) and `champion_challenger`.
+
+**Champion vs challenger in detail** (`scripts/promote.py` `champion_challenger()`):
+
+* Same rows, in this order: (1) the challenger's version folder (`--metrics-root`) holds both versions on identical rows
+  (`m2_electricity_h<h>.json` `splits.test.comparison_same_rows`, written by `scripts/train_m2_version.py`); (2) both
+  records name the same test set (`metrics_test_set`), so the gate value of the challenger's metrics folder is compared
+  with the champion's (`reports/` for v0, `reports/phase3/versions/vN` otherwise). Neither: the versions cannot be
+  compared, refused (`--force-demo`: demo promotion with `champion_challenger.status: "not_comparable"`). A gate's own
+  metric is never compared across different test sets: v2's gate MAE is measured on the drifted weeks, v0's on the
+  Phase 1 test split.
+* "Not worse" is exact: lower-is-better gates need challenger ≤ champion, higher-is-better ≥. No tolerance.
+* Skipped when there is no production version or the target already is it.
+* Result in the event: `champion_challenger` = `{status: pass|fail|not_comparable|skipped, champion, challenger, rule,
+  checks: [{gate, metric, rows, challenger, champion, direction, worse}], failed}`; `promotion_type: "demo"` when
+  `--force-demo` was needed, else `"normal"`.
+* Today (committed metrics): v1 is worse than v0 on both horizons (test MAE 5.8046 vs 5.7662 kWh at t+1 h, 11.8916 vs
+  11.8792 at t+24 h, same 6,158,601 / 6,135,514 rows); v2 is worse at t+1 h (5.5125 vs 5.4722 on the 2,085,369 drifted
+  rows) and not worse at t+24 h (10.7617 vs 10.7657). So neither can be promoted normally; the v2 promotion of the
+  section 9 demo is a `--force-demo` demo promotion.
 
 **Roll back** (one command):
 
@@ -356,8 +379,8 @@ vs v0; persistence beaten everywhere).
 (electricity Model 2 only) from the folder of the history's production label (`GBA_VERSIONS_FILE`): v0 →
 `artifacts/models/phase1/prediction`, vN → `artifacts/models/phase3/prediction/vN`. No production label, a label that is
 not vN, or a missing folder raise `HistorySourceError` (never a silent fallback to v0). The source is resolved once per
-process, so restart the API after a promotion or rollback. The API reports these files as `source: "local"`; the
-request log's `model_label` is the history's production label. Unset or any other value: serving is unchanged. This is
+process, so restart the API after a promotion or rollback. `/api/v1/models` reports these files as `source: "history"`
+(since 2026-11-27; it said `local` before); the request log's `model_label` is the history's production label. Unset or any other value: serving is unchanged. This is
 for the dry-run demo; a real run serves from the W&B `production` alias as before.
 
 `promote.py --label vN` may leave out `--version` (the record's W&B version is used); a real promotion of a version
@@ -369,7 +392,7 @@ without a W&B version is refused (exit 2) before W&B is touched.
 export WANDB_MODE=disabled GBA_VERSIONS_FILE=reports/phase3/demo/model_versions_dryrun.json   # git-ignored
 mkdir -p reports/phase3/demo && cp reports/phase3/model_versions.json "$GBA_VERSIONS_FILE"   # fresh demo copy
 # 1. promote v2: the M2 quality gates + retrain gate rule C
-python scripts/promote.py --model gba-prediction --label v2 --metrics-root reports/phase3/versions/v2 --dry-run \
+python scripts/promote.py --model gba-prediction --label v2 --metrics-root reports/phase3/versions/v2 --dry-run --force-demo \
     --reason "demo: v2 retrained on the new_equipment drift; quality gates and retrain gate rule C pass on the held-out drifted weeks" --by Saakshi
 # 2. serve: v2 is production in the demo copy
 GBA_MODEL_SOURCE=history python -m uvicorn src.green_building.api.app:app --port 8000 &
@@ -411,8 +434,10 @@ and after (md5 `f3a6ab9e7a1dafcf08bec46af4b6a7d8`).
   the committed metrics (`reports/`, i.e. v0's), not of the version being served. The served version's gates are in its
   history record and in the `promote` event. Not changed.
 * History mode is resolved once per API process: restart the API after a promotion or rollback.
-* `/api/v1/models` reports history-mode files as `source: "local"` with `version` = the record's W&B version (`null`
+* `/api/v1/models` reports history-mode files as `source: "history"` with `version` = the record's W&B version (`null`
   for v2 until it is logged); the label is in the request log (`model_label`) and in `/api/v1/versions`.
+* History mode is not for Vercel: the `artifacts/models/phase3` folders are not fetched there, and `GBA_MODEL_SOURCE` is
+  not set in `vercel.json` (Render sets it to `local`).
 
 ### Real run (with W&B; to be run by Ritika with her own login)
 
@@ -430,7 +455,7 @@ Remove-Item Env:WANDB_MODE, Env:GBA_VERSIONS_FILE, Env:GBA_MODEL_SOURCE -ErrorAc
 .venv\Scripts\python.exe scripts\log_version_to_wandb.py --model gba-prediction --label v1 --by Ritika
 .venv\Scripts\python.exe scripts\log_version_to_wandb.py --model gba-prediction --label v2 --by Ritika
 # 4. promote v2 (quality gates + retrain gate rule C, then the Registry alias moves)
-.venv\Scripts\python.exe scripts\promote.py --model gba-prediction --label v2 --metrics-root reports/phase3/versions/v2 `
+.venv\Scripts\python.exe scripts\promote.py --model gba-prediction --label v2 --metrics-root reports/phase3/versions/v2 --force-demo `
     --reason "demo: v2 retrained on the new_equipment drift; quality gates and retrain gate rule C pass" --by Ritika
 # 5. check the API (new process: it resolves gba-prediction:production from W&B)
 .venv\Scripts\python.exe scripts\versioning_demo_request.py predict_body.json
@@ -452,7 +477,7 @@ known in advance):
 | Step | Expected output |
 |---|---|
 | 3 | JSON status with `"status": "logged"`, a `run_id` and `"registry": "wandb-registry-model/gba-prediction"`, then `history: gba-prediction v1 -> W&B vA (run …)` (v2: `vB`). Exit 0. A second run for the same label is refused (exit 2). Exit 1 means the run was logged but its version was not read back: fill `wandb_version` from the W&B UI |
-| 4 | The M2 gate table (2 PASS, as in the dry run), the rule C table (4 PASS: +0.67 %, +0.74 %, +0.04 %, −0.05 % vs v0), `{"from_version": "v0", "to_version": "vB", "dry_run": false}`, `history: gba-prediction v2 -> production (dry_run=False) in reports/phase3/model_versions.json` |
+| 4 | The M2 gate table (2 PASS, as in the dry run), the champion-vs-challenger table (h1 WORSE 5.5125 vs 5.4722, h24 not worse) and `DEMO promotion (--force-demo)`, the rule C table (4 PASS: +0.67 %, +0.74 %, +0.04 %, −0.05 % vs v0), `{"from_version": "v0", "to_version": "vB", "dry_run": false}`, `history: gba-prediction v2 -> production (dry_run=False) in reports/phase3/model_versions.json` |
 | 5 | `/api/v1/models`: `prediction` with `"source": "registry"`, `"version": "vB"`; prediction `494.0355` kWh; request log line with `"model_version":"vB","model_label":"v2"` |
 | 6 | `{"from_version": "vB", "to_version": "v0", "dry_run": false}`, `history: gba-prediction v2 -> rolled_back, v0 -> production (dry_run=False)` |
 | 7 | `"production": {"gba-prediction": "v0"}`; a prediction returns `490.6877` kWh with `"model_version":"v0","model_label":"v0"` |

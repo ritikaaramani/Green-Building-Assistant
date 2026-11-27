@@ -728,3 +728,14 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
 - 2026-11-27 — License (owner): BDG2 is CC BY-SA 4.0. `docs/DATA_CARD.md` license field filled in, the License section's TODO replaced by
   the owner's confirmation and one line: derived data on DagsHub is shared under CC BY-SA 4.0 with attribution to Miller et al. 2020.
   No other file said CC BY 4.0 (README already said CC BY-SA 4.0). Old personal path in Git history left as it is (owner).
+- 2026-11-27 — PR #14 (Saakshi, model versioning) reviewed and merged with `phase3-monitoring` (conflicts: `.gitignore`, CLAUDE.md; both
+  sides kept). Review fixes: `/api/v1/models` reports history-mode files as `source: "history"` (was `local`; `ModelInfo.source` allows
+  it); `versioning.history_file()` reads the committed history through `runtime_files.repo_path` (on Vercel the reports are runtime
+  downloads since PR #15, so `/api/v1/versions` would have returned 503). `gba-efficiency` v0 backfill record regenerated
+  (`backfill_versions.py`): its `data_md5` now lists `meter_readings` and the model files md5 changed `08fb536f…` → `47af8151…` with the
+  2026-11-27 Model 1 change, so the local Model 1 files are no longer the W&B `gba-efficiency:v0` artifact (logged 2026-11-10); not
+  re-logged (owner decision). New promotion rule (owner): champion vs challenger in `scripts/promote.py` (`champion_challenger()`):
+  the challenger may not be worse than production on any gate metric on the same rows (`comparison_same_rows` of the version folder,
+  else the same `metrics_test_set`); `--force-demo` promotes and records `promotion_type: "demo"` + `champion_challenger` in the event.
+  Today v1 is worse on h1 and h24, v2 on h1 (5.5125 vs 5.4722 kWh), so the §9 demo uses `--force-demo`. `docs/MODEL_VERSIONING.md` §6,
+  §9. `tests/unit/test_champion_challenger.py` (5).

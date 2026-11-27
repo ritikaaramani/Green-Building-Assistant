@@ -37,7 +37,12 @@ class VersionError(ValueError):
 
 
 def history_file() -> Path:
-    return Path(os.environ.get(ENV_FILE) or DEFAULT_FILE)
+    """GBA_VERSIONS_FILE, else the committed history; on Vercel the committed reports are a runtime download
+    (runtime_files.repo_path), so the API reads that copy. Locally repo_path() is DEFAULT_FILE itself."""
+    if os.environ.get(ENV_FILE):
+        return Path(os.environ[ENV_FILE])
+    from src.green_building.runtime_files import repo_path
+    return repo_path(DEFAULT_FILE.relative_to(ROOT).as_posix())
 
 
 # Dry runs never write the committed history: without GBA_VERSIONS_FILE they read and write this copy (created from
@@ -194,9 +199,10 @@ def _set_alias(r: dict[str, Any], alias: str, on: bool) -> None:
 
 def apply_promotion(data: dict[str, Any], target: dict[str, Any], *, by: Optional[str], reason: Optional[str],
                     gates: dict[str, Any], dry_run: bool, wandb_result: dict[str, Any],
-                    retrain_gates: Optional[dict[str, Any]] = None) -> dict[str, Any]:
+                    retrain_gates: Optional[dict[str, Any]] = None, **event_extra: Any) -> dict[str, Any]:
     """target -> production; the current production version -> archived; one `promote` event. Returns the event.
-    `retrain_gates` (configs/retrain_gates.yaml result, only for versions trained on a drift scenario) goes into the event."""
+    `retrain_gates` (configs/retrain_gates.yaml result, only for versions trained on a drift scenario) goes into the event,
+    as do `event_extra` fields (scripts/promote.py: promotion_type, champion_challenger)."""
     model, when = target["model"], now()
     current = production(data, model)
     if current is not None and current is not target:
@@ -224,7 +230,7 @@ def apply_promotion(data: dict[str, Any], target: dict[str, Any], *, by: Optiona
                      from_label=current["label"] if current else None,
                      from_wandb_version=current["wandb_version"] if current else None,
                      by=by, reason=reason, dry_run=dry_run, gates=gates, wandb=wandb_result, git_sha=git_sha(),
-                     **({"retrain_gates": retrain_gates} if retrain_gates is not None else {}))
+                     **({"retrain_gates": retrain_gates} if retrain_gates is not None else {}), **event_extra)
 
 
 def rollback_target(data: dict[str, Any], model: str) -> tuple[dict[str, Any], dict[str, Any]]:

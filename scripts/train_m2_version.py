@@ -31,7 +31,6 @@ from __future__ import annotations
 import argparse
 import gc
 import json
-import resource
 import shutil
 import sys
 import time
@@ -68,7 +67,12 @@ def _write(p: Path, obj) -> None:
         fh.write(json.dumps(obj, indent=2, default=str) + "\n")
 
 
-def _peak_rss_gb() -> float:
+def _peak_rss_gb() -> Optional[float]:
+    """Peak memory of this process (GB); None on Windows, which has no `resource` module."""
+    try:
+        import resource
+    except ImportError:
+        return None
     r = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss   # bytes on macOS, KiB on Linux
     return round(r / (1024 ** 3 if sys.platform == "darwin" else 1024 ** 2), 2)
 

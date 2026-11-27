@@ -46,7 +46,9 @@ def test_history_mode_serves_the_production_version_then_v0_after_rollback(env, 
     assert (src.source, Path(src.root), src.version) == ("history", versions / "v2", None)
     assert registry.model_file("prediction", "xgb_h1.json") == versions / "v2" / "xgb_h1.json"
     info = registry.public_info("prediction")
-    assert info["source"] == "local"                                       # API schema unchanged
+    assert info["source"] == "history"                                     # /api/v1/models says where it came from
+    from src.green_building.api.v1.schemas import ModelInfo
+    ModelInfo(**info)                                                      # and the response schema accepts it
     assert V.label_for(info["name"], info["version"], info["source"]) == "v2"
     data = V.load()
     cur, prev = V.rollback_target(data, "gba-prediction")

@@ -1,5 +1,7 @@
 """Retrain gates (configs/retrain_gates.yaml, rule C) and how scripts/promote.py applies them. Offline: a temporary copy
-of the history (GBA_VERSIONS_FILE), copies of v2's committed result folder; v2 has no W&B version, so no W&B call is made."""
+of the history (GBA_VERSIONS_FILE), copies of v2's committed result folder; v2 has no W&B version, so no W&B call is made.
+Promotions pass --force-demo: v2 is worse than v0 at t+1 h, so the champion-vs-challenger rule
+(tests/unit/test_champion_challenger.py) would refuse it before the retrain gates are reached."""
 from __future__ import annotations
 
 import json
@@ -48,13 +50,13 @@ def test_v2_real_numbers_pass_rule_c():
 def test_a_version_2pct_worse_in_one_group_is_refused(hist, tmp_path, capsys):
     root = _worse_copy(tmp_path, 1, "other_buildings", 1.02)
     before = hist.read_bytes()
-    rc = promote.main(["--model", "gba-prediction", "--label", "v2", "--metrics-root", str(root), "--dry-run"])
+    rc = promote.main(["--force-demo", "--model", "gba-prediction", "--label", "v2", "--metrics-root", str(root), "--dry-run"])
     assert rc == 2 and "fails the retrain gates: m2_retrain_rule_c h1 other_buildings" in capsys.readouterr().err
     assert hist.read_bytes() == before                                                # nothing recorded
 
 
 def test_dry_run_promotion_records_rule_c_in_the_event(hist):
-    assert promote.main(["--model", "gba-prediction", "--label", "v2", "--metrics-root", str(V2), "--dry-run",
+    assert promote.main(["--force-demo", "--model", "gba-prediction", "--label", "v2", "--metrics-root", str(V2), "--dry-run",
                          "--reason", "demo", "--by", "test"]) == 0
     data = V.load()
     ev = data["events"][-1]
@@ -67,18 +69,18 @@ def test_dry_run_promotion_records_rule_c_in_the_event(hist):
 
 def test_real_promotion_without_a_wandb_version_is_refused(hist, capsys):
     before = hist.read_bytes()
-    assert promote.main(["--model", "gba-prediction", "--label", "v2", "--metrics-root", str(V2)]) == 2
+    assert promote.main(["--force-demo", "--model", "gba-prediction", "--label", "v2", "--metrics-root", str(V2)]) == 2
     assert "has no W&B version" in capsys.readouterr().err and hist.read_bytes() == before
 
 
 def test_scenario_version_needs_its_metrics_root(hist, capsys):
     # the default metrics root (reports/) passes the quality gates, but has no per-version result files
-    assert promote.main(["--model", "gba-prediction", "--label", "v2", "--dry-run"]) == 2
+    assert promote.main(["--force-demo", "--model", "gba-prediction", "--label", "v2", "--dry-run"]) == 2
     assert "needs --metrics-root" in capsys.readouterr().err
 
 
 def test_real_data_versions_skip_the_retrain_gates(hist):
-    assert promote.main(["--model", "gba-prediction", "--label", "v1", "--metrics-root",
+    assert promote.main(["--force-demo", "--model", "gba-prediction", "--label", "v1", "--metrics-root",
                          str(REPO / "reports" / "phase3" / "versions" / "v1"), "--dry-run"]) == 0
     assert "retrain_gates" not in V.load()["events"][-1]
 

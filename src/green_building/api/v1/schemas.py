@@ -123,7 +123,7 @@ class GateStatus(BaseModel):
 class ModelInfo(BaseModel):
     name: str = Field(description="Registry collection the model belongs to (gba-prediction, gba-anomaly, gba-prediction-<meter>, gba-anomaly-<meter>).")
     version: Optional[str] = Field(None, description="W&B Registry artifact version (v0, v1, ...); null when local files are served.")
-    source: Literal["registry", "local"] = Field(description="registry = loaded from the W&B Registry alias; local = files from configs/phase1.yaml paths.models.")
+    source: Literal["registry", "local", "history"] = Field(description="registry = loaded from the W&B Registry alias; local = files from configs/phase1.yaml paths.models; history = the files of the version history's production label (opt-in GBA_MODEL_SOURCE=history, gba-prediction only, docs/MODEL_VERSIONING.md section 9).")
     gates: GateStatus = Field(description="Quality-gate status of the model on the committed metrics.")
 
 

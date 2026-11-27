@@ -293,7 +293,8 @@ def public_info(component: str) -> dict[str, Any]:
     """What the API tells callers about a model: name, Registry version, source and gate status. No paths."""
     src = source(component)
     return {"name": registry_name(component), "version": src.version,
-            "source": "registry" if src.source == "wandb" else "local", "gates": gate_status(component)}
+            "source": {"wandb": "registry", HISTORY_SOURCE: HISTORY_SOURCE}.get(src.source, "local"),
+            "gates": gate_status(component)}
 
 
 def describe() -> dict[str, Any]:
