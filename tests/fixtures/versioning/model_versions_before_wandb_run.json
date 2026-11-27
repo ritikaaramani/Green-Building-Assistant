@@ -1,0 +1,1863 @@
+{
+ "schema_version": 1,
+ "versions": [
+  {
+   "model": "gba-anomaly",
+   "component": "anomaly",
+   "meter": "electricity",
+   "label": "v0",
+   "wandb_version": null,
+   "aliases": [
+    "production"
+   ],
+   "status": "production",
+   "trained_on": {
+    "dataset": "BDG2 unified tables (real data)",
+    "scenario": null,
+    "date_range": [
+     "2016-01-01",
+     "2017-01-01"
+    ],
+    "buildings": null
+   },
+   "data_md5": {
+    "outputs.prediction": "51b125cacb80b99f8f6cafb36d9e95f4.dir",
+    "model_files": "f70db2a22c6111c330e35102db94d83e.dir"
+   },
+   "git_sha": "eab08f9bf043ee2e5bcb87ecfe47f9e7d296ce2f",
+   "wandb_run_id": "vnlnaz5s",
+   "created_at": "2026-11-09T19:08:43+00:00",
+   "promoted_at": null,
+   "promoted_by": null,
+   "promotion_reason": null,
+   "rollback_reason": null,
+   "previous_version": null,
+   "metrics": null,
+   "metrics_test_set": null,
+   "gates": {
+    "status": "pass",
+    "passed": 2,
+    "total": 2,
+    "failed": [],
+    "reason": null
+   },
+   "dry_run": false,
+   "notes": "Phase 1 model, trained on real data; the committed metrics and DVC outputs are this version's.",
+   "origin": "backfill",
+   "nulls": {
+    "wandb_version": "not recorded in the repo: reports/phase1/tracking.json records only the alias (wandb-registry-model/gba-anomaly:production); to be filled from a read-only W&B API call once W&B access works",
+    "promoted_at": "time of the first promotion is not recorded in the repo",
+    "promoted_by": "not recorded in the repo",
+    "promotion_reason": "not recorded; reports/phase1/tracking.json records the run linked at :production",
+    "previous_version": "first version of the collection",
+    "trained_on.buildings": "no single training-building count in this model's committed metrics",
+    "metrics": "the version metrics field is defined for Model 2 (MAE / median nMAE vs persistence); this model's quality checks are in `gates`",
+    "metrics_test_set": "the version metrics field is defined for Model 2 (MAE / median nMAE vs persistence); this model's quality checks are in `gates`"
+   },
+   "sources": {
+    "aliases": "reports/phase1/tracking.json runs.anomaly.registry",
+    "status": "reports/phase1/tracking.json runs.anomaly.registry",
+    "wandb_run_id": "reports/phase1/tracking.json runs.anomaly.run_id",
+    "git_sha": "reports/phase1/tracking.json git_sha",
+    "created_at": "reports/phase1/tracking.json logged_at (time the Phase 1 runs were logged)",
+    "data_md5": "dvc.lock stage anomaly",
+    "gates": "configs/quality_gates.yaml on the committed metrics",
+    "trained_on": "configs/phase1.yaml splits.train"
+   }
+  },
+  {
+   "model": "gba-anomaly-chilledwater",
+   "component": "anomaly_chilledwater",
+   "meter": "chilledwater",
+   "label": "v0",
+   "wandb_version": "v0",
+   "aliases": [
+    "production"
+   ],
+   "status": "production",
+   "trained_on": {
+    "dataset": "BDG2 unified tables (real data)",
+    "scenario": null,
+    "date_range": [
+     "2016-01-01",
+     "2017-01-01"
+    ],
+    "buildings": null
+   },
+   "data_md5": {
+    "artifacts.models.phase1.prediction_meters": "ae55e1d1936c454a65ace1cf3a4b5ed1.dir",
+    "outputs.prediction_meters": "10844a455491c483de5bdd99616b19a1.dir",
+    "model_files": "938385dddc88795eccbdcb3773aebc4e.dir"
+   },
+   "git_sha": null,
+   "wandb_run_id": "mb7f8utf",
+   "created_at": null,
+   "promoted_at": null,
+   "promoted_by": null,
+   "promotion_reason": "production -> v0 (scripts/promote.py, all gates pass)",
+   "rollback_reason": null,
+   "previous_version": null,
+   "metrics": null,
+   "metrics_test_set": null,
+   "gates": {
+    "status": "pass",
+    "passed": 2,
+    "total": 2,
+    "failed": [],
+    "reason": null
+   },
+   "dry_run": false,
+   "notes": "Per-meter model (stage anomaly_meters), real data.",
+   "origin": "backfill",
+   "nulls": {
+    "promoted_at": "not recorded in the repo (CLAUDE.md change log dates the per-meter promotions 2026-11-12)",
+    "promoted_by": "not recorded in the repo",
+    "git_sha": "reports/phase1/tracking_meters.json records no git SHA for the per-meter runs",
+    "created_at": "reports/phase1/tracking_meters.json records no time (CLAUDE.md change log dates the per-meter W&B logging 2026-11-12)",
+    "previous_version": "first version of the collection",
+    "trained_on.buildings": "the per-meter metrics record no training-building count",
+    "metrics": "the version metrics field is defined for Model 2; Model 3's quality checks are in `gates`",
+    "metrics_test_set": "the version metrics field is defined for Model 2; Model 3's quality checks are in `gates`"
+   },
+   "sources": {
+    "wandb_version": "reports/phase1/tracking_meters.json anomaly_chilledwater.promotion",
+    "promotion_reason": "reports/phase1/tracking_meters.json anomaly_chilledwater.promotion",
+    "status": "reports/phase1/tracking_meters.json anomaly_chilledwater.promotion",
+    "aliases": "reports/phase1/tracking_meters.json anomaly_chilledwater.promotion",
+    "wandb_run_id": "reports/phase1/tracking_meters.json anomaly_chilledwater.run_id",
+    "data_md5": "dvc.lock stage anomaly_meters (model_files = the folder of all meters' models)",
+    "trained_on": "configs/phase1.yaml splits.train",
+    "gates": "configs/quality_gates.yaml on the committed metrics (a known exception counts as failed)"
+   }
+  },
+  {
+   "model": "gba-anomaly-gas",
+   "component": "anomaly_gas",
+   "meter": "gas",
+   "label": "v0",
+   "wandb_version": null,
+   "aliases": [],
+   "status": "candidate",
+   "trained_on": {
+    "dataset": "BDG2 unified tables (real data)",
+    "scenario": null,
+    "date_range": [
+     "2016-01-01",
+     "2017-01-01"
+    ],
+    "buildings": null
+   },
+   "data_md5": {
+    "artifacts.models.phase1.prediction_meters": "ae55e1d1936c454a65ace1cf3a4b5ed1.dir",
+    "outputs.prediction_meters": "10844a455491c483de5bdd99616b19a1.dir",
+    "model_files": "938385dddc88795eccbdcb3773aebc4e.dir"
+   },
+   "git_sha": null,
+   "wandb_run_id": "xu5nmzst",
+   "created_at": null,
+   "promoted_at": null,
+   "promoted_by": null,
+   "promotion_reason": null,
+   "rollback_reason": null,
+   "previous_version": null,
+   "metrics": null,
+   "metrics_test_set": null,
+   "gates": {
+    "status": "fail",
+    "passed": 1,
+    "total": 2,
+    "failed": [
+     "m3_gas_injection_f1_vs_time_of_week"
+    ],
+    "reason": null
+   },
+   "dry_run": false,
+   "notes": "Promotion refused: m3_gas_injection_f1_vs_time_of_week known exception (no production alias; served from local/DVC files) Per-meter model (stage anomaly_meters), real data.",
+   "origin": "backfill",
+   "nulls": {
+    "wandb_version": "linked to wandb-registry-model/gba-anomaly-gas but the version number is not recorded (reports/phase1/tracking_meters.json records only the refusal); to be read from W&B once access works",
+    "git_sha": "reports/phase1/tracking_meters.json records no git SHA for the per-meter runs",
+    "created_at": "reports/phase1/tracking_meters.json records no time (CLAUDE.md change log dates the per-meter W&B logging 2026-11-12)",
+    "previous_version": "first version of the collection",
+    "trained_on.buildings": "the per-meter metrics record no training-building count",
+    "metrics": "the version metrics field is defined for Model 2; Model 3's quality checks are in `gates`",
+    "metrics_test_set": "the version metrics field is defined for Model 2; Model 3's quality checks are in `gates`"
+   },
+   "sources": {
+    "status": "reports/phase1/tracking_meters.json anomaly_gas.promotion",
+    "aliases": "reports/phase1/tracking_meters.json anomaly_gas.promotion",
+    "wandb_run_id": "reports/phase1/tracking_meters.json anomaly_gas.run_id",
+    "data_md5": "dvc.lock stage anomaly_meters (model_files = the folder of all meters' models)",
+    "trained_on": "configs/phase1.yaml splits.train",
+    "gates": "configs/quality_gates.yaml on the committed metrics (a known exception counts as failed)"
+   }
+  },
+  {
+   "model": "gba-anomaly-hotwater",
+   "component": "anomaly_hotwater",
+   "meter": "hotwater",
+   "label": "v0",
+   "wandb_version": "v0",
+   "aliases": [
+    "production"
+   ],
+   "status": "production",
+   "trained_on": {
+    "dataset": "BDG2 unified tables (real data)",
+    "scenario": null,
+    "date_range": [
+     "2016-01-01",
+     "2017-01-01"
+    ],
+    "buildings": null
+   },
+   "data_md5": {
+    "artifacts.models.phase1.prediction_meters": "ae55e1d1936c454a65ace1cf3a4b5ed1.dir",
+    "outputs.prediction_meters": "10844a455491c483de5bdd99616b19a1.dir",
+    "model_files": "938385dddc88795eccbdcb3773aebc4e.dir"
+   },
+   "git_sha": null,
+   "wandb_run_id": "r57z72sn",
+   "created_at": null,
+   "promoted_at": null,
+   "promoted_by": null,
+   "promotion_reason": "production -> v0 (scripts/promote.py, all gates pass)",
+   "rollback_reason": null,
+   "previous_version": null,
+   "metrics": null,
+   "metrics_test_set": null,
+   "gates": {
+    "status": "pass",
+    "passed": 2,
+    "total": 2,
+    "failed": [],
+    "reason": null
+   },
+   "dry_run": false,
+   "notes": "Per-meter model (stage anomaly_meters), real data.",
+   "origin": "backfill",
+   "nulls": {
+    "promoted_at": "not recorded in the repo (CLAUDE.md change log dates the per-meter promotions 2026-11-12)",
+    "promoted_by": "not recorded in the repo",
+    "git_sha": "reports/phase1/tracking_meters.json records no git SHA for the per-meter runs",
+    "created_at": "reports/phase1/tracking_meters.json records no time (CLAUDE.md change log dates the per-meter W&B logging 2026-11-12)",
+    "previous_version": "first version of the collection",
+    "trained_on.buildings": "the per-meter metrics record no training-building count",
+    "metrics": "the version metrics field is defined for Model 2; Model 3's quality checks are in `gates`",
+    "metrics_test_set": "the version metrics field is defined for Model 2; Model 3's quality checks are in `gates`"
+   },
+   "sources": {
+    "wandb_version": "reports/phase1/tracking_meters.json anomaly_hotwater.promotion",
+    "promotion_reason": "reports/phase1/tracking_meters.json anomaly_hotwater.promotion",
+    "status": "reports/phase1/tracking_meters.json anomaly_hotwater.promotion",
+    "aliases": "reports/phase1/tracking_meters.json anomaly_hotwater.promotion",
+    "wandb_run_id": "reports/phase1/tracking_meters.json anomaly_hotwater.run_id",
+    "data_md5": "dvc.lock stage anomaly_meters (model_files = the folder of all meters' models)",
+    "trained_on": "configs/phase1.yaml splits.train",
+    "gates": "configs/quality_gates.yaml on the committed metrics (a known exception counts as failed)"
+   }
+  },
+  {
+   "model": "gba-anomaly-irrigation",
+   "component": "anomaly_irrigation",
+   "meter": "irrigation",
+   "label": "v0",
+   "wandb_version": null,
+   "aliases": [],
+   "status": "candidate",
+   "trained_on": {
+    "dataset": "BDG2 unified tables (real data)",
+    "scenario": null,
+    "date_range": [
+     "2016-01-01",
+     "2017-01-01"
+    ],
+    "buildings": null
+   },
+   "data_md5": {
+    "artifacts.models.phase1.prediction_meters": "ae55e1d1936c454a65ace1cf3a4b5ed1.dir",
+    "outputs.prediction_meters": "10844a455491c483de5bdd99616b19a1.dir",
+    "model_files": "938385dddc88795eccbdcb3773aebc4e.dir"
+   },
+   "git_sha": null,
+   "wandb_run_id": "t03i4lv5",
+   "created_at": null,
+   "promoted_at": null,
+   "promoted_by": null,
+   "promotion_reason": null,
+   "rollback_reason": null,
+   "previous_version": null,
+   "metrics": null,
+   "metrics_test_set": null,
+   "gates": {
+    "status": "fail",
+    "passed": 1,
+    "total": 2,
+    "failed": [
+     "m3_irrigation_injection_f1_vs_time_of_week"
+    ],
+    "reason": null
+   },
+   "dry_run": false,
+   "notes": "Promotion refused: m3_irrigation_injection_f1_vs_time_of_week known exception (no production alias; served from local/DVC files) Per-meter model (stage anomaly_meters), real data.",
+   "origin": "backfill",
+   "nulls": {
+    "wandb_version": "linked to wandb-registry-model/gba-anomaly-irrigation but the version number is not recorded (reports/phase1/tracking_meters.json records only the refusal); to be read from W&B once access works",
+    "git_sha": "reports/phase1/tracking_meters.json records no git SHA for the per-meter runs",
+    "created_at": "reports/phase1/tracking_meters.json records no time (CLAUDE.md change log dates the per-meter W&B logging 2026-11-12)",
+    "previous_version": "first version of the collection",
+    "trained_on.buildings": "the per-meter metrics record no training-building count",
+    "metrics": "the version metrics field is defined for Model 2; Model 3's quality checks are in `gates`",
+    "metrics_test_set": "the version metrics field is defined for Model 2; Model 3's quality checks are in `gates`"
+   },
+   "sources": {
+    "status": "reports/phase1/tracking_meters.json anomaly_irrigation.promotion",
+    "aliases": "reports/phase1/tracking_meters.json anomaly_irrigation.promotion",
+    "wandb_run_id": "reports/phase1/tracking_meters.json anomaly_irrigation.run_id",
+    "data_md5": "dvc.lock stage anomaly_meters (model_files = the folder of all meters' models)",
+    "trained_on": "configs/phase1.yaml splits.train",
+    "gates": "configs/quality_gates.yaml on the committed metrics (a known exception counts as failed)"
+   }
+  },
+  {
+   "model": "gba-anomaly-solar",
+   "component": "anomaly_solar",
+   "meter": "solar",
+   "label": "v0",
+   "wandb_version": null,
+   "aliases": [],
+   "status": "candidate",
+   "trained_on": {
+    "dataset": "BDG2 unified tables (real data)",
+    "scenario": null,
+    "date_range": [
+     "2016-01-01",
+     "2017-01-01"
+    ],
+    "buildings": null
+   },
+   "data_md5": {
+    "artifacts.models.phase1.prediction_meters": "ae55e1d1936c454a65ace1cf3a4b5ed1.dir",
+    "outputs.prediction_meters": "10844a455491c483de5bdd99616b19a1.dir",
+    "model_files": "938385dddc88795eccbdcb3773aebc4e.dir"
+   },
+   "git_sha": null,
+   "wandb_run_id": "qc83ntwz",
+   "created_at": null,
+   "promoted_at": null,
+   "promoted_by": null,
+   "promotion_reason": null,
+   "rollback_reason": null,
+   "previous_version": null,
+   "metrics": null,
+   "metrics_test_set": null,
+   "gates": {
+    "status": "fail",
+    "passed": 1,
+    "total": 2,
+    "failed": [
+     "m3_solar_injection_f1_vs_time_of_week"
+    ],
+    "reason": null
+   },
+   "dry_run": false,
+   "notes": "Promotion refused: m3_solar_injection_f1_vs_time_of_week known exception (no production alias; served from local/DVC files) Per-meter model (stage anomaly_meters), real data.",
+   "origin": "backfill",
+   "nulls": {
+    "wandb_version": "linked to wandb-registry-model/gba-anomaly-solar but the version number is not recorded (reports/phase1/tracking_meters.json records only the refusal); to be read from W&B once access works",
+    "git_sha": "reports/phase1/tracking_meters.json records no git SHA for the per-meter runs",
+    "created_at": "reports/phase1/tracking_meters.json records no time (CLAUDE.md change log dates the per-meter W&B logging 2026-11-12)",
+    "previous_version": "first version of the collection",
+    "trained_on.buildings": "the per-meter metrics record no training-building count",
+    "metrics": "the version metrics field is defined for Model 2; Model 3's quality checks are in `gates`",
+    "metrics_test_set": "the version metrics field is defined for Model 2; Model 3's quality checks are in `gates`"
+   },
+   "sources": {
+    "status": "reports/phase1/tracking_meters.json anomaly_solar.promotion",
+    "aliases": "reports/phase1/tracking_meters.json anomaly_solar.promotion",
+    "wandb_run_id": "reports/phase1/tracking_meters.json anomaly_solar.run_id",
+    "data_md5": "dvc.lock stage anomaly_meters (model_files = the folder of all meters' models)",
+    "trained_on": "configs/phase1.yaml splits.train",
+    "gates": "configs/quality_gates.yaml on the committed metrics (a known exception counts as failed)"
+   }
+  },
+  {
+   "model": "gba-anomaly-steam",
+   "component": "anomaly_steam",
+   "meter": "steam",
+   "label": "v0",
+   "wandb_version": "v0",
+   "aliases": [
+    "production"
+   ],
+   "status": "production",
+   "trained_on": {
+    "dataset": "BDG2 unified tables (real data)",
+    "scenario": null,
+    "date_range": [
+     "2016-01-01",
+     "2017-01-01"
+    ],
+    "buildings": null
+   },
+   "data_md5": {
+    "artifacts.models.phase1.prediction_meters": "ae55e1d1936c454a65ace1cf3a4b5ed1.dir",
+    "outputs.prediction_meters": "10844a455491c483de5bdd99616b19a1.dir",
+    "model_files": "938385dddc88795eccbdcb3773aebc4e.dir"
+   },
+   "git_sha": null,
+   "wandb_run_id": "c3tm3k97",
+   "created_at": null,
+   "promoted_at": null,
+   "promoted_by": null,
+   "promotion_reason": "production -> v0 (scripts/promote.py, all gates pass)",
+   "rollback_reason": null,
+   "previous_version": null,
+   "metrics": null,
+   "metrics_test_set": null,
+   "gates": {
+    "status": "pass",
+    "passed": 2,
+    "total": 2,
+    "failed": [],
+    "reason": null
+   },
+   "dry_run": false,
+   "notes": "Per-meter model (stage anomaly_meters), real data.",
+   "origin": "backfill",
+   "nulls": {
+    "promoted_at": "not recorded in the repo (CLAUDE.md change log dates the per-meter promotions 2026-11-12)",
+    "promoted_by": "not recorded in the repo",
+    "git_sha": "reports/phase1/tracking_meters.json records no git SHA for the per-meter runs",
+    "created_at": "reports/phase1/tracking_meters.json records no time (CLAUDE.md change log dates the per-meter W&B logging 2026-11-12)",
+    "previous_version": "first version of the collection",
+    "trained_on.buildings": "the per-meter metrics record no training-building count",
+    "metrics": "the version metrics field is defined for Model 2; Model 3's quality checks are in `gates`",
+    "metrics_test_set": "the version metrics field is defined for Model 2; Model 3's quality checks are in `gates`"
+   },
+   "sources": {
+    "wandb_version": "reports/phase1/tracking_meters.json anomaly_steam.promotion",
+    "promotion_reason": "reports/phase1/tracking_meters.json anomaly_steam.promotion",
+    "status": "reports/phase1/tracking_meters.json anomaly_steam.promotion",
+    "aliases": "reports/phase1/tracking_meters.json anomaly_steam.promotion",
+    "wandb_run_id": "reports/phase1/tracking_meters.json anomaly_steam.run_id",
+    "data_md5": "dvc.lock stage anomaly_meters (model_files = the folder of all meters' models)",
+    "trained_on": "configs/phase1.yaml splits.train",
+    "gates": "configs/quality_gates.yaml on the committed metrics (a known exception counts as failed)"
+   }
+  },
+  {
+   "model": "gba-anomaly-water",
+   "component": "anomaly_water",
+   "meter": "water",
+   "label": "v0",
+   "wandb_version": null,
+   "aliases": [],
+   "status": "candidate",
+   "trained_on": {
+    "dataset": "BDG2 unified tables (real data)",
+    "scenario": null,
+    "date_range": [
+     "2016-01-01",
+     "2017-01-01"
+    ],
+    "buildings": null
+   },
+   "data_md5": {
+    "artifacts.models.phase1.prediction_meters": "ae55e1d1936c454a65ace1cf3a4b5ed1.dir",
+    "outputs.prediction_meters": "10844a455491c483de5bdd99616b19a1.dir",
+    "model_files": "938385dddc88795eccbdcb3773aebc4e.dir"
+   },
+   "git_sha": null,
+   "wandb_run_id": "4hlqqgo5",
+   "created_at": null,
+   "promoted_at": null,
+   "promoted_by": null,
+   "promotion_reason": null,
+   "rollback_reason": null,
+   "previous_version": null,
+   "metrics": null,
+   "metrics_test_set": null,
+   "gates": {
+    "status": "fail",
+    "passed": 1,
+    "total": 2,
+    "failed": [
+     "m3_water_injection_f1_vs_time_of_week"
+    ],
+    "reason": null
+   },
+   "dry_run": false,
+   "notes": "Promotion refused: m3_water_injection_f1_vs_time_of_week known exception (no production alias; served from local/DVC files) Per-meter model (stage anomaly_meters), real data.",
+   "origin": "backfill",
+   "nulls": {
+    "wandb_version": "linked to wandb-registry-model/gba-anomaly-water but the version number is not recorded (reports/phase1/tracking_meters.json records only the refusal); to be read from W&B once access works",
+    "git_sha": "reports/phase1/tracking_meters.json records no git SHA for the per-meter runs",
+    "created_at": "reports/phase1/tracking_meters.json records no time (CLAUDE.md change log dates the per-meter W&B logging 2026-11-12)",
+    "previous_version": "first version of the collection",
+    "trained_on.buildings": "the per-meter metrics record no training-building count",
+    "metrics": "the version metrics field is defined for Model 2; Model 3's quality checks are in `gates`",
+    "metrics_test_set": "the version metrics field is defined for Model 2; Model 3's quality checks are in `gates`"
+   },
+   "sources": {
+    "status": "reports/phase1/tracking_meters.json anomaly_water.promotion",
+    "aliases": "reports/phase1/tracking_meters.json anomaly_water.promotion",
+    "wandb_run_id": "reports/phase1/tracking_meters.json anomaly_water.run_id",
+    "data_md5": "dvc.lock stage anomaly_meters (model_files = the folder of all meters' models)",
+    "trained_on": "configs/phase1.yaml splits.train",
+    "gates": "configs/quality_gates.yaml on the committed metrics (a known exception counts as failed)"
+   }
+  },
+  {
+   "model": "gba-efficiency",
+   "component": "efficiency",
+   "meter": "electricity",
+   "label": "v0",
+   "wandb_version": null,
+   "aliases": [
+    "production"
+   ],
+   "status": "production",
+   "trained_on": {
+    "dataset": "BDG2 unified tables (real data)",
+    "scenario": null,
+    "date_range": [
+     "2016-01-01",
+     "2017-01-01"
+    ],
+    "buildings": null
+   },
+   "data_md5": {
+    "unified.building_daily": "d3b1fb296d65573ec8b51b920ecd486a",
+    "unified.buildings": "ac44c5bb5ba26cebc8112b14b0ba689a",
+    "unified.meter_readings": "9a3976ce2d06e28618c212109342f2b6.dir",
+    "model_files": "47af8151278a669bf523be99867c03bf.dir"
+   },
+   "git_sha": "eab08f9bf043ee2e5bcb87ecfe47f9e7d296ce2f",
+   "wandb_run_id": "krintimk",
+   "created_at": "2026-11-09T19:08:43+00:00",
+   "promoted_at": null,
+   "promoted_by": null,
+   "promotion_reason": null,
+   "rollback_reason": null,
+   "previous_version": null,
+   "metrics": null,
+   "metrics_test_set": null,
+   "gates": {
+    "status": "pass",
+    "passed": 3,
+    "total": 3,
+    "failed": [],
+    "reason": null
+   },
+   "dry_run": false,
+   "notes": "Phase 1 model, trained on real data; the committed metrics and DVC outputs are this version's.",
+   "origin": "backfill",
+   "nulls": {
+    "wandb_version": "not recorded in the repo: reports/phase1/tracking.json records only the alias (wandb-registry-model/gba-efficiency:production); to be filled from a read-only W&B API call once W&B access works",
+    "promoted_at": "time of the first promotion is not recorded in the repo",
+    "promoted_by": "not recorded in the repo",
+    "promotion_reason": "not recorded; reports/phase1/tracking.json records the run linked at :production",
+    "previous_version": "first version of the collection",
+    "trained_on.buildings": "no single training-building count in this model's committed metrics",
+    "metrics": "the version metrics field is defined for Model 2 (MAE / median nMAE vs persistence); this model's quality checks are in `gates`",
+    "metrics_test_set": "the version metrics field is defined for Model 2 (MAE / median nMAE vs persistence); this model's quality checks are in `gates`"
+   },
+   "sources": {
+    "aliases": "reports/phase1/tracking.json runs.efficiency.registry",
+    "status": "reports/phase1/tracking.json runs.efficiency.registry",
+    "wandb_run_id": "reports/phase1/tracking.json runs.efficiency.run_id",
+    "git_sha": "reports/phase1/tracking.json git_sha",
+    "created_at": "reports/phase1/tracking.json logged_at (time the Phase 1 runs were logged)",
+    "data_md5": "dvc.lock stage efficiency",
+    "gates": "configs/quality_gates.yaml on the committed metrics",
+    "trained_on": "configs/phase1.yaml splits.train"
+   }
+  },
+  {
+   "model": "gba-performance",
+   "component": "performance",
+   "meter": "electricity",
+   "label": "v0",
+   "wandb_version": null,
+   "aliases": [
+    "production"
+   ],
+   "status": "production",
+   "trained_on": {
+    "dataset": "BDG2 unified tables (real data)",
+    "scenario": null,
+    "date_range": [
+     "2016-01-01",
+     "2017-01-01"
+    ],
+    "buildings": null
+   },
+   "data_md5": {
+    "unified.building_daily": "d3b1fb296d65573ec8b51b920ecd486a",
+    "unified.panel_hourly": "02ba63d09b9ca7130f9ce6d5d928f371.dir",
+    "model_files": "30286b308de1bd962fa1c9ce73d5ea93.dir"
+   },
+   "git_sha": "eab08f9bf043ee2e5bcb87ecfe47f9e7d296ce2f",
+   "wandb_run_id": "d3cajdbb",
+   "created_at": "2026-11-09T19:08:43+00:00",
+   "promoted_at": null,
+   "promoted_by": null,
+   "promotion_reason": null,
+   "rollback_reason": null,
+   "previous_version": null,
+   "metrics": null,
+   "metrics_test_set": null,
+   "gates": {
+    "status": "pass",
+    "passed": 5,
+    "total": 5,
+    "failed": [],
+    "reason": null
+   },
+   "dry_run": false,
+   "notes": "Phase 1 model, trained on real data; the committed metrics and DVC outputs are this version's.",
+   "origin": "backfill",
+   "nulls": {
+    "wandb_version": "not recorded in the repo: reports/phase1/tracking.json records only the alias (wandb-registry-model/gba-performance:production); to be filled from a read-only W&B API call once W&B access works",
+    "promoted_at": "time of the first promotion is not recorded in the repo",
+    "promoted_by": "not recorded in the repo",
+    "promotion_reason": "not recorded; reports/phase1/tracking.json records the run linked at :production",
+    "previous_version": "first version of the collection",
+    "trained_on.buildings": "no single training-building count in this model's committed metrics",
+    "metrics": "the version metrics field is defined for Model 2 (MAE / median nMAE vs persistence); this model's quality checks are in `gates`",
+    "metrics_test_set": "the version metrics field is defined for Model 2 (MAE / median nMAE vs persistence); this model's quality checks are in `gates`"
+   },
+   "sources": {
+    "aliases": "reports/phase1/tracking.json runs.performance.registry",
+    "status": "reports/phase1/tracking.json runs.performance.registry",
+    "wandb_run_id": "reports/phase1/tracking.json runs.performance.run_id",
+    "git_sha": "reports/phase1/tracking.json git_sha",
+    "created_at": "reports/phase1/tracking.json logged_at (time the Phase 1 runs were logged)",
+    "data_md5": "dvc.lock stage performance",
+    "gates": "configs/quality_gates.yaml on the committed metrics",
+    "trained_on": "configs/phase1.yaml splits.train"
+   }
+  },
+  {
+   "model": "gba-prediction",
+   "component": "prediction",
+   "meter": "electricity",
+   "label": "v0",
+   "wandb_version": "v0",
+   "aliases": [
+    "production"
+   ],
+   "status": "production",
+   "trained_on": {
+    "dataset": "BDG2 unified tables (real data)",
+    "scenario": null,
+    "date_range": [
+     "2016-01-01",
+     "2017-01-01"
+    ],
+    "buildings": {
+     "1": 1528,
+     "24": 1528
+    }
+   },
+   "data_md5": {
+    "unified.buildings": "ac44c5bb5ba26cebc8112b14b0ba689a",
+    "unified.panel_hourly": "02ba63d09b9ca7130f9ce6d5d928f371.dir",
+    "model_files": "f8a39e1ce290cc3e77b432402144aa27.dir"
+   },
+   "git_sha": "eab08f9bf043ee2e5bcb87ecfe47f9e7d296ce2f",
+   "wandb_run_id": "6wmyo776",
+   "created_at": "2026-11-09T19:08:43+00:00",
+   "promoted_at": null,
+   "promoted_by": null,
+   "promotion_reason": null,
+   "rollback_reason": null,
+   "previous_version": null,
+   "metrics": {
+    "1": {
+     "mae": 5.766229121110321,
+     "persistence_mae": 7.076504039618965,
+     "mae_unit": "kWh",
+     "median_nmae": 0.05070876702666283,
+     "persistence_median_nmae": 0.06464877724647522
+    },
+    "24": {
+     "mae": 11.87917485975286,
+     "persistence_mae": 15.125744728261523,
+     "mae_unit": "kWh",
+     "median_nmae": 0.09750549495220184,
+     "persistence_median_nmae": 0.12517040967941284
+    }
+   },
+   "metrics_test_set": {
+    "split": "test",
+    "date_range": [
+     "2017-07-01",
+     "2018-01-01"
+    ],
+    "rows": {
+     "1": 6158601,
+     "24": 6135514
+    },
+    "buildings": {
+     "1": 1493,
+     "24": 1492
+    },
+    "description": "Phase 1 test split, eligible rows only (models.prediction.train.eligible); mae over all rows (kWh); median_nmae = median over buildings of MAE / the building's mean use"
+   },
+   "gates": {
+    "status": "pass",
+    "passed": 2,
+    "total": 2,
+    "failed": [],
+    "reason": null
+   },
+   "dry_run": false,
+   "notes": "Phase 1 model, trained on real data; the committed metrics and DVC outputs are this version's.",
+   "origin": "backfill",
+   "nulls": {
+    "promoted_at": "time of the first promotion is not recorded in the repo",
+    "promoted_by": "not recorded in the repo",
+    "promotion_reason": "not recorded; reports/phase1/tracking.json records the run linked at :production",
+    "previous_version": "first version of the collection"
+   },
+   "sources": {
+    "wandb_version": "CLAUDE.md change log 2026-11-10: live dry-run of scripts/promote.py 'gba-prediction v0 -> 2/2 PASS, alias already v0'",
+    "aliases": "reports/phase1/tracking.json runs.prediction.registry",
+    "status": "reports/phase1/tracking.json runs.prediction.registry",
+    "wandb_run_id": "reports/phase1/tracking.json runs.prediction.run_id",
+    "git_sha": "reports/phase1/tracking.json git_sha",
+    "created_at": "reports/phase1/tracking.json logged_at (time the Phase 1 runs were logged)",
+    "data_md5": "dvc.lock stage prediction",
+    "gates": "configs/quality_gates.yaml on the committed metrics",
+    "trained_on": "configs/phase1.yaml splits.train; buildings: reports/phase1/prediction/metrics.json horizons.<h>.train_buildings",
+    "metrics": "reports/phase1/prediction/metrics.json horizons.<h>.splits.test",
+    "metrics_test_set": "reports/phase1/prediction/metrics.json, configs/phase1.yaml"
+   }
+  },
+  {
+   "model": "gba-prediction",
+   "component": "prediction",
+   "meter": "electricity",
+   "label": "v1",
+   "wandb_version": null,
+   "aliases": [],
+   "status": "candidate",
+   "trained_on": {
+    "dataset": "BDG2 unified tables (real data)",
+    "scenario": null,
+    "date_range": [
+     "2016-01-01",
+     "2017-01-01"
+    ],
+    "buildings": {
+     "1": 1528,
+     "24": 1528
+    }
+   },
+   "data_md5": {
+    "unified.meter_readings": "9a3976ce2d06e28618c212109342f2b6.dir",
+    "unified.weather_hourly": "49a9504636362bdd7fb811f599b2a657",
+    "unified.buildings": "ac44c5bb5ba26cebc8112b14b0ba689a",
+    "model_files": "8965e7bc171959f7a3df358cc24aba59"
+   },
+   "git_sha": "86bb156f681884ead3869688c1b172537b77f59a",
+   "wandb_run_id": null,
+   "created_at": "2026-11-26T23:30:38+00:00",
+   "promoted_at": null,
+   "promoted_by": null,
+   "promotion_reason": null,
+   "rollback_reason": null,
+   "previous_version": null,
+   "metrics": {
+    "1": {
+     "mae": 5.804565746001989,
+     "persistence_mae": 7.076504039618965,
+     "mae_unit": "kWh",
+     "median_nmae": 0.05099143087863922,
+     "persistence_median_nmae": 0.06464877724647522
+    },
+    "24": {
+     "mae": 11.891644661654997,
+     "persistence_mae": 15.125744728261523,
+     "mae_unit": "kWh",
+     "median_nmae": 0.09755782783031464,
+     "persistence_median_nmae": 0.12517040967941284
+    }
+   },
+   "metrics_test_set": {
+    "split": "test",
+    "date_range": [
+     "2017-07-01",
+     "2018-01-01"
+    ],
+    "rows": {
+     "1": 6158601,
+     "24": 6135514
+    },
+    "buildings": {
+     "1": 1493,
+     "24": 1492
+    },
+    "description": "Phase 1 test split, eligible rows (train.eligible) of the same design; v0, this version and persistence scored on identical rows"
+   },
+   "gates": {
+    "status": "pass",
+    "passed": 2,
+    "total": 2,
+    "failed": [],
+    "reason": null
+   },
+   "dry_run": false,
+   "notes": "Model 2 electricity with the all-meter 'full' features (train_meters.build_design_x), trained on all eligible electricity buildings with the v0 recipe (sample, split, hyperparameters, seed). Candidate only: /api/v1 builds the base 30/31-feature row for electricity and cannot serve it without changes.",
+   "origin": "train_m2_version",
+   "nulls": {
+    "wandb_version": "not logged yet: W&B access pending",
+    "wandb_run_id": "not logged yet: W&B access pending",
+    "previous_version": "never promoted"
+   },
+   "sources": {
+    "metrics": "reports/phase3/versions/v1/m2_electricity_h*.json",
+    "data_md5": "dvc.lock + model files",
+    "gates": "scripts/promote.py check_gates on reports/phase3/versions/v1",
+    "v0_reference": "v0 metrics in this record's source files are on the same rows (v0)"
+   }
+  },
+  {
+   "model": "gba-prediction",
+   "component": "prediction",
+   "meter": "electricity",
+   "label": "v2",
+   "wandb_version": null,
+   "aliases": [],
+   "status": "candidate",
+   "trained_on": {
+    "dataset": "BDG2 unified tables 2016 + new_equipment drifted copy 2017-09-04 .. 2017-10-30 (synthetic drift, not real data); early stopping on real 2017 H1",
+    "scenario": "new_equipment",
+    "date_range": [
+     "2016-01-01",
+     "2017-10-30"
+    ],
+    "buildings": {
+     "1": 1565,
+     "24": 1565
+    }
+   },
+   "data_md5": {
+    "unified.meter_readings": "9a3976ce2d06e28618c212109342f2b6.dir",
+    "unified.weather_hourly": "49a9504636362bdd7fb811f599b2a657",
+    "unified.buildings": "ac44c5bb5ba26cebc8112b14b0ba689a",
+    "model_files": "b4ff0886404c51ee97be8cbfa82c160e",
+    "monitoring.scenarios": "89424e9458daccfa04574a6c930d5581.dir"
+   },
+   "git_sha": "c8ebcdffd803180a077e5ca8ba0718de20ec6f22",
+   "wandb_run_id": null,
+   "created_at": "2026-11-27T06:43:41+00:00",
+   "promoted_at": null,
+   "promoted_by": null,
+   "promotion_reason": null,
+   "rollback_reason": null,
+   "previous_version": null,
+   "metrics": {
+    "1": {
+     "mae": 5.512477959167342,
+     "persistence_mae": 6.782743993325874,
+     "mae_unit": "kWh",
+     "median_nmae": 0.049931131303310394,
+     "persistence_median_nmae": 0.06162847578525543
+    },
+    "24": {
+     "mae": 10.76165839217026,
+     "persistence_mae": 13.799349405686659,
+     "mae_unit": "kWh",
+     "median_nmae": 0.09703180193901062,
+     "persistence_median_nmae": 0.12166138738393784
+    }
+   },
+   "metrics_test_set": {
+    "split": "held-out drifted weeks",
+    "date_range": [
+     "2017-10-30",
+     "2018-01-01"
+    ],
+    "rows": {
+     "1": 2085369,
+     "24": 2077490
+    },
+    "buildings": {
+     "1": 1448,
+     "24": 1447
+    },
+    "description": "new_equipment drifted copy, [2017-10-30, 2018-01-01), eligible rows (train.eligible) of v0's base design; never used for training or early stopping; v0, v1, this version and persistence scored on identical rows"
+   },
+   "gates": {
+    "status": "pass",
+    "passed": 2,
+    "total": 2,
+    "failed": [],
+    "reason": null
+   },
+   "dry_run": false,
+   "notes": "manual demo experiment; Person A's monitoring raised no retrain_candidate for new_equipment (docs/DRIFT.md §8). Model 2 electricity with v0's base features, recipe, hyperparameters and seed, trained on 2016 + the new_equipment drifted weeks 2017-09-04 .. 2017-10-29 (synthetic drift, not real data); held out 2017-10-30 .. 2017-12-31 of the drifted copy.",
+   "origin": "train_m2_version",
+   "nulls": {
+    "wandb_version": "not logged yet: W&B access pending",
+    "wandb_run_id": "not logged yet: W&B access pending",
+    "previous_version": "never promoted"
+   },
+   "sources": {
+    "metrics": "reports/phase3/versions/v2/m2_electricity_h*.json",
+    "data_md5": "dvc.lock + model files",
+    "gates": "scripts/promote.py check_gates on reports/phase3/versions/v2",
+    "v0_reference": "v0 metrics in this record's source files are on the same rows (v0)"
+   }
+  },
+  {
+   "model": "gba-prediction-chilledwater",
+   "component": "prediction_chilledwater",
+   "meter": "chilledwater",
+   "label": "v0",
+   "wandb_version": "v0",
+   "aliases": [
+    "production"
+   ],
+   "status": "production",
+   "trained_on": {
+    "dataset": "BDG2 unified tables (real data)",
+    "scenario": null,
+    "date_range": [
+     "2016-01-01",
+     "2017-01-01"
+    ],
+    "buildings": null
+   },
+   "data_md5": {
+    "unified.buildings": "ac44c5bb5ba26cebc8112b14b0ba689a",
+    "unified.panel_hourly": "02ba63d09b9ca7130f9ce6d5d928f371.dir",
+    "unified.weather_hourly": "49a9504636362bdd7fb811f599b2a657",
+    "reports.data.units_check_kaggle": "6bb48592e8b1bd4e517d7587ea2a02b4",
+    "model_files": "ae55e1d1936c454a65ace1cf3a4b5ed1.dir"
+   },
+   "git_sha": null,
+   "wandb_run_id": "bd26i1dw",
+   "created_at": null,
+   "promoted_at": null,
+   "promoted_by": null,
+   "promotion_reason": "production -> v0 (scripts/promote.py, all gates pass)",
+   "rollback_reason": null,
+   "previous_version": null,
+   "metrics": {
+    "1": {
+     "mae": 5978.713047490048,
+     "persistence_mae": 5906.218266287149,
+     "mae_unit": "kWh",
+     "median_nmae": 0.09983045607805252,
+     "persistence_median_nmae": 0.10911718383431435
+    },
+    "24": {
+     "mae": 12873.258520928324,
+     "persistence_mae": 12911.208905772328,
+     "mae_unit": "kWh",
+     "median_nmae": 0.2200579196214676,
+     "persistence_median_nmae": 0.240243099629879
+    }
+   },
+   "metrics_test_set": {
+    "split": "test",
+    "date_range": [
+     "2017-07-01",
+     "2018-01-01"
+    ],
+    "rows": {
+     "1": 2136504,
+     "24": 2128979
+    },
+    "buildings": {
+     "1": 537,
+     "24": 537
+    },
+    "description": "Phase 1 test split, eligible rows only (models.prediction.train.eligible); mae over all rows of the series at the sites checked as kWh, when there are any; median_nmae = median over buildings of MAE / the building's mean use"
+   },
+   "gates": {
+    "status": "pass",
+    "passed": 2,
+    "total": 2,
+    "failed": [],
+    "reason": null
+   },
+   "dry_run": false,
+   "notes": "Per-meter model (stage prediction_meters), real data.",
+   "origin": "backfill",
+   "nulls": {
+    "promoted_at": "not recorded in the repo (CLAUDE.md change log dates the per-meter promotions 2026-11-12)",
+    "promoted_by": "not recorded in the repo",
+    "git_sha": "reports/phase1/tracking_meters.json records no git SHA for the per-meter runs",
+    "created_at": "reports/phase1/tracking_meters.json records no time (CLAUDE.md change log dates the per-meter W&B logging 2026-11-12)",
+    "previous_version": "first version of the collection",
+    "trained_on.buildings": "the per-meter metrics record no training-building count"
+   },
+   "sources": {
+    "wandb_version": "reports/phase1/tracking_meters.json prediction_chilledwater.promotion",
+    "promotion_reason": "reports/phase1/tracking_meters.json prediction_chilledwater.promotion",
+    "status": "reports/phase1/tracking_meters.json prediction_chilledwater.promotion",
+    "aliases": "reports/phase1/tracking_meters.json prediction_chilledwater.promotion",
+    "wandb_run_id": "reports/phase1/tracking_meters.json prediction_chilledwater.run_id",
+    "data_md5": "dvc.lock stage prediction_meters (model_files = the folder of all meters' models)",
+    "trained_on": "configs/phase1.yaml splits.train",
+    "gates": "configs/quality_gates.yaml on the committed metrics (a known exception counts as failed)",
+    "metrics": "reports/phase1/prediction_meters/metrics.json meters.chilledwater.horizons.<h>.full.splits.test",
+    "metrics_test_set": "reports/phase1/prediction_meters/metrics.json, configs/phase1.yaml"
+   }
+  },
+  {
+   "model": "gba-prediction-gas",
+   "component": "prediction_gas",
+   "meter": "gas",
+   "label": "v0",
+   "wandb_version": "v0",
+   "aliases": [
+    "production"
+   ],
+   "status": "production",
+   "trained_on": {
+    "dataset": "BDG2 unified tables (real data)",
+    "scenario": null,
+    "date_range": [
+     "2016-01-01",
+     "2017-01-01"
+    ],
+    "buildings": null
+   },
+   "data_md5": {
+    "unified.buildings": "ac44c5bb5ba26cebc8112b14b0ba689a",
+    "unified.panel_hourly": "02ba63d09b9ca7130f9ce6d5d928f371.dir",
+    "unified.weather_hourly": "49a9504636362bdd7fb811f599b2a657",
+    "reports.data.units_check_kaggle": "6bb48592e8b1bd4e517d7587ea2a02b4",
+    "model_files": "ae55e1d1936c454a65ace1cf3a4b5ed1.dir"
+   },
+   "git_sha": null,
+   "wandb_run_id": "uw55gqpa",
+   "created_at": null,
+   "promoted_at": null,
+   "promoted_by": null,
+   "promotion_reason": "production -> v0 (scripts/promote.py, all gates pass)",
+   "rollback_reason": null,
+   "previous_version": null,
+   "metrics": {
+    "1": {
+     "mae": null,
+     "persistence_mae": null,
+     "mae_unit": null,
+     "median_nmae": 0.3392135202884674,
+     "persistence_median_nmae": 0.39501169323921204
+    },
+    "24": {
+     "mae": null,
+     "persistence_mae": null,
+     "mae_unit": null,
+     "median_nmae": 0.5127851366996765,
+     "persistence_median_nmae": 0.6073862314224243
+    }
+   },
+   "metrics_test_set": {
+    "split": "test",
+    "date_range": [
+     "2017-07-01",
+     "2018-01-01"
+    ],
+    "rows": {
+     "1": 663752,
+     "24": 663214
+    },
+    "buildings": {
+     "1": 165,
+     "24": 165
+    },
+    "description": "Phase 1 test split, eligible rows only (models.prediction.train.eligible); mae over all rows of the series at the sites checked as kWh, when there are any; median_nmae = median over buildings of MAE / the building's mean use"
+   },
+   "gates": {
+    "status": "pass",
+    "passed": 2,
+    "total": 2,
+    "failed": [],
+    "reason": null
+   },
+   "dry_run": false,
+   "notes": "Per-meter model (stage prediction_meters), real data.",
+   "origin": "backfill",
+   "nulls": {
+    "promoted_at": "not recorded in the repo (CLAUDE.md change log dates the per-meter promotions 2026-11-12)",
+    "promoted_by": "not recorded in the repo",
+    "git_sha": "reports/phase1/tracking_meters.json records no git SHA for the per-meter runs",
+    "created_at": "reports/phase1/tracking_meters.json records no time (CLAUDE.md change log dates the per-meter W&B logging 2026-11-12)",
+    "previous_version": "first version of the collection",
+    "trained_on.buildings": "the per-meter metrics record no training-building count"
+   },
+   "sources": {
+    "wandb_version": "reports/phase1/tracking_meters.json prediction_gas.promotion",
+    "promotion_reason": "reports/phase1/tracking_meters.json prediction_gas.promotion",
+    "status": "reports/phase1/tracking_meters.json prediction_gas.promotion",
+    "aliases": "reports/phase1/tracking_meters.json prediction_gas.promotion",
+    "wandb_run_id": "reports/phase1/tracking_meters.json prediction_gas.run_id",
+    "data_md5": "dvc.lock stage prediction_meters (model_files = the folder of all meters' models)",
+    "trained_on": "configs/phase1.yaml splits.train",
+    "gates": "configs/quality_gates.yaml on the committed metrics (a known exception counts as failed)",
+    "metrics": "reports/phase1/prediction_meters/metrics.json meters.gas.horizons.<h>.full.splits.test",
+    "metrics_test_set": "reports/phase1/prediction_meters/metrics.json, configs/phase1.yaml"
+   }
+  },
+  {
+   "model": "gba-prediction-gas",
+   "component": "prediction_gas",
+   "meter": "gas",
+   "label": "v1",
+   "wandb_version": "v1",
+   "aliases": [],
+   "status": "candidate",
+   "trained_on": {
+    "dataset": "BDG2 unified tables (real data)",
+    "scenario": null,
+    "date_range": [
+     "2016-01-01",
+     "2017-01-01"
+    ],
+    "buildings": null
+   },
+   "data_md5": null,
+   "git_sha": null,
+   "wandb_run_id": "55q0e7wl",
+   "created_at": "2026-11-13",
+   "promoted_at": null,
+   "promoted_by": null,
+   "promotion_reason": null,
+   "rollback_reason": null,
+   "previous_version": null,
+   "metrics": null,
+   "metrics_test_set": null,
+   "gates": {
+    "status": "unavailable",
+    "passed": 0,
+    "total": 0,
+    "failed": [],
+    "reason": "no committed metrics for this variant (train_variant.py writes to --out, not reports/)"
+   },
+   "dry_run": false,
+   "notes": "Hyperparameter variant depth6-lr0.1 from scripts/train_variant.py (unpromoted). ",
+   "origin": "backfill",
+   "nulls": {
+    "trained_on.buildings": "not recorded in the repo",
+    "data_md5": "the variant's model files were written to --out and are not tracked by DVC; its inputs are the same DVC outputs as v0 of this collection",
+    "git_sha": "not recorded in the repo",
+    "metrics": "logged to the W&B run only, not committed; to be read from W&B once access works",
+    "metrics_test_set": "see metrics",
+    "previous_version": "never promoted"
+   },
+   "sources": {
+    "wandb_version": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23",
+    "aliases": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23",
+    "status": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23",
+    "wandb_run_id": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23",
+    "created_at": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23",
+    "trained_on": "scripts/train_variant.py: same data, split and seed as the published per-meter model",
+    "gates": "no metrics file for this version"
+   }
+  },
+  {
+   "model": "gba-prediction-gas",
+   "component": "prediction_gas",
+   "meter": "gas",
+   "label": "v2",
+   "wandb_version": "v2",
+   "aliases": [
+    "latest"
+   ],
+   "status": "candidate",
+   "trained_on": {
+    "dataset": "BDG2 unified tables (real data)",
+    "scenario": null,
+    "date_range": [
+     "2016-01-01",
+     "2017-01-01"
+    ],
+    "buildings": null
+   },
+   "data_md5": null,
+   "git_sha": null,
+   "wandb_run_id": "r2cavlgo",
+   "created_at": "2026-11-13",
+   "promoted_at": null,
+   "promoted_by": null,
+   "promotion_reason": null,
+   "rollback_reason": null,
+   "previous_version": null,
+   "metrics": null,
+   "metrics_test_set": null,
+   "gates": {
+    "status": "unavailable",
+    "passed": 0,
+    "total": 0,
+    "failed": [],
+    "reason": "no committed metrics for this variant (train_variant.py writes to --out, not reports/)"
+   },
+   "dry_run": false,
+   "notes": "Hyperparameter variant depth10-lr0.03 from scripts/train_variant.py (unpromoted). W&B gave it the automatic `latest` alias as the newest version: serving must keep using `production` (GBA_MODEL_ALIAS=latest would serve this variant).",
+   "origin": "backfill",
+   "nulls": {
+    "trained_on.buildings": "not recorded in the repo",
+    "data_md5": "the variant's model files were written to --out and are not tracked by DVC; its inputs are the same DVC outputs as v0 of this collection",
+    "git_sha": "not recorded in the repo",
+    "metrics": "logged to the W&B run only, not committed; to be read from W&B once access works",
+    "metrics_test_set": "see metrics",
+    "previous_version": "never promoted"
+   },
+   "sources": {
+    "wandb_version": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23",
+    "aliases": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23",
+    "status": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23",
+    "wandb_run_id": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23",
+    "created_at": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23",
+    "trained_on": "scripts/train_variant.py: same data, split and seed as the published per-meter model",
+    "gates": "no metrics file for this version"
+   }
+  },
+  {
+   "model": "gba-prediction-hotwater",
+   "component": "prediction_hotwater",
+   "meter": "hotwater",
+   "label": "v0",
+   "wandb_version": null,
+   "aliases": [],
+   "status": "candidate",
+   "trained_on": {
+    "dataset": "BDG2 unified tables (real data)",
+    "scenario": null,
+    "date_range": [
+     "2016-01-01",
+     "2017-01-01"
+    ],
+    "buildings": null
+   },
+   "data_md5": {
+    "unified.buildings": "ac44c5bb5ba26cebc8112b14b0ba689a",
+    "unified.panel_hourly": "02ba63d09b9ca7130f9ce6d5d928f371.dir",
+    "unified.weather_hourly": "49a9504636362bdd7fb811f599b2a657",
+    "reports.data.units_check_kaggle": "6bb48592e8b1bd4e517d7587ea2a02b4",
+    "model_files": "ae55e1d1936c454a65ace1cf3a4b5ed1.dir"
+   },
+   "git_sha": null,
+   "wandb_run_id": "pxjk6w1g",
+   "created_at": null,
+   "promoted_at": null,
+   "promoted_by": null,
+   "promotion_reason": null,
+   "rollback_reason": null,
+   "previous_version": null,
+   "metrics": {
+    "1": {
+     "mae": 11917.070436561726,
+     "persistence_mae": 12833.78592622784,
+     "mae_unit": "kWh",
+     "median_nmae": 0.27164342999458313,
+     "persistence_median_nmae": 0.26431506872177124
+    },
+    "24": {
+     "mae": 16333.209732586825,
+     "persistence_mae": 16703.531239713397,
+     "mae_unit": "kWh",
+     "median_nmae": 0.4138546884059906,
+     "persistence_median_nmae": 0.3797169625759125
+    }
+   },
+   "metrics_test_set": {
+    "split": "test",
+    "date_range": [
+     "2017-07-01",
+     "2018-01-01"
+    ],
+    "rows": {
+     "1": 612078,
+     "24": 610792
+    },
+    "buildings": {
+     "1": 173,
+     "24": 173
+    },
+    "description": "Phase 1 test split, eligible rows only (models.prediction.train.eligible); mae over all rows of the series at the sites checked as kWh, when there are any; median_nmae = median over buildings of MAE / the building's mean use"
+   },
+   "gates": {
+    "status": "fail",
+    "passed": 0,
+    "total": 2,
+    "failed": [
+     "m2_hotwater_h1_test_nmae_vs_persistence",
+     "m2_hotwater_h24_test_nmae_vs_persistence"
+    ],
+    "reason": null
+   },
+   "dry_run": false,
+   "notes": "Promotion refused: m2_hotwater_h1/h24 known exceptions (no production alias; served from local/DVC files) Per-meter model (stage prediction_meters), real data.",
+   "origin": "backfill",
+   "nulls": {
+    "wandb_version": "linked to wandb-registry-model/gba-prediction-hotwater but the version number is not recorded (reports/phase1/tracking_meters.json records only the refusal); to be read from W&B once access works",
+    "git_sha": "reports/phase1/tracking_meters.json records no git SHA for the per-meter runs",
+    "created_at": "reports/phase1/tracking_meters.json records no time (CLAUDE.md change log dates the per-meter W&B logging 2026-11-12)",
+    "previous_version": "first version of the collection",
+    "trained_on.buildings": "the per-meter metrics record no training-building count"
+   },
+   "sources": {
+    "status": "reports/phase1/tracking_meters.json prediction_hotwater.promotion",
+    "aliases": "reports/phase1/tracking_meters.json prediction_hotwater.promotion",
+    "wandb_run_id": "reports/phase1/tracking_meters.json prediction_hotwater.run_id",
+    "data_md5": "dvc.lock stage prediction_meters (model_files = the folder of all meters' models)",
+    "trained_on": "configs/phase1.yaml splits.train",
+    "gates": "configs/quality_gates.yaml on the committed metrics (a known exception counts as failed)",
+    "metrics": "reports/phase1/prediction_meters/metrics.json meters.hotwater.horizons.<h>.full.splits.test",
+    "metrics_test_set": "reports/phase1/prediction_meters/metrics.json, configs/phase1.yaml"
+   }
+  },
+  {
+   "model": "gba-prediction-irrigation",
+   "component": "prediction_irrigation",
+   "meter": "irrigation",
+   "label": "v0",
+   "wandb_version": null,
+   "aliases": [],
+   "status": "candidate",
+   "trained_on": {
+    "dataset": "BDG2 unified tables (real data)",
+    "scenario": null,
+    "date_range": [
+     "2016-01-01",
+     "2017-01-01"
+    ],
+    "buildings": null
+   },
+   "data_md5": {
+    "unified.buildings": "ac44c5bb5ba26cebc8112b14b0ba689a",
+    "unified.panel_hourly": "02ba63d09b9ca7130f9ce6d5d928f371.dir",
+    "unified.weather_hourly": "49a9504636362bdd7fb811f599b2a657",
+    "reports.data.units_check_kaggle": "6bb48592e8b1bd4e517d7587ea2a02b4",
+    "model_files": "ae55e1d1936c454a65ace1cf3a4b5ed1.dir"
+   },
+   "git_sha": null,
+   "wandb_run_id": "34hhqion",
+   "created_at": null,
+   "promoted_at": null,
+   "promoted_by": null,
+   "promotion_reason": null,
+   "rollback_reason": null,
+   "previous_version": null,
+   "metrics": {
+    "1": {
+     "mae": null,
+     "persistence_mae": null,
+     "mae_unit": null,
+     "median_nmae": 1.1349138021469116,
+     "persistence_median_nmae": 1.023809552192688
+    },
+    "24": {
+     "mae": null,
+     "persistence_mae": null,
+     "mae_unit": null,
+     "median_nmae": 1.6967310905456543,
+     "persistence_median_nmae": 1.5542325973510742
+    }
+   },
+   "metrics_test_set": {
+    "split": "test",
+    "date_range": [
+     "2017-07-01",
+     "2018-01-01"
+    ],
+    "rows": {
+     "1": 75545,
+     "24": 73576
+    },
+    "buildings": {
+     "1": 22,
+     "24": 22
+    },
+    "description": "Phase 1 test split, eligible rows only (models.prediction.train.eligible); mae over all rows of the series at the sites checked as kWh, when there are any; median_nmae = median over buildings of MAE / the building's mean use"
+   },
+   "gates": {
+    "status": "fail",
+    "passed": 0,
+    "total": 2,
+    "failed": [
+     "m2_irrigation_h1_test_nmae_vs_persistence",
+     "m2_irrigation_h24_test_nmae_vs_persistence"
+    ],
+    "reason": null
+   },
+   "dry_run": false,
+   "notes": "Promotion refused: m2_irrigation_h1/h24 known exceptions (no production alias; served from local/DVC files) Per-meter model (stage prediction_meters), real data.",
+   "origin": "backfill",
+   "nulls": {
+    "wandb_version": "linked to wandb-registry-model/gba-prediction-irrigation but the version number is not recorded (reports/phase1/tracking_meters.json records only the refusal); to be read from W&B once access works",
+    "git_sha": "reports/phase1/tracking_meters.json records no git SHA for the per-meter runs",
+    "created_at": "reports/phase1/tracking_meters.json records no time (CLAUDE.md change log dates the per-meter W&B logging 2026-11-12)",
+    "previous_version": "first version of the collection",
+    "trained_on.buildings": "the per-meter metrics record no training-building count"
+   },
+   "sources": {
+    "status": "reports/phase1/tracking_meters.json prediction_irrigation.promotion",
+    "aliases": "reports/phase1/tracking_meters.json prediction_irrigation.promotion",
+    "wandb_run_id": "reports/phase1/tracking_meters.json prediction_irrigation.run_id",
+    "data_md5": "dvc.lock stage prediction_meters (model_files = the folder of all meters' models)",
+    "trained_on": "configs/phase1.yaml splits.train",
+    "gates": "configs/quality_gates.yaml on the committed metrics (a known exception counts as failed)",
+    "metrics": "reports/phase1/prediction_meters/metrics.json meters.irrigation.horizons.<h>.full.splits.test",
+    "metrics_test_set": "reports/phase1/prediction_meters/metrics.json, configs/phase1.yaml"
+   }
+  },
+  {
+   "model": "gba-prediction-solar",
+   "component": "prediction_solar",
+   "meter": "solar",
+   "label": "v0",
+   "wandb_version": null,
+   "aliases": [],
+   "status": "candidate",
+   "trained_on": {
+    "dataset": "BDG2 unified tables (real data)",
+    "scenario": null,
+    "date_range": [
+     "2016-01-01",
+     "2017-01-01"
+    ],
+    "buildings": null
+   },
+   "data_md5": {
+    "unified.buildings": "ac44c5bb5ba26cebc8112b14b0ba689a",
+    "unified.panel_hourly": "02ba63d09b9ca7130f9ce6d5d928f371.dir",
+    "unified.weather_hourly": "49a9504636362bdd7fb811f599b2a657",
+    "reports.data.units_check_kaggle": "6bb48592e8b1bd4e517d7587ea2a02b4",
+    "model_files": "ae55e1d1936c454a65ace1cf3a4b5ed1.dir"
+   },
+   "git_sha": null,
+   "wandb_run_id": "j8i3bmh8",
+   "created_at": null,
+   "promoted_at": null,
+   "promoted_by": null,
+   "promotion_reason": null,
+   "rollback_reason": null,
+   "previous_version": null,
+   "metrics": {
+    "1": {
+     "mae": null,
+     "persistence_mae": null,
+     "mae_unit": null,
+     "median_nmae": 0.19278019666671753,
+     "persistence_median_nmae": 0.3459889590740204
+    },
+    "24": {
+     "mae": null,
+     "persistence_mae": null,
+     "mae_unit": null,
+     "median_nmae": 0.33886295557022095,
+     "persistence_median_nmae": 0.3075781762599945
+    }
+   },
+   "metrics_test_set": {
+    "split": "test",
+    "date_range": [
+     "2017-07-01",
+     "2018-01-01"
+    ],
+    "rows": {
+     "1": 16287,
+     "24": 16306
+    },
+    "buildings": {
+     "1": 4,
+     "24": 4
+    },
+    "description": "Phase 1 test split, eligible rows only (models.prediction.train.eligible); mae over all rows of the series at the sites checked as kWh, when there are any; median_nmae = median over buildings of MAE / the building's mean use"
+   },
+   "gates": {
+    "status": "fail",
+    "passed": 1,
+    "total": 2,
+    "failed": [
+     "m2_solar_h24_test_nmae_vs_persistence"
+    ],
+    "reason": null
+   },
+   "dry_run": false,
+   "notes": "Promotion refused: m2_solar_h24 known exception (no production alias; served from local/DVC files) Per-meter model (stage prediction_meters), real data.",
+   "origin": "backfill",
+   "nulls": {
+    "wandb_version": "linked to wandb-registry-model/gba-prediction-solar but the version number is not recorded (reports/phase1/tracking_meters.json records only the refusal); to be read from W&B once access works",
+    "git_sha": "reports/phase1/tracking_meters.json records no git SHA for the per-meter runs",
+    "created_at": "reports/phase1/tracking_meters.json records no time (CLAUDE.md change log dates the per-meter W&B logging 2026-11-12)",
+    "previous_version": "first version of the collection",
+    "trained_on.buildings": "the per-meter metrics record no training-building count"
+   },
+   "sources": {
+    "status": "reports/phase1/tracking_meters.json prediction_solar.promotion",
+    "aliases": "reports/phase1/tracking_meters.json prediction_solar.promotion",
+    "wandb_run_id": "reports/phase1/tracking_meters.json prediction_solar.run_id",
+    "data_md5": "dvc.lock stage prediction_meters (model_files = the folder of all meters' models)",
+    "trained_on": "configs/phase1.yaml splits.train",
+    "gates": "configs/quality_gates.yaml on the committed metrics (a known exception counts as failed)",
+    "metrics": "reports/phase1/prediction_meters/metrics.json meters.solar.horizons.<h>.full.splits.test",
+    "metrics_test_set": "reports/phase1/prediction_meters/metrics.json, configs/phase1.yaml"
+   }
+  },
+  {
+   "model": "gba-prediction-steam",
+   "component": "prediction_steam",
+   "meter": "steam",
+   "label": "v0",
+   "wandb_version": "v0",
+   "aliases": [
+    "production"
+   ],
+   "status": "production",
+   "trained_on": {
+    "dataset": "BDG2 unified tables (real data)",
+    "scenario": null,
+    "date_range": [
+     "2016-01-01",
+     "2017-01-01"
+    ],
+    "buildings": null
+   },
+   "data_md5": {
+    "unified.buildings": "ac44c5bb5ba26cebc8112b14b0ba689a",
+    "unified.panel_hourly": "02ba63d09b9ca7130f9ce6d5d928f371.dir",
+    "unified.weather_hourly": "49a9504636362bdd7fb811f599b2a657",
+    "reports.data.units_check_kaggle": "6bb48592e8b1bd4e517d7587ea2a02b4",
+    "model_files": "ae55e1d1936c454a65ace1cf3a4b5ed1.dir"
+   },
+   "git_sha": null,
+   "wandb_run_id": "secxs7qi",
+   "created_at": null,
+   "promoted_at": null,
+   "promoted_by": null,
+   "promotion_reason": "production -> v0 (scripts/promote.py, all gates pass)",
+   "rollback_reason": null,
+   "previous_version": null,
+   "metrics": {
+    "1": {
+     "mae": null,
+     "persistence_mae": null,
+     "mae_unit": null,
+     "median_nmae": 0.13717618584632874,
+     "persistence_median_nmae": 0.14169497787952423
+    },
+    "24": {
+     "mae": null,
+     "persistence_mae": null,
+     "mae_unit": null,
+     "median_nmae": 0.23556195199489594,
+     "persistence_median_nmae": 0.26955074071884155
+    }
+   },
+   "metrics_test_set": {
+    "split": "test",
+    "date_range": [
+     "2017-07-01",
+     "2018-01-01"
+    ],
+    "rows": {
+     "1": 1345474,
+     "24": 1341776
+    },
+    "buildings": {
+     "1": 343,
+     "24": 343
+    },
+    "description": "Phase 1 test split, eligible rows only (models.prediction.train.eligible); mae over all rows of the series at the sites checked as kWh, when there are any; median_nmae = median over buildings of MAE / the building's mean use"
+   },
+   "gates": {
+    "status": "pass",
+    "passed": 2,
+    "total": 2,
+    "failed": [],
+    "reason": null
+   },
+   "dry_run": false,
+   "notes": "Per-meter model (stage prediction_meters), real data.",
+   "origin": "backfill",
+   "nulls": {
+    "promoted_at": "not recorded in the repo (CLAUDE.md change log dates the per-meter promotions 2026-11-12)",
+    "promoted_by": "not recorded in the repo",
+    "git_sha": "reports/phase1/tracking_meters.json records no git SHA for the per-meter runs",
+    "created_at": "reports/phase1/tracking_meters.json records no time (CLAUDE.md change log dates the per-meter W&B logging 2026-11-12)",
+    "previous_version": "first version of the collection",
+    "trained_on.buildings": "the per-meter metrics record no training-building count"
+   },
+   "sources": {
+    "wandb_version": "reports/phase1/tracking_meters.json prediction_steam.promotion",
+    "promotion_reason": "reports/phase1/tracking_meters.json prediction_steam.promotion",
+    "status": "reports/phase1/tracking_meters.json prediction_steam.promotion",
+    "aliases": "reports/phase1/tracking_meters.json prediction_steam.promotion",
+    "wandb_run_id": "reports/phase1/tracking_meters.json prediction_steam.run_id",
+    "data_md5": "dvc.lock stage prediction_meters (model_files = the folder of all meters' models)",
+    "trained_on": "configs/phase1.yaml splits.train",
+    "gates": "configs/quality_gates.yaml on the committed metrics (a known exception counts as failed)",
+    "metrics": "reports/phase1/prediction_meters/metrics.json meters.steam.horizons.<h>.full.splits.test",
+    "metrics_test_set": "reports/phase1/prediction_meters/metrics.json, configs/phase1.yaml"
+   }
+  },
+  {
+   "model": "gba-prediction-water",
+   "component": "prediction_water",
+   "meter": "water",
+   "label": "v0",
+   "wandb_version": "v0",
+   "aliases": [
+    "production"
+   ],
+   "status": "production",
+   "trained_on": {
+    "dataset": "BDG2 unified tables (real data)",
+    "scenario": null,
+    "date_range": [
+     "2016-01-01",
+     "2017-01-01"
+    ],
+    "buildings": null
+   },
+   "data_md5": {
+    "unified.buildings": "ac44c5bb5ba26cebc8112b14b0ba689a",
+    "unified.panel_hourly": "02ba63d09b9ca7130f9ce6d5d928f371.dir",
+    "unified.weather_hourly": "49a9504636362bdd7fb811f599b2a657",
+    "reports.data.units_check_kaggle": "6bb48592e8b1bd4e517d7587ea2a02b4",
+    "model_files": "ae55e1d1936c454a65ace1cf3a4b5ed1.dir"
+   },
+   "git_sha": null,
+   "wandb_run_id": "5zw4w0r5",
+   "created_at": null,
+   "promoted_at": null,
+   "promoted_by": null,
+   "promotion_reason": "production -> v0 (scripts/promote.py, all gates pass)",
+   "rollback_reason": null,
+   "previous_version": null,
+   "metrics": {
+    "1": {
+     "mae": null,
+     "persistence_mae": null,
+     "mae_unit": null,
+     "median_nmae": 0.5212209224700928,
+     "persistence_median_nmae": 0.6126871109008789
+    },
+    "24": {
+     "mae": null,
+     "persistence_mae": null,
+     "mae_unit": null,
+     "median_nmae": 0.5867043137550354,
+     "persistence_median_nmae": 0.6919320821762085
+    }
+   },
+   "metrics_test_set": {
+    "split": "test",
+    "date_range": [
+     "2017-07-01",
+     "2018-01-01"
+    ],
+    "rows": {
+     "1": 514124,
+     "24": 513222
+    },
+    "buildings": {
+     "1": 127,
+     "24": 127
+    },
+    "description": "Phase 1 test split, eligible rows only (models.prediction.train.eligible); mae over all rows of the series at the sites checked as kWh, when there are any; median_nmae = median over buildings of MAE / the building's mean use"
+   },
+   "gates": {
+    "status": "pass",
+    "passed": 2,
+    "total": 2,
+    "failed": [],
+    "reason": null
+   },
+   "dry_run": false,
+   "notes": "Per-meter model (stage prediction_meters), real data.",
+   "origin": "backfill",
+   "nulls": {
+    "promoted_at": "not recorded in the repo (CLAUDE.md change log dates the per-meter promotions 2026-11-12)",
+    "promoted_by": "not recorded in the repo",
+    "git_sha": "reports/phase1/tracking_meters.json records no git SHA for the per-meter runs",
+    "created_at": "reports/phase1/tracking_meters.json records no time (CLAUDE.md change log dates the per-meter W&B logging 2026-11-12)",
+    "previous_version": "first version of the collection",
+    "trained_on.buildings": "the per-meter metrics record no training-building count"
+   },
+   "sources": {
+    "wandb_version": "reports/phase1/tracking_meters.json prediction_water.promotion",
+    "promotion_reason": "reports/phase1/tracking_meters.json prediction_water.promotion",
+    "status": "reports/phase1/tracking_meters.json prediction_water.promotion",
+    "aliases": "reports/phase1/tracking_meters.json prediction_water.promotion",
+    "wandb_run_id": "reports/phase1/tracking_meters.json prediction_water.run_id",
+    "data_md5": "dvc.lock stage prediction_meters (model_files = the folder of all meters' models)",
+    "trained_on": "configs/phase1.yaml splits.train",
+    "gates": "configs/quality_gates.yaml on the committed metrics (a known exception counts as failed)",
+    "metrics": "reports/phase1/prediction_meters/metrics.json meters.water.horizons.<h>.full.splits.test",
+    "metrics_test_set": "reports/phase1/prediction_meters/metrics.json, configs/phase1.yaml"
+   }
+  },
+  {
+   "model": "gba-prediction-water",
+   "component": "prediction_water",
+   "meter": "water",
+   "label": "v1",
+   "wandb_version": "v1",
+   "aliases": [],
+   "status": "candidate",
+   "trained_on": {
+    "dataset": "BDG2 unified tables (real data)",
+    "scenario": null,
+    "date_range": [
+     "2016-01-01",
+     "2017-01-01"
+    ],
+    "buildings": null
+   },
+   "data_md5": null,
+   "git_sha": null,
+   "wandb_run_id": "ik5nkv8i",
+   "created_at": "2026-11-13",
+   "promoted_at": null,
+   "promoted_by": null,
+   "promotion_reason": null,
+   "rollback_reason": null,
+   "previous_version": null,
+   "metrics": null,
+   "metrics_test_set": null,
+   "gates": {
+    "status": "unavailable",
+    "passed": 0,
+    "total": 0,
+    "failed": [],
+    "reason": "no committed metrics for this variant (train_variant.py writes to --out, not reports/)"
+   },
+   "dry_run": false,
+   "notes": "Hyperparameter variant depth6-lr0.1 from scripts/train_variant.py (unpromoted). ",
+   "origin": "backfill",
+   "nulls": {
+    "trained_on.buildings": "not recorded in the repo",
+    "data_md5": "the variant's model files were written to --out and are not tracked by DVC; its inputs are the same DVC outputs as v0 of this collection",
+    "git_sha": "not recorded in the repo",
+    "metrics": "logged to the W&B run only, not committed; to be read from W&B once access works",
+    "metrics_test_set": "see metrics",
+    "previous_version": "never promoted"
+   },
+   "sources": {
+    "wandb_version": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23",
+    "aliases": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23",
+    "status": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23",
+    "wandb_run_id": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23",
+    "created_at": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23",
+    "trained_on": "scripts/train_variant.py: same data, split and seed as the published per-meter model",
+    "gates": "no metrics file for this version"
+   }
+  },
+  {
+   "model": "gba-prediction-water",
+   "component": "prediction_water",
+   "meter": "water",
+   "label": "v2",
+   "wandb_version": "v2",
+   "aliases": [
+    "latest"
+   ],
+   "status": "candidate",
+   "trained_on": {
+    "dataset": "BDG2 unified tables (real data)",
+    "scenario": null,
+    "date_range": [
+     "2016-01-01",
+     "2017-01-01"
+    ],
+    "buildings": null
+   },
+   "data_md5": null,
+   "git_sha": null,
+   "wandb_run_id": "ve1rrjs6",
+   "created_at": "2026-11-13",
+   "promoted_at": null,
+   "promoted_by": null,
+   "promotion_reason": null,
+   "rollback_reason": null,
+   "previous_version": null,
+   "metrics": null,
+   "metrics_test_set": null,
+   "gates": {
+    "status": "unavailable",
+    "passed": 0,
+    "total": 0,
+    "failed": [],
+    "reason": "no committed metrics for this variant (train_variant.py writes to --out, not reports/)"
+   },
+   "dry_run": false,
+   "notes": "Hyperparameter variant depth10-lr0.03 from scripts/train_variant.py (unpromoted). W&B gave it the automatic `latest` alias as the newest version: serving must keep using `production` (GBA_MODEL_ALIAS=latest would serve this variant).",
+   "origin": "backfill",
+   "nulls": {
+    "trained_on.buildings": "not recorded in the repo",
+    "data_md5": "the variant's model files were written to --out and are not tracked by DVC; its inputs are the same DVC outputs as v0 of this collection",
+    "git_sha": "not recorded in the repo",
+    "metrics": "logged to the W&B run only, not committed; to be read from W&B once access works",
+    "metrics_test_set": "see metrics",
+    "previous_version": "never promoted"
+   },
+   "sources": {
+    "wandb_version": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23",
+    "aliases": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23",
+    "status": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23",
+    "wandb_run_id": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23",
+    "created_at": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23",
+    "trained_on": "scripts/train_variant.py: same data, split and seed as the published per-meter model",
+    "gates": "no metrics file for this version"
+   }
+  }
+ ],
+ "events": [
+  {
+   "at": "2026-11-26T04:53:21+00:00",
+   "action": "backfill",
+   "by": "scripts/backfill_versions.py",
+   "records": 22,
+   "dry_run": false,
+   "reason": "records of the versions that existed before Phase 3 versioning, from committed files"
+  },
+  {
+   "at": "2026-11-26T23:30:53+00:00",
+   "action": "register",
+   "model": "gba-prediction",
+   "label": "v1",
+   "wandb_version": null,
+   "by": "scripts/train_m2_version.py",
+   "reason": "Model 2 electricity with the all-meter 'full' features (train_meters.build_design_x), trained on all eligible electricity buildings with the v0 recipe (sample, split, hyperparameters, seed). Candidate only: /api/v1 builds the base 30/31-feature row for electricity and cannot serve it without changes.",
+   "dry_run": false,
+   "gates": {
+    "status": "pass",
+    "passed": 2,
+    "total": 2,
+    "failed": [],
+    "reason": null
+   },
+   "git_sha": "86bb156f681884ead3869688c1b172537b77f59a"
+  },
+  {
+   "at": "2026-11-27T06:45:10+00:00",
+   "action": "register",
+   "model": "gba-prediction",
+   "label": "v2",
+   "wandb_version": null,
+   "by": "scripts/train_m2_version.py",
+   "reason": "manual demo experiment; Person A's monitoring raised no retrain_candidate for new_equipment (docs/DRIFT.md §8). Model 2 electricity with v0's base features, recipe, hyperparameters and seed, trained on 2016 + the new_equipment drifted weeks 2017-09-04 .. 2017-10-29 (synthetic drift, not real data); held out 2017-10-30 .. 2017-12-31 of the drifted copy.",
+   "dry_run": false,
+   "gates": {
+    "status": "pass",
+    "passed": 2,
+    "total": 2,
+    "failed": [],
+    "reason": null
+   },
+   "git_sha": "c8ebcdffd803180a077e5ca8ba0718de20ec6f22"
+  }
+ ]
+}

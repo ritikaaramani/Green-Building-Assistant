@@ -18,7 +18,7 @@ REPO = Path(__file__).resolve().parents[2]
 @pytest.fixture
 def env(monkeypatch, tmp_path):
     hist = tmp_path / "history.json"
-    shutil.copy(REPO / "reports" / "phase3" / "model_versions.json", hist)
+    shutil.copy(REPO / "tests" / "fixtures" / "versioning" / "model_versions_before_wandb_run.json", hist)   # v1/v2 not logged yet
     monkeypatch.setenv(V.ENV_FILE, str(hist))
     monkeypatch.delenv("WANDB_MODE", raising=False)
     folder = tmp_path / "v2"
