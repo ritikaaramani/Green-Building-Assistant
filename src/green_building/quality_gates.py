@@ -177,6 +177,33 @@ def exception_partition_problems(root: Path | str | None = None, config: Path | 
                             f"global {_fmt(glob)} (expected sign {m['expected_sign']}), so it must be {_article(want)}; "
                             f"config has it as {where.get(check, 'neither')}")
     problems += _per_meter_partition(r, cfg)
+    problems += _m1_meter_partition(r, cfg)
+    return problems
+
+
+# per-meter M1 (rank stability, band agreement): every meter but electricity with values is a gate if it reaches the
+# electricity gate's threshold and a known exception if not (scripts/meter_gates.py writes them).
+M1_METER_CHECKS = {"stability_spearman_2016_vs_2017": "m1_electricity_stability_spearman",
+                   "band_agreement_2017": "m1_electricity_band_agreement_2017"}
+
+
+def _m1_meter_partition(r: Path, cfg: dict) -> list[str]:
+    ef = "phase1/efficiency/metrics.json"
+    gates = {g["id"]: g for g in cfg["gates"]}
+    have = {(e["value"][1], e["value"][2]): kind for kind, items in (("gate", cfg["gates"]), ("exception", cfg.get("known_exceptions", [])))
+            for e in items if e["file"] == ef and e.get("model") == "M1" and e.get("meter")}
+    problems = []
+    for meter, m in sorted(json.loads((r / ef).read_text())["meters"].items()):
+        if meter == "electricity":
+            continue
+        for key, gid in M1_METER_CHECKS.items():
+            if m.get(key) is None:
+                continue
+            t = float(gates[gid]["threshold"])
+            want = "gate" if m[key] >= t else "exception"
+            if have.get((meter, key)) != want:
+                problems.append(f"M1 {meter}: {key} {_fmt(m[key])} {'reaches' if want == 'gate' else 'is below'} the electricity "
+                                f"threshold {t}, so it must be {_article(want)}; config has it as {have.get((meter, key), 'neither')}")
     return problems
 
 

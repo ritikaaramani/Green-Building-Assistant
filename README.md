@@ -302,6 +302,9 @@ A Vercel Python function is capped at 500 MB **in total** (code + dependencies +
 reports (14 DVC files, 159 report files) are downloaded once per cold start, and the large tables are read per
 building from DagsHub (item 5).
 
+> DagsHub public: BDG2 is CC BY-SA 4.0, no personal data (the reports and data fetched at runtime come from the
+> public DagsHub repo; `docs/DATA_CARD.md` "Public DagsHub repository").
+
 > **Rule: nothing new goes into the function bundle.** A new file the API reads is a DVC output (add it to `OUTPUTS`
 > in `deployment/vercel/fetch_data.py`, or read it per building through `remote_data.py`) or a git file under
 > `reports/` (fetched automatically); anything else large goes into `.vercelignore`. A new dependency needs a

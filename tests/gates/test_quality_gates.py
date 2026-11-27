@@ -55,4 +55,5 @@ def test_config_is_complete():
         # the rule direction must agree with lower/higher-is-better
         assert (g["rule"] in ("<", "<=")) == (g["direction"] == "lower_is_better"), g["id"]
     for g in CFG.get("known_exceptions", []):
-        assert {"id", "model", "file", "value", "baseline", "rule", "reason"} <= set(g), g["id"]
+        assert {"id", "model", "file", "value", "rule", "reason"} <= set(g), g["id"]
+        assert ("threshold" in g) != ("baseline" in g), f"{g['id']}: exactly one of threshold / baseline"
