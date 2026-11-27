@@ -10,7 +10,8 @@ script writes, read-only for everything else:
   Model 1 ranks (the rows of its three promotion gates), from data/outputs/efficiency/efficiency.parquet.
 * reports/phase3/versions/gba-efficiency/v0/ (once, if missing): the same, taken from `--v0-commit` (the last commit
   before the 2026-11-27 Model 1 change): its metrics file from Git and its efficiency.parquet from the DVC cache by the
-  md5 in that commit's dvc.lock. v0 is the version in the W&B Registry (gba-efficiency:v0, logged 2026-11-10; its
+  md5 in that commit's dvc.lock; that commit's `efficiency` stage entry is saved as `dvc_lock_efficiency.json` (so the
+  backfill needs no Git history, e.g. in CI's shallow clone). v0 is the version in the W&B Registry (gba-efficiency:v0, logged 2026-11-10; its
   peer_distributions.parquet has the md5 of the model files in that dvc.lock).
 * a `candidate` record for <label> (data md5s from dvc.lock, gates on the new folder, metrics_test_set with the
   series hash) and a `register` event. The W&B logging is scripts/log_version_to_wandb.py, promotion scripts/promote.py.
@@ -72,6 +73,8 @@ def write_folder(label: str, commit: Optional[str]) -> dict[str, Any]:
         _write(out / f, _git(commit, f"reports/{f}") if commit else (ROOT / "reports" / f).read_bytes())
     if commit:
         lock = yaml.safe_load(_git(commit, "dvc.lock"))["stages"]["efficiency"]
+        with open(out / "dvc_lock_efficiency.json", "w", encoding="utf-8", newline="\n") as fh:   # read by backfill_versions.py
+            fh.write(json.dumps({"commit": commit, "stage": lock}, indent=1) + "\n")
         d = next(o["md5"] for o in lock["outs"] if o["path"] == EFF_OUT)
         listing = json.loads((ROOT / ".dvc" / "cache" / "files" / "md5" / d[:2] / d[2:]).read_text())
         m = next(e["md5"] for e in listing if e["relpath"] == "efficiency.parquet")

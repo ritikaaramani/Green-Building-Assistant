@@ -77,15 +77,10 @@ def data_name(p: str) -> str:
     return p.replace("reports/phase1/", "reports.").replace("/", ".")
 
 
-def stage_md5(stage: str, commit: Optional[str] = None) -> dict[str, str]:
-    """md5 of the stage's data inputs (deps under data/ or reports/*.csv) and of its model files (dvc.lock; at `commit`
-    when given)."""
-    if commit:
-        import subprocess
-        st = yaml.safe_load(subprocess.run(["git", "show", f"{commit}:dvc.lock"], cwd=REPO, capture_output=True, check=True,
-                                           encoding="utf-8").stdout)["stages"][stage]
-    else:
-        st = _lock()[stage]
+def stage_md5(stage: str, lock_entry: Optional[dict] = None) -> dict[str, str]:
+    """md5 of the stage's data inputs (deps under data/ or reports/*.csv) and of its model files (dvc.lock, or the
+    given stage entry of an older dvc.lock)."""
+    st = lock_entry or _lock()[stage]
     out = {data_name(d["path"]): d["md5"] for d in st["deps"]
            if d["path"].startswith(("data/", "artifacts/")) or d["path"].endswith(".csv")}
     for o in st["outs"]:
@@ -145,8 +140,13 @@ def phase1_record(comp: str, cfg: dict, tr: dict) -> dict[str, Any]:
         null(r, "wandb_version", f"not recorded in the repo: {TRACKING} records only the alias ({run['registry']}); "
                                  "to be filled from a read-only W&B API call once W&B access works")
     pinned = V0_COMMIT.get(model)
+    entry = None
+    if pinned:   # the stage entry of dvc.lock at that commit, saved by scripts/register_m1_version.py
+        saved = json.loads((VERSIONS / model / "v0" / "dvc_lock_efficiency.json").read_text(encoding="utf-8"))
+        assert saved["commit"] == pinned, saved["commit"]
+        entry = saved["stage"]
     r.update(aliases=["production"], status="production", wandb_run_id=run["run_id"], git_sha=tr.get("git_sha"),
-             created_at=tr.get("logged_at"), data_md5=stage_md5(STAGE[comp], pinned), gates=registry.gate_status(comp))
+             created_at=tr.get("logged_at"), data_md5=stage_md5(STAGE[comp], entry), gates=registry.gate_status(comp))
     r["sources"].update(aliases=f"{TRACKING} runs.{comp}.registry", status=f"{TRACKING} runs.{comp}.registry",
                         wandb_run_id=f"{TRACKING} runs.{comp}.run_id", git_sha=f"{TRACKING} git_sha",
                         created_at=f"{TRACKING} logged_at (time the Phase 1 runs were logged)",
@@ -177,7 +177,8 @@ def phase1_record(comp: str, cfg: dict, tr: dict) -> dict[str, Any]:
     r["notes"] = "Phase 1 model, trained on real data; the committed metrics and DVC outputs are this version's."
     if pinned:
         folder = VERSIONS / model / "v0"
-        r["sources"]["data_md5"] = f"dvc.lock stage {STAGE[comp]} at {pinned[:7]} (before the later version)"
+        r["sources"]["data_md5"] = (f"dvc.lock stage {STAGE[comp]} at {pinned[:7]} (before the later version; "
+                                    f"reports/phase3/versions/{model}/v0/dvc_lock_efficiency.json)")
         r["notes"] = (f"Phase 1 model, trained on real data. The committed metrics and DVC outputs are a later version's; this "
                       f"version's are at commit {pinned[:7]} and in reports/phase3/versions/{model}/v0.")
         if (folder / "series.json").exists():
