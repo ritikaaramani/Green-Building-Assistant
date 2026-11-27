@@ -152,3 +152,30 @@ One chronological split for every model, defined in `configs/phase1.yaml` (half-
 | `rating` (letters A–G) | 184 buildings at Lamb, Robin, Shrew, Mouse, Wolf (UK/IE sites) | Model 1 external check (178 buildings). The wiki defines it only as "Other building energy ratings"; an A–G scale at UK university sites is consistent with Display Energy Certificates, but unconfirmed |
 | `eui` | 299 buildings (Hog, Panther) | not used |
 | `leed_level` | 16 buildings (Panther) | not used |
+
+## Phase 3 — Evaluation coverage and responsible use
+
+The existing chronological split is unchanged. On 2026-11-27, the stored Model 2 electricity predictions were evaluated on `split == "test"` without retraining. NMBE (%) is 100 × sum(actual − predicted) / sum(actual), using matched finite pairs and a positive denominator; positive values indicate underprediction and negative values indicate overprediction.
+
+| Evaluation | 1-hour horizon | 24-hour horizon |
+|---|---:|---:|
+| Test rows | 6,158,601 | 6,135,514 |
+| Buildings with defined XGBoost NMBE | 1,493 | 1,492 |
+| XGBoost aggregate NMBE (%) | +0.0310 | −0.1741 |
+| Median building NMBE (%) | −0.0032 | −0.1798 |
+| Buildings with undefined NMBE | 0 | 0 |
+
+See [NMBE evaluation](../reports/phase3/NMBE_EVALUATION.md) for baseline comparisons, methodology and test evidence. These counts describe eligible test predictions, not all 1,636 buildings or all eight meters. The exact registry version and artifact hashes were not independently verified. Aggregate bias can conceal individual errors and is not evidence of fairness, accuracy or regulatory compliance. Interpret alongside MAE, RMSE and building-level metrics. No new acceptance threshold is established.
+
+### Intended use and limitations
+
+- Support exploratory building-energy forecasting, benchmarking and operational decision support; outputs require human interpretation and are not certified energy audits or automatic control instructions.
+- Historical coverage is limited to 2016–2017 and the represented sites, building types and meters. Generalization to new sites, later periods or different operating conditions is not established by this evaluation.
+- Missingness, cleaning and eligibility rules can affect representation. Review coverage and errors by site, building and meter before extending use; no demographic fairness claim is made.
+
+### Governance and access
+
+- Project owner: complete the outstanding dataset approval fields above and confirm any changes to licensing, publication or intended use. License confirmation is not a substitute for formal approval.
+- Model and data maintainers: retain source attribution, DVC lineage, chronological splits and validation evidence; review changes to data, units and eligibility before release.
+- Deployment maintainer: configure production secrets outside Git and use HTTPS. The two v1 inference POST endpoints now require an API key; this does not make the public dataset, read-only endpoints or dashboard private.
+- The earlier repository-history audit is retained as historical evidence, not a fresh audit of subsequent commits. The recorded personal-path issue remains subject to the owner's decision.
