@@ -158,7 +158,8 @@ def test_request_log_line_carries_the_version_label(monkeypatch, tmp_path, capsy
         r["model"] = {**r["model"], "version": None, "source": "local"}
         return r
     monkeypatch.setattr(inference, "predict_energy", local)
-    assert TestClient(app).post("/api/v1/predict/energy", json=_request()).status_code == 200
+    monkeypatch.setenv("GBA_API_KEY", "gba-test-only-not-a-secret")
+    assert TestClient(app, headers={"X-API-Key": "gba-test-only-not-a-secret"}).post("/api/v1/predict/energy", json=_request()).status_code == 200
     (line,) = _lines(capsys.readouterr().out)
     assert line["model"] == "gba-prediction" and line["model_label"] == "v0" and "model_version" not in line
 

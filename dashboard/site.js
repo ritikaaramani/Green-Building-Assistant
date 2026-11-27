@@ -29,13 +29,23 @@ async function api(p, opts) {
   let body = null;
   try { body = await r.json(); } catch (e) { /* non-JSON */ }
   if (!r.ok) {
+    if (r.status === 401 && opts?.headers?.["X-API-Key"] === inferenceApiKey) inferenceApiKey = "";
     const d = body && body.detail;
     const msg = Array.isArray(d) ? d.map(x => x.msg || JSON.stringify(x)).join("; ") : (d || r.statusText || `HTTP ${r.status}`);
     const err = new Error(msg); err.status = r.status; throw err;
   }
   return body;
 }
-const post = body => ({ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+// Keep inference credentials in memory only; never persist or log them.
+let inferenceApiKey = "";
+const post = body => {
+  if (!inferenceApiKey) {
+    const entered = window.prompt("Enter your Green Building Assistant API key:");
+    if (!entered || !entered.trim()) throw new Error("An API key is required to run inference");
+    inferenceApiKey = entered.trim();
+  }
+  return { method: "POST", headers: { "Content-Type": "application/json", "X-API-Key": inferenceApiKey }, body: JSON.stringify(body) };
+};
 
 const METERS = ["electricity", "chilledwater", "steam", "hotwater", "gas", "water", "irrigation", "solar"];
 const METER_COLOR = Object.fromEntries(METERS.map((m, i) => [m, `--s${i + 1}`]));   // fixed slot per meter, never by rank

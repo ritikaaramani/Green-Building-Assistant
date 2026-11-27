@@ -17,6 +17,7 @@ services:
       - GBA_ROOT=/app
       - WANDB_MODE=${WANDB_MODE:-disabled}
       - WANDB_API_KEY=${WANDB_API_KEY:-}
+      - GBA_API_KEY=${GBA_API_KEY:-}
       - GBA_MODEL_ALIAS=${GBA_MODEL_ALIAS:-production}
     volumes:
       # Named volume for W&B model registry cache: persists across restarts & writable by UID 1000

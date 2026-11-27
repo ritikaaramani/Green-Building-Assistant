@@ -51,7 +51,8 @@ def client():
         mp.setenv("WANDB_MODE", "disabled")
         registry.reset()
         api = importlib.reload(api)
-        yield TestClient(api.app)
+        mp.setenv("GBA_API_KEY", "gba-test-only-not-a-secret")
+        yield TestClient(api.app, headers={"X-API-Key": "gba-test-only-not-a-secret"})
         registry.reset()
 
 
