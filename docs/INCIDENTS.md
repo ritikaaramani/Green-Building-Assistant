@@ -33,8 +33,10 @@ put back on v0 and three guards were added, so a test can no longer reach the re
   instance that resolved it earlier kept serving v0 until restart. v2's predictions differ from v0's
   (Bear_assembly_Angel t+1 h: 494.0355 vs 490.6877 kWh).
 * Known processes: none of the processes run in this session loaded `gba-prediction` in the window; the test suites ran
-  with `WANDB_MODE=disabled` and served local files. Whether a deployed instance (Vercel, Render) resolved the alias in
-  the window is not known: their environments and logs were not checked.
+  with `WANDB_MODE=disabled` and served local files.
+* Vercel: unknown. The Vercel runtime logs for 10:22–10:50 were checked afterwards, but on our plan Vercel keeps only the
+  last hour, so that window was no longer available. Whether the deployed site served v2 cannot be established.
+* Render: not checked.
 * The committed version history (`reports/phase3/model_versions.json`) was never wrong: the test wrote only a
   temporary copy. Only the Registry, and PR #18's description, were out of step with it.
 * No data, model files or metrics were changed.
@@ -74,5 +76,6 @@ Found by the planned end-of-task check: reading the Registry state for `gba-effi
 | Both guards are tested | `tests/unit/test_promote_wandb_guard.py` (PR #20) | The guards being removed unnoticed |
 | Serving refuses any alias other than `production` unless `GBA_ALLOW_NON_PRODUCTION_ALIAS=1` | `serving/registry.py` `alias()` (PR #19) | Serving an unpromoted version on purpose or by mistake, e.g. W&B's automatic `latest`, which sits on v2 |
 
-Practice: after any work that touches the Registry, read its state before merging, not only at the end; and read a
+Practice: our Vercel plan keeps runtime logs for about one hour, so after any incident that may affect the deployed
+site, check Vercel's logs immediately, before the window expires. After any work that touches the Registry, read its state before merging, not only at the end; and read a
 failing test's output for side effects before treating it as an expected failure.
