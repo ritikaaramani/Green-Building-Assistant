@@ -1,8 +1,16 @@
 # Model versioning (Phase 3, Person B)
 
-Status: Phase 3 of the versioning plan. The history, its backfill, `GET /api/v1/versions`, promotion with history,
-the one-command rollback, Model 2 electricity v1 and v2 (candidates, sections 7 and 8), the retrain gate (rule C) and
-the promote-serve-rollback demo (section 9, dry run) exist. Until W&B write access exists, promotions and rollbacks are run with `--dry-run` (section 6).
+Status: complete except the real W&B run (Phase 6 of the versioning plan, branch `phase3-versioning`). The history,
+its backfill, `GET /api/v1/versions`, promotion with history, the one-command rollback, Model 2 electricity v1 and v2
+(candidates, sections 7 and 8), the retrain gate (rule C), opt-in history-driven serving, the promote-serve-rollback
+demo (section 9, dry run) and the W&B logging script exist. Production is v0 for `gba-prediction`.
+
+**Real W&B run pending:** Saakshi's W&B sign-up is blocked on W&B's side; to be run by Ritika with her own login
+(section 9, "Real run"). Dry-run evidence: section 9. Until then v1 and v2 have `wandb_version: null` ("not logged
+yet: W&B access pending").
+
+**Dashboard:** `GET /api/v1/versions` serves every field of every record for every model (contract in section 3); the
+UI is Person C's.
 
 ## 1. Why versioning matters
 
@@ -28,6 +36,7 @@ the promote-serve-rollback demo (section 9, dry run) exist. Until W&B write acce
 | `scripts/train_m2_version.py finalize` | A new Model 2 electricity version as `candidate` and a `register` event (local registration, `dry_run: false`, `wandb_version` null until it is logged). |
 | `scripts/promote.py` | A promotion: the new production record, the old one archived, an event. |
 | `scripts/rollback.py` | A rollback: production back to `previous_version`, an event. |
+| `scripts/log_version_to_wandb.py` | A version's `wandb_version` and `wandb_run_id` after logging it to W&B, a `log` event. |
 
 All of them go through `src/green_building/versioning.py`, which validates every record against the contract below
 before writing. In the file each record also has `sources` (which file or record each value came from) and `origin`;
@@ -116,13 +125,14 @@ Example: the real response for `gba-prediction` today (`collections` shortened).
   `/api/v1/models`. For a per-meter collection a known exception counts as failed (that is why those were refused).
 * `dry_run` = `true` when the W&B action behind the record was only simulated (until W&B write access exists).
 * `production` (top level) maps each collection to the label of its production version, `null` when none.
-* `events` = append-only, oldest first: `{at, action backfill|register|promote|rollback, model, by, reason, dry_run,
+* `events` = append-only, oldest first: `{at, action backfill|register|promote|rollback|log, model, by, reason, dry_run,
   ...}`; promote/rollback events also carry the versions moved from and to and the gate result. Filtered by `model`
   when one is asked for.
 
 New fields will only be added, never removed or renamed; each addition will be listed in this section.
 
-Additions: `promote` events of a version trained on a drift scenario carry `retrain_gates` = `{status, failed, gates:
+Additions: `log` events (`scripts/log_version_to_wandb.py`: `label`, `wandb_version`, `wandb_run_id`, `registry`,
+`by`, `dry_run` false, `git_sha`). `promote` events of a version trained on a drift scenario carry `retrain_gates` = `{status, failed, gates:
 [{id, rule, description, metric, max_worse, checks: [{horizon, group, rows, mae, persistence, v0, limit,
 worse_than_reference, passed}], passed}]}` (section 9).
 
@@ -393,17 +403,79 @@ The demo copy holds a `promote` event (by Saakshi, reason, `gates` 2/2 pass, `re
 v0); v2's record has `previous_version` v0. The committed `reports/phase3/model_versions.json` was byte-identical before
 and after (md5 `f3a6ab9e7a1dafcf08bec46af4b6a7d8`).
 
-### Real run, later (once W&B write access exists: "W&B ready")
+`predict_body.json` is written by `python scripts/versioning_demo_request.py predict_body.json`.
 
-```bash
-unset WANDB_MODE GBA_VERSIONS_FILE GBA_MODEL_SOURCE      # real W&B, the committed history, serving from the Registry
-# 0. log v2 to W&B and link it into gba-prediction (no alias), then fill its wandb_version / wandb_run_id in the
-#    history from a read-only W&B API call (not implemented yet: needs W&B access)
-# 1. promote (moves the Registry production alias; the history records it)
-python scripts/promote.py --model gba-prediction --label v2 --metrics-root reports/phase3/versions/v2 \
-    --reason "..." --by Saakshi
-# 2. serve: restart the API; serving/registry.py resolves gba-prediction:production from W&B
-python -m uvicorn src.green_building.api.app:app --port 8000
-# 3. roll back (moves the alias back to v0's W&B version)
-python scripts/rollback.py --model gba-prediction --reason "..." --by Saakshi
+### Known limitations
+
+* In history mode `GET /api/v1/models` (and the `model.gates` of a prediction response) still shows the gate status of
+  the committed metrics (`reports/`, i.e. v0's), not of the version being served. The served version's gates are in its
+  history record and in the `promote` event. Not changed.
+* History mode is resolved once per API process: restart the API after a promotion or rollback.
+* `/api/v1/models` reports history-mode files as `source: "local"` with `version` = the record's W&B version (`null`
+  for v2 until it is logged); the label is in the request log (`model_label`) and in `/api/v1/versions`.
+
+### Real run (with W&B; to be run by Ritika with her own login)
+
+Not run yet: no W&B access on Saakshi's machine. Windows PowerShell from the repo root on `phase3-versioning` (or after
+the PR is merged); on macOS/Linux use `.venv/bin/...` and `export`/`unset`. **Never put an API key in a file, a
+command line or an environment file in the repo**; `wandb login` prompts for it and stores it in your own `~/_netrc`.
+
+```powershell
+# 1. your own W&B login (prompts for the key; it is not echoed or written into the repo)
+.venv\Scripts\wandb.exe login
+Remove-Item Env:WANDB_MODE, Env:GBA_VERSIONS_FILE, Env:GBA_MODEL_SOURCE -ErrorAction SilentlyContinue
+# 2. the v1 and v2 model folders from DagsHub (after Saakshi's dvc push of exactly these two)
+.venv\Scripts\dvc.exe pull artifacts/models/phase3/prediction/v1.dvc artifacts/models/phase3/prediction/v2.dvc
+# 3. log both versions (one W&B run each, linked into gba-prediction WITHOUT an alias)
+.venv\Scripts\python.exe scripts\log_version_to_wandb.py --model gba-prediction --label v1 --by Ritika
+.venv\Scripts\python.exe scripts\log_version_to_wandb.py --model gba-prediction --label v2 --by Ritika
+# 4. promote v2 (quality gates + retrain gate rule C, then the Registry alias moves)
+.venv\Scripts\python.exe scripts\promote.py --model gba-prediction --label v2 --metrics-root reports/phase3/versions/v2 `
+    --reason "demo: v2 retrained on the new_equipment drift; quality gates and retrain gate rule C pass" --by Ritika
+# 5. check the API (new process: it resolves gba-prediction:production from W&B)
+.venv\Scripts\python.exe scripts\versioning_demo_request.py predict_body.json
+.venv\Scripts\python.exe -m uvicorn src.green_building.api.app:app --port 8000      # second terminal
+curl.exe -s http://127.0.0.1:8000/api/v1/models
+curl.exe -s -X POST -H "Content-Type: application/json" --data "@predict_body.json" http://127.0.0.1:8000/api/v1/predict/energy
+# stop the API (Ctrl+C)
+# 6. roll back with one command
+.venv\Scripts\python.exe scripts\rollback.py --model gba-prediction --by Ritika `
+    --reason "v2 trained on synthetic new_equipment drift and gains nothing over v0 on held-out drifted weeks; production must be a real-data model"
+# 7. check the API again (restart it), then: production must be v0
+curl.exe -s "http://127.0.0.1:8000/api/v1/versions?model=gba-prediction"
+# 8. commit reports/phase3/model_versions.json (it now holds the log, promote and rollback events)
 ```
+
+What each step should print (W&B numbers the versions itself, so `vA` / `vB` are whatever it assigns; they are not
+known in advance):
+
+| Step | Expected output |
+|---|---|
+| 3 | JSON status with `"status": "logged"`, a `run_id` and `"registry": "wandb-registry-model/gba-prediction"`, then `history: gba-prediction v1 -> W&B vA (run …)` (v2: `vB`). Exit 0. A second run for the same label is refused (exit 2). Exit 1 means the run was logged but its version was not read back: fill `wandb_version` from the W&B UI |
+| 4 | The M2 gate table (2 PASS, as in the dry run), the rule C table (4 PASS: +0.67 %, +0.74 %, +0.04 %, −0.05 % vs v0), `{"from_version": "v0", "to_version": "vB", "dry_run": false}`, `history: gba-prediction v2 -> production (dry_run=False) in reports/phase3/model_versions.json` |
+| 5 | `/api/v1/models`: `prediction` with `"source": "registry"`, `"version": "vB"`; prediction `494.0355` kWh; request log line with `"model_version":"vB","model_label":"v2"` |
+| 6 | `{"from_version": "vB", "to_version": "v0", "dry_run": false}`, `history: gba-prediction v2 -> rolled_back, v0 -> production (dry_run=False)` |
+| 7 | `"production": {"gba-prediction": "v0"}`; a prediction returns `490.6877` kWh with `"model_version":"v0","model_label":"v0"` |
+
+**Production must end on v0.** v2 is trained on synthetic drift; it is promoted only to demonstrate the gates, serving
+and rollback. If anything fails between steps 4 and 6, run step 6 at once (rollback needs no gates).
+`GBA_MODEL_ALIAS` must never be set to `latest` (W&B puts `latest` on v2 after step 3; section 5).
+
+## 10. Done when
+
+| Criterion | Evidence |
+|---|---|
+| One version history, written only by scripts, validated against a contract | `reports/phase3/model_versions.json`, `src/green_building/versioning.py`; `tests/unit/test_versions.py`; commit `557e1d4` |
+| Every existing version backfilled, nothing invented (unknowns null with a reason) | `scripts/backfill_versions.py --check` ("history up to date"); section 4; commit `557e1d4` |
+| `GET /api/v1/versions` for the dashboard, every field for every model, no paths/secrets | `api/v1/routes.py`, `api/v1/schemas.py`, section 3; `tests/unit/test_versions.py`; commit `557e1d4` (UI: Person C) |
+| Promotion only through the quality gates, recorded with who/why/gates | `scripts/promote.py`; `tests/unit/test_promote.py`, `test_promote_rollback.py`; commit `86bb156` |
+| Rollback with one command | `scripts/rollback.py`; `tests/unit/test_promote_rollback.py`; commit `86bb156` |
+| Request log names the version that answered | `api/v1/request_log.py` `model_label`; `tests/unit/test_promote_rollback.py`; commit `86bb156`; demo §9 |
+| Dry runs never write the committed history | `versioning.read_file/write_file`, demo copy git-ignored; `test_committed_history_is_never_written_by_these_tests`; md5 `f3a6ab9e…` before/after the demo |
+| v1: new features, same recipe, compared on the same rows, gated, registered | section 7, `reports/phase3/versions/v1/`, `v1.dvc`; `tests/unit/test_train_m2_version.py`; commit `c8ebcdf` |
+| v2: retrained on drift, held-out drifted weeks, per-group comparison, registered | section 8, `reports/phase3/versions/v2/`, `v2.dvc`; same test file; commit `2fe95f7` |
+| Retrain gate for drift-trained versions (rule C) | `configs/retrain_gates.yaml`, `retrain_gates.py`; `tests/unit/test_retrain_gates.py`; commit `1628e69` |
+| Promote → serve → rollback demonstrated | section 9 dry-run table; opt-in `GBA_MODEL_SOURCE=history` (`serving/registry.py`); `tests/unit/test_registry_history.py`; commit `1628e69` |
+| Versions logged to W&B and the history filled from W&B | `scripts/log_version_to_wandb.py`; `tests/unit/test_log_version_to_wandb.py` (W&B stubbed); Phase 6 commit. **Real run pending** (Ritika) |
+| Phase 1 models, outputs and reports untouched | md5 checks in sections 7, 8 (`artifacts/models/phase1/prediction`, `reports/` outside `phase3`, `data/outputs/prediction`, scenarios) |
+| Tests and CI need no W&B or network | every new test stubs W&B; `run_quality_checks.py -- -m "not data"` ALL CHECKS PASSED (Phase 6) |

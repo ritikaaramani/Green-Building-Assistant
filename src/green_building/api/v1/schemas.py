@@ -342,7 +342,7 @@ class VersionRecord(BaseModel):
 class VersionEvent(BaseModel):
     model_config = ConfigDict(extra="allow", protected_namespaces=())
     at: str = Field(description="UTC time of the event, ISO 8601.")
-    action: Literal["backfill", "register", "promote", "rollback"]
+    action: Literal["backfill", "register", "promote", "rollback", "log"]
     model: Optional[str] = None
     by: Optional[str] = None
     reason: Optional[str] = None
