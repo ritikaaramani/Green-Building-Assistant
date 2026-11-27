@@ -653,7 +653,7 @@ TAB.m4 = {
 };
 
 // ================================================================== routing, footer, boot
-document.getElementById("tabs").innerHTML = TABS.map(([k, l]) => `<a href="#${k}" data-v="${k}">${l}</a>`).join("");
+document.getElementById("tabs").innerHTML = TABS.map(([k, l]) => `<a href="#${k}" data-v="${k}">${l}</a>`).join("") + `<a href="/mlops/" target="_blank" style="background:var(--accent-soft);color:var(--accent);font-weight:600;margin-left:6px;">MLOps Platform ↗</a>`;
 window.addEventListener("hashchange", () => { readHash(); show(); });
 let showing = 0;
 async function show() {

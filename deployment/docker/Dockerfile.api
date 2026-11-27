@@ -1,8 +1,24 @@
 # ==============================================================================
 # Green Building Assistant - Production API Dockerfile
 # Base Image: Python 3.11 Slim (Debian Bookworm) - Native ARM64 / aarch64 & x86_64
+# Multi-stage: Builds Frontend assets then sets up Python 3.11 Runtime
 # ==============================================================================
 
+# ------------------------------------------------------------------------------
+# Stage 1: Build Frontend Assets (Vite + React + TypeScript)
+# ------------------------------------------------------------------------------
+FROM node:20-slim AS frontend-builder
+WORKDIR /app/frontend
+
+COPY frontend/package*.json ./
+RUN npm ci || npm install
+
+COPY frontend/ ./
+RUN npm run build
+
+# ------------------------------------------------------------------------------
+# Stage 2: Python Backend Runtime
+# ------------------------------------------------------------------------------
 FROM python:3.11-slim AS base
 
 LABEL maintainer="Green Building Assistant Team" \
@@ -10,11 +26,6 @@ LABEL maintainer="Green Building Assistant Team" \
       version="1.0.0"
 
 # Python runtime and application environment variables
-# - PYTHONPATH: Exposes both /app and /app/src so that imports like
-#   `import src.green_building...` and `import green_building...` work seamlessly
-#   without requiring an editable/packaged installation.
-# - GBA_ROOT: Configures application root path to /app for configuration resolution.
-# - WANDB_MODE: Default to 'disabled' unless overridden by runtime credentials.
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
@@ -45,12 +56,13 @@ WORKDIR /app
 # Copy dependency specification first to leverage Docker layer caching
 COPY --chown=appuser:appgroup pyproject.toml /app/
 
-# Install runtime dependencies from pyproject.toml (numpy, pandas, xgboost, fastapi, ...) plus the
-# `pipeline` extra, because entrypoint.sh needs dvc to pull the data (it also brings wandb for the Registry).
-# Note: In pyproject.toml, [tool.setuptools] packages = [] is specified, so nothing is packaged.
-# The dev extra (pytest, httpx, ruff) is not needed to serve and is left out of the image.
+# Install runtime and development dependencies (pytest, httpx, dvc, wandb, xgboost, fastapi, ...)
 RUN pip install --upgrade pip && \
-    pip install --no-cache-dir ".[pipeline]"
+    pip install --no-cache-dir ".[dev]"
+
+# Copy built frontend assets and frontend directory
+COPY --from=frontend-builder --chown=appuser:appgroup /app/frontend/dist /app/frontend/dist
+COPY --chown=appuser:appgroup frontend/ /app/frontend/
 
 # Copy application source code, configurations, dashboard assets, and reports
 COPY --chown=appuser:appgroup src/ /app/src/
@@ -62,30 +74,24 @@ COPY --chown=appuser:appgroup docs/ /app/docs/
 COPY --chown=appuser:appgroup scripts/ /app/scripts/
 COPY --chown=appuser:appgroup tests/ /app/tests/
 COPY --chown=appuser:appgroup dvc.yaml dvc.lock .dvcignore /app/
-# DVC remote config only (never .dvc/config.local, which holds credentials): lets the entrypoint
-# pull the pipeline outputs from DagsHub when they are not bind-mounted (e.g. on Render).
 COPY --chown=appuser:appgroup .dvc/config /app/.dvc/config
 COPY --chown=appuser:appgroup deployment/docker/entrypoint.sh /app/entrypoint.sh
 
 # Prepare runtime directories with appropriate permissions for non-root execution
-# artifacts/models/registry: W&B model registry download cache (must be writable at runtime by appuser)
-# data: Mount point for optional local DVC datasets (or filled by the entrypoint's dvc pull)
-RUN mkdir -p /app/artifacts/models/registry /app/data && \
-    chown -R appuser:appgroup /app/artifacts /app/data /app/.dvc && \
-    chmod -R 775 /app/artifacts /app/data && \
+RUN mkdir -p /app/artifacts/models/registry /app/data /app/reports/phase3/demo && \
+    chown -R appuser:appgroup /app/artifacts /app/data /app/.dvc /app/reports && \
+    chmod -R 775 /app/artifacts /app/data /app/reports && \
     chmod 755 /app/entrypoint.sh
 
 # Switch to unprivileged user (UID 1000)
 USER appuser
 
-# Default API port; platforms such as Render override it through $PORT
+# Default API port
 EXPOSE 8000
 
-# Docker healthcheck to verify container application liveness (NOT dataset/model readiness)
-# Endpoint /docs ensures the FastAPI ASGI server and Uvicorn process are active and responsive.
-# start-period covers the first-start dvc pull (~2.7 GB) when the data is not mounted.
-HEALTHCHECK --interval=30s --timeout=5s --start-period=600s --retries=3 \
-    CMD curl -f "http://localhost:${PORT:-8000}/docs" || exit 1
+# Docker healthcheck checking /api/health
+HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=3 \
+    CMD curl -f "http://localhost:${PORT:-8000}/api/health" || exit 1
 
-# Pull the pipeline outputs if they are missing (see entrypoint.sh), then start Uvicorn on $PORT
+# Start container via entrypoint
 CMD ["/app/entrypoint.sh"]

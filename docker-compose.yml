@@ -1,5 +1,6 @@
 # ==============================================================================
-# Docker Compose Specification for Green Building Assistant API
+# Docker Compose Specification for Green Building Assistant
+# Full-Stack Application: FastAPI Backend + React/Vite Frontend
 # ==============================================================================
 
 services:
@@ -18,29 +19,60 @@ services:
       - WANDB_MODE=${WANDB_MODE:-disabled}
       - WANDB_API_KEY=${WANDB_API_KEY:-}
       - GBA_MODEL_ALIAS=${GBA_MODEL_ALIAS:-production}
+      - UVICORN_RELOAD=1
+      - HOST=0.0.0.0
+      - PORT=8000
     volumes:
-      # Named volume for W&B model registry cache: persists across restarts & writable by UID 1000
+      # Named volume for W&B model registry cache: persists across restarts
       - registry-cache:/app/artifacts/models/registry
-      # Read-only configuration mount: protects configuration schemas
+      # Source code bind mount for live backend hot-reloading:
+      - ./src:/app/src
+      # Read-only configuration mount:
       - ./configs:/app/configs:ro
-      # Read-only reports mount: exposes pipeline reports and metrics
-      - ./reports:/app/reports:ro
-      # Read-only dashboard static assets: allows live serving of frontend views
+      # Reports mount: writable to allow dry-run rollback simulation
+      - ./reports:/app/reports
+      # Read-only dashboard static assets:
       - ./dashboard:/app/dashboard:ro
-      # Read-only documentation mount: provides docs consumed by /present and summary endpoints
+      # Frontend dist static assets: allows live local frontend builds to be served immediately
+      - ./frontend/dist:/app/frontend/dist:ro
+      # Read-only documentation mount:
       - ./docs:/app/docs:ro
-      # Read-only models directory: provides local fallback model weights if present
+      # Read-only models directory:
       - ./models:/app/models:ro
-      # Read-only data directory: protects source datasets against unintended container writes
+      # Read-only data directory:
       - ./data:/app/data:ro
-      # Read-only Phase 1 model artifacts retrieved through DVC
+      # Read-only Phase 1 model artifacts retrieved through DVC:
       - ./artifacts/models/phase1:/app/artifacts/models/phase1:ro
+      # Read-only tests directory:
+      - ./tests:/app/tests:ro
+      # Read-only scripts:
+      - ./scripts:/app/scripts:ro
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/docs"]
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
       interval: 15s
       timeout: 5s
       retries: 3
-      start_period: 10s
+      start_period: 15s
+
+  frontend:
+    build:
+      context: .
+      dockerfile: deployment/docker/Dockerfile.frontend
+    image: green-building-assistant-frontend:latest
+    container_name: gba-frontend
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_BACKEND_URL=http://api:8000
+    volumes:
+      # Source code bind mount for live Vite hot-reloading:
+      - ./frontend:/app/frontend
+      # Anonymous volume: isolate container node_modules from host:
+      - /app/frontend/node_modules
+    depends_on:
+      api:
+        condition: service_healthy
 
 volumes:
   registry-cache:
