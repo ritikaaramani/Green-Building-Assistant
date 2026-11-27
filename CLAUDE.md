@@ -766,3 +766,6 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   committed history already said v0 (the test wrote only a temp copy). API afterwards: v0 from the Registry, 490.6877 kWh. Fix:
   `move_alias` refuses a real move under `WANDB_MODE=disabled|offline`; `tests/conftest.py` autouse fixture makes `wandb.Api` raise;
   `tests/unit/test_promote_wandb_guard.py` (3). PR #18's description ("production v0") was wrong at merge time.
+- 2026-11-27 — `docs/INCIDENTS.md` (owner-requested): blameless post-incident report of the accidental gba-prediction promotion (timeline
+  from the session log, UTC: moved by the test run ending 10:22:50, restored 10:50:02, ~27 min; impact, root cause, detection, fix,
+  prevention = PR #20 guards + PR #19 alias guard). Linked from README Documentation. Docs only.
