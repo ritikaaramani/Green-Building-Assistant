@@ -102,8 +102,8 @@ consecutive weekly windows, this week included.
 | `investigate_building` | one building's level, schedule or own-error alert **3 weeks in a row** | an **operational problem**: that building changed lastingly. One building's change is not a reason to retrain a model shared by the whole meter |
 | `monitor` | everything else: input KS, prediction PSI, site weather, an error-ratio alert in its first week, a building alert in its first or second week, every portfolio alert except the data-quality one | worth watching, not a reason to act by itself |
 
-Person B's retraining is triggered by `retrain_candidate` alerts only; each names a meter (its `meter` field), i.e.
-that meter's Model 2. `investigate_building` names a building (`building_id`) for the energy manager. Weather drift
+`retrain_candidate` is the automatic retraining trigger; each names a meter (its `meter` field), i.e. that meter's
+Model 2. The two other ways a retraining starts (operator decision, quarterly schedule) are in section 12. `investigate_building` names a building (`building_id`) for the energy manager. Weather drift
 is `monitor` on purpose: Model 2 takes the weather as an input, so a hot week is not a reason to retrain unless its
 error rises too. A single `POST /api/v1/monitoring/check` window has no previous weeks and computes no pooled error
 ratio, so it returns neither `retrain_candidate` nor `investigate_building`. **Gas and solar cannot reach
@@ -575,6 +575,8 @@ checked before compressing); the API reads `drift_results.json.gz` when the plai
 
 ## 8. Hand-off for Person B: drifted datasets for retraining (v2)
 
+When a retraining starts, and why the v2 demo starts from an operator decision: section 12.
+
 `data/monitoring/scenarios/<scenario>/` (DVC, stage `drift_scenarios`; `dvc pull data/monitoring/scenarios`):
 
 | File | Content |
@@ -735,6 +737,33 @@ Round 3 (2026-11-25):
   `thresholds.dead_meter_min_hours` (152).
 * File size 6.4 → 15.1 MB (19,257 dead-meter alerts, 6.2 MB); served gzipped on Vercel (section 7).
 
+Round 4 (2026-11-27), ranking by energy impact, so the dashboard shows the top 10 per meter instead of hundreds:
+
+* `windows[].top_by_energy_impact`: the 10 buildings of the meter-week with the most energy at stake, largest
+  first, one row per building: `{"rank", "building_id", "energy_impact", "energy_impact_basis", "checks",
+  "recommended_actions"}`. Ranked over all of the week's per-building alerts, including those listed only under
+  `none` (`also_in_none`). Show this list per meter; the full `alerts` list stays for drill-down.
+* `alerts[].energy_impact`, `alerts[].energy_impact_basis`, `alerts[].energy_impact_rank` on every per-building
+  alert (all checks of one building share the value): energy at stake this week, in `windows[].energy_unit` per week.
+  * `basis: "change"`: |this week's use − the same 2016 weeks' use (±2)|, both over hours with readings (≥ 50 %
+    observed); more and less use count alike.
+  * `basis: "unmeasured"`: the 2016 reference use, when this week has too few readings for a mean (dead or missing
+    meter): energy no longer measured. Missing hours are never read as zero.
+  * `null` (and no rank) when the building has no 2016 reference for these weeks.
+* `windows[].energy_unit`: `kWh` for electricity and solar, `native` for the other meters (unit unconfirmed;
+  `docs/DATA_CARD.md`). Impacts are ranked within one meter only and never added across meters.
+* `windows[].buildings_alerting`: number of buildings with at least one per-building alert that week (the length of
+  the list the top 10 is taken from).
+* Measured (real 2017 H2, buildings with a per-building alert per week, median / max): electricity 318 / 560,
+  chilledwater 90 / 305, steam 122 / 200, hotwater 76 / 106, gas 32 / 66, water 38 / 123, irrigation 26 / 33,
+  solar 1 / 2. Of the real 2017 per-building alerts, 23,931 have basis `change`, 4,800 `unmeasured` and 5,016 no
+  reference (not ranked). All other fields and values of the file are unchanged (checked against the previous file).
+* What the ranking shows: energy at stake, not drift strength. Under new_equipment (+30 % in 159 electricity
+  buildings) the affected buildings' level alerts rank in the top quarter (median rank at the 25th percentile of the
+  week's alerting buildings, median 7,706 kWh/week at stake), but at most 1 of them reaches an electricity top 10:
+  large real buildings with lasting changes dominate it (real H2 median of the #10: 58,426 kWh/week). To review one
+  scenario, filter `alerts` on `also_in_none: false`, then sort by `energy_impact`.
+
 **`POST /api/v1/monitoring/check`** (live check of one building-meter week). Request: `building_id`, `meter`
 (default electricity), `window_start` (midnight, 2017-01-01 or later), `readings` (`[{timestamp, kwh}]`, at most 168,
 missing or null hours stay missing), optional `weather` (`[{timestamp, airTemperature, dewTemperature, windSpeed,
@@ -829,3 +858,40 @@ paths. A request that fails validation (422) is logged with status and latency o
 `tests/unit/test_api_request_log.py`.
 
 Search in Vercel: `"event":"api_v1_request"`, then filter by `status` or `endpoint`.
+
+## 12. When we retrain {#retrain}
+
+Model 2 (one model per meter) is retrained in three cases. Every retrained version goes through the same gate before
+it is served: `scripts/promote.py` runs the model's Part 1 quality gates and moves the Registry `production` alias
+only when they all pass.
+
+| | Trigger | Who decides | Signal in the alert output |
+|---|---|---|---|
+| (a) automatic | the meter's pooled error-ratio alert **2 weeks in a row** | the rule (section 2) | `recommended_action: "retrain_candidate"`, `scope: "meter"`, names the meter |
+| (b) operator decision | many buildings of one meter with lasting changes, e.g. lasting level changes after new equipment | the energy manager / model owner, from the `investigate_building` alerts | `recommended_action: "investigate_building"` on building alerts; `windows[].top_by_energy_impact` ranks the buildings by energy at stake |
+| (c) scheduled | every quarter, whatever the alerts say | calendar | none |
+
+**(a) Automatic.** A model problem: Model 2 is worse than in every normal 2017 H1 week, twice running, on the
+meter as a whole. Real 2017 H2: 2 alerts (water 2017-12-25, irrigation 2017-09-04). Gas and solar cannot reach it
+(their thresholds are set by one outlier normal week, Known limitations).
+
+**`retrain_candidate` never fired in any of the four scenarios, because Model 2 corrects itself.** It rescales every
+forecast by the building's last 168 hours, so after a lasting change its error rises in the first week (+11.2 %
+electricity, +12.5 % steam under new_equipment) and is back to normal one week later, before the second week the
+rule needs ("Why Model 2's error hides lasting changes", section 5). The model still forecasts well; what changed is
+the buildings' consumption, which the level and schedule checks see and the error does not.
+
+**(b) Operator decision.** A lasting change on many buildings is a reason to retrain even when the error is fine:
+the model was trained on 2016 behaviour, and its recommendations, baselines and peer comparisons describe buildings
+that no longer behave that way. Signal: `investigate_building` (a building's level, schedule or own-error alert 3
+weeks in a row) on a large part of one meter. Under new_equipment, electricity has `investigate_building` alerts from
+the first day, in 17 weeks, 592 alerts naming 63 buildings (section 5). The decision is a person's: the rule cannot
+tell a portfolio-wide retrofit (retrain) from many unrelated building changes (investigate the buildings). The
+ranking by energy impact (section 9) puts the buildings that matter most at the top of that review.
+**The v2 demo is triggered by (b)**: the operator sees the new_equipment `investigate_building` alerts and retrains
+Model 2 on the drifted data (section 8), because (a) never fires in the scenarios.
+
+**(c) Scheduled.** Every quarter, retrain each meter's Model 2 on the data up to the end of the quarter, so slow
+changes that stay below every threshold do not accumulate. This is the policy; no scheduler exists in the repo yet.
+The training code and split are unchanged (2016 train today); a scheduled run needs a time split that ends at the
+quarter (section 8) and must pass `scripts/promote.py` like (a) and (b).

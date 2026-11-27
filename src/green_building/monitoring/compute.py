@@ -358,7 +358,9 @@ def building_week(md: MeterData, week_start: pd.Timestamp, h1_nmae: np.ndarray) 
     * schedule: weekend/weekday ratio this week minus the same ratio in the 2016 weeks (a difference, because a
       building that is off at weekends has a ratio of 0);
     * error: per-building nMAE this week / the building's own 2017 H1 nMAE;
-    * stuck_value / zero_run / missing_run: longest runs (hours)."""
+    * stuck_value / zero_run / missing_run: longest runs (hours);
+    * week_mean / ref_mean: mean hourly reading this week and over the same 2016 weeks +-2, in the meter's own unit
+      (NaN with < 50 % observed hours; missing hours are never read as zero). Used for the energy-impact ranking."""
     a = md.t(week_start)
     ra, rb = reference_span(md, week_start, "seasonal")
     lc, sc = _level_and_schedule(md, a, a + 168)
@@ -367,4 +369,11 @@ def building_week(md: MeterData, week_start: pd.Timestamp, h1_nmae: np.ndarray) 
         level = np.where((lc > 0) & (lr > 0), np.log(lc / lr), np.nan)
         err = building_nmae(md, a, a + 168) / h1_nmae
     return {"level": level, "schedule": sc - sr, "error": err, **drift.longest_runs(md.y[a:a + 168]),
-            "dead_hours": drift.dead_hours(md.y[a:a + 168])}
+            "dead_hours": drift.dead_hours(md.y[a:a + 168]), "week_mean": lc, "ref_mean": lr}
+
+
+def building_means(md: MeterData, week_start: pd.Timestamp) -> tuple[np.ndarray, np.ndarray]:
+    """week_mean and ref_mean of building_week() alone (backfill for values computed before they were stored)."""
+    a = md.t(week_start)
+    ra, rb = reference_span(md, week_start, "seasonal")
+    return _level_and_schedule(md, a, a + 168)[0], _level_and_schedule(md, ra, rb)[0]
