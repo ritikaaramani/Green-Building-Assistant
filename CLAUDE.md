@@ -739,3 +739,10 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   else the same `metrics_test_set`); `--force-demo` promotes and records `promotion_type: "demo"` + `champion_challenger` in the event.
   Today v1 is worse on h1 and h24, v2 on h1 (5.5125 vs 5.4722 kWh), so the §9 demo uses `--force-demo`. `docs/MODEL_VERSIONING.md` §6,
   §9. `tests/unit/test_champion_challenger.py` (5).
+- 2026-11-27 — Real W&B run of docs/MODEL_VERSIONING.md §9 (owner's login). `log_version_to_wandb.py`: gba-prediction v1 → W&B v1 (run
+  0tnyirw2), v2 → W&B v2 (run e6q8d6jg), no alias. `promote.py --label v2 --force-demo`: 2/2 gates PASS, champion v0 vs v2: h1 WORSE (5.5125
+  vs 5.4722 kWh, 2,085,369 same rows), h24 not worse; rule C 4/4 PASS; alias v0 → v2, event `promotion_type: demo`. API (fresh process,
+  `GBA_MODEL_SOURCE` unset): `/api/v1/models` prediction v2 registry, Bear_assembly_Angel t+1 h 494.0355 kWh, `model_label` v2. `rollback.py`:
+  alias v2 → v0. Final Registry: v0 `production`, v1 no alias, v2 `latest` (W&B's automatic alias; never serve `latest`); API serves v0
+  (490.6877 kWh = stored v0 prediction, `model_version`/`model_label` v0). `reports/phase3/model_versions.json` holds the 2 log, the promote
+  and the rollback events.

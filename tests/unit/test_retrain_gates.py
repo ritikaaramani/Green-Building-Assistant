@@ -17,7 +17,7 @@ from src.green_building import versioning as V
 
 REPO = Path(__file__).resolve().parents[2]
 V2 = REPO / "reports" / "phase3" / "versions" / "v2"
-COMMITTED = REPO / "reports" / "phase3" / "model_versions.json"
+COMMITTED = REPO / "tests" / "fixtures" / "versioning" / "model_versions_before_wandb_run.json"   # v2 not logged yet
 
 
 @pytest.fixture
