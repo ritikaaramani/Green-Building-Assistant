@@ -146,12 +146,15 @@ From `scripts/backfill_versions.py` (nothing read from W&B: there is no W&B acce
   `gba-prediction-gas` and `gba-prediction-water` (v1, v2, `candidate`).
 * Since Phase 3/4 also `gba-prediction` v1 and v2 (`candidate`, sections 7, 8): 18 collections, 24 records; events: the
   backfill and the `register` of v1 and v2.
-* `wandb_version` is `null` where the repo does not record it (gba-efficiency, gba-anomaly, gba-performance and the
-  seven refused per-meter collections); it will be filled from a read-only W&B API call once W&B access works.
+* `wandb_version` is `null` where the repo does not record it (gba-anomaly, gba-performance and the seven refused
+  per-meter collections); it will be filled from a read-only W&B API call once W&B access works.
+* Since 2026-11-27 (real W&B run, section 9): gba-prediction v1, v2 logged (W&B v1, v2), v2 demo-promoted and rolled
+  back, production v0. gba-efficiency v1 (section 11) registered, logged (W&B v1) and promoted normally; v0 `archived`
+  (W&B v0, read from the Registry). 18 collections, 25 records.
 
 ## 5. Serving and the `latest` alias
 
-Serving resolves `production` (`serving/registry.py`; `GBA_MODEL_ALIAS` overrides it). W&B moves its automatic
+Serving resolves `production` (`serving/registry.py`). `GBA_MODEL_ALIAS` set to any other alias is refused with `AliasNotAllowedError` (logged as an error, nothing served, no fallback) unless `GBA_ALLOW_NON_PRODUCTION_ALIAS=1` is also set. W&B moves its automatic
 `latest` alias to every newly linked version, so `GBA_MODEL_ALIAS=latest` would serve an unpromoted model (today the
 gas and water v2 variants). Never set it to `latest`.
 
@@ -485,6 +488,35 @@ known in advance):
 **Production must end on v0.** v2 is trained on synthetic drift; it is promoted only to demonstrate the gates, serving
 and rollback. If anything fails between steps 4 and 6, run step 6 at once (rollback needs no gates).
 `GBA_MODEL_ALIAS` must never be set to `latest` (W&B puts `latest` on v2 after step 3; section 5).
+
+## 11. Model 1 (gba-efficiency) v1: dead or zero meters no longer ranked as efficient
+
+Model 1 has no training script; a version is the committed state of the `efficiency` DVC stage. v1 is the state after
+the 2026-11-27 rule (a building-meter dead in every 2016 week or with intensity 0 gets band `check_data` and leaves the
+peer groups). v0 is the Phase 1 model in the Registry (`gba-efficiency:v0`, run krintimk, logged 2026-11-10; its
+`peer_distributions.parquet` has the md5 of the model files in `dvc.lock` at commit `90823a3`, the last one before
+the change).
+
+```bash
+python scripts/register_m1_version.py --label v1 --by Ritika     --reason "dead or zero meters no longer ranked as efficient; excluded from peer groups"
+python scripts/log_version_to_wandb.py --model gba-efficiency --label v1 --by Ritika
+python scripts/promote.py --model gba-efficiency --label v1 --metrics-root reports/phase3/versions/gba-efficiency/v1     --by Ritika --reason "dead or zero meters no longer ranked as efficient; excluded from peer groups"
+```
+
+* `register_m1_version.py` writes `reports/phase3/versions/gba-efficiency/<label>/` (byte copies of the gate files
+  laid out like `reports/`, plus `series.json`) and, once, the same folder for v0 from commit `90823a3` (metrics from
+  Git, `efficiency.parquet` from the DVC cache). `series.json` lists the electricity building-meters with a peer
+  percentile: the rows of the three promotion gates. `metrics_test_set.series_sha256` (sha256 of the sorted ids) is
+  part of the same-rows key in `promote.py`, so a version that ranks other buildings is not comparable.
+* `log_version_to_wandb.py` checks that `artifacts/models/phase1/efficiency` has the md5 recorded for the version
+  (`dvc pull efficiency` otherwise).
+* Result of the real run (2026-11-27): gates 3/3 PASS; champion v0 vs challenger v1 on the same 1,371 electricity
+  series: stability Spearman 0.9582 / 0.9582, band agreement 0.8865 / 0.8865, ENERGY STAR peer Spearman 0.5141 /
+  0.5141, all "not worse". The rule changed non-electricity meters only, and the promotion gates are
+  electricity-only, so the values are identical. W&B v1 (run btsuzfyq) promoted normally (`promotion_type: normal`);
+  v0 archived. The non-electricity effect is in the per-meter M1 gates and in `reports/phase1/efficiency/metrics.json`.
+* `backfill_versions.py` builds gba-efficiency v0 from commit `90823a3` (`V0_COMMIT`) and keeps the lifecycle fields
+  (status, aliases, promotion and rollback fields) that `promote.py` / `rollback.py` set on a backfilled record.
 
 ## 10. Done when
 

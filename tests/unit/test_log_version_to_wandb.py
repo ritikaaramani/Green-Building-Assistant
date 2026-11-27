@@ -24,7 +24,7 @@ def env(monkeypatch, tmp_path):
     folder = tmp_path / "v2"
     folder.mkdir()
     (folder / "xgb_h1.json").write_text("{}")
-    monkeypatch.setattr(L, "model_dir", lambda label: folder)
+    monkeypatch.setattr(L, "model_dir", lambda label, model="gba-prediction": folder)
     calls = []
 
     def fake_track(component, job_type, config, metrics, **kw):

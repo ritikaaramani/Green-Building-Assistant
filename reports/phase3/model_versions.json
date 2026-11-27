@@ -46,23 +46,23 @@
    "origin": "backfill",
    "nulls": {
     "wandb_version": "not recorded in the repo: reports/phase1/tracking.json records only the alias (wandb-registry-model/gba-anomaly:production); to be filled from a read-only W&B API call once W&B access works",
-    "promoted_at": "time of the first promotion is not recorded in the repo",
-    "promoted_by": "not recorded in the repo",
-    "promotion_reason": "not recorded; reports/phase1/tracking.json records the run linked at :production",
-    "previous_version": "first version of the collection",
     "trained_on.buildings": "no single training-building count in this model's committed metrics",
     "metrics": "the version metrics field is defined for Model 2 (MAE / median nMAE vs persistence); this model's quality checks are in `gates`",
-    "metrics_test_set": "the version metrics field is defined for Model 2 (MAE / median nMAE vs persistence); this model's quality checks are in `gates`"
+    "metrics_test_set": "the version metrics field is defined for Model 2 (MAE / median nMAE vs persistence); this model's quality checks are in `gates`",
+    "previous_version": "first version of the collection",
+    "promoted_at": "time of the first promotion is not recorded in the repo",
+    "promoted_by": "not recorded in the repo",
+    "promotion_reason": "not recorded; reports/phase1/tracking.json records the run linked at :production"
    },
    "sources": {
-    "aliases": "reports/phase1/tracking.json runs.anomaly.registry",
-    "status": "reports/phase1/tracking.json runs.anomaly.registry",
     "wandb_run_id": "reports/phase1/tracking.json runs.anomaly.run_id",
     "git_sha": "reports/phase1/tracking.json git_sha",
     "created_at": "reports/phase1/tracking.json logged_at (time the Phase 1 runs were logged)",
     "data_md5": "dvc.lock stage anomaly",
     "gates": "configs/quality_gates.yaml on the committed metrics",
-    "trained_on": "configs/phase1.yaml splits.train"
+    "trained_on": "configs/phase1.yaml splits.train",
+    "status": "reports/phase1/tracking.json runs.anomaly.registry",
+    "aliases": "reports/phase1/tracking.json runs.anomaly.registry"
    }
   },
   {
@@ -110,24 +110,24 @@
    "notes": "Per-meter model (stage anomaly_meters), real data.",
    "origin": "backfill",
    "nulls": {
-    "promoted_at": "not recorded in the repo (CLAUDE.md change log dates the per-meter promotions 2026-11-12)",
-    "promoted_by": "not recorded in the repo",
     "git_sha": "reports/phase1/tracking_meters.json records no git SHA for the per-meter runs",
     "created_at": "reports/phase1/tracking_meters.json records no time (CLAUDE.md change log dates the per-meter W&B logging 2026-11-12)",
-    "previous_version": "first version of the collection",
     "trained_on.buildings": "the per-meter metrics record no training-building count",
     "metrics": "the version metrics field is defined for Model 2; Model 3's quality checks are in `gates`",
-    "metrics_test_set": "the version metrics field is defined for Model 2; Model 3's quality checks are in `gates`"
+    "metrics_test_set": "the version metrics field is defined for Model 2; Model 3's quality checks are in `gates`",
+    "previous_version": "first version of the collection",
+    "promoted_at": "not recorded in the repo (CLAUDE.md change log dates the per-meter promotions 2026-11-12)",
+    "promoted_by": "not recorded in the repo"
    },
    "sources": {
     "wandb_version": "reports/phase1/tracking_meters.json anomaly_chilledwater.promotion",
-    "promotion_reason": "reports/phase1/tracking_meters.json anomaly_chilledwater.promotion",
-    "status": "reports/phase1/tracking_meters.json anomaly_chilledwater.promotion",
-    "aliases": "reports/phase1/tracking_meters.json anomaly_chilledwater.promotion",
     "wandb_run_id": "reports/phase1/tracking_meters.json anomaly_chilledwater.run_id",
     "data_md5": "dvc.lock stage anomaly_meters (model_files = the folder of all meters' models)",
     "trained_on": "configs/phase1.yaml splits.train",
-    "gates": "configs/quality_gates.yaml on the committed metrics (a known exception counts as failed)"
+    "gates": "configs/quality_gates.yaml on the committed metrics (a known exception counts as failed)",
+    "status": "reports/phase1/tracking_meters.json anomaly_chilledwater.promotion",
+    "aliases": "reports/phase1/tracking_meters.json anomaly_chilledwater.promotion",
+    "promotion_reason": "reports/phase1/tracking_meters.json anomaly_chilledwater.promotion"
    }
   },
   {
@@ -178,18 +178,18 @@
     "wandb_version": "linked to wandb-registry-model/gba-anomaly-gas but the version number is not recorded (reports/phase1/tracking_meters.json records only the refusal); to be read from W&B once access works",
     "git_sha": "reports/phase1/tracking_meters.json records no git SHA for the per-meter runs",
     "created_at": "reports/phase1/tracking_meters.json records no time (CLAUDE.md change log dates the per-meter W&B logging 2026-11-12)",
-    "previous_version": "first version of the collection",
     "trained_on.buildings": "the per-meter metrics record no training-building count",
     "metrics": "the version metrics field is defined for Model 2; Model 3's quality checks are in `gates`",
-    "metrics_test_set": "the version metrics field is defined for Model 2; Model 3's quality checks are in `gates`"
+    "metrics_test_set": "the version metrics field is defined for Model 2; Model 3's quality checks are in `gates`",
+    "previous_version": "first version of the collection"
    },
    "sources": {
-    "status": "reports/phase1/tracking_meters.json anomaly_gas.promotion",
-    "aliases": "reports/phase1/tracking_meters.json anomaly_gas.promotion",
     "wandb_run_id": "reports/phase1/tracking_meters.json anomaly_gas.run_id",
     "data_md5": "dvc.lock stage anomaly_meters (model_files = the folder of all meters' models)",
     "trained_on": "configs/phase1.yaml splits.train",
-    "gates": "configs/quality_gates.yaml on the committed metrics (a known exception counts as failed)"
+    "gates": "configs/quality_gates.yaml on the committed metrics (a known exception counts as failed)",
+    "status": "reports/phase1/tracking_meters.json anomaly_gas.promotion",
+    "aliases": "reports/phase1/tracking_meters.json anomaly_gas.promotion"
    }
   },
   {
@@ -237,24 +237,24 @@
    "notes": "Per-meter model (stage anomaly_meters), real data.",
    "origin": "backfill",
    "nulls": {
-    "promoted_at": "not recorded in the repo (CLAUDE.md change log dates the per-meter promotions 2026-11-12)",
-    "promoted_by": "not recorded in the repo",
     "git_sha": "reports/phase1/tracking_meters.json records no git SHA for the per-meter runs",
     "created_at": "reports/phase1/tracking_meters.json records no time (CLAUDE.md change log dates the per-meter W&B logging 2026-11-12)",
-    "previous_version": "first version of the collection",
     "trained_on.buildings": "the per-meter metrics record no training-building count",
     "metrics": "the version metrics field is defined for Model 2; Model 3's quality checks are in `gates`",
-    "metrics_test_set": "the version metrics field is defined for Model 2; Model 3's quality checks are in `gates`"
+    "metrics_test_set": "the version metrics field is defined for Model 2; Model 3's quality checks are in `gates`",
+    "previous_version": "first version of the collection",
+    "promoted_at": "not recorded in the repo (CLAUDE.md change log dates the per-meter promotions 2026-11-12)",
+    "promoted_by": "not recorded in the repo"
    },
    "sources": {
     "wandb_version": "reports/phase1/tracking_meters.json anomaly_hotwater.promotion",
-    "promotion_reason": "reports/phase1/tracking_meters.json anomaly_hotwater.promotion",
-    "status": "reports/phase1/tracking_meters.json anomaly_hotwater.promotion",
-    "aliases": "reports/phase1/tracking_meters.json anomaly_hotwater.promotion",
     "wandb_run_id": "reports/phase1/tracking_meters.json anomaly_hotwater.run_id",
     "data_md5": "dvc.lock stage anomaly_meters (model_files = the folder of all meters' models)",
     "trained_on": "configs/phase1.yaml splits.train",
-    "gates": "configs/quality_gates.yaml on the committed metrics (a known exception counts as failed)"
+    "gates": "configs/quality_gates.yaml on the committed metrics (a known exception counts as failed)",
+    "status": "reports/phase1/tracking_meters.json anomaly_hotwater.promotion",
+    "aliases": "reports/phase1/tracking_meters.json anomaly_hotwater.promotion",
+    "promotion_reason": "reports/phase1/tracking_meters.json anomaly_hotwater.promotion"
    }
   },
   {
@@ -305,18 +305,18 @@
     "wandb_version": "linked to wandb-registry-model/gba-anomaly-irrigation but the version number is not recorded (reports/phase1/tracking_meters.json records only the refusal); to be read from W&B once access works",
     "git_sha": "reports/phase1/tracking_meters.json records no git SHA for the per-meter runs",
     "created_at": "reports/phase1/tracking_meters.json records no time (CLAUDE.md change log dates the per-meter W&B logging 2026-11-12)",
-    "previous_version": "first version of the collection",
     "trained_on.buildings": "the per-meter metrics record no training-building count",
     "metrics": "the version metrics field is defined for Model 2; Model 3's quality checks are in `gates`",
-    "metrics_test_set": "the version metrics field is defined for Model 2; Model 3's quality checks are in `gates`"
+    "metrics_test_set": "the version metrics field is defined for Model 2; Model 3's quality checks are in `gates`",
+    "previous_version": "first version of the collection"
    },
    "sources": {
-    "status": "reports/phase1/tracking_meters.json anomaly_irrigation.promotion",
-    "aliases": "reports/phase1/tracking_meters.json anomaly_irrigation.promotion",
     "wandb_run_id": "reports/phase1/tracking_meters.json anomaly_irrigation.run_id",
     "data_md5": "dvc.lock stage anomaly_meters (model_files = the folder of all meters' models)",
     "trained_on": "configs/phase1.yaml splits.train",
-    "gates": "configs/quality_gates.yaml on the committed metrics (a known exception counts as failed)"
+    "gates": "configs/quality_gates.yaml on the committed metrics (a known exception counts as failed)",
+    "status": "reports/phase1/tracking_meters.json anomaly_irrigation.promotion",
+    "aliases": "reports/phase1/tracking_meters.json anomaly_irrigation.promotion"
    }
   },
   {
@@ -367,18 +367,18 @@
     "wandb_version": "linked to wandb-registry-model/gba-anomaly-solar but the version number is not recorded (reports/phase1/tracking_meters.json records only the refusal); to be read from W&B once access works",
     "git_sha": "reports/phase1/tracking_meters.json records no git SHA for the per-meter runs",
     "created_at": "reports/phase1/tracking_meters.json records no time (CLAUDE.md change log dates the per-meter W&B logging 2026-11-12)",
-    "previous_version": "first version of the collection",
     "trained_on.buildings": "the per-meter metrics record no training-building count",
     "metrics": "the version metrics field is defined for Model 2; Model 3's quality checks are in `gates`",
-    "metrics_test_set": "the version metrics field is defined for Model 2; Model 3's quality checks are in `gates`"
+    "metrics_test_set": "the version metrics field is defined for Model 2; Model 3's quality checks are in `gates`",
+    "previous_version": "first version of the collection"
    },
    "sources": {
-    "status": "reports/phase1/tracking_meters.json anomaly_solar.promotion",
-    "aliases": "reports/phase1/tracking_meters.json anomaly_solar.promotion",
     "wandb_run_id": "reports/phase1/tracking_meters.json anomaly_solar.run_id",
     "data_md5": "dvc.lock stage anomaly_meters (model_files = the folder of all meters' models)",
     "trained_on": "configs/phase1.yaml splits.train",
-    "gates": "configs/quality_gates.yaml on the committed metrics (a known exception counts as failed)"
+    "gates": "configs/quality_gates.yaml on the committed metrics (a known exception counts as failed)",
+    "status": "reports/phase1/tracking_meters.json anomaly_solar.promotion",
+    "aliases": "reports/phase1/tracking_meters.json anomaly_solar.promotion"
    }
   },
   {
@@ -426,24 +426,24 @@
    "notes": "Per-meter model (stage anomaly_meters), real data.",
    "origin": "backfill",
    "nulls": {
-    "promoted_at": "not recorded in the repo (CLAUDE.md change log dates the per-meter promotions 2026-11-12)",
-    "promoted_by": "not recorded in the repo",
     "git_sha": "reports/phase1/tracking_meters.json records no git SHA for the per-meter runs",
     "created_at": "reports/phase1/tracking_meters.json records no time (CLAUDE.md change log dates the per-meter W&B logging 2026-11-12)",
-    "previous_version": "first version of the collection",
     "trained_on.buildings": "the per-meter metrics record no training-building count",
     "metrics": "the version metrics field is defined for Model 2; Model 3's quality checks are in `gates`",
-    "metrics_test_set": "the version metrics field is defined for Model 2; Model 3's quality checks are in `gates`"
+    "metrics_test_set": "the version metrics field is defined for Model 2; Model 3's quality checks are in `gates`",
+    "previous_version": "first version of the collection",
+    "promoted_at": "not recorded in the repo (CLAUDE.md change log dates the per-meter promotions 2026-11-12)",
+    "promoted_by": "not recorded in the repo"
    },
    "sources": {
     "wandb_version": "reports/phase1/tracking_meters.json anomaly_steam.promotion",
-    "promotion_reason": "reports/phase1/tracking_meters.json anomaly_steam.promotion",
-    "status": "reports/phase1/tracking_meters.json anomaly_steam.promotion",
-    "aliases": "reports/phase1/tracking_meters.json anomaly_steam.promotion",
     "wandb_run_id": "reports/phase1/tracking_meters.json anomaly_steam.run_id",
     "data_md5": "dvc.lock stage anomaly_meters (model_files = the folder of all meters' models)",
     "trained_on": "configs/phase1.yaml splits.train",
-    "gates": "configs/quality_gates.yaml on the committed metrics (a known exception counts as failed)"
+    "gates": "configs/quality_gates.yaml on the committed metrics (a known exception counts as failed)",
+    "status": "reports/phase1/tracking_meters.json anomaly_steam.promotion",
+    "aliases": "reports/phase1/tracking_meters.json anomaly_steam.promotion",
+    "promotion_reason": "reports/phase1/tracking_meters.json anomaly_steam.promotion"
    }
   },
   {
@@ -494,18 +494,18 @@
     "wandb_version": "linked to wandb-registry-model/gba-anomaly-water but the version number is not recorded (reports/phase1/tracking_meters.json records only the refusal); to be read from W&B once access works",
     "git_sha": "reports/phase1/tracking_meters.json records no git SHA for the per-meter runs",
     "created_at": "reports/phase1/tracking_meters.json records no time (CLAUDE.md change log dates the per-meter W&B logging 2026-11-12)",
-    "previous_version": "first version of the collection",
     "trained_on.buildings": "the per-meter metrics record no training-building count",
     "metrics": "the version metrics field is defined for Model 2; Model 3's quality checks are in `gates`",
-    "metrics_test_set": "the version metrics field is defined for Model 2; Model 3's quality checks are in `gates`"
+    "metrics_test_set": "the version metrics field is defined for Model 2; Model 3's quality checks are in `gates`",
+    "previous_version": "first version of the collection"
    },
    "sources": {
-    "status": "reports/phase1/tracking_meters.json anomaly_water.promotion",
-    "aliases": "reports/phase1/tracking_meters.json anomaly_water.promotion",
     "wandb_run_id": "reports/phase1/tracking_meters.json anomaly_water.run_id",
     "data_md5": "dvc.lock stage anomaly_meters (model_files = the folder of all meters' models)",
     "trained_on": "configs/phase1.yaml splits.train",
-    "gates": "configs/quality_gates.yaml on the committed metrics (a known exception counts as failed)"
+    "gates": "configs/quality_gates.yaml on the committed metrics (a known exception counts as failed)",
+    "status": "reports/phase1/tracking_meters.json anomaly_water.promotion",
+    "aliases": "reports/phase1/tracking_meters.json anomaly_water.promotion"
    }
   },
   {
@@ -513,7 +513,82 @@
    "component": "efficiency",
    "meter": "electricity",
    "label": "v0",
-   "wandb_version": null,
+   "wandb_version": "v0",
+   "aliases": [],
+   "status": "archived",
+   "trained_on": {
+    "dataset": "BDG2 unified tables (real data)",
+    "scenario": null,
+    "date_range": [
+     "2016-01-01",
+     "2017-01-01"
+    ],
+    "buildings": null
+   },
+   "data_md5": {
+    "unified.building_daily": "d3b1fb296d65573ec8b51b920ecd486a",
+    "unified.buildings": "ac44c5bb5ba26cebc8112b14b0ba689a",
+    "model_files": "08fb536ffcdd28eb588de6af70161ae6.dir"
+   },
+   "git_sha": "eab08f9bf043ee2e5bcb87ecfe47f9e7d296ce2f",
+   "wandb_run_id": "krintimk",
+   "created_at": "2026-11-09T19:08:43+00:00",
+   "promoted_at": null,
+   "promoted_by": null,
+   "promotion_reason": null,
+   "rollback_reason": null,
+   "previous_version": null,
+   "metrics": null,
+   "metrics_test_set": {
+    "split": "M1 electricity peer benchmark",
+    "date_range": [
+     "2016-01-01",
+     "2017-07-01"
+    ],
+    "rows": {
+     "electricity": 1371
+    },
+    "series_sha256": "3441f1f9cc948f1a2aecb13f49f7046ad51efd7457658ec7f1214ae933ab48a5",
+    "scenario": null,
+    "description": "electricity building-meters with a 2016 peer percentile (the rows of the M1 gates: 2016-vs-2017 rank stability, 2017 band agreement, ENERGY STAR external check); series_sha256 = sha256 of their sorted building ids (series.json of the version folder)"
+   },
+   "gates": {
+    "status": "pass",
+    "passed": 3,
+    "total": 3,
+    "failed": [],
+    "reason": null
+   },
+   "dry_run": false,
+   "notes": "Phase 1 model, trained on real data. The committed metrics and DVC outputs are a later version's; this version's are at commit 90823a3 and in reports/phase3/versions/gba-efficiency/v0.",
+   "origin": "backfill",
+   "nulls": {
+    "trained_on.buildings": "no single training-building count in this model's committed metrics",
+    "metrics": "the version metrics field is defined for Model 2 (MAE / median nMAE vs persistence); this model's quality checks are in `gates`",
+    "previous_version": "first version of the collection",
+    "promoted_at": "time of the first promotion is not recorded in the repo",
+    "promoted_by": "not recorded in the repo",
+    "promotion_reason": "not recorded; reports/phase1/tracking.json records the run linked at :production"
+   },
+   "sources": {
+    "wandb_version": "CLAUDE.md change log 2026-11-27: W&B Registry read-only check, gba-efficiency has one version v0 (run krintimk), its peer_distributions.parquet md5 = the model files of dvc.lock at V0_COMMIT",
+    "wandb_run_id": "reports/phase1/tracking.json runs.efficiency.run_id",
+    "git_sha": "reports/phase1/tracking.json git_sha",
+    "created_at": "reports/phase1/tracking.json logged_at (time the Phase 1 runs were logged)",
+    "data_md5": "dvc.lock stage efficiency at 90823a3 (before the later version; reports/phase3/versions/gba-efficiency/v0/dvc_lock_efficiency.json)",
+    "gates": "configs/quality_gates.yaml (M1 gates) on reports/phase3/versions/gba-efficiency/v0",
+    "trained_on": "configs/phase1.yaml splits.train",
+    "metrics_test_set": "reports/phase3/versions/gba-efficiency/v0/series.json",
+    "status": "reports/phase1/tracking.json runs.efficiency.registry",
+    "aliases": "reports/phase1/tracking.json runs.efficiency.registry"
+   }
+  },
+  {
+   "model": "gba-efficiency",
+   "component": "efficiency",
+   "meter": "electricity",
+   "label": "v1",
+   "wandb_version": "v1",
    "aliases": [
     "production"
    ],
@@ -533,16 +608,28 @@
     "unified.meter_readings": "9a3976ce2d06e28618c212109342f2b6.dir",
     "model_files": "47af8151278a669bf523be99867c03bf.dir"
    },
-   "git_sha": "eab08f9bf043ee2e5bcb87ecfe47f9e7d296ce2f",
-   "wandb_run_id": "krintimk",
-   "created_at": "2026-11-09T19:08:43+00:00",
-   "promoted_at": null,
-   "promoted_by": null,
-   "promotion_reason": null,
+   "git_sha": "2db89452d4ce2ea6199fb0b41decbb74e7696f3b",
+   "wandb_run_id": "btsuzfyq",
+   "created_at": "2026-11-27T10:32:43+00:00",
+   "promoted_at": "2026-11-27T10:34:54+00:00",
+   "promoted_by": "Ritika",
+   "promotion_reason": "dead or zero meters no longer ranked as efficient; excluded from peer groups",
    "rollback_reason": null,
-   "previous_version": null,
+   "previous_version": "v0",
    "metrics": null,
-   "metrics_test_set": null,
+   "metrics_test_set": {
+    "split": "M1 electricity peer benchmark",
+    "date_range": [
+     "2016-01-01",
+     "2017-07-01"
+    ],
+    "rows": {
+     "electricity": 1371
+    },
+    "series_sha256": "3441f1f9cc948f1a2aecb13f49f7046ad51efd7457658ec7f1214ae933ab48a5",
+    "scenario": null,
+    "description": "electricity building-meters with a 2016 peer percentile (the rows of the M1 gates: 2016-vs-2017 rank stability, 2017 band agreement, ENERGY STAR external check); series_sha256 = sha256 of their sorted building ids (series.json of the version folder)"
+   },
    "gates": {
     "status": "pass",
     "passed": 3,
@@ -551,27 +638,24 @@
     "reason": null
    },
    "dry_run": false,
-   "notes": "Phase 1 model, trained on real data; the committed metrics and DVC outputs are this version's.",
-   "origin": "backfill",
+   "notes": "dead or zero meters no longer ranked as efficient; excluded from peer groups",
+   "origin": "register",
    "nulls": {
-    "wandb_version": "not recorded in the repo: reports/phase1/tracking.json records only the alias (wandb-registry-model/gba-efficiency:production); to be filled from a read-only W&B API call once W&B access works",
-    "promoted_at": "time of the first promotion is not recorded in the repo",
-    "promoted_by": "not recorded in the repo",
-    "promotion_reason": "not recorded; reports/phase1/tracking.json records the run linked at :production",
-    "previous_version": "first version of the collection",
-    "trained_on.buildings": "no single training-building count in this model's committed metrics",
-    "metrics": "the version metrics field is defined for Model 2 (MAE / median nMAE vs persistence); this model's quality checks are in `gates`",
-    "metrics_test_set": "the version metrics field is defined for Model 2 (MAE / median nMAE vs persistence); this model's quality checks are in `gates`"
+    "metrics": "the version metrics field is defined for Model 2 (MAE / median nMAE vs persistence); this model's quality checks are in `gates`"
    },
    "sources": {
-    "aliases": "reports/phase1/tracking.json runs.efficiency.registry",
-    "status": "reports/phase1/tracking.json runs.efficiency.registry",
-    "wandb_run_id": "reports/phase1/tracking.json runs.efficiency.run_id",
-    "git_sha": "reports/phase1/tracking.json git_sha",
-    "created_at": "reports/phase1/tracking.json logged_at (time the Phase 1 runs were logged)",
+    "trained_on": "configs/phase1.yaml splits.train (as v0)",
     "data_md5": "dvc.lock stage efficiency",
-    "gates": "configs/quality_gates.yaml on the committed metrics",
-    "trained_on": "configs/phase1.yaml splits.train"
+    "git_sha": "git rev-parse HEAD",
+    "created_at": "scripts/register_m1_version.py",
+    "gates": "scripts/promote.py check_gates()",
+    "metrics_test_set": "reports/phase3/versions/gba-efficiency/v1/series.json",
+    "notes": "--reason",
+    "wandb_version": "scripts/log_version_to_wandb.py (W&B API, read-only)",
+    "wandb_run_id": "scripts/log_version_to_wandb.py",
+    "promoted_at": "scripts/promote.py",
+    "promoted_by": "scripts/promote.py --by",
+    "promotion_reason": "scripts/promote.py --reason"
    }
   },
   {
@@ -620,23 +704,23 @@
    "origin": "backfill",
    "nulls": {
     "wandb_version": "not recorded in the repo: reports/phase1/tracking.json records only the alias (wandb-registry-model/gba-performance:production); to be filled from a read-only W&B API call once W&B access works",
-    "promoted_at": "time of the first promotion is not recorded in the repo",
-    "promoted_by": "not recorded in the repo",
-    "promotion_reason": "not recorded; reports/phase1/tracking.json records the run linked at :production",
-    "previous_version": "first version of the collection",
     "trained_on.buildings": "no single training-building count in this model's committed metrics",
     "metrics": "the version metrics field is defined for Model 2 (MAE / median nMAE vs persistence); this model's quality checks are in `gates`",
-    "metrics_test_set": "the version metrics field is defined for Model 2 (MAE / median nMAE vs persistence); this model's quality checks are in `gates`"
+    "metrics_test_set": "the version metrics field is defined for Model 2 (MAE / median nMAE vs persistence); this model's quality checks are in `gates`",
+    "previous_version": "first version of the collection",
+    "promoted_at": "time of the first promotion is not recorded in the repo",
+    "promoted_by": "not recorded in the repo",
+    "promotion_reason": "not recorded; reports/phase1/tracking.json records the run linked at :production"
    },
    "sources": {
-    "aliases": "reports/phase1/tracking.json runs.performance.registry",
-    "status": "reports/phase1/tracking.json runs.performance.registry",
     "wandb_run_id": "reports/phase1/tracking.json runs.performance.run_id",
     "git_sha": "reports/phase1/tracking.json git_sha",
     "created_at": "reports/phase1/tracking.json logged_at (time the Phase 1 runs were logged)",
     "data_md5": "dvc.lock stage performance",
     "gates": "configs/quality_gates.yaml on the committed metrics",
-    "trained_on": "configs/phase1.yaml splits.train"
+    "trained_on": "configs/phase1.yaml splits.train",
+    "status": "reports/phase1/tracking.json runs.performance.registry",
+    "aliases": "reports/phase1/tracking.json runs.performance.registry"
    }
   },
   {
@@ -717,15 +801,13 @@
    "notes": "Phase 1 model, trained on real data; the committed metrics and DVC outputs are this version's.",
    "origin": "backfill",
    "nulls": {
+    "previous_version": "first version of the collection",
     "promoted_at": "time of the first promotion is not recorded in the repo",
     "promoted_by": "not recorded in the repo",
-    "promotion_reason": "not recorded; reports/phase1/tracking.json records the run linked at :production",
-    "previous_version": "first version of the collection"
+    "promotion_reason": "not recorded; reports/phase1/tracking.json records the run linked at :production"
    },
    "sources": {
     "wandb_version": "CLAUDE.md change log 2026-11-10: live dry-run of scripts/promote.py 'gba-prediction v0 -> 2/2 PASS, alias already v0'",
-    "aliases": "reports/phase1/tracking.json runs.prediction.registry",
-    "status": "reports/phase1/tracking.json runs.prediction.registry",
     "wandb_run_id": "reports/phase1/tracking.json runs.prediction.run_id",
     "git_sha": "reports/phase1/tracking.json git_sha",
     "created_at": "reports/phase1/tracking.json logged_at (time the Phase 1 runs were logged)",
@@ -733,7 +815,9 @@
     "gates": "configs/quality_gates.yaml on the committed metrics",
     "trained_on": "configs/phase1.yaml splits.train; buildings: reports/phase1/prediction/metrics.json horizons.<h>.train_buildings",
     "metrics": "reports/phase1/prediction/metrics.json horizons.<h>.splits.test",
-    "metrics_test_set": "reports/phase1/prediction/metrics.json, configs/phase1.yaml"
+    "metrics_test_set": "reports/phase1/prediction/metrics.json, configs/phase1.yaml",
+    "status": "reports/phase1/tracking.json runs.prediction.registry",
+    "aliases": "reports/phase1/tracking.json runs.prediction.registry"
    }
   },
   {
@@ -991,24 +1075,24 @@
    "notes": "Per-meter model (stage prediction_meters), real data.",
    "origin": "backfill",
    "nulls": {
-    "promoted_at": "not recorded in the repo (CLAUDE.md change log dates the per-meter promotions 2026-11-12)",
-    "promoted_by": "not recorded in the repo",
     "git_sha": "reports/phase1/tracking_meters.json records no git SHA for the per-meter runs",
     "created_at": "reports/phase1/tracking_meters.json records no time (CLAUDE.md change log dates the per-meter W&B logging 2026-11-12)",
+    "trained_on.buildings": "the per-meter metrics record no training-building count",
     "previous_version": "first version of the collection",
-    "trained_on.buildings": "the per-meter metrics record no training-building count"
+    "promoted_at": "not recorded in the repo (CLAUDE.md change log dates the per-meter promotions 2026-11-12)",
+    "promoted_by": "not recorded in the repo"
    },
    "sources": {
     "wandb_version": "reports/phase1/tracking_meters.json prediction_chilledwater.promotion",
-    "promotion_reason": "reports/phase1/tracking_meters.json prediction_chilledwater.promotion",
-    "status": "reports/phase1/tracking_meters.json prediction_chilledwater.promotion",
-    "aliases": "reports/phase1/tracking_meters.json prediction_chilledwater.promotion",
     "wandb_run_id": "reports/phase1/tracking_meters.json prediction_chilledwater.run_id",
     "data_md5": "dvc.lock stage prediction_meters (model_files = the folder of all meters' models)",
     "trained_on": "configs/phase1.yaml splits.train",
     "gates": "configs/quality_gates.yaml on the committed metrics (a known exception counts as failed)",
     "metrics": "reports/phase1/prediction_meters/metrics.json meters.chilledwater.horizons.<h>.full.splits.test",
-    "metrics_test_set": "reports/phase1/prediction_meters/metrics.json, configs/phase1.yaml"
+    "metrics_test_set": "reports/phase1/prediction_meters/metrics.json, configs/phase1.yaml",
+    "status": "reports/phase1/tracking_meters.json prediction_chilledwater.promotion",
+    "aliases": "reports/phase1/tracking_meters.json prediction_chilledwater.promotion",
+    "promotion_reason": "reports/phase1/tracking_meters.json prediction_chilledwater.promotion"
    }
   },
   {
@@ -1088,24 +1172,24 @@
    "notes": "Per-meter model (stage prediction_meters), real data.",
    "origin": "backfill",
    "nulls": {
-    "promoted_at": "not recorded in the repo (CLAUDE.md change log dates the per-meter promotions 2026-11-12)",
-    "promoted_by": "not recorded in the repo",
     "git_sha": "reports/phase1/tracking_meters.json records no git SHA for the per-meter runs",
     "created_at": "reports/phase1/tracking_meters.json records no time (CLAUDE.md change log dates the per-meter W&B logging 2026-11-12)",
+    "trained_on.buildings": "the per-meter metrics record no training-building count",
     "previous_version": "first version of the collection",
-    "trained_on.buildings": "the per-meter metrics record no training-building count"
+    "promoted_at": "not recorded in the repo (CLAUDE.md change log dates the per-meter promotions 2026-11-12)",
+    "promoted_by": "not recorded in the repo"
    },
    "sources": {
     "wandb_version": "reports/phase1/tracking_meters.json prediction_gas.promotion",
-    "promotion_reason": "reports/phase1/tracking_meters.json prediction_gas.promotion",
-    "status": "reports/phase1/tracking_meters.json prediction_gas.promotion",
-    "aliases": "reports/phase1/tracking_meters.json prediction_gas.promotion",
     "wandb_run_id": "reports/phase1/tracking_meters.json prediction_gas.run_id",
     "data_md5": "dvc.lock stage prediction_meters (model_files = the folder of all meters' models)",
     "trained_on": "configs/phase1.yaml splits.train",
     "gates": "configs/quality_gates.yaml on the committed metrics (a known exception counts as failed)",
     "metrics": "reports/phase1/prediction_meters/metrics.json meters.gas.horizons.<h>.full.splits.test",
-    "metrics_test_set": "reports/phase1/prediction_meters/metrics.json, configs/phase1.yaml"
+    "metrics_test_set": "reports/phase1/prediction_meters/metrics.json, configs/phase1.yaml",
+    "status": "reports/phase1/tracking_meters.json prediction_gas.promotion",
+    "aliases": "reports/phase1/tracking_meters.json prediction_gas.promotion",
+    "promotion_reason": "reports/phase1/tracking_meters.json prediction_gas.promotion"
    }
   },
   {
@@ -1156,12 +1240,12 @@
    },
    "sources": {
     "wandb_version": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23",
-    "aliases": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23",
-    "status": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23",
     "wandb_run_id": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23",
     "created_at": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23",
     "trained_on": "scripts/train_variant.py: same data, split and seed as the published per-meter model",
-    "gates": "no metrics file for this version"
+    "gates": "no metrics file for this version",
+    "status": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23",
+    "aliases": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23"
    }
   },
   {
@@ -1214,12 +1298,12 @@
    },
    "sources": {
     "wandb_version": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23",
-    "aliases": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23",
-    "status": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23",
     "wandb_run_id": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23",
     "created_at": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23",
     "trained_on": "scripts/train_variant.py: same data, split and seed as the published per-meter model",
-    "gates": "no metrics file for this version"
+    "gates": "no metrics file for this version",
+    "status": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23",
+    "aliases": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23"
    }
   },
   {
@@ -1303,18 +1387,18 @@
     "wandb_version": "linked to wandb-registry-model/gba-prediction-hotwater but the version number is not recorded (reports/phase1/tracking_meters.json records only the refusal); to be read from W&B once access works",
     "git_sha": "reports/phase1/tracking_meters.json records no git SHA for the per-meter runs",
     "created_at": "reports/phase1/tracking_meters.json records no time (CLAUDE.md change log dates the per-meter W&B logging 2026-11-12)",
-    "previous_version": "first version of the collection",
-    "trained_on.buildings": "the per-meter metrics record no training-building count"
+    "trained_on.buildings": "the per-meter metrics record no training-building count",
+    "previous_version": "first version of the collection"
    },
    "sources": {
-    "status": "reports/phase1/tracking_meters.json prediction_hotwater.promotion",
-    "aliases": "reports/phase1/tracking_meters.json prediction_hotwater.promotion",
     "wandb_run_id": "reports/phase1/tracking_meters.json prediction_hotwater.run_id",
     "data_md5": "dvc.lock stage prediction_meters (model_files = the folder of all meters' models)",
     "trained_on": "configs/phase1.yaml splits.train",
     "gates": "configs/quality_gates.yaml on the committed metrics (a known exception counts as failed)",
     "metrics": "reports/phase1/prediction_meters/metrics.json meters.hotwater.horizons.<h>.full.splits.test",
-    "metrics_test_set": "reports/phase1/prediction_meters/metrics.json, configs/phase1.yaml"
+    "metrics_test_set": "reports/phase1/prediction_meters/metrics.json, configs/phase1.yaml",
+    "status": "reports/phase1/tracking_meters.json prediction_hotwater.promotion",
+    "aliases": "reports/phase1/tracking_meters.json prediction_hotwater.promotion"
    }
   },
   {
@@ -1398,18 +1482,18 @@
     "wandb_version": "linked to wandb-registry-model/gba-prediction-irrigation but the version number is not recorded (reports/phase1/tracking_meters.json records only the refusal); to be read from W&B once access works",
     "git_sha": "reports/phase1/tracking_meters.json records no git SHA for the per-meter runs",
     "created_at": "reports/phase1/tracking_meters.json records no time (CLAUDE.md change log dates the per-meter W&B logging 2026-11-12)",
-    "previous_version": "first version of the collection",
-    "trained_on.buildings": "the per-meter metrics record no training-building count"
+    "trained_on.buildings": "the per-meter metrics record no training-building count",
+    "previous_version": "first version of the collection"
    },
    "sources": {
-    "status": "reports/phase1/tracking_meters.json prediction_irrigation.promotion",
-    "aliases": "reports/phase1/tracking_meters.json prediction_irrigation.promotion",
     "wandb_run_id": "reports/phase1/tracking_meters.json prediction_irrigation.run_id",
     "data_md5": "dvc.lock stage prediction_meters (model_files = the folder of all meters' models)",
     "trained_on": "configs/phase1.yaml splits.train",
     "gates": "configs/quality_gates.yaml on the committed metrics (a known exception counts as failed)",
     "metrics": "reports/phase1/prediction_meters/metrics.json meters.irrigation.horizons.<h>.full.splits.test",
-    "metrics_test_set": "reports/phase1/prediction_meters/metrics.json, configs/phase1.yaml"
+    "metrics_test_set": "reports/phase1/prediction_meters/metrics.json, configs/phase1.yaml",
+    "status": "reports/phase1/tracking_meters.json prediction_irrigation.promotion",
+    "aliases": "reports/phase1/tracking_meters.json prediction_irrigation.promotion"
    }
   },
   {
@@ -1492,18 +1576,18 @@
     "wandb_version": "linked to wandb-registry-model/gba-prediction-solar but the version number is not recorded (reports/phase1/tracking_meters.json records only the refusal); to be read from W&B once access works",
     "git_sha": "reports/phase1/tracking_meters.json records no git SHA for the per-meter runs",
     "created_at": "reports/phase1/tracking_meters.json records no time (CLAUDE.md change log dates the per-meter W&B logging 2026-11-12)",
-    "previous_version": "first version of the collection",
-    "trained_on.buildings": "the per-meter metrics record no training-building count"
+    "trained_on.buildings": "the per-meter metrics record no training-building count",
+    "previous_version": "first version of the collection"
    },
    "sources": {
-    "status": "reports/phase1/tracking_meters.json prediction_solar.promotion",
-    "aliases": "reports/phase1/tracking_meters.json prediction_solar.promotion",
     "wandb_run_id": "reports/phase1/tracking_meters.json prediction_solar.run_id",
     "data_md5": "dvc.lock stage prediction_meters (model_files = the folder of all meters' models)",
     "trained_on": "configs/phase1.yaml splits.train",
     "gates": "configs/quality_gates.yaml on the committed metrics (a known exception counts as failed)",
     "metrics": "reports/phase1/prediction_meters/metrics.json meters.solar.horizons.<h>.full.splits.test",
-    "metrics_test_set": "reports/phase1/prediction_meters/metrics.json, configs/phase1.yaml"
+    "metrics_test_set": "reports/phase1/prediction_meters/metrics.json, configs/phase1.yaml",
+    "status": "reports/phase1/tracking_meters.json prediction_solar.promotion",
+    "aliases": "reports/phase1/tracking_meters.json prediction_solar.promotion"
    }
   },
   {
@@ -1583,24 +1667,24 @@
    "notes": "Per-meter model (stage prediction_meters), real data.",
    "origin": "backfill",
    "nulls": {
-    "promoted_at": "not recorded in the repo (CLAUDE.md change log dates the per-meter promotions 2026-11-12)",
-    "promoted_by": "not recorded in the repo",
     "git_sha": "reports/phase1/tracking_meters.json records no git SHA for the per-meter runs",
     "created_at": "reports/phase1/tracking_meters.json records no time (CLAUDE.md change log dates the per-meter W&B logging 2026-11-12)",
+    "trained_on.buildings": "the per-meter metrics record no training-building count",
     "previous_version": "first version of the collection",
-    "trained_on.buildings": "the per-meter metrics record no training-building count"
+    "promoted_at": "not recorded in the repo (CLAUDE.md change log dates the per-meter promotions 2026-11-12)",
+    "promoted_by": "not recorded in the repo"
    },
    "sources": {
     "wandb_version": "reports/phase1/tracking_meters.json prediction_steam.promotion",
-    "promotion_reason": "reports/phase1/tracking_meters.json prediction_steam.promotion",
-    "status": "reports/phase1/tracking_meters.json prediction_steam.promotion",
-    "aliases": "reports/phase1/tracking_meters.json prediction_steam.promotion",
     "wandb_run_id": "reports/phase1/tracking_meters.json prediction_steam.run_id",
     "data_md5": "dvc.lock stage prediction_meters (model_files = the folder of all meters' models)",
     "trained_on": "configs/phase1.yaml splits.train",
     "gates": "configs/quality_gates.yaml on the committed metrics (a known exception counts as failed)",
     "metrics": "reports/phase1/prediction_meters/metrics.json meters.steam.horizons.<h>.full.splits.test",
-    "metrics_test_set": "reports/phase1/prediction_meters/metrics.json, configs/phase1.yaml"
+    "metrics_test_set": "reports/phase1/prediction_meters/metrics.json, configs/phase1.yaml",
+    "status": "reports/phase1/tracking_meters.json prediction_steam.promotion",
+    "aliases": "reports/phase1/tracking_meters.json prediction_steam.promotion",
+    "promotion_reason": "reports/phase1/tracking_meters.json prediction_steam.promotion"
    }
   },
   {
@@ -1680,24 +1764,24 @@
    "notes": "Per-meter model (stage prediction_meters), real data.",
    "origin": "backfill",
    "nulls": {
-    "promoted_at": "not recorded in the repo (CLAUDE.md change log dates the per-meter promotions 2026-11-12)",
-    "promoted_by": "not recorded in the repo",
     "git_sha": "reports/phase1/tracking_meters.json records no git SHA for the per-meter runs",
     "created_at": "reports/phase1/tracking_meters.json records no time (CLAUDE.md change log dates the per-meter W&B logging 2026-11-12)",
+    "trained_on.buildings": "the per-meter metrics record no training-building count",
     "previous_version": "first version of the collection",
-    "trained_on.buildings": "the per-meter metrics record no training-building count"
+    "promoted_at": "not recorded in the repo (CLAUDE.md change log dates the per-meter promotions 2026-11-12)",
+    "promoted_by": "not recorded in the repo"
    },
    "sources": {
     "wandb_version": "reports/phase1/tracking_meters.json prediction_water.promotion",
-    "promotion_reason": "reports/phase1/tracking_meters.json prediction_water.promotion",
-    "status": "reports/phase1/tracking_meters.json prediction_water.promotion",
-    "aliases": "reports/phase1/tracking_meters.json prediction_water.promotion",
     "wandb_run_id": "reports/phase1/tracking_meters.json prediction_water.run_id",
     "data_md5": "dvc.lock stage prediction_meters (model_files = the folder of all meters' models)",
     "trained_on": "configs/phase1.yaml splits.train",
     "gates": "configs/quality_gates.yaml on the committed metrics (a known exception counts as failed)",
     "metrics": "reports/phase1/prediction_meters/metrics.json meters.water.horizons.<h>.full.splits.test",
-    "metrics_test_set": "reports/phase1/prediction_meters/metrics.json, configs/phase1.yaml"
+    "metrics_test_set": "reports/phase1/prediction_meters/metrics.json, configs/phase1.yaml",
+    "status": "reports/phase1/tracking_meters.json prediction_water.promotion",
+    "aliases": "reports/phase1/tracking_meters.json prediction_water.promotion",
+    "promotion_reason": "reports/phase1/tracking_meters.json prediction_water.promotion"
    }
   },
   {
@@ -1748,12 +1832,12 @@
    },
    "sources": {
     "wandb_version": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23",
-    "aliases": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23",
-    "status": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23",
     "wandb_run_id": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23",
     "created_at": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23",
     "trained_on": "scripts/train_variant.py: same data, split and seed as the published per-meter model",
-    "gates": "no metrics file for this version"
+    "gates": "no metrics file for this version",
+    "status": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23",
+    "aliases": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23"
    }
   },
   {
@@ -1806,12 +1890,12 @@
    },
    "sources": {
     "wandb_version": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23",
-    "aliases": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23",
-    "status": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23",
     "wandb_run_id": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23",
     "created_at": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23",
     "trained_on": "scripts/train_variant.py: same data, split and seed as the published per-meter model",
-    "gates": "no metrics file for this version"
+    "gates": "no metrics file for this version",
+    "status": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23",
+    "aliases": "CLAUDE.md change log 2026-11-13 (committed 2026-11-23): scripts/train_variant.py --log, W&B Registry checked read-only 2026-11-23"
    }
   }
  ],
@@ -2022,6 +2106,94 @@
     "dry_run": false
    },
    "git_sha": "03e5f9141b8fee0ab573742e0f2f0cc61c8f4b9b"
+  },
+  {
+   "at": "2026-11-27T10:32:43+00:00",
+   "action": "register",
+   "model": "gba-efficiency",
+   "label": "v1",
+   "wandb_version": null,
+   "by": "Ritika",
+   "reason": "dead or zero meters no longer ranked as efficient; excluded from peer groups",
+   "dry_run": false,
+   "git_sha": "2db89452d4ce2ea6199fb0b41decbb74e7696f3b"
+  },
+  {
+   "at": "2026-11-27T10:34:40+00:00",
+   "action": "log",
+   "model": "gba-efficiency",
+   "label": "v1",
+   "wandb_version": "v1",
+   "wandb_run_id": "btsuzfyq",
+   "by": "Ritika",
+   "reason": "logged to W&B and linked into the Registry without an alias",
+   "dry_run": false,
+   "registry": "wandb-registry-model/gba-efficiency",
+   "git_sha": "2db89452d4ce2ea6199fb0b41decbb74e7696f3b"
+  },
+  {
+   "at": "2026-11-27T10:34:54+00:00",
+   "action": "promote",
+   "model": "gba-efficiency",
+   "label": "v1",
+   "wandb_version": "v1",
+   "from_label": "v0",
+   "from_wandb_version": "v0",
+   "by": "Ritika",
+   "reason": "dead or zero meters no longer ranked as efficient; excluded from peer groups",
+   "dry_run": false,
+   "gates": {
+    "status": "pass",
+    "passed": 3,
+    "total": 3,
+    "failed": [],
+    "reason": null
+   },
+   "wandb": {
+    "model": "gba-efficiency",
+    "alias": "production",
+    "from_version": "v0",
+    "to_version": "v1",
+    "dry_run": false
+   },
+   "git_sha": "2db89452d4ce2ea6199fb0b41decbb74e7696f3b",
+   "promotion_type": "normal",
+   "champion_challenger": {
+    "status": "pass",
+    "champion": "v0",
+    "challenger": "v1",
+    "rule": "the challenger may not be worse than the champion on any gate metric, on the same rows",
+    "checks": [
+     {
+      "gate": "m1_electricity_stability_spearman",
+      "metric": "M1 electricity 2016-vs-2017 Spearman",
+      "rows": "same test set (metrics_test_set)",
+      "challenger": 0.9582427201030085,
+      "champion": 0.9582427201030085,
+      "direction": "higher_is_better",
+      "worse": false
+     },
+     {
+      "gate": "m1_electricity_band_agreement_2017",
+      "metric": "M1 electricity 2017 band agreement",
+      "rows": "same test set (metrics_test_set)",
+      "challenger": 0.8865194211728865,
+      "champion": 0.8865194211728865,
+      "direction": "higher_is_better",
+      "worse": false
+     },
+     {
+      "gate": "m1_energystar_peer_vs_global",
+      "metric": "M1 peer-percentile Spearman with ENERGY STAR (Hog)",
+      "rows": "same test set (metrics_test_set)",
+      "challenger": 0.5140577663588717,
+      "champion": 0.5140577663588717,
+      "direction": "higher_is_better",
+      "worse": false
+     }
+    ],
+    "failed": []
+   }
   }
  ]
 }
