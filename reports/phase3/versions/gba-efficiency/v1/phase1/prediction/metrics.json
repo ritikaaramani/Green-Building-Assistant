@@ -1,0 +1,304 @@
+{
+  "generated": "2026-11-09T17:53:25.147235+00:00",
+  "params": {
+    "n_estimators": 600,
+    "max_depth": 8,
+    "learning_rate": 0.05,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "min_child_weight": 5,
+    "tree_method": "hist",
+    "early_stopping_rounds": 30
+  },
+  "rows_per_building": 2500,
+  "horizons": {
+    "1": {
+      "train_sample_rows": 3799355,
+      "train_buildings": 1528,
+      "best_iteration": 424,
+      "target_clip_ratio": 4.104399681091309,
+      "feature_names": [
+        "lag_1h",
+        "lag_2h",
+        "lag_3h",
+        "lag_24h",
+        "lag_168h",
+        "roll_mean_24h",
+        "roll_std_24h",
+        "roll_max_24h",
+        "airTemperature",
+        "dewTemperature",
+        "cloudCoverage",
+        "windSpeed",
+        "seaLvlPressure",
+        "temp_roll_mean_24h",
+        "log_scale",
+        "hour",
+        "day_of_week",
+        "month",
+        "is_weekend",
+        "hour_sin",
+        "hour_cos",
+        "dow_sin",
+        "dow_cos",
+        "doy_sin",
+        "doy_cos",
+        "log_sqm",
+        "usage_code",
+        "site_code",
+        "yearbuilt",
+        "numberoffloors",
+        "lat"
+      ],
+      "splits": {
+        "validation": {
+          "xgboost": {
+            "rows": 6144197,
+            "mae": 5.521385715915445,
+            "rmse": 17.856244705862682,
+            "r2": 0.9949451625714161
+          },
+          "persistence": {
+            "rows": 6144197,
+            "mae": 6.817907005473885,
+            "rmse": 24.692381205711428,
+            "r2": 0.9903338644558356
+          },
+          "seasonal_naive": {
+            "rows": 6144197,
+            "mae": 16.0441426040098,
+            "rmse": 88.73563417683584,
+            "r2": 0.8751688275410991
+          },
+          "dummy": {
+            "rows": 6144197,
+            "mae": 144.5613794481604,
+            "rmse": 251.15538259176546,
+            "r2": -2.7435305722578462e-05
+          },
+          "buildings": 1525,
+          "eligible_share_of_observed_targets": 0.9710807700246588,
+          "per_building": {
+            "median_cvrmse": {
+              "xgboost": 0.08105364441871643,
+              "persistence": 0.10965357720851898,
+              "seasonal_naive": 0.22156256437301636
+            },
+            "median_nmae": {
+              "xgboost": 0.0514746755361557,
+              "persistence": 0.06571029126644135,
+              "seasonal_naive": 0.13945253193378448
+            },
+            "share_buildings_xgb_beats_persistence_mae": 0.7659016393442623,
+            "share_buildings_xgb_beats_seasonal_mae": 0.9934426229508196
+          }
+        },
+        "test": {
+          "xgboost": {
+            "rows": 6158601,
+            "mae": 5.766229121110321,
+            "rmse": 19.876162308611647,
+            "r2": 0.9942706411244941
+          },
+          "persistence": {
+            "rows": 6158601,
+            "mae": 7.076504039618965,
+            "rmse": 40.675697204162496,
+            "r2": 0.9760055406456044
+          },
+          "seasonal_naive": {
+            "rows": 6158601,
+            "mae": 17.23155253225266,
+            "rmse": 120.91537866784887,
+            "r2": 0.7879667169196565
+          },
+          "dummy": {
+            "rows": 6158601,
+            "mae": 144.9855705692647,
+            "rmse": 262.5962017856313,
+            "r2": -4.1073474837727275e-05
+          },
+          "buildings": 1493,
+          "eligible_share_of_observed_targets": 0.9535088270694526,
+          "per_building": {
+            "median_cvrmse": {
+              "xgboost": 0.07973702996969223,
+              "persistence": 0.10971852391958237,
+              "seasonal_naive": 0.22378835082054138
+            },
+            "median_nmae": {
+              "xgboost": 0.05070876702666283,
+              "persistence": 0.06464877724647522,
+              "seasonal_naive": 0.14225159585475922
+            },
+            "share_buildings_xgb_beats_persistence_mae": 0.8379102478231748,
+            "share_buildings_xgb_beats_seasonal_mae": 0.9953114534494307
+          }
+        }
+      },
+      "crossfit_H1": {
+        "rows": 5648261,
+        "mae": 5.800067734220558,
+        "rmse": 27.957379729813045,
+        "r2": 0.9884191135931197
+      },
+      "crossfit_H2": {
+        "rows": 6296065,
+        "mae": 6.036726949809711,
+        "rmse": 22.600198447828394,
+        "r2": 0.9931895849422016
+      },
+      "top_features": {
+        "lag_1h": 0.6887999773025513,
+        "lag_2h": 0.05119999870657921,
+        "lag_24h": 0.03819999843835831,
+        "lag_168h": 0.030500000342726707,
+        "hour_cos": 0.017100000753998756,
+        "roll_std_24h": 0.014700000174343586,
+        "hour": 0.0142000000923872,
+        "roll_max_24h": 0.014000000432133675,
+        "roll_mean_24h": 0.012900000438094139,
+        "day_of_week": 0.010900000110268593
+      },
+      "seconds": 1083.6
+    },
+    "24": {
+      "train_sample_rows": 3797829,
+      "train_buildings": 1528,
+      "best_iteration": 92,
+      "target_clip_ratio": 4.760769367218018,
+      "feature_names": [
+        "lag_24h",
+        "lag_25h",
+        "lag_48h",
+        "lag_168h",
+        "roll_mean_24h",
+        "roll_std_24h",
+        "roll_max_24h",
+        "airTemperature",
+        "dewTemperature",
+        "cloudCoverage",
+        "windSpeed",
+        "seaLvlPressure",
+        "temp_roll_mean_24h",
+        "log_scale",
+        "hour",
+        "day_of_week",
+        "month",
+        "is_weekend",
+        "hour_sin",
+        "hour_cos",
+        "dow_sin",
+        "dow_cos",
+        "doy_sin",
+        "doy_cos",
+        "log_sqm",
+        "usage_code",
+        "site_code",
+        "yearbuilt",
+        "numberoffloors",
+        "lat"
+      ],
+      "splits": {
+        "validation": {
+          "xgboost": {
+            "rows": 6122740,
+            "mae": 11.30715790224405,
+            "rmse": 39.52641422890102,
+            "r2": 0.9753235771242994
+          },
+          "persistence": {
+            "rows": 6122740,
+            "mae": 14.299808825431102,
+            "rmse": 51.914347963122346,
+            "r2": 0.9574321048517863
+          },
+          "seasonal_naive": {
+            "rows": 6122740,
+            "mae": 16.057513122501902,
+            "rmse": 89.1609309126047,
+            "r2": 0.8744384820989093
+          },
+          "dummy": {
+            "rows": 6122740,
+            "mae": 144.73917379126755,
+            "rmse": 251.62419717004104,
+            "r2": -2.8030338476980887e-05
+          },
+          "buildings": 1525,
+          "eligible_share_of_observed_targets": 0.9676895245808003,
+          "per_building": {
+            "median_cvrmse": {
+              "xgboost": 0.15584886074066162,
+              "persistence": 0.2116934359073639,
+              "seasonal_naive": 0.22269204258918762
+            },
+            "median_nmae": {
+              "xgboost": 0.10082919150590897,
+              "persistence": 0.1292741596698761,
+              "seasonal_naive": 0.13966716825962067
+            },
+            "share_buildings_xgb_beats_persistence_mae": 0.7921311475409836,
+            "share_buildings_xgb_beats_seasonal_mae": 0.9645901639344262
+          }
+        },
+        "test": {
+          "xgboost": {
+            "rows": 6135514,
+            "mae": 11.87917485975286,
+            "rmse": 54.159619594600954,
+            "r2": 0.9580356987467438
+          },
+          "persistence": {
+            "rows": 6135514,
+            "mae": 15.125744728261523,
+            "rmse": 71.85643516261327,
+            "r2": 0.9261313569654503
+          },
+          "seasonal_naive": {
+            "rows": 6135514,
+            "mae": 17.34917613052218,
+            "rmse": 124.19638249745145,
+            "r2": 0.7793282811069151
+          },
+          "dummy": {
+            "rows": 6135514,
+            "mae": 145.18267161911632,
+            "rmse": 264.3899333277431,
+            "r2": -4.2866149460252245e-05
+          },
+          "buildings": 1492,
+          "eligible_share_of_observed_targets": 0.9499343694466008,
+          "per_building": {
+            "median_cvrmse": {
+              "xgboost": 0.15388071537017822,
+              "persistence": 0.20999620854854584,
+              "seasonal_naive": 0.22484827041625977
+            },
+            "median_nmae": {
+              "xgboost": 0.09750549495220184,
+              "persistence": 0.12517040967941284,
+              "seasonal_naive": 0.14205224812030792
+            },
+            "share_buildings_xgb_beats_persistence_mae": 0.881367292225201,
+            "share_buildings_xgb_beats_seasonal_mae": 0.9684986595174263
+          }
+        }
+      },
+      "top_features": {
+        "lag_24h": 0.31769999861717224,
+        "lag_168h": 0.16670000553131104,
+        "dow_sin": 0.08720000088214874,
+        "lag_25h": 0.07959999889135361,
+        "is_weekend": 0.04309999942779541,
+        "day_of_week": 0.03590000048279762,
+        "hour_cos": 0.02710000053048134,
+        "roll_max_24h": 0.02590000070631504,
+        "dow_cos": 0.021400000900030136,
+        "usage_code": 0.01720000058412552
+      },
+      "seconds": 299.2
+    }
+  },
+  "buildings_with_electricity": 1578
+}

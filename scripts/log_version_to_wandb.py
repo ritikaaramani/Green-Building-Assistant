@@ -33,16 +33,37 @@ if str(ROOT) not in sys.path:
 from src.green_building import versioning as V  # noqa: E402
 from src.green_building.tracking import wandb_utils as wu  # noqa: E402
 
-COMPONENT = {"gba-prediction": "prediction"}               # electricity Model 2 versions (scripts/train_m2_version.py)
+COMPONENT = {"gba-prediction": "prediction",                # electricity Model 2 versions (scripts/train_m2_version.py)
+             "gba-efficiency": "efficiency"}                # Model 1 versions (scripts/register_m1_version.py)
+M1_FILE = "phase1/efficiency/metrics.json"
 PENDING = "not logged yet: W&B access pending"
 
 
-def model_dir(label: str) -> Path:
+def model_dir(label: str, model: str = "gba-prediction") -> Path:
+    if model == "gba-efficiency":   # Model 1's version is the committed state of the efficiency stage
+        return ROOT / "artifacts" / "models" / "phase1" / "efficiency"
     return ROOT / "artifacts" / "models" / "phase3" / "prediction" / label
 
 
-def report_dir(label: str) -> Path:
+def report_dir(label: str, model: str = "gba-prediction") -> Path:
+    if model == "gba-efficiency":
+        return ROOT / "reports" / "phase3" / "versions" / model / label
     return ROOT / "reports" / "phase3" / "versions" / label
+
+
+def dir_md5(folder: Path) -> str:
+    """DVC's md5 of a directory output (md5 of its sorted [{md5, relpath}] listing + '.dir')."""
+    import hashlib
+    entries = [{"md5": hashlib.md5(p.read_bytes()).hexdigest(), "relpath": p.relative_to(folder).as_posix()}
+               for p in sorted(folder.rglob("*")) if p.is_file()]
+    return hashlib.md5(json.dumps(sorted(entries, key=lambda e: e["relpath"]), sort_keys=True).encode()).hexdigest() + ".dir"
+
+
+def _m1_metrics(label: str) -> dict[str, Any]:
+    m = json.loads((report_dir(label, "gba-efficiency") / M1_FILE).read_text(encoding="utf-8"))
+    e, x = m["meters"]["electricity"], m["external_validity_electricity"]["energystar_score_hog"]
+    return {"electricity": {k: e[k] for k in ("stability_spearman_2016_vs_2017", "band_agreement_2017")},
+            "energystar_hog": {k: x[k] for k in ("spearman_peer_percentile", "spearman_global_baseline")}}
 
 
 def linked_version(model: str, run_id: str) -> str:
@@ -87,8 +108,14 @@ def main(argv: Optional[list[str]] = None) -> int:
         print(f"refused: {a.model} {a.label} is already logged as W&B {rec['wandb_version']} (run {rec['wandb_run_id']})",
               file=sys.stderr)
         return 2
-    folder = model_dir(a.label)
-    if not (folder / "xgb_h1.json").exists():
+    folder = model_dir(a.label, a.model)
+    if a.model == "gba-efficiency":
+        want = (rec.get("data_md5") or {}).get("model_files")
+        if not folder.is_dir() or dir_md5(folder) != want:
+            print(f"refused: {folder.relative_to(ROOT)} is not {a.model} {a.label}'s model files (md5 {want}); "
+                  "run: dvc pull efficiency", file=sys.stderr)
+            return 2
+    elif not (folder / "xgb_h1.json").exists():
         print(f"refused: model folder of {a.label} not on disk; run: dvc pull artifacts/models/phase3/prediction/{a.label}.dvc",
               file=sys.stderr)
         return 2
@@ -96,15 +123,22 @@ def main(argv: Optional[list[str]] = None) -> int:
         print("refused: WANDB_MODE is disabled/offline; a real W&B login is needed", file=sys.stderr)
         return 2
     scenario = (rec.get("trained_on") or {}).get("scenario")
-    data_paths = ["data/processed/unified/meter_readings", "data/processed/unified/weather_hourly.parquet",
-                  "data/processed/unified/buildings.parquet"] + (["data/monitoring/scenarios"] if scenario else [])
+    if a.model == "gba-efficiency":
+        data_paths = ["data/processed/unified/building_daily.parquet", "data/processed/unified/buildings.parquet",
+                      "data/processed/unified/meter_readings"]
+        metrics, files, name = _m1_metrics(a.label), [report_dir(a.label, a.model) / M1_FILE,
+                                                       report_dir(a.label, a.model) / "series.json"], f"efficiency-{a.label}"
+    else:
+        data_paths = ["data/processed/unified/meter_readings", "data/processed/unified/weather_hourly.parquet",
+                      "data/processed/unified/buildings.parquet"] + (["data/monitoring/scenarios"] if scenario else [])
+        metrics, files = _metrics(a.label), sorted(report_dir(a.label).glob("m2_electricity_h*.json"))
+        name = f"prediction-electricity-{a.label}"
     status = wu.track(COMPONENT[a.model], "train",
                       {"label": a.label, "model": a.model, "scenario": scenario, "trained_on": rec["trained_on"],
-                       "metrics_test_set": rec["metrics_test_set"]},
-                      _metrics(a.label), data_paths=data_paths, model_files=[folder],
-                      files=sorted(report_dir(a.label).glob("m2_electricity_h*.json")),
+                       "metrics_test_set": rec["metrics_test_set"], "reason": rec.get("notes")},
+                      metrics, data_paths=data_paths, model_files=[folder], files=files,
                       tags=["version", a.label] + ([scenario] if scenario else []),
-                      name=f"prediction-electricity-{a.label}", registry_aliases=(), charts=False)
+                      name=name, registry_aliases=(), charts=False)
     print(json.dumps(status, indent=2))
     if status.get("status") != "logged" or not str(status.get("registry", "")).startswith("wandb-registry-model/"):
         print(f"refused: not logged/linked ({status.get('status')}; {status.get('registry')}); history unchanged", file=sys.stderr)
