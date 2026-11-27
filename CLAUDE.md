@@ -42,6 +42,7 @@ components feeding a recommendation engine and a dashboard:
 | `site-model-tabs` (from `all-meters-site` `15a6efc`, 2026-11-13) | Saakshi | Model tabs redesigned for non-ML viewers: What it does / See it working / How good is it / Technical details, footer glossary. Not merged |
 | `phase3-monitoring` (from `all-meters-site` `7f2e5ce`, 2026-11-23; owner's choice, `main` untouched) | shared | Phase 3 integration branch; only change: CI also runs on `phase3-*` pushes |
 | `phase3-drift` (from `phase3-monitoring`, 2026-11-23) | Ritika | Phase 3 Part A: drift detection + monitoring (`monitoring/`, `scripts/induce_drift.py`, `/api/v1/monitoring`, `docs/DRIFT.md`). PR #9 merged into `phase3-monitoring` 2026-11-24 (merge commit) |
+| `phase3-versioning` (from `phase3-monitoring`, fast-forwarded to `90823a3` on 2026-11-26; upstream unset on purpose) | Saakshi | Phase 3 Person B: model versioning (history file, `GET /api/v1/versions`, promote history, rollback, Model 2 electricity v1/v2 candidates, retrain gate rule C, opt-in history-driven serving, dry-run demo). Reaches `phase3-monitoring` only by a PR Saakshi opens |
 | `main` | shared | Production branch on Vercel. PR #5 (`phase2-inference`, merged 2026-11-12 06:16), PR #6 (Saawan, `fix/render-dvc-data`: `deployment/docker/start.sh`), then `phase2-inference` again via PR #7 (Render entrypoint + Vercel) |
 
 Remotes: Git → GitHub `ritikaaramani/Green-Building-Assistant`; DVC → DagsHub
@@ -173,6 +174,7 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
 | Tracking | `tracking/{wandb_utils,track_phase1}.py` → W&B; entity/project from `configs/phase1.yaml` `tracking.wandb` (entity TODO for the team; `WANDB_ENTITY` overrides). See `docs/TRACKING.md` | 5 runs + 2 backfills logged 2026-11-10; models in Registry `gba-*:production`. IDs in `reports/phase1/tracking.json`. MLflow/DVCLive = read-only history. Since 2026-11-13 every run has `plots/*` chart images (+ `charts/*` tables) in W&B (`tracking/charts.py`; metrics vs baselines, actual vs predicted, anomaly examples); added to the 19 existing runs with `tracking/log_charts.py` (resume by run id, no new runs) |
 | Quality gates (Part 1) | `configs/quality_gates.yaml`, `src/green_building/quality_gates.py`, `tests/gates/` | 14 gates over committed metrics only (M2 MAE < persistence h1/h24; M3 injected F1 > time-of-week and raw z-score; M4 median test CV(RMSE) < 1P for electricity, chilledwater, steam, hotwater, gas; M1 electricity Spearman ≥ 0.90, band agreement ≥ 0.85, ENERGY STAR peer > global; legacy CBECS final > LogReg > majority macro-F1) + regression guard (5% relative vs references at `a15aaf9`). Known exceptions: M4 water, irrigation; M1 rating letter. Since 2026-11-27 also M1 rank stability + band agreement per meter (`scripts/meter_gates.py`, electricity thresholds): 36 gates in total, 9 M1 per-meter known exceptions. `GBA_METRICS_ROOT` points the loader at another folder |
 | **Drift monitoring (Phase 3 Part A, `phase3-drift`, merged into `phase3-monitoring` via PR #9)** | `monitoring/{drift,compute,run}.py`, `scripts/induce_drift.py`, `api/v1/monitoring.py`, `configs/monitoring.yaml` (generated), DVC stages `drift_scenarios`/`drift` | Pooled per meter: weekly KS per M2 input, prediction PSI, error ratio (median per-building nMAE / 2017 H2 test); per building: data quality (stuck/zero/missing runs, floor 24 h), level (log weekly mean vs 2016 same weeks ±2), schedule (weekend/weekday ratio change), own error ratio; portfolio alert when > N buildings fire (N leave-one-week-out on H1). Reference = 2016 same weeks ±2. Calibration rule A (largest of 25 normal 2017 H1 weeks × 1.05, chosen over B = second-largest: B detects 12 vs 10 meter-scenario pairs but doubles pooled H2 false alarms 34 → 68 of 624 meter-weeks). Rule A, real H2: portfolio 74 of 208 meter-weeks (electricity level 23 of 26; experimental, not in the alert feed), data quality 2.0–10.8 % of building-weeks. Meter level: heatwave 5/8, sensor_fault 1 (portfolio; data quality per building 5/5), new_equipment 2, schedule_change 2; per building: level 78/159 electricity new_equipment buildings, schedule 38/156 electricity schedule_change. Since 2026-11-25 also: site weather KS per site × feature (rule A, `site_thresholds.json`; a site alert goes to every meter there; heatwave now caught on chilledwater week 0, steam 14 d, not solar; real H2 30 of 494 site-weeks), fixed dead-meter rule (≥ 152 of 168 h zero or missing; `reports/phase3/dead_meters.csv`), `recommended_action` per alert (check_meter / monitor / investigate_building / retrain_candidate; since 2026-11-26 retrain_candidate = the meter's error ratio 2 weeks in a row: real H2 water 1, irrigation 1, no scenario; gas and solar cannot reach it; investigate_building = a building alert 3 weeks in a row), since 2026-11-27 an energy-impact ranking per meter-week (`windows[].top_by_energy_impact`, top 10; `alerts[].energy_impact` in the meter's unit) and the retraining policy (DRIFT.md §12), live `POST /api/v1/monitoring/check` (`monitoring/live.py`, reference from `building_daily` + `weather_hourly`), `scripts/drift_live_demo.py` (in-memory copy, 4–7 s), JSON request log per `/api/v1` call on stdout (`api/v1/request_log.py`); Vercel stores `drift_results.json` gzipped (15.1 → 0.93 MB). Numbers: `reports/phase3/drift_summary.json`, `docs/DRIFT.md` |
+| **Model versioning (Phase 3 Person B, `phase3-versioning`)** | `src/green_building/{versioning,retrain_gates}.py`, `scripts/{backfill_versions,promote,rollback,train_m2_version,log_version_to_wandb}.py`, `configs/retrain_gates.yaml`, `GET /api/v1/versions`, `reports/phase3/model_versions.json` | History of every Registry version (18 collections, 24 records). `gba-prediction`: v0 production; v1 (all-meter features) and v2 (retrained on `new_equipment` drift) candidates, neither better than v0. Rule C retrain gate; opt-in `GBA_MODEL_SOURCE=history` serving; dry-run promote-serve-rollback demo. Real W&B run pending (Ritika). `docs/MODEL_VERSIONING.md` |
 | CI | `.github/workflows/ci.yml` | ubuntu-24.04, Python 3.12 (since PR #4), `pip install ".[dev]"`, `ruff check src tests scripts --select F`, then `python scripts/run_quality_checks.py` with `WANDB_MODE=disabled` (pytest + quality gates), no DVC data (data/model tests skip). Push branches: main, phase1-integration, phase2-inference, part1-model-testing, feature/part4-cicd |
 | CD / Docker (Part 4) | `.github/workflows/cd.yml`, `deployment/docker/Dockerfile.api`, `docker-compose.yml`, `.env.example`, `docs/DOCKER_DEMO.md` | API image published to GHCR; Phase 1 model artifacts mounted into the container. Added by PRs #2–#4. Render (2026-11-12): `render.yaml` Blueprint + `deployment/docker/entrypoint.sh` (pulls `dvc pull dvc.yaml` from DagsHub with `DAGSHUB_USER`/`DAGSHUB_TOKEN` when the outputs are missing, then Uvicorn on `$PORT`); image installs `.[pipeline]` (dvc for the pull) without the dev extra. Image not built locally (Docker not running); DVC pull without Git checked in a scratch dir. Memory measured locally: ~175 MB idle, ~1.0 GB peak after the live demo → needs ≥1 GB plan (`standard`). Vercel (2026-11-12, reduced data): `vercel.json` (build command only; a custom install command caps the function at 225 MB), `deployment/vercel/fetch_data.py`, `.vercelignore`; install from the committed `uv.lock` (since 2026-11-27; CI `uv lock --check`). Since 2026-11-27 no data in the bundle: the build writes `runtime_manifest.json`, `runtime_files.py` downloads data/models/reports at cold start (bundle 427.16 MB of 500); rule in README §10: nothing new goes into the function bundle |
 
@@ -617,6 +619,74 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   **496.53 MB of 500 MB (3.47 MB left)**, function 225.25 MB, fetched data 54.7 MB (was 488.15 MB). Repo files shipped +3.92 MB
   since `d97e180` (`reports/phase3` +1.64, `reports/phase1` +1.59); the remaining ~4.4 MB is not attributed (no committed
   `uv.lock`). README §10 updated.
+- 2026-11-26 — Phase 3 Person B (model versioning), branch `phase3-versioning`, Phase 1. `phase3-versioning` fast-forwarded to
+  `origin/phase3-monitoring` `90823a3`. Version history `reports/phase3/model_versions.json` (one record per collection x version +
+  append-only events; written only through `src/green_building/versioning.py`), backfilled read-only by
+  `scripts/backfill_versions.py` from `tracking*.json`, `dvc.lock`, the committed metrics, `configs/quality_gates.yaml` and the W&B
+  facts recorded in this change log (gba-prediction production = v0; gas/water `train_variant.py` v1/v2): 18 collections, 22
+  records; unknown values null with a reason (`wandb_version` of gba-efficiency/-anomaly/-performance and the 7 refused per-meter
+  collections, to be read from W&B once access works). `--check` re-derives the file from its sources. `GET /api/v1/versions?model=`
+  (schemas `VersionsResponse` etc. appended to `api/v1/schemas.py`, route appended to `api/v1/routes.py`; no `sources`, no server
+  paths). Contract: `docs/MODEL_VERSIONING.md`. Tests `tests/unit/test_versions.py` (15, offline). No W&B access on this Mac yet
+  (no API key): nothing read from or written to W&B. macOS `.venv` updated to the pinned `wandb==0.31.0` (`uv pip install ".[dev]"`).
+  `dvc pull` (download only) of `unified/meter_readings`, `unified/panel_hourly`, `data/monitoring/scenarios`, `data/outputs/prediction`
+  for Phases 3-4. Checked CI-equivalent (`run_quality_checks.py -- -m "not data"`) on macOS: ALL CHECKS PASSED; the full-data run shows
+  6 `test_site_api` failures (2 need `artifacts/models/phase1/anomaly`, not pulled; 4 depend on test order / API cache), unrelated to versioning.
+- 2026-11-27 — Versioning Phase 2 (`phase3-versioning`). `scripts/promote.py` (+24/−1 lines; gates unchanged): new `--label`,
+  `--reason`, `--by`; the version must be registered in `reports/phase3/model_versions.json` before the alias moves (else
+  exit 2); after the move the history records the promotion (target production, old production archived, `promote` event
+  with gate result and `dry_run`); a `--dry-run` that cannot read W&B reports the move from the history. New one-command
+  `scripts/rollback.py --model … --reason … [--dry-run]` (target = production's `previous_version`; refuses with no
+  production / no previous version / unknown W&B version; gates not re-run). Logic in `src/green_building/versioning.py`
+  (`apply_promotion`, `rollback_target`, `apply_rollback`, `label_for`). `api/v1/request_log.py` (Person A's file, owner-approved,
+  +7/−5 lines): log field `model_label` = our label (from the history by `(model, wandb_version)`; `v0` for local files).
+  `tests/unit/test_promote.py` autouse fixture now uses a temporary history copy (+3/−1 lines); new
+  `tests/unit/test_promote_rollback.py` (11, W&B stubbed). Everything dry-run until "W&B ready"; the committed history
+  file was not written in this phase. Dry runs never write the committed history: without `GBA_VERSIONS_FILE` they read/write
+  `reports/phase3/demo/model_versions_dryrun.json` (created from it by the first dry run; not created in this commit).
+  `docs/MODEL_VERSIONING.md` §5–6.
+- 2026-11-27 — Versioning Phase 3 (`phase3-versioning`, owner-approved training): Model 2 electricity v1 = v0 recipe
+  (`train.py` sample/split/hyperparameters/seed) with the all-meter "full" features (`train_meters.build_design_x`; 68 / 67
+  features at h1 / h24) on all 1,528 eligible buildings. New `scripts/train_m2_version.py` (`train`, `finalize`) +
+  `tests/unit/test_train_m2_version.py` (4). This Mac: h24 4,202 s / peak RSS 5.15 GB, h1 10,101 s / 6.52 GB. Same test rows
+  (2017 H2): t+1 h MAE v1 5.805 / v0 5.766 / persistence 7.077 kWh, median nMAE 0.05099 / 0.05071 / 0.06465; t+24 h MAE
+  11.892 / 11.879 / 15.126, median nMAE 0.09756 / 0.09751 / 0.12517 (v1 not better than v0). v0 re-scored = stored
+  predictions on every row (max diff 0.0 kWh). Gates on `--metrics-root reports/phase3/versions/v1`: 2/2 PASS. Registered in the
+  committed `reports/phase3/model_versions.json` as `candidate` (`dry_run` false, `wandb_version` null: W&B access pending;
+  `/api/v1` cannot serve the full-feature row). Model folder `artifacts/models/phase3/prediction/v1` tracked with `dvc add`
+  (`v1.dvc`; no stage, so `dvc repro` never re-runs a 4-hour training), not pushed. Phase 1 models/reports md5 unchanged.
+  `docs/MODEL_VERSIONING.md` §7. `test_promote_rollback.py`: the "committed history never written" test now compares the file's
+  bytes at import with the end (it had assumed the last event is the backfill, which the real v1 `register` broke).
+- 2026-11-27 — Versioning Phase 4 (`phase3-versioning`): Model 2 electricity v2 = v0's base features/recipe/seed trained on
+  2016 + the `new_equipment` drifted weeks 2017-09-04 .. 2017-10-29 (synthetic, ×1.3 on 159 electricity buildings); early
+  stopping on real 2017 H1; held out 2017-10-30 .. 2017-12-31 of the drifted copy (9 of 17 drifted weeks). `train_m2_version.py`
+  `train --scenario --cutoff` (`apply_scenario` refuses scenarios that change the weather) + 4 tests. h24 95 s / 5.61 GB, h1
+  142 s / 6.31 GB on this Mac. Held-out MAE kWh (v2 / v1 / v0 / persistence): drifted buildings t+1 h 6.803 / 6.799 / 6.758 /
+  8.237, t+24 h 13.430 / 13.441 / 13.425 / 16.559; other buildings t+1 h 5.367 / 5.352 / 5.328 / 6.619, t+24 h 10.461 / 10.489 /
+  10.466 / 13.489: v2 gains nothing. Mean nMAE of the other buildings is dominated by 53 Lamb buildings reading ≤ 0.0046 kWh in
+  the held-out weeks. v0 recomputed on the drifted copy = stored (Phase 1 + scenario re-run), max diff 0.0. Gates 2/2 PASS
+  (v2's `splits.test` = held-out drifted rows). `/api/v1` serves v2 unchanged (parity fixture, folder swapped). Registered in
+  the committed history as `candidate` (`dry_run` false, W&B null). `dvc add` of `artifacts/models/phase3/prediction/v2`, not
+  pushed. Phase 1, v1 and scenario md5 unchanged. `docs/MODEL_VERSIONING.md` §8.
+- 2026-11-27 — Versioning Phase 5 (`phase3-versioning`): retrain gate rule C (owner decision) in new `configs/retrain_gates.yaml`
+  + `src/green_building/retrain_gates.py`: per horizon and group (drifted / other buildings) on the held-out drifted rows,
+  beat persistence and MAE ≤ 1 % worse than v0; applied by `promote.py` only to records with `trained_on.scenario`, result in
+  the `promote` event (`retrain_gates`). The 33 quality gates unchanged. `promote.py`: `--version` optional with `--label`;
+  a real promotion without a W&B version is refused. `serving/registry.py` (Ritika's file, owner-approved): opt-in
+  `GBA_MODEL_SOURCE=history` serves `gba-prediction` from the folder of the history's production label (v0 → phase1,
+  vN → `artifacts/models/phase3/prediction/vN`), `HistorySourceError` instead of any fallback; unset = unchanged (existing
+  serving tests pass unchanged). `versioning.label_for` returns the production label in that mode. Tests
+  `test_retrain_gates.py` (7), `test_registry_history.py` (8). Dry-run demo on `reports/phase3/demo/model_versions_dryrun.json`
+  (now git-ignored): promote v2 (gates 2/2, rule C 4/4) → API serves v2 (Bear_assembly_Angel t+1 h 494.0355 kWh,
+  `model_label` v2) → rollback → API serves v0 (490.6877 = stored, `model_label` v0). Committed history md5 unchanged.
+  `docs/MODEL_VERSIONING.md` §9.
+- 2026-11-27 — Versioning Phase 6 (`phase3-versioning`, wrap-up): `scripts/log_version_to_wandb.py` (logs v1/v2 like Phase 1 via
+  `track()`, links into `gba-prediction` with no alias, reads the W&B version back read-only, fills `wandb_version` /
+  `wandb_run_id` + a `log` event; refuses an already logged version) + `tests/unit/test_log_version_to_wandb.py` (W&B stubbed);
+  `log` added to `versioning.ACTIONS` and the `/api/v1/versions` event schema. `scripts/versioning_demo_request.py` (demo
+  request from the parity fixture) + test. Docs: `docs/MODEL_VERSIONING.md` status, §9 known limitations + real-run commands
+  and expected output, §10 "Done when"; `docs/TRACKING.md` versions + W&B status; M2 model card "Versions". **Real W&B run
+  pending:** Saakshi's W&B sign-up is blocked on W&B's side; to be run by Ritika with her own login (§9). Production stays v0.
 - 2026-11-27 — Model 1 no-valid-readings rule (owner-approved model change): a building-meter dead in every 2016 week (fixed
   dead-meter rule, shared as `monitoring.compute.dead_all_year`; `run.year_weeks` moved there) or with intensity exactly 0 gets band
   `check_data` (`check_data_reason = no_valid_readings`) and is excluded from the peer groups. `efficiency` stage deps + meter_readings
@@ -658,3 +728,14 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
 - 2026-11-27 — License (owner): BDG2 is CC BY-SA 4.0. `docs/DATA_CARD.md` license field filled in, the License section's TODO replaced by
   the owner's confirmation and one line: derived data on DagsHub is shared under CC BY-SA 4.0 with attribution to Miller et al. 2020.
   No other file said CC BY 4.0 (README already said CC BY-SA 4.0). Old personal path in Git history left as it is (owner).
+- 2026-11-27 — PR #14 (Saakshi, model versioning) reviewed and merged with `phase3-monitoring` (conflicts: `.gitignore`, CLAUDE.md; both
+  sides kept). Review fixes: `/api/v1/models` reports history-mode files as `source: "history"` (was `local`; `ModelInfo.source` allows
+  it); `versioning.history_file()` reads the committed history through `runtime_files.repo_path` (on Vercel the reports are runtime
+  downloads since PR #15, so `/api/v1/versions` would have returned 503). `gba-efficiency` v0 backfill record regenerated
+  (`backfill_versions.py`): its `data_md5` now lists `meter_readings` and the model files md5 changed `08fb536f…` → `47af8151…` with the
+  2026-11-27 Model 1 change, so the local Model 1 files are no longer the W&B `gba-efficiency:v0` artifact (logged 2026-11-10); not
+  re-logged (owner decision). New promotion rule (owner): champion vs challenger in `scripts/promote.py` (`champion_challenger()`):
+  the challenger may not be worse than production on any gate metric on the same rows (`comparison_same_rows` of the version folder,
+  else the same `metrics_test_set`); `--force-demo` promotes and records `promotion_type: "demo"` + `champion_challenger` in the event.
+  Today v1 is worse on h1 and h24, v2 on h1 (5.5125 vs 5.4722 kWh), so the §9 demo uses `--force-demo`. `docs/MODEL_VERSIONING.md` §6,
+  §9. `tests/unit/test_champion_challenger.py` (5).

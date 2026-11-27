@@ -74,3 +74,23 @@ def score_anomaly(req: S.AnomalyScoreRequest) -> dict:
 @router.get("/models", response_model=S.ModelsResponse, summary="Where each model is loaded from")
 def models() -> dict:
     return registry.describe()
+
+
+@router.get("/versions", response_model=S.VersionsResponse, summary="Version history of every registry collection (or one: ?model=)",
+            responses={404: {"description": "unknown collection"}, 503: {"description": "version history not available"}})
+def versions(model: Optional[str] = None) -> dict:
+    from src.green_building import versioning as V
+    try:
+        data = V.load()
+    except (OSError, ValueError) as exc:
+        raise HTTPException(503, f"version history not available: {type(exc).__name__}") from exc
+    names = V.collections(data)
+    if not names:
+        raise HTTPException(503, "version history not available: no records")
+    if model is not None and model not in names:
+        raise HTTPException(404, f"unknown model {model!r}; collections: {', '.join(names)}")
+    request_log.note(model=model)
+    prod = {n: ((V.production(data, n) or {}).get("label")) for n in names}
+    return {"model": model, "collections": names, "production": prod if model is None else {model: prod[model]},
+            "versions": [V.public(r) for r in V.records(data, model)],
+            "events": [e for e in data["events"] if model is None or e.get("model") == model]}

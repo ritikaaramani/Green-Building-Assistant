@@ -119,6 +119,30 @@ partition check for that model. Any failing gate, unreadable metrics file or mod
 (`--dry-run` only reports the current and target versions). Checked live 2026-11-10: `--model gba-prediction
 --version v0 --dry-run` → 2/2 gates PASS, `from_version v0 → to_version v0`, nothing changed.
 
+## Model versions and W&B status (Phase 3, model versioning)
+
+Every version of every Registry collection is recorded in `reports/phase3/model_versions.json` (contract and
+commands: `docs/MODEL_VERSIONING.md`; served by `GET /api/v1/versions`). `gba-prediction` (electricity Model 2):
+
+| Label | W&B version | Status | What it is |
+|---|---|---|---|
+| v0 | v0 (`production`, run `6wmyo776`) | production | Phase 1 model (`reports/phase1/tracking.json`) |
+| v1 | not logged | candidate | all-meter "full" features, same recipe; not better than v0 (MODEL_VERSIONING §7) |
+| v2 | not logged | candidate | v0's recipe retrained on the synthetic `new_equipment` drift; gains nothing over v0 (§8) |
+
+**Real W&B run pending:** Saakshi's W&B sign-up is blocked on W&B's side; to be run by Ritika with her own login
+(`docs/MODEL_VERSIONING.md` §9 "Real run": `scripts/log_version_to_wandb.py` for v1 and v2, promote v2, check the API,
+roll back; production must end on v0). Dry-run evidence: §9. Nothing was read from or written to W&B on this branch.
+
+* `scripts/log_version_to_wandb.py --model gba-prediction --label v1|v2` logs the version folder the same way the Phase
+  1 models were logged (`track()`, `prediction-model` artifact), links it into `wandb-registry-model/gba-prediction`
+  with **no alias**, reads its W&B version back (read-only) and writes it into the history. Refuses an already logged
+  version.
+* `scripts/promote.py` now also takes `--label` (and then `--version` may be left out), records every promotion in the
+  history, and applies the retrain gate (`configs/retrain_gates.yaml`, rule C) to versions trained on a drift scenario.
+  `scripts/rollback.py --model … --reason …` moves `production` back to the previous version with one command.
+* W&B puts `latest` on the newest linked version (v2 after logging): never set `GBA_MODEL_ALIAS=latest`.
+
 ## Phase 2 parts (status)
 
 | Part | Scope | Status |

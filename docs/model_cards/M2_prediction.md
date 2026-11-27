@@ -102,3 +102,16 @@ Known exceptions: none for M2.
 - Code and metrics: commit `4cdb11f` (2026-11-10). Gate references: commit `a15aaf9`.
 - W&B: run `6wmyo776`, registry `wandb-registry-model/gba-prediction:production`, artifact `prediction-model:v0`
   (`reports/phase1/tracking.json`).
+
+### Versions (Phase 3, `docs/MODEL_VERSIONING.md` §7–8)
+
+| Label | Status | Trained on | Test rows (same for every model in the row) | MAE kWh t+1 h / t+24 h (persistence) |
+|---|---|---|---|---|
+| v0 | production (W&B v0) | real data, 2016, base features | Phase 1 test split 2017 H2 | 5.766 / 11.879 (7.077 / 15.126) |
+| v1 | candidate, not logged to W&B | real data, 2016, all-meter "full" features (68 / 67) | same rows as v0 | 5.805 / 11.892 |
+| v2 | candidate, not logged to W&B | 2016 + `new_equipment` drifted weeks 2017-09-04 .. 10-29 (synthetic), base features | held-out drifted weeks 2017-10-30 .. 12-31 | 5.513 / 10.762 (v0 on the same rows 5.472 / 10.766; persistence 6.783 / 13.799) |
+
+v1 and v2 pass the M2 gates; v2 also passes the retrain gate rule C (no more than 1 % worse than v0 per group). Neither
+is better than v0: v1 is slightly worse at t+1 h and equal at t+24 h; v2 gains nothing on the drifted buildings (t+1 h
+6.803 vs v0 6.758, t+24 h 13.430 vs 13.425). Production stays v0. Real W&B logging of v1/v2 pending (Ritika, own login).
+

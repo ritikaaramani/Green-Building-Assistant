@@ -1,0 +1,22 @@
+# Retrain gates (docs/MODEL_VERSIONING.md §8-9). Applied by scripts/promote.py ONLY to a version whose history record
+# has trained_on.scenario set (a model retrained on a drift scenario), in addition to its quality gates from
+# configs/quality_gates.yaml (unchanged). Kept in a separate file because they read per-version result files
+# (<metrics-root>/m2_electricity_h<h>.json, written by scripts/train_m2_version.py) that do not exist under reports/,
+# so run_quality_checks.py and the quality-gate tests never load them.
+#
+# Rule C (owner decision 2026-11-27): per horizon, on the same held-out drifted rows, separately for the scenario's
+# drifted buildings and all other buildings: the version beats persistence AND its MAE is no more than 1 % worse
+# than v0's.
+gates:
+  - id: m2_retrain_rule_c
+    model: gba-prediction
+    rule: C
+    file: "m2_electricity_h{h}.json"          # relative to --metrics-root
+    path: [splits, test, comparison_by_group]  # {group: {<label>|v0|persistence: {mae, ...}}}
+    horizons: [1, 24]
+    groups: [drifted_buildings, other_buildings]
+    metric: mae
+    must_beat: persistence                     # version MAE < persistence MAE
+    reference: v0                              # version MAE <= v0 MAE x (1 + max_worse)
+    max_worse: 0.01
+    description: "beats persistence and is no more than 1 % worse than v0 in MAE, per horizon, for the drifted and the other buildings, on the same held-out drifted rows"

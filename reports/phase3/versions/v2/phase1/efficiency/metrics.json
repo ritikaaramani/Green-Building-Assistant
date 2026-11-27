@@ -1,0 +1,162 @@
+{
+  "generated": "2026-11-12T17:19:42.718784+00:00",
+  "meters": {
+    "chilledwater": {
+      "assessed": 506,
+      "bands": {
+        "efficient": 155,
+        "typical": 148,
+        "inefficient": 124,
+        "uncertain": 54,
+        "check_data": 25
+      },
+      "confidence_levels": {
+        "high": 439,
+        "low": 55,
+        "medium": 12
+      },
+      "stability_spearman_2016_vs_2017": 0.8735134488320573,
+      "band_agreement_2017": 0.8253968253968254,
+      "band_agreement_2017_high_confidence": 0.8718535469107551,
+      "buildings_scored_2017": 504
+    },
+    "electricity": {
+      "assessed": 1371,
+      "bands": {
+        "typical": 447,
+        "efficient": 445,
+        "inefficient": 403,
+        "check_data": 43,
+        "uncertain": 33
+      },
+      "confidence_levels": {
+        "high": 1324,
+        "low": 33,
+        "medium": 14
+      },
+      "stability_spearman_2016_vs_2017": 0.9582427201030085,
+      "band_agreement_2017": 0.8865194211728865,
+      "band_agreement_2017_high_confidence": 0.9029202841357538,
+      "buildings_scored_2017": 1313
+    },
+    "gas": {
+      "assessed": 160,
+      "bands": {
+        "efficient": 49,
+        "typical": 45,
+        "inefficient": 37,
+        "uncertain": 22,
+        "check_data": 7
+      },
+      "confidence_levels": {
+        "high": 126,
+        "low": 22,
+        "medium": 12
+      },
+      "stability_spearman_2016_vs_2017": 0.7832147656235375,
+      "band_agreement_2017": 0.66875,
+      "band_agreement_2017_high_confidence": 0.7222222222222222,
+      "buildings_scored_2017": 160
+    },
+    "hotwater": {
+      "assessed": 157,
+      "bands": {
+        "typical": 45,
+        "efficient": 41,
+        "inefficient": 31,
+        "uncertain": 24,
+        "check_data": 16
+      },
+      "confidence_levels": {
+        "high": 131,
+        "low": 24,
+        "medium": 2
+      },
+      "stability_spearman_2016_vs_2017": 0.8451243223006414,
+      "band_agreement_2017": 0.7870967741935484,
+      "band_agreement_2017_high_confidence": 0.8217054263565892,
+      "buildings_scored_2017": 155
+    },
+    "irrigation": {
+      "assessed": 32,
+      "bands": {
+        "efficient": 11,
+        "check_data": 11,
+        "typical": 9,
+        "uncertain": 1
+      },
+      "confidence_levels": {
+        "high": 29,
+        "low": 3
+      },
+      "stability_spearman_2016_vs_2017": 0.8697872965840608,
+      "band_agreement_2017": 0.896551724137931,
+      "band_agreement_2017_high_confidence": 0.9230769230769231,
+      "buildings_scored_2017": 29
+    },
+    "steam": {
+      "assessed": 328,
+      "bands": {
+        "efficient": 97,
+        "typical": 94,
+        "inefficient": 79,
+        "uncertain": 41,
+        "check_data": 17
+      },
+      "confidence_levels": {
+        "high": 279,
+        "low": 41,
+        "medium": 8
+      },
+      "stability_spearman_2016_vs_2017": 0.8997905317658933,
+      "band_agreement_2017": 0.7951070336391437,
+      "band_agreement_2017_high_confidence": 0.8489208633093526,
+      "buildings_scored_2017": 327
+    },
+    "water": {
+      "assessed": 133,
+      "bands": {
+        "efficient": 39,
+        "typical": 38,
+        "inefficient": 26,
+        "uncertain": 16,
+        "check_data": 14
+      },
+      "confidence_levels": {
+        "high": 112,
+        "low": 17,
+        "medium": 4
+      },
+      "stability_spearman_2016_vs_2017": 0.9423103507797997,
+      "band_agreement_2017": 0.8421052631578947,
+      "band_agreement_2017_high_confidence": 0.9107142857142857,
+      "buildings_scored_2017": 133
+    },
+    "solar": {
+      "assessed": 4,
+      "bands": {
+        "indicative": 4
+      },
+      "indicative_only": true,
+      "sites": [
+        "Bobcat"
+      ],
+      "note": "Solar is generation, not consumption: generation per m2 of floor area, compared only with the other solar buildings (fewer than min_peer_group), so no percentile, band or confidence is given."
+    }
+  },
+  "external_validity_electricity": {
+    "energystar_score_hog": {
+      "n": 48,
+      "expected_sign": "positive",
+      "spearman_peer_percentile": 0.5140577663588717,
+      "spearman_global_baseline": 0.344389365984875
+    },
+    "rating_letter_uk_ie": {
+      "n": 178,
+      "expected_sign": "negative",
+      "spearman_peer_percentile": -0.501442282287997,
+      "spearman_global_baseline": -0.5353957505022582
+    }
+  },
+  "note": "Labels are used only as external checks, never for fitting. ENERGY STAR: higher = better (expect positive correlation with efficiency percentile). Rating A=1..G=7: lower = better (expect negative correlation)."
+}
