@@ -741,7 +741,7 @@
    "component": "prediction",
    "meter": "electricity",
    "label": "v1",
-   "wandb_version": null,
+   "wandb_version": "v1",
    "aliases": [],
    "status": "candidate",
    "trained_on": {
@@ -763,7 +763,7 @@
     "model_files": "8965e7bc171959f7a3df358cc24aba59"
    },
    "git_sha": "86bb156f681884ead3869688c1b172537b77f59a",
-   "wandb_run_id": null,
+   "wandb_run_id": "0tnyirw2",
    "created_at": "2026-11-26T23:30:38+00:00",
    "promoted_at": null,
    "promoted_by": null,
@@ -813,15 +813,15 @@
    "notes": "Model 2 electricity with the all-meter 'full' features (train_meters.build_design_x), trained on all eligible electricity buildings with the v0 recipe (sample, split, hyperparameters, seed). Candidate only: /api/v1 builds the base 30/31-feature row for electricity and cannot serve it without changes.",
    "origin": "train_m2_version",
    "nulls": {
-    "wandb_version": "not logged yet: W&B access pending",
-    "wandb_run_id": "not logged yet: W&B access pending",
     "previous_version": "never promoted"
    },
    "sources": {
     "metrics": "reports/phase3/versions/v1/m2_electricity_h*.json",
     "data_md5": "dvc.lock + model files",
     "gates": "scripts/promote.py check_gates on reports/phase3/versions/v1",
-    "v0_reference": "v0 metrics in this record's source files are on the same rows (v0)"
+    "v0_reference": "v0 metrics in this record's source files are on the same rows (v0)",
+    "wandb_version": "scripts/log_version_to_wandb.py (W&B API, read-only)",
+    "wandb_run_id": "scripts/log_version_to_wandb.py"
    }
   },
   {
@@ -829,9 +829,9 @@
    "component": "prediction",
    "meter": "electricity",
    "label": "v2",
-   "wandb_version": null,
+   "wandb_version": "v2",
    "aliases": [],
-   "status": "candidate",
+   "status": "rolled_back",
    "trained_on": {
     "dataset": "BDG2 unified tables 2016 + new_equipment drifted copy 2017-09-04 .. 2017-10-30 (synthetic drift, not real data); early stopping on real 2017 H1",
     "scenario": "new_equipment",
@@ -852,13 +852,13 @@
     "monitoring.scenarios": "89424e9458daccfa04574a6c930d5581.dir"
    },
    "git_sha": "c8ebcdffd803180a077e5ca8ba0718de20ec6f22",
-   "wandb_run_id": null,
+   "wandb_run_id": "e6q8d6jg",
    "created_at": "2026-11-27T06:43:41+00:00",
-   "promoted_at": null,
-   "promoted_by": null,
-   "promotion_reason": null,
-   "rollback_reason": null,
-   "previous_version": null,
+   "promoted_at": "2026-11-27T09:56:11+00:00",
+   "promoted_by": "Ritika",
+   "promotion_reason": "demo: v2 retrained on the new_equipment drift; quality gates and retrain gate rule C pass; worse than v0 at t+1 h, so a demo promotion",
+   "rollback_reason": "v2 trained on synthetic new_equipment drift and gains nothing over v0 on held-out drifted weeks; production must be a real-data model",
+   "previous_version": "v0",
    "metrics": {
     "1": {
      "mae": 5.512477959167342,
@@ -901,16 +901,17 @@
    "dry_run": false,
    "notes": "manual demo experiment; Person A's monitoring raised no retrain_candidate for new_equipment (docs/DRIFT.md §8). Model 2 electricity with v0's base features, recipe, hyperparameters and seed, trained on 2016 + the new_equipment drifted weeks 2017-09-04 .. 2017-10-29 (synthetic drift, not real data); held out 2017-10-30 .. 2017-12-31 of the drifted copy.",
    "origin": "train_m2_version",
-   "nulls": {
-    "wandb_version": "not logged yet: W&B access pending",
-    "wandb_run_id": "not logged yet: W&B access pending",
-    "previous_version": "never promoted"
-   },
+   "nulls": {},
    "sources": {
     "metrics": "reports/phase3/versions/v2/m2_electricity_h*.json",
     "data_md5": "dvc.lock + model files",
-    "gates": "scripts/promote.py check_gates on reports/phase3/versions/v2",
-    "v0_reference": "v0 metrics in this record's source files are on the same rows (v0)"
+    "gates": "scripts/promote.py check_gates()",
+    "v0_reference": "v0 metrics in this record's source files are on the same rows (v0)",
+    "wandb_version": "scripts/log_version_to_wandb.py (W&B API, read-only)",
+    "wandb_run_id": "scripts/log_version_to_wandb.py",
+    "promoted_at": "scripts/promote.py",
+    "promoted_by": "scripts/promote.py --by",
+    "promotion_reason": "scripts/promote.py --reason"
    }
   },
   {
@@ -1858,6 +1859,169 @@
     "reason": null
    },
    "git_sha": "c8ebcdffd803180a077e5ca8ba0718de20ec6f22"
+  },
+  {
+   "at": "2026-11-27T09:55:23+00:00",
+   "action": "log",
+   "model": "gba-prediction",
+   "label": "v1",
+   "wandb_version": "v1",
+   "wandb_run_id": "0tnyirw2",
+   "by": "Ritika",
+   "reason": "logged to W&B and linked into the Registry without an alias",
+   "dry_run": false,
+   "registry": "wandb-registry-model/gba-prediction",
+   "git_sha": "03e5f9141b8fee0ab573742e0f2f0cc61c8f4b9b"
+  },
+  {
+   "at": "2026-11-27T09:55:55+00:00",
+   "action": "log",
+   "model": "gba-prediction",
+   "label": "v2",
+   "wandb_version": "v2",
+   "wandb_run_id": "e6q8d6jg",
+   "by": "Ritika",
+   "reason": "logged to W&B and linked into the Registry without an alias",
+   "dry_run": false,
+   "registry": "wandb-registry-model/gba-prediction",
+   "git_sha": "03e5f9141b8fee0ab573742e0f2f0cc61c8f4b9b"
+  },
+  {
+   "at": "2026-11-27T09:56:11+00:00",
+   "action": "promote",
+   "model": "gba-prediction",
+   "label": "v2",
+   "wandb_version": "v2",
+   "from_label": "v0",
+   "from_wandb_version": "v0",
+   "by": "Ritika",
+   "reason": "demo: v2 retrained on the new_equipment drift; quality gates and retrain gate rule C pass; worse than v0 at t+1 h, so a demo promotion",
+   "dry_run": false,
+   "gates": {
+    "status": "pass",
+    "passed": 2,
+    "total": 2,
+    "failed": [],
+    "reason": null
+   },
+   "wandb": {
+    "model": "gba-prediction",
+    "alias": "production",
+    "from_version": "v0",
+    "to_version": "v2",
+    "dry_run": false
+   },
+   "git_sha": "03e5f9141b8fee0ab573742e0f2f0cc61c8f4b9b",
+   "retrain_gates": {
+    "status": "pass",
+    "failed": [],
+    "gates": [
+     {
+      "id": "m2_retrain_rule_c",
+      "rule": "C",
+      "description": "beats persistence and is no more than 1 % worse than v0 in MAE, per horizon, for the drifted and the other buildings, on the same held-out drifted rows",
+      "metric": "mae",
+      "max_worse": 0.01,
+      "checks": [
+       {
+        "horizon": 1,
+        "group": "drifted_buildings",
+        "rows": 210823,
+        "mae": 6.803290145649185,
+        "persistence": 8.23705826534326,
+        "v0": 6.757940857002909,
+        "limit": 6.825520265572938,
+        "worse_than_reference": 0.006710518722471859,
+        "passed": true
+       },
+       {
+        "horizon": 1,
+        "group": "other_buildings",
+        "rows": 1874546,
+        "mae": 5.36730526263674,
+        "persistence": 6.619182844242565,
+        "v0": 5.327639977778077,
+        "limit": 5.380916377555858,
+        "worse_than_reference": 0.0074451886809374646,
+        "passed": true
+       },
+       {
+        "horizon": 24,
+        "group": "drifted_buildings",
+        "rows": 210112,
+        "mae": 13.430324451357562,
+        "persistence": 16.55899123335586,
+        "v0": 13.425281632153201,
+        "limit": 13.559534448474732,
+        "worse_than_reference": 0.0003756211111640706,
+        "passed": true
+       },
+       {
+        "horizon": 24,
+        "group": "other_buildings",
+        "rows": 1867378,
+        "mae": 10.46138776510496,
+        "persistence": 13.488842446894578,
+        "v0": 10.466441297931777,
+        "limit": 10.571105710911095,
+        "worse_than_reference": -0.00048283200401799675,
+        "passed": true
+       }
+      ],
+      "passed": true
+     }
+    ]
+   },
+   "promotion_type": "demo",
+   "champion_challenger": {
+    "status": "fail",
+    "champion": "v0",
+    "challenger": "v2",
+    "rule": "the challenger may not be worse than the champion on any gate metric, on the same rows",
+    "checks": [
+     {
+      "gate": "m2_h1_test_mae_vs_persistence",
+      "metric": "test MAE (kWh)",
+      "rows": "same rows (m2_electricity_h1.json, 2085369 rows)",
+      "challenger": 5.512477959167342,
+      "champion": 5.47223804280197,
+      "direction": "lower_is_better",
+      "worse": true
+     },
+     {
+      "gate": "m2_h24_test_mae_vs_persistence",
+      "metric": "test MAE (kWh)",
+      "rows": "same rows (m2_electricity_h24.json, 2077490 rows)",
+      "challenger": 10.76165839217026,
+      "champion": 10.765690805897592,
+      "direction": "lower_is_better",
+      "worse": false
+     }
+    ],
+    "failed": [
+     "m2_h1_test_mae_vs_persistence"
+    ]
+   }
+  },
+  {
+   "at": "2026-11-27T09:57:23+00:00",
+   "action": "rollback",
+   "model": "gba-prediction",
+   "label": "v0",
+   "wandb_version": "v0",
+   "from_label": "v2",
+   "from_wandb_version": "v2",
+   "by": "Ritika",
+   "reason": "v2 trained on synthetic new_equipment drift and gains nothing over v0 on held-out drifted weeks; production must be a real-data model",
+   "dry_run": false,
+   "wandb": {
+    "model": "gba-prediction",
+    "alias": "production",
+    "from_version": "v2",
+    "to_version": "v0",
+    "dry_run": false
+   },
+   "git_sha": "03e5f9141b8fee0ab573742e0f2f0cc61c8f4b9b"
   }
  ]
 }
