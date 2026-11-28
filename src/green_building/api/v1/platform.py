@@ -141,7 +141,12 @@ TEST_GROUPS: list[tuple[str, str, str, tuple[str, ...]]] = [
      "The drift measures react to a known, planted shift, the alert thresholds and actions follow their written "
      "rules, and dead meters are recognised.",
      ("tests/unit/test_drift", "tests/unit/test_monitoring_api.py", "tests/unit/test_energy_ranking.py",
-      "tests/unit/test_simulate_drift.py", "tests/unit/test_live", "tests/smoke/test_live")),
+      "tests/unit/test_simulate_drift.py")),
+    ("live", "Live tabs",
+     "Replaying 2017 hour by hour without drift gives back the real readings and the stored Model 2 forecasts; added "
+     "drift is gradual and repeatable, missing readings stay missing, and the urgency verdict rises as drift grows; "
+     "the API key is required, and a quick retrain is only ever a candidate, never production.",
+     ("tests/unit/test_live", "tests/smoke/test_live")),
     ("tracking", "Tracking and documentation",
      "Charts reach W&B without breaking a run, the tracking log never carries a credential path, and every model "
      "card names the gates that really exist.",

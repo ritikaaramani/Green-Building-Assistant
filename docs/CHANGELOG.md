@@ -656,3 +656,4 @@ each section. Each working branch appends under its own heading to avoid merge c
   `tests/unit/test_app_missing_outputs.py` (4; fail on the old code). Full suite on this Windows machine with DVC data:
   719 passed, ALL CHECKS PASSED (`reports/phase1/tests/junit.xml` regenerated). Still building stand-in data when a file is
   missing, not changed (not approved): `buildings()`, `availability()`, the hourly prediction and anomaly views ("reconstructed").
+- 2026-11-28 — Model testing page: live-tab tests (`tests/unit/test_live*`, `tests/smoke/test_live*`, 67 in the committed run) in their own "Live tabs" group with a description from their docstrings (were under "Drift monitoring"). Grouping text only; no test changed.
