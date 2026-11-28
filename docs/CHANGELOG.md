@@ -620,3 +620,27 @@ each section. Each working branch appends under its own heading to avoid merge c
 
 ## platform-pipeline
 
+
+- 2026-11-28 — Pipeline tab (13 checkpoint steps, `js/pipeline.js`; base commit "feat: add pipeline checkpoint tabs") reviewed
+  and fixed. One top-level tab "Pipeline" (order 70) with numbered steps inside, instead of 13 top-level tabs at 60–72 (clashed
+  with the live tabs' 55–69). 13 doc/config links returned 404 (the site serves no `/docs/`): new read-only
+  `GET /api/v1/platform/file?path=` (fixed allow-list: `docs/*.md`, `docs/model_cards/*.md`, `dvc.yaml`, `dvc.lock`, Docker
+  and workflow files, two gate configs; anything else 404). "Open W&B project" pointed at the bare project name: tracking now
+  returns `project_url`. Registry step now shows champion vs challenger (v0 vs v2: t+1 h worse, 5.5125 vs 5.4722 kWh on
+  2,085,369 same rows) and retrain gate rule C (4/4 pass) from the promote event, version results, run links, all events; a
+  note that v2's own metrics are on its drifted held-out weeks. Serving lists the app's real `/api/v1` routes (was the
+  Prometheus endpoint list). Gate values rounded; tooltips for MAE, persistence, gates, alias, champion/challenger, parity.
+  Features text corrected (`date_opened`: 21 values, none a usable date). `/present?section=<id>[&theme=]` renders one
+  section without the side nav and reports its height to the parent frame. MLOps sub-page "Pipeline" renamed "Pipeline map".
+  `tests/unit/test_platform.py` (18). Checked: 41 tests pass (platform, pipeline-map, MLOps API), ruff F clean; headless Chrome
+  1280 px: all 13 steps render, each ends with "What this means", no error boxes. Not committed.
+- 2026-11-28 — Building dropdown lists only buildings with enough data (owner's rule: all four model outputs on at least
+  one meter). New `scripts/building_coverage.py` (read-only on data/models) → `reports/platform/building_coverage.json`,
+  served by `GET /api/v1/platform/coverage`. A building-meter is complete with an M1 band other than check_data, M2 test
+  predictions at t+1 h and t+24 h, an M3 detector and an M4 card. Result: 1,437 of 1,636 buildings listed (199 not);
+  complete meters electricity 1,271/1,578, chilledwater 457/555, steam 299/370, hotwater 120/185, gas 142/177, water 107/146,
+  irrigation 10/37, solar 4/5. `site.js` (shared; OK from the live session) `loadContext`/`renderPicker` only: the dropdown,
+  search list and site/usage lists hold listed buildings; meters lacking an output are disabled with the missing outputs in
+  the tooltip; an unlisted id opens the default building; an incomplete meter falls back to the first complete one. Live
+  default Fox_assembly_Dixie and site default Cockatoo_lodging_Lynne are listed; Bear_assembly_Angel (no M1 band) is not.
+  Tests +2 in `test_platform.py` (one `data`: committed file = fresh computation). Headless Chrome: 1,437 options. Not committed.

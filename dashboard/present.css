@@ -179,3 +179,12 @@ section.demo { background: linear-gradient(var(--bg), var(--bg)); }
   main { margin-left: 0; }
   section.slide { page-break-after: always; min-height: auto; }
 }
+
+/* /present?section=<id>: one section embedded in the site's Pipeline tab (no side nav, no full-screen slides) */
+html.embed nav.side { display: none; }
+html.embed main { margin-left: 0; }
+html.embed body { font-size: 16px; background: transparent; }
+html.embed section.slide { min-height: 0; padding: 4px 2px 8px; border-bottom: 0; }
+html.embed section.slide > h2 { display: none; }
+html.embed section.slide > .lead { font-size: 16px; margin-bottom: 16px; }
+@media (max-width: 760px) { html.embed section.slide { padding: 0; } }
