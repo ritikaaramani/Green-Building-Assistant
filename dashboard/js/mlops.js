@@ -3,7 +3,7 @@
 "use strict";
 
 // MLOps sub-pages (formerly the separate React dashboard, now legacy/frontend). "mlops" itself is Drift, so older #mlops links still work.
-const MLOPS_SUBS = [["mlops-pipeline", "Pipeline"], ["mlops-lifecycle", "Lifecycle"], ["mlops", "Drift"], ["mlops-versioning", "Versioning"],
+const MLOPS_SUBS = [["mlops-pipeline", "Pipeline map"], ["mlops-lifecycle", "Lifecycle"], ["mlops", "Drift"], ["mlops-versioning", "Versioning"],
   ["mlops-scores", "Model scores"], ["mlops-governance", "Governance"], ["mlops-system", "System"], ["mlops-grafana", "Grafana"]];
 
 // ================================================================== TAB 6: MLOPS (induce drift = simulated drift + monitoring over time)

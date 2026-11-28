@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, HTTPException
+from fastapi.responses import PlainTextResponse
 
 from src.green_building import quality_gates
 from src.green_building.config import ROOT
@@ -231,7 +232,9 @@ def tracking() -> dict:
         meters = [{"name": k, **{f: v.get(f) for f in fields}} for k, v in tm.items() if isinstance(v, dict)]
     except HTTPException:
         meters = []
-    return {"project": t.get("project"), "logged_at": t.get("logged_at"), "runs": runs, "meter_runs": meters,
+    project_url = next((r["url"].rsplit("/runs/", 1)[0] for r in (t.get("runs") or {}).values() if r.get("url")), None)
+    return {"project": t.get("project"), "project_url": project_url, "logged_at": t.get("logged_at"), "runs": runs,
+            "meter_runs": meters,
             "history": [{"tool": "MLflow", "where": "mlruns/ (local store) and tracking/track_model2_mlflow.py",
                          "what": "the original Model 2 runs"},
                         {"tool": "DVCLive", "where": "dvclive/ and legacy/dvclive/dvc.yaml", "what": "an earlier experiment"}],
@@ -264,3 +267,37 @@ def registry() -> dict:
     prod = {v["model"]: v["label"] for v in h["versions"] if v.get("status") == "production"}
     return {"models": models, "production": prod, "collections": len({v["model"] for v in h["versions"]}),
             "records": len(h["versions"]), "wandb_project_url": base, "source": "reports/phase3/model_versions.json"}
+
+
+# ------------------------------------------------------------------ linked documents (read-only, fixed allow-list)
+# The pipeline pages link to the repo's docs and configs. Only these files are served, as plain text; no other path
+# can be read through this route.
+DOC_FILES = ("dvc.yaml", "dvc.lock", "docker-compose.yml", "deployment/docker/Dockerfile.api", "render.yaml", "vercel.json",
+             ".github/workflows/ci.yml", ".github/workflows/cd.yml", "configs/quality_gates.yaml", "configs/retrain_gates.yaml")
+
+
+def doc_allowed(rel: str) -> bool:
+    if rel in DOC_FILES:
+        return True
+    parts = rel.split("/")
+    return (".." not in parts and rel.endswith(".md") and len(parts) in (2, 3) and parts[0] == "docs"
+            and (len(parts) == 2 or parts[1] == "model_cards"))
+
+
+@router.get("/file", response_class=PlainTextResponse)
+def doc_file(path: str) -> PlainTextResponse:
+    rel = path.strip().lstrip("/")
+    if not doc_allowed(rel):
+        raise HTTPException(404, "not a linked document")
+    f = ROOT / rel
+    if not f.is_file():
+        raise HTTPException(503, f"{rel} is not available in this deployment")
+    return PlainTextResponse(f.read_text(encoding="utf-8"), media_type="text/plain; charset=utf-8")
+
+
+# ------------------------------------------------------------------ building coverage (the Building dropdown)
+@router.get("/coverage")
+def coverage() -> dict:
+    """Which buildings have all four model outputs on at least one meter, and which meters lack which output
+    (reports/platform/building_coverage.json, written by scripts/building_coverage.py)."""
+    return _json("reports/platform/building_coverage.json")

@@ -30,3 +30,8 @@
   .pipe-flow b { text-align:center; transform:rotate(90deg); }
   .pipe-check summary > span:last-child { margin-left:0; }
 }
+.pipe-nav a .pipe-n { display:inline-block; min-width:1.5em; margin-right:2px; color:var(--muted); font-variant-numeric:tabular-nums; }
+.pipe-nav a[aria-current="page"] .pipe-n { color:var(--accent); }
+.pipe-promo { margin:10px 0 14px; padding:10px 12px; border:1px solid var(--line); border-radius:8px; }
+.pipe-promo p { margin:4px 0 8px; }
+.pipe-card iframe.pipe-frame { min-height:240px; height:420px; background:transparent; }

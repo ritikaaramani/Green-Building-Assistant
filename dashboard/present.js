@@ -448,7 +448,27 @@ function themeButton() {
   });
 }
 
+// /present?section=<id>[&theme=dark|light]: one section only, no side nav (embedded by the site's Pipeline tab).
+// The page tells its parent frame its height so the frame can grow with the content.
+const EMBED = new URLSearchParams(location.search);
+const SECTION_FN = { acquisition: sAcquisition, exploration: sExploration, features: sFeatures, models: sModels, git: sGit,
+  dvc: sDvc, tracking: sTracking, open_items: sOpen };
+function embedSection(S, id) {
+  const f = SECTION_FN[id];
+  document.documentElement.classList.add("embed");
+  if (["dark", "light"].includes(EMBED.get("theme"))) document.documentElement.dataset.theme = EMBED.get("theme");
+  let html;
+  try { html = f ? f(S) : `<section class="slide"><p class="na">Unknown section "${esc(id)}".</p></section>`; }
+  catch (e) { console.error(e); html = `<section class="slide"><p class="na">This section could not be rendered: ${esc(e.message)}</p></section>`; }
+  document.getElementById("main").innerHTML = html;
+  drawCharts();
+  const tell = () => parent !== window && parent.postMessage({ gbaPresentHeight: document.documentElement.scrollHeight, section: id }, location.origin);
+  new ResizeObserver(tell).observe(document.body);
+  tell();
+}
+
 fetch("/api/phase1/summary").then(r => { if (!r.ok) throw new Error(`/api/phase1/summary returned ${r.status}`); return r.json(); }).then(S => {
+  if (EMBED.get("section")) return embedSection(S, EMBED.get("section"));
   document.getElementById("main").innerHTML = [sHeader, sAcquisition, sExploration, sFeatures, sModels, sGit, sDvc, sTracking, sOpen].map(f => {
     try { return f(S); } catch (e) { console.error(e); return `<section class="slide"><h2>${esc(f.name)}</h2><p class="na">This section could not be rendered: ${esc(e.message)}</p></section>`; }
   }).join("") + (window.DEMO ? window.DEMO.html() : "");

@@ -103,6 +103,10 @@ const once = (k, f) => state.cache[k] || (state.cache[k] = f().catch(e => { dele
 const portfolio = () => once("portfolio", () => api("/api/site/portfolio?meter=electricity"));
 const modelTab = k => once(`model:${k}`, () => api(`/api/site/model/${k}`));
 const buildingList = () => once("buildings", () => api("/api/buildings"));
+// Buildings with all four model outputs on at least one meter, and what each other meter lacks
+// (reports/platform/building_coverage.json). null when the file is missing: then nothing is filtered.
+const coverage = () => once("coverage", () => api("/api/v1/platform/coverage").catch(() => null));
+const COVER_TEXT = { m1: "no efficiency band", m2: "no test-period forecasts", m3: "no anomaly detector", m4: "no performance model" };
 const bundle = id => once(`b:${id}`, () => api(`/api/site/building/${encodeURIComponent(id)}`));
 
 // ------------------------------------------------------------------ charts
@@ -181,27 +185,37 @@ function hbar(id, { labels, sets, fmt = v => nfix(v, 2), axis, max, weak = [], w
 async function loadContext() {
   if (!state.building) state.building = state.view === "mlops" ? ((await driftOptions()).default.building_id || (await portfolio()).default_building)
     : (await portfolio()).default_building;
+  const cov = await coverage();
+  if (cov && !cov.buildings[state.building]) state.building = (await portfolio()).default_building;   // not enough data: open the default instead
   let b;
   try { b = await bundle(state.building); }
   catch (e) { state.building = (await portfolio()).default_building; b = await bundle(state.building); }   // unknown id in the URL
   const meters = b.meters.map(m => m.meter);
-  if (!meters.includes(state.meter)) state.meter = meters.includes("electricity") ? "electricity" : meters[0];
-  return { b, mi: b.meters.find(m => m.meter === state.meter) || {} };
+  const complete = (cov && cov.buildings[b.building_id] || {}).complete || [];
+  // only move off the current meter when it has no data or lacks a model output
+  if (!meters.includes(state.meter) || (complete.length && !complete.includes(state.meter)))
+    state.meter = complete.includes("electricity") ? "electricity" : complete[0] || (meters.includes("electricity") ? "electricity" : meters[0]);
+  return { b, cov, mi: b.meters.find(m => m.meter === state.meter) || {} };
 }
-function renderPicker({ b }) {
+function renderPicker({ b, cov }) {
   const el = document.getElementById("gpick");
   const has = Object.fromEntries(b.meters.map(m => [m.meter, m]));
+  const covB = cov && cov.buildings[b.building_id], lacks = name => covB && (covB.missing || {})[name];
+  const chip = name => !has[name]   // every meter has a tab: no meter, or a meter without all four model outputs, is disabled
+    ? `<button class="chip" disabled aria-pressed="false" title="${esc(b.building_id)} has no ${esc(name)} meter in BDG2, so there is no data to show">
+        <span class="dot" style="background:var(${METER_COLOR[name]})"></span>${esc(name)}<span class="u">no meter</span></button>`
+    : lacks(name)
+    ? `<button class="chip" disabled aria-pressed="false" title="${esc(b.building_id)}'s ${esc(name)} meter does not have enough data: ${esc(lacks(name).map(k => COVER_TEXT[k] || k).join(", "))}">
+        <span class="dot" style="background:var(${METER_COLOR[name]})"></span>${esc(name)}<span class="u">not enough data</span></button>`
+    : `<button class="chip" aria-pressed="${name === state.meter}" data-meter="${esc(name)}">
+        <span class="dot" style="background:var(${METER_COLOR[name]})"></span>${esc(name)}<span class="u">${esc(has[name].unit)}</span></button>`;
   el.innerHTML = `<div class="gpick-in">
       <label class="fsel"><span>Site</span><select id="g-site" aria-label="Filter buildings by site"><option value="">All sites</option></select></label>
       <label class="fsel"><span>Usage</span><select id="g-usage" aria-label="Filter buildings by usage"><option value="">All usages</option></select></label>
       <label class="bsel"><span>Building</span><select id="g-select" aria-label="Building"><option value="${esc(b.building_id)}">${esc(b.building_id)}</option></select></label>
       <input type="search" id="g-search" list="g-list" placeholder="…or type an id" aria-label="Search a building" autocomplete="off">
       <datalist id="g-list"></datalist>
-      <div class="chips" role="group" aria-label="Meter">${METERS.map(name => has[name]  // every meter has a tab; ones this building lacks are disabled
-        ? `<button class="chip" aria-pressed="${name === state.meter}" data-meter="${esc(name)}">
-        <span class="dot" style="background:var(${METER_COLOR[name]})"></span>${esc(name)}<span class="u">${esc(has[name].unit)}</span></button>`
-        : `<button class="chip" disabled aria-pressed="false" title="${esc(b.building_id)} has no ${esc(name)} meter in BDG2, so there is no data to show">
-        <span class="dot" style="background:var(${METER_COLOR[name]})"></span>${esc(name)}<span class="u">no meter</span></button>`).join("")}</div>
+      <div class="chips" role="group" aria-label="Meter">${METERS.map(chip).join("")}</div>
       <span class="muted small" id="g-msg"></span></div>`;
   const siteSel = document.getElementById("g-site"), useSel = document.getElementById("g-usage"), bSel = document.getElementById("g-select");
   const usageOf = x => x.usage ?? "Usage not recorded";
@@ -212,11 +226,12 @@ function renderPicker({ b }) {
     rows.forEach(x => (groups[usageOf(x)] ||= []).push(x));
     const cur = rows.some(x => x.building_id === state.building) ? "" : `<option value="${esc(state.building)}">${esc(state.building)} (not in this filter)</option>`;
     bSel.innerHTML = cur + (rows.length ? Object.keys(groups).sort().map(g => `<optgroup label="${esc(g)} (${groups[g].length})">${groups[g].map(x =>
-      `<option value="${esc(x.building_id)}">${esc(x.building_id)} · ${esc((x.meters || []).join(", "))}</option>`).join("")}</optgroup>`).join("")
+      `<option value="${esc(x.building_id)}">${esc(x.building_id)} · ${esc(((cov && cov.buildings[x.building_id] || {}).complete || x.meters || []).join(", "))}</option>`).join("")}</optgroup>`).join("")
       : `<option value="" disabled>No building matches these filters</option>`);
     bSel.value = state.building;
   };
-  buildingList().then(bl => {
+  buildingList().then(all => {
+    const bl = cov ? all.filter(x => cov.buildings[x.building_id]) : all;   // only buildings with enough data for every model
     state.cache.ids = new Set(bl.map(x => x.building_id));
     document.getElementById("g-list").innerHTML = bl.map(x => `<option value="${esc(x.building_id)}">${esc(x.site_id)} · ${esc(x.usage ?? "")}</option>`).join("");
     const uniq = f => [...new Set(bl.map(f))].sort();
@@ -233,7 +248,8 @@ function renderPicker({ b }) {
     const v = input.value.trim();
     if (!v || v === state.building) return;
     const known = state.cache.ids && state.cache.ids.has(v);
-    document.getElementById("g-msg").textContent = known ? "" : "No building with that id.";
+    document.getElementById("g-msg").textContent = known ? "" : cov && cov.not_listed.includes(v)
+      ? "That building is not listed: none of its meters has an output from every model." : "No building with that id.";
     if (known) selectBuilding(v);
   };
   input.addEventListener("change", go);

@@ -94,4 +94,4 @@ retrain). Pipeline tabs (A, reduced: `/present?section=`, data-validation + mode
 pipeline session's. Report with a preview URL after (1) and (2).
 
 - **live session:** starting `/api/v1/live/step` + M2 live tab on `platform-live`.
-- **pipeline session:** starting pipeline tabs on `platform-pipeline`.
+- **pipeline session:** pipeline tab (13 steps) reviewed and fixed + Building dropdown limited to 1,437 buildings with all four model outputs, on `platform-pipeline`, uncommitted; next: commit when the owner says, phone check on a real device.
