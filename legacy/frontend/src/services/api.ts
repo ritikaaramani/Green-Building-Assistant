@@ -7,13 +7,27 @@ import {
   SystemHealthData,
   GovernanceData,
   RollbackResult,
+  LifecycleData,
 } from '../types/mlops';
+import { API_ORIGIN } from '../config';
 
-const API_BASE = ((import.meta as any).env?.VITE_API_BASE_URL || '') + '/api/v1/mlops';
+const API_BASE = API_ORIGIN + '/api/v1/mlops';
+
+// Same as the main site: the API key is asked once, kept in memory only, never stored or logged; a 401 forgets it.
+let apiKey = '';
+function withKey(init: RequestInit): RequestInit {
+  if (!apiKey) {
+    const entered = window.prompt('Enter your Green Building Assistant API key:');
+    if (!entered || !entered.trim()) throw new Error('An API key is required for this action');
+    apiKey = entered.trim();
+  }
+  return { ...init, headers: { ...(init.headers || {}), 'X-API-Key': apiKey } };
+}
 
 async function fetchJson<T>(url: string, options?: RequestInit): Promise<T> {
   const res = await fetch(url, options);
   if (!res.ok) {
+    if (res.status === 401) apiKey = '';
     let errMessage = `${res.status} ${res.statusText}`;
     try {
       const errBody = await res.json();
@@ -25,6 +39,10 @@ async function fetchJson<T>(url: string, options?: RequestInit): Promise<T> {
 }
 
 export const mlopsApi = {
+  getLifecycle: (): Promise<LifecycleData> => {
+    return fetchJson<LifecycleData>(`${API_BASE}/lifecycle`);
+  },
+
   getOverview: (): Promise<MLOpsOverview> => {
     return fetchJson<MLOpsOverview>(`${API_BASE}/overview`);
   },
@@ -60,7 +78,7 @@ export const mlopsApi = {
   },
 
   executeRollback: (model: string = 'gba-prediction', reason: string = 'UI safe demonstration'): Promise<RollbackResult> => {
-    return fetchJson<RollbackResult>(`${API_BASE}/rollback`, {
+    return fetchJson<RollbackResult>(`${API_BASE}/rollback`, withKey({
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -69,6 +87,6 @@ export const mlopsApi = {
         by: 'MLOps Dashboard User',
         dry_run: true,
       }),
-    });
+    }));
   },
 };

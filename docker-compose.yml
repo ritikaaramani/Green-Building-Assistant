@@ -35,7 +35,7 @@ services:
       # Read-only dashboard static assets:
       - ./dashboard:/app/dashboard:ro
       # Frontend dist static assets: allows live local frontend builds to be served immediately
-      - ./frontend/dist:/app/frontend/dist:ro
+      - ./legacy/frontend/dist:/app/legacy/frontend/dist:ro
       # Read-only documentation mount:
       - ./docs:/app/docs:ro
       # Read-only models directory:
@@ -72,7 +72,7 @@ services:
       - VITE_BACKEND_URL=http://api:8000
     volumes:
       # Source code bind mount for live Vite hot-reloading:
-      - ./frontend:/app/frontend
+      - ./legacy/frontend:/app/frontend
       # Anonymous volume: isolate container node_modules from host:
       - /app/frontend/node_modules
     depends_on:

@@ -118,7 +118,7 @@ export const SystemMonitorView: React.FC<SystemMonitorViewProps> = ({
           <div>
             <div style={{ fontWeight: 600, fontSize: '15px' }}>Prometheus & Grafana Real-Time Stack</div>
             <div style={{ fontSize: '13px', color: 'var(--ink-muted)', marginTop: '2px' }}>
-              Full-fidelity TSDB scraping active on <code>:9090</code> with provisioned Grafana dashboards on <code>:3000</code>.
+              {data?.grafana?.url ? <>Grafana: <code>{data.grafana.url}</code></> : (data?.grafana?.note || 'Not linked to this deployment.')}
             </div>
           </div>
         </div>
@@ -131,16 +131,18 @@ export const SystemMonitorView: React.FC<SystemMonitorViewProps> = ({
             <Activity size={14} />
             <span>Open Grafana Telemetry View</span>
           </a>
-          <a
-            href="http://localhost:3000"
-            target="_blank"
-            rel="noreferrer"
-            className="btn btn-secondary"
-            style={{ textDecoration: 'none' }}
-          >
-            <span>External Grafana</span>
-            <ExternalLink size={14} />
-          </a>
+          {data?.grafana?.url && (
+            <a
+              href={data.grafana.url}
+              target="_blank"
+              rel="noreferrer"
+              className="btn btn-secondary"
+              style={{ textDecoration: 'none' }}
+            >
+              <span>External Grafana</span>
+              <ExternalLink size={14} />
+            </a>
+          )}
         </div>
       </div>
 

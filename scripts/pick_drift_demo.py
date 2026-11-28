@@ -4,11 +4,12 @@
 
 Rule, in this order:
 1. Site-weeks (Monday weeks of 2017, api/site.py DRIFT_YEAR) where the real week raises no site weather alert and the
-   default heatwave (+4 °C) does (POST /api/v1/monitoring/check logic, monitoring/live.py).
-2. Buildings of those sites with `meter` drift thresholds, not Model 1 "check data" on any meter, and all 168 hours of
-   the week observed (up to --per-site per site, in id order).
-3. Keep the building-weeks where the real week raises no alert at all and every drift type at its default size
-   (heatwave +4 °C, sensor fault 7 days at 0, new equipment +30 %, schedule change) raises at least one.
+   default heatwave does (POST /api/v1/monitoring/check logic, monitoring/live.py).
+2. Buildings of those sites with `meter` drift thresholds, not Model 1 "check data" on any meter, a reliable Model 4
+   card with a cooling slope (so the heatwave visibly changes energy use), and all 168 hours of the week observed (up
+   to --per-site per site, in id order).
+3. Keep the building-weeks where the real week raises no alert at all and every drift type at its default size and
+   first mode (monitoring/simulate.py SIZES, MODES) raises at least one.
 4. Among those, the largest smallest margin: min over the drift types of (largest alert value / its threshold).
 Prints the choice and the candidates; the result is copied into api/site.py DRIFT_DEMO by hand.
 """
@@ -49,7 +50,10 @@ def main(argv=None) -> int:
     bad = set(eff.loc[eff["efficiency_band"] == "check_data", "building_id"].astype(str))
     b = site._app().buildings().reset_index()
     thr = set(live.thresholds()["building"].get(a.meter, {}).get("missing_run", {}))
-    pool = b[b["building_id"].isin(thr) & ~b["building_id"].isin(bad)].sort_values("building_id")
+    perf = site._app().performance()
+    cool = set(perf.loc[(perf["meter_type"] == a.meter) & perf["model_reliable"].astype(bool)
+                        & (perf["cooling_slope_per_c_day"] > 0), "building_id"].astype(str))
+    pool = b[b["building_id"].isin(thr) & ~b["building_id"].isin(bad) & b["building_id"].isin(cool)].sort_values("building_id")
     weeks = pd.date_range(*site.DRIFT_YEAR, freq="7D")
     found = []
     for site_id, g in pool.groupby("site_id"):
@@ -59,7 +63,7 @@ def main(argv=None) -> int:
         for wk in weeks:
             w = w_all.reindex(S.week_index(wk))
             k0 = live.site_week_values(wk, site_id, w, str(ROOT))
-            k1 = live.site_week_values(wk, site_id, S.heatwave(w, 4.0), str(ROOT))
+            k1 = live.site_week_values(wk, site_id, S.apply(S.Drift("heatwave"), wk, np.zeros(S.WEEK_H), w).weather, str(ROOT))
             t = live.thresholds()["site"].get(site_id, {})
             fires = lambda k: any(np.isfinite(v) and t.get(f) is not None and v > t[f] for f, v in k.items())  # noqa: E731
             if not fires(k0) and fires(k1):
@@ -73,9 +77,10 @@ def main(argv=None) -> int:
                 if check(bid, a.meter, site_id, wk, y, w):
                     continue
                 ms = {}
+                card = site.m4_card(bid, a.meter)
                 for kind in S.KINDS:
-                    y2, w2 = S.apply(S.Drift(kind), wk, y, w)
-                    al = check(bid, a.meter, site_id, wk, y2, w2)
+                    r = S.apply(S.Drift(kind), wk, y, w, card=card)
+                    al = check(bid, a.meter, site_id, wk, r.readings, r.weather)
                     if not al:
                         break
                     ms[kind] = round(margin(al), 3)

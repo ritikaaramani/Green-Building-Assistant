@@ -783,3 +783,25 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   Bear_assembly_Diana, electricity, 2017-09-04. Real week 0 alerts; heatwave 1, sensor fault 2, new equipment 1, schedule change 1.
   Headless Chrome at 1280 and 390 px: all four fire, no console errors (`index.html` empty favicon), no horizontal overflow. Tests
   `test_simulate_drift.py` (7), `tests/smoke/test_site_drift.py` (3, `data`). DRIFT.md §10 step 6b.
+- 2026-11-28 — `.env` added to `.gitignore` (it was not ignored; only `.env.example` is meant to be in Git). Local `.env` created from
+  `.env.example` with `GBA_API_KEY` set (not committed). Start the site with it: `uvicorn ... --env-file .env` (python-dotenv is in the venv).
+  W&B login stays in `~/_netrc`, not in `.env`.
+- 2026-11-28 — One site (owner-requested "combine them all"; owner chose the Site as the base). `dashboard/site.js` now holds the former React
+  MLOps dashboard (`frontend/`) as MLOps sub-pages: Lifecycle, Pipeline, Drift (Induce drift + monitoring over time + new thresholds /
+  false-alarm table), Versioning (production, dry-run rollback, versions, audit trail, gates), Model scores, Governance, System; every value
+  from `GET /api/v1/mlops/*`, no numbers in the page. Routes `#mlops-<page>`; `#mlops` stays Drift. New "Phase 1" tab embeds `/present` in an
+  iframe (own styles/scripts; a native port would clash with site.js globals). "MLOps Platform" link to the separate app removed. React
+  `ModelDetailView` not ported (the M1–M4 tabs cover it). `frontend/` not moved to `legacy/` yet (another session has uncommitted work there).
+  Checked in headless Chrome at 1280 px: all 9 views render, no console errors.
+- 2026-11-28 — Site, MLOps: Lifecycle opens with the `/api/v1/mlops/overview` numbers (models in production, versions, gates, drift
+  scenarios caught, production versions, last commit; its fixed "status"/"pipeline_health" strings are not shown). New MLOps page
+  **Grafana**: the 4 provisioned boards embedded live (kiosk, 10 s refresh) when `GBA_GRAFANA_URL` is set, otherwise their panel lists +
+  how to start the stack. `/api/v1/mlops/system` `grafana.dashboards` now read from `deployment/monitoring/grafana/dashboards/*.json`
+  (title, uid, file, panels; fixed list as fallback). Docker not running here, so the live embed is untested.
+- 2026-11-28 — Site MLOps -> **Pipeline** rebuilt as the whole pipeline in detail (owner: "the entire MLOps pipeline in detail"); the MLOps tab
+  now opens on it. New read-only `GET /api/v1/mlops/pipeline-map` (`api/v1/pipeline_map.py`, included in `app.py`): all 15 DVC stages
+  from `dvc.yaml`/`dvc.lock` (command, every input/output with size and file count, which stage produces/reads each, params from
+  `configs/phase1.yaml`, results from the stage reports, the quality gates evaluated on its metrics: 34 of 36; the 2 legacy CBECS gates
+  read files outside the DVC pipeline), the 35 stage-to-stage dependencies, and 8 steps after training (tracking, gates, registry and
+  promotion, serving routes, drift monitoring, retraining policy, CI and CD steps from the workflows). Page: layered diagram of the DVC
+  graph (click a stage for its details), the after-training loop, then every stage and step written out. Test `test_pipeline_map.py` (4).

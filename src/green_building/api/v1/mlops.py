@@ -16,16 +16,17 @@ import math
 import os
 import platform
 import time
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, List, Optional
 
 import yaml
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 
 from src.green_building import versioning
+from src.green_building.api.auth import require_api_key
 from src.green_building.config import ROOT
+from src.green_building.runtime_files import repo_path
 
 router = APIRouter(prefix="/api/v1/mlops", tags=["v1 mlops dashboard"])
 log = logging.getLogger(__name__)
@@ -36,17 +37,15 @@ _LATENCY_LOG: Dict[str, List[float]] = {}
 # File paths
 DVC_LOCK_PATH = ROOT / "dvc.lock"
 DVC_YAML_PATH = ROOT / "dvc.yaml"
-DRIFT_RESULTS = ROOT / "data" / "monitoring" / "drift_results.json"
-DRIFT_SUMMARY = ROOT / "reports" / "phase3" / "drift_summary.json"
-CALIBRATION = ROOT / "reports" / "phase3" / "calibration.json"
+# reports/ is moved out of the Vercel bundle and downloaded at cold start: always resolve it through repo_path()
+DRIFT_SUMMARY = repo_path("reports/phase3/drift_summary.json")
 MONITORING_CFG = ROOT / "configs" / "monitoring.yaml"
 QUALITY_GATES_CFG = ROOT / "configs" / "quality_gates.yaml"
-MODEL_VERSIONS_JSON = ROOT / "reports" / "phase3" / "model_versions.json"
-PREDICTION_METRICS = ROOT / "reports" / "phase1" / "prediction" / "metrics.json"
-ANOMALY_METRICS = ROOT / "reports" / "phase1" / "anomaly" / "metrics.json"
-EFFICIENCY_METRICS = ROOT / "reports" / "phase1" / "efficiency" / "metrics.json"
-PERFORMANCE_METRICS = ROOT / "reports" / "phase1" / "performance" / "metrics.json"
-REPORTS_PHASE1 = ROOT / "reports" / "phase1"
+PREDICTION_METRICS = repo_path("reports/phase1/prediction/metrics.json")
+ANOMALY_METRICS = repo_path("reports/phase1/anomaly/metrics.json")
+EFFICIENCY_METRICS = repo_path("reports/phase1/efficiency/metrics.json")
+PERFORMANCE_METRICS = repo_path("reports/phase1/performance/metrics.json")
+REPORTS_PHASE1 = repo_path("reports/phase1")
 
 
 def _read_json(p: Path) -> dict:
@@ -114,8 +113,9 @@ def _get_last_commit_info() -> Dict[str, str]:
             text=True
         ).strip().split("|")
         return {"sha": out[0][:7], "date": out[1], "message": out[2]}
-    except Exception:
-        return {"sha": "unknown", "date": datetime.now(timezone.utc).isoformat(), "message": "N/A"}
+    except Exception:   # no git (Vercel): the commit Vercel built, no date
+        sha = os.environ.get("VERCEL_GIT_COMMIT_SHA", "")
+        return {"sha": sha[:7] or "unknown", "date": None, "message": os.environ.get("VERCEL_GIT_COMMIT_MESSAGE", "N/A")}
 
 
 # ------------------------------------------------------------------ OVERVIEW
@@ -142,8 +142,8 @@ def get_mlops_overview() -> dict:
         "pipeline_health": "healthy",
         "models_in_production": prod_count,
         "total_models_tracked": len(v_data.get("versions", [])),
-        "production_prediction_version": prod_map.get("gba-prediction", {}).get("label") if prod_map.get("gba-prediction") else "v0",
-        "production_efficiency_version": prod_map.get("gba-efficiency", {}).get("label") if prod_map.get("gba-efficiency") else "v1",
+        "production_prediction_version": prod_map.get("gba-prediction", {}).get("label") if prod_map.get("gba-prediction") else None,
+        "production_efficiency_version": prod_map.get("gba-efficiency", {}).get("label") if prod_map.get("gba-efficiency") else None,
         "active_drift_scenarios": active_drift_count,
         "quality_gates_total": len(gates),
         "api_uptime_seconds": uptime_sec,
@@ -229,13 +229,11 @@ def get_mlops_drift(
     rule_comp = summary_data.get("rule_comparison", {}).get(rule, {}).get(meter, {})
     sc_summary = rule_comp.get("scenarios", {}).get(scenario, {})
 
-    drift_start_map = {
-        "none": None,
-        "heatwave": "2017-07-17",
-        "sensor_fault": "2017-08-07",
-        "new_equipment": "2017-09-04",
-        "schedule_change": "2017-10-02"
-    }
+    try:   # same file GET /api/v1/monitoring serves (gzipped on Vercel)
+        from src.green_building.api.v1 import monitoring as _mon
+        drift_start_map = {k: v.get("drift_start") for k, v in _mon._load().get("scenarios", {}).items()}
+    except HTTPException:
+        drift_start_map = {}
 
     # Calibrated KS statistics from configs/monitoring.yaml
     meter_ks_cfg = mon_cfg.get("ks_stat", {}).get(meter, {})
@@ -284,8 +282,8 @@ def get_mlops_drift(
         },
         "features": features_list,
         "false_alarm_calibration": false_alarms,
-        "time_series_status": "detailed_weekly_series_unavailable_without_dvc_results_parquet",
-        "note": "Aggregated detector results and calibrated thresholds are genuine Part A outputs. Granular weekly series requires downloading the 1.2 GB data/monitoring/drift_results.json DVC file."
+        "time_series_status": "weekly_windows_at_/api/v1/monitoring",
+        "note": "Aggregated detector results and calibrated thresholds from reports/phase3/drift_summary.json and configs/monitoring.yaml. The weekly windows and alerts are served by GET /api/v1/monitoring?scenario=&meter= (data/monitoring/drift_results.json)."
     }
 
 
@@ -349,12 +347,26 @@ def get_mlops_versioning(model: Optional[str] = None) -> dict:
     }
 
 
-@router.post("/rollback")
+def _demo_history_out() -> Path:
+    """Where the dry-run rollback writes: reports/phase3/demo locally; a temp folder where the bundle is read-only (Vercel)."""
+    out = versioning.write_file(dry_run=True)
+    try:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        probe = out.parent / ".write_probe"
+        probe.write_text("", encoding="utf-8")
+        probe.unlink()
+        return out
+    except OSError:
+        import tempfile
+        return Path(tempfile.gettempdir()) / "gba_demo" / out.name
+
+
+@router.post("/rollback", dependencies=[Depends(require_api_key)])
 def execute_safe_rollback(req: RollbackRequest) -> dict:
-    """Safe rollback endpoint: strictly performs dry-run by default into demo copy without touching live production."""
-    dry_run = True
-    hist_in = versioning.DEFAULT_FILE if dry_run else versioning.read_file(dry_run=False)
-    hist_out = versioning.write_file(dry_run=True)
+    """Dry-run rollback demonstration: reads the committed history and writes the result to a demo copy. Never moves a
+    W&B alias and never writes the committed history (requires X-API-Key like the other POST routes)."""
+    hist_in = versioning.history_file()
+    hist_out = _demo_history_out()
 
     history = versioning.load(hist_in)
 
@@ -401,7 +413,7 @@ def execute_safe_rollback(req: RollbackRequest) -> dict:
         "model": req.model,
         "rolled_back_version": current.get("label"),
         "restored_version": prev.get("label"),
-        "saved_to": str(saved_path.relative_to(ROOT)),
+        "saved_to": saved_path.name + " (demo copy; the committed history is unchanged)",
         "audit_event": {
             "action": "rollback",
             "model": req.model,
@@ -415,6 +427,21 @@ def execute_safe_rollback(req: RollbackRequest) -> dict:
 
 
 # ------------------------------------------------------------------ PERFORMANCE
+def _m1_summary(eff: dict) -> dict:
+    """Electricity Model 1 summary from reports/phase1/efficiency/metrics.json (no fixed numbers)."""
+    el = eff.get("meters", {}).get("electricity", {})
+    es = eff.get("external_validity_electricity", {}).get("energystar_score_hog", {})
+    bands = el.get("bands", {})
+    n = sum(v for v in bands.values() if isinstance(v, (int, float)))
+    return {"name": "M1 Building Efficiency Benchmark",
+            "model_family": "Peer benchmark: energy use per m2 ranked within peer groups (usage x size), bootstrap band confidence",
+            "buildings_analyzed": el.get("assessed"),
+            "energy_star_agreement": es.get("spearman_peer_percentile"),
+            "energy_star_global_baseline": es.get("spearman_global_baseline"),
+            "bands": {k: _report_percent(v / n) for k, v in bands.items()} if n else {},
+            "status": "operational"}
+
+
 @router.get("/performance")
 def get_mlops_performance() -> dict:
     """Genuine evaluation metrics across M1–M4, removing all fictional horizons and synthetic sine curves."""
@@ -455,14 +482,7 @@ def get_mlops_performance() -> dict:
 
     return {
         "models": {
-            "M1_Efficiency": {
-                "name": "M1 Building Efficiency Benchmark",
-                "model_family": "Quantile Regression (0.1, 0.5, 0.9)",
-                "buildings_analyzed": 1636,
-                "energy_star_agreement": 0.82,
-                "bands": {"efficient": "33.3%", "typical": "33.3%", "inefficient": "33.4%"},
-                "status": "operational"
-            },
+            "M1_Efficiency": _m1_summary(_read_json(EFFICIENCY_METRICS)),
             "M2_Prediction": {
                 "name": "M2 Multi-Horizon Energy Forecast",
                 "model_family": "XGBoost 2.0 (Hist)",
@@ -500,25 +520,41 @@ def get_mlops_performance() -> dict:
 
 
 # ------------------------------------------------------------------ SYSTEM
+GRAFANA_BOARDS = ROOT / "deployment" / "monitoring" / "grafana" / "dashboards"
+GRAFANA_FALLBACK = [{"title": "API Performance", "uid": "gba-api-performance"}, {"title": "Infrastructure", "uid": "gba-infrastructure"},
+                    {"title": "Docker Containers", "uid": "gba-docker-containers"}, {"title": "ML Application", "uid": "gba-ml-application"}]
+
+
+def _grafana_dashboards() -> List[dict]:
+    """The provisioned Grafana boards (title, uid, panel titles), read from their JSON files; the fixed list when not shipped."""
+    boards = []
+    for f in sorted(GRAFANA_BOARDS.glob("*.json")) if GRAFANA_BOARDS.is_dir() else []:
+        try:
+            d = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if d.get("uid"):
+            boards.append({"title": d.get("title") or d["uid"], "uid": d["uid"], "file": f"deployment/monitoring/grafana/dashboards/{f.name}",
+                           "panels": [p["title"] for p in d.get("panels", []) if p.get("type") != "row" and p.get("title")]})
+    return boards or GRAFANA_FALLBACK
+
+
 @router.get("/system")
 def get_mlops_system_health() -> dict:
     """Genuine system telemetry: actual process memory, CPU counts, uptime, and measured latency."""
     uptime_sec = int(time.time() - START_TIME)
     mem_mb = _get_process_memory_mb()
 
-    # Measure in-process documentation endpoint latency (not network latency)
-    t0 = time.time()
+    # In-process latency of building the OpenAPI document (no second app start-up inside a request)
     try:
-        from fastapi.testclient import TestClient
-
         from src.green_building.api.app import app
-        with TestClient(app) as c:
-            t0 = time.perf_counter()
-            response = c.get("/docs")
-            response.raise_for_status()
-            api_latency = round((time.perf_counter() - t0) * 1000, 2)
+        t0 = time.perf_counter()
+        app.openapi()
+        api_latency = round((time.perf_counter() - t0) * 1000, 2)
     except Exception:
         api_latency = None
+    prom_url, graf_url = os.environ.get("GBA_PROMETHEUS_URL", "").strip(), os.environ.get("GBA_GRAFANA_URL", "").strip()
+    not_here = "not part of this deployment (runs with docker-compose locally; set GBA_PROMETHEUS_URL / GBA_GRAFANA_URL to link one)"
 
     return {
         "status": "healthy",
@@ -532,25 +568,23 @@ def get_mlops_system_health() -> dict:
         "uptime_seconds": uptime_sec,
         "uptime_human": f"{uptime_sec // 3600}h {(uptime_sec % 3600) // 60}m {uptime_sec % 60}s",
         "measured_api_latency_ms": api_latency,
+        "deployment": "vercel" if os.environ.get("VERCEL") else "local",
         "prometheus": {
-            "status": "active",
-            "url": "http://localhost:9090",
+            "status": "configured" if prom_url else "not_deployed",
+            "url": prom_url or None,
+            "note": None if prom_url else not_here,
             "metrics_endpoint": "/metrics",
             "scrape_interval": "5s",
         },
         "grafana": {
-            "status": "active",
-            "url": "http://localhost:3000",
-            "dashboards": [
-                {"title": "API Performance", "uid": "gba-api-performance"},
-                {"title": "Infrastructure", "uid": "gba-infrastructure"},
-                {"title": "Docker Containers", "uid": "gba-docker-containers"},
-                {"title": "ML Application", "uid": "gba-ml-application"},
-            ],
+            "status": "configured" if graf_url else "not_deployed",
+            "url": graf_url or None,
+            "note": None if graf_url else not_here,
+            "dashboards": _grafana_dashboards(),
         },
         "node_exporter": {
-            "status": "active",
-            "url": "http://localhost:9100",
+            "status": "configured" if prom_url else "not_deployed",
+            "url": None,
         },
         "monitored_endpoints": [
             {"endpoint": "/metrics", "method": "GET", "status": "active"},
@@ -660,7 +694,7 @@ def get_mlops_model_detail(model_id: str) -> dict:
             "component": "prediction",
             "code_reference": "src/green_building/models/prediction/train.py",
             "model_card": "docs/model_cards/M2_prediction.md",
-            "model_family": "XGBoost 2.0 (Hist Gradient Boosting Trees, depth 8, lr 0.05, early stopping 30 rounds)",
+            "model_family": "XGBoost 2.1.4 (hist gradient-boosted trees, depth 8, lr 0.05, early stopping 30 rounds)",
             "status": "operational",
             "dataset_info": {
                 "dataset": "BDG2 hourly electricity meter readings (1,578 buildings)",
@@ -923,3 +957,140 @@ def get_mlops_governance() -> dict:
             "temperature_extrapolation": "High uncertainty outside observed weather ranges"
         }
     }
+
+
+# ------------------------------------------------------------------ LIFECYCLE (every pipeline stage on one page)
+def _exists(rel: str) -> bool:
+    return (ROOT / rel).exists()
+
+
+def _workflow(rel: str) -> dict:
+    wf = _read_yaml(ROOT / rel)
+    on = wf.get("on", wf.get(True, {})) or {}   # YAML 1.1 reads the key `on` as True
+    return {"file": rel, "present": bool(wf), "jobs": list((wf.get("jobs") or {}).keys()),
+            "pull_request": isinstance(on, dict) and "pull_request" in on}
+
+
+def _drift_actions() -> dict:
+    """recommended_action counts of the real 2017 H2 alerts (scenario none) in the served drift results."""
+    try:
+        from src.green_building.api.v1 import monitoring as _mon
+        windows = _mon._load().get("scenarios", {}).get("none", {}).get("windows", [])
+    except HTTPException:
+        return {}
+    out: Dict[str, int] = {}
+    for w in windows:
+        for a in w.get("alerts", []):
+            k = a.get("recommended_action") or "none"
+            out[k] = out.get(k, 0) + 1
+    return out
+
+
+def _stage(sid: str, name: str, tab: str, status: str, facts: List[str], files: List[str]) -> dict:
+    return {"id": sid, "name": name, "tab": tab, "status": status, "facts": facts, "files": files}
+
+
+TRAINING_STAGES = ("efficiency", "prediction", "anomaly", "performance", "prediction_meters", "anomaly_meters")
+
+
+@router.get("/lifecycle")
+def get_mlops_lifecycle() -> dict:
+    """One entry per MLOps stage (data ... governance), each read from the repo files that implement it at request
+    time. A stage whose files are missing in this deployment says so instead of reporting a value."""
+    from src.green_building import quality_gates as qg
+    lock = _read_yaml(DVC_LOCK_PATH).get("stages", {})
+    vdata = versioning.load()
+    try:
+        gates, gate_err = qg.evaluate_all(), None
+    except (qg.GateConfigError, OSError) as exc:
+        gates, gate_err = [], type(exc).__name__
+    try:
+        exceptions = len(qg.load_config().get("known_exceptions", []))
+    except (qg.GateConfigError, OSError):
+        exceptions = None
+    drift = _read_json(DRIFT_SUMMARY)
+    actions = _drift_actions()
+    retrain_cfg = _read_yaml(ROOT / "configs" / "retrain_gates.yaml").get("gates", [])
+    colls = versioning.collections(vdata)
+    prod = {m: (versioning.production(vdata, m) or {}).get("label") for m in colls}
+    try:
+        from src.green_building.serving import registry
+        serving, serving_err = {c: registry.public_info(c) for c in ("prediction", "anomaly")}, None
+    except Exception as exc:   # model files not resolvable in this deployment
+        serving, serving_err = {}, type(exc).__name__
+    card = ROOT / "docs" / "DATA_CARD.md"
+    lic = "CC BY-SA 4.0 (BDG2; derived data shared with attribution to Miller et al. 2020)"         if card.exists() and "CC BY-SA 4.0" in card.read_text(encoding="utf-8") else None
+    ci = _workflow(".github/workflows/ci.yml")
+    env = os.environ
+    where = "locally (not on Vercel)"
+    if env.get("VERCEL"):
+        where = "on Vercel" + "".join(f", {k} {v}" for k, v in (("environment", env.get("VERCEL_ENV")),
+                                                                ("branch", env.get("VERCEL_GIT_COMMIT_REF")),
+                                                                ("commit", env.get("VERCEL_GIT_COMMIT_SHA", "")[:7])) if v)
+    n_train = sum(s in lock for s in TRAINING_STAGES)
+    stages = [
+        _stage("data", "Data", "pipeline", "ok" if "ingest" in lock else "missing",
+               [f"DVC stages ingest, panel and daily recorded in dvc.lock: {sum(s in lock for s in ('ingest', 'panel', 'daily'))} of 3",
+                "Data versioned with DVC on DagsHub; Git holds code and configuration only"],
+               ["dvc.yaml", "dvc.lock", "docs/DATA_CARD.md"]),
+        _stage("validation", "Validation", "pipeline", "ok" if "validate" in lock else "missing",
+               ["DVC stage validate checks the unified tables before any model reads them",
+                "One split for every model: train 2016, validation 2017 H1, test 2017 H2 (configs/phase1.yaml)"],
+               ["dvc.yaml (validate)", "configs/phase1.yaml"]),
+        _stage("training", "Training", "pipeline", "ok" if n_train == len(TRAINING_STAGES) else "partial",
+               [f"{n_train} of {len(TRAINING_STAGES)} training stages recorded in dvc.lock (Models 1-4, per meter)",
+                "Nothing retrains by itself: a stage reruns only when its recorded inputs change"],
+               ["dvc.yaml", "src/green_building/models/"]),
+        _stage("quality_gates", "Quality gates", "versioning",
+               "unavailable" if gate_err else ("ok" if gates and all(g.passed for g in gates) else "fail"),
+               [f"{sum(g.passed for g in gates)} of {len(gates)} gates pass on the committed metrics" if gates
+                else f"gates not evaluated in this deployment ({gate_err})",
+                f"{exceptions} known exceptions, each with a written reason" if exceptions is not None
+                else "known exceptions not available",
+                "scripts/promote.py refuses to move an alias when a gate fails"],
+               ["configs/quality_gates.yaml", "scripts/run_quality_checks.py"]),
+        _stage("registry", "Registry & versions", "versioning", "ok" if any(prod.values()) else "unavailable",
+               [f"{len(colls)} collections, {len(vdata.get('versions', []))} versions in the version history",
+                "Production: " + (", ".join(f"{m} {v}" for m, v in prod.items() if v) or "none"),
+                f"{len(vdata.get('events', []))} audit events (register, log, promote, rollback), each with who, when and why"],
+               ["reports/phase3/model_versions.json", "scripts/promote.py", "scripts/rollback.py"]),
+        _stage("cicd", "CI/CD", "lifecycle", "ok" if ci["present"] else "missing",
+               [f"CI ({ci['file']}): job {', '.join(ci['jobs']) or '-'}, also on pull requests: {'yes' if ci['pull_request'] else 'no'}",
+                "CI runs ruff, uv lock --check and run_quality_checks.py (all tests + quality gates) without DVC data",
+                "CD (.github/workflows/cd.yml): API container image to GHCR" if _exists(".github/workflows/cd.yml")
+                else "CD workflow not in this deployment"],
+               [".github/workflows/ci.yml", ".github/workflows/cd.yml"]),
+        _stage("deployment", "Deployment", "lifecycle", "ok",
+               [f"This API runs {where}",
+                "Vercel: data, models and reports are downloaded at cold start (runtime_files.py), not bundled",
+                "Container option: deployment/docker/Dockerfile.api and render.yaml"],
+               ["vercel.json", "deployment/vercel/fetch_data.py", "deployment/docker/Dockerfile.api", "render.yaml"]),
+        _stage("serving", "Serving", "system", "ok" if serving else "unavailable",
+               [f"{c}: {i['name']} {i['version'] or '(local files)'} from {i['source']}, gates {i['gates']['status']}"
+                for c, i in serving.items()] or [f"model sources not resolved in this deployment ({serving_err})"],
+               ["src/green_building/serving/registry.py", "src/green_building/api/v1/routes.py"]),
+        _stage("drift", "Drift monitoring", "drift", "ok" if drift else "unavailable",
+               [f"Rule {drift.get('rule')}: threshold = largest of the normal 2017 H1 weeks x {1 + drift.get('margin', 0.05):.2f}"
+                if drift else "drift summary not available in this deployment",
+                "Weekly checks per meter (input KS, prediction PSI, error ratio), per building and per site weather",
+                "Live check: POST /api/v1/monitoring/check (main site, MLOps tab, simulated drift)"],
+               ["src/green_building/monitoring/", "reports/phase3/drift_summary.json", "docs/DRIFT.md"]),
+        _stage("retraining", "Retraining policy", "drift", "ok" if retrain_cfg else "missing",
+               ["Retrain when (a) the error ratio alerts 2 weeks in a row (retrain_candidate), (b) an operator decides on "
+                "investigate_building alerts, or (c) at the quarterly review (DRIFT.md section 12)",
+                "Real 2017 H2 alerts by recommended action: "
+                + (", ".join(f"{k} {v}" for k, v in sorted(actions.items())) or "not available"),
+                (f"A retrained version must also pass retrain gate rule {retrain_cfg[0].get('rule')} and may not be worse "
+                 "than production on the same rows (champion vs challenger)") if retrain_cfg else "no retrain gates"],
+               ["docs/DRIFT.md", "configs/retrain_gates.yaml", "scripts/train_m2_version.py"]),
+        _stage("governance", "Governance", "governance",
+               "ok" if _exists("docs/INCIDENTS.md") and card.exists() else "partial",
+               ["Approval: an alias moves only through promote.py (quality gates + champion vs challenger); --by and --reason are recorded",
+                "Audit trail: every promote and rollback event in the version history; one JSON log line per /api/v1 request",
+                f"License: {lic}" if lic else "License: see docs/DATA_CARD.md",
+                "Privacy: BDG2 holds no personal data; request logs carry no bodies, headers or query strings",
+                "Rollback: scripts/rollback.py; incident response: docs/INCIDENTS.md",
+                "API key on the inference endpoints: " + ("configured" if env.get("GBA_API_KEY", "").strip() else "not configured here")],
+               ["docs/DATA_CARD.md", "docs/INCIDENTS.md", "docs/MODEL_VERSIONING.md", "docs/model_cards/"]),
+    ]
+    return {"stages": stages, "source": "read from the repo files at request time; no fixed numbers"}
