@@ -20,6 +20,11 @@ drifted copy is held out (never in training or validation); v0, v1, this version
 identical rows, separately for the scenario's drifted buildings and all others. The model file has v0's format and
 feature names, so /api/v1 can serve it like v0.
 
+`train --recent UNTIL` (the live tab's Full retrain, scripts/full_retrain.py): v0's base features, recipe,
+hyperparameters and seed on REAL data only; training rows = the train split (2016) + [2017-01-01, UNTIL), early stopping
+on [UNTIL, 2017-07-01) (the rest of 2017 H1); the Phase 1 test split (2017 H2) is untouched and v0, this version and
+persistence are scored on it on identical rows, so promote.py's gates and champion-vs-challenger apply unchanged.
+
 `finalize`: writes reports/phase3/versions/<label>/phase1/prediction/metrics.json in train.py's format plus byte copies
 of the other metrics files configs/quality_gates.yaml reads, so `promote.py --metrics-root reports/phase3/versions/<label>`
 evaluates the unchanged gates on this version; runs those gates; registers the version in the committed history
@@ -316,6 +321,102 @@ def train_scenario(label: str, h: int, scenario: str, cutoff: str) -> dict:
     return res
 
 
+def train_recent(label: str, h: int, until: str = "2017-06-01", log_fn=None, inputs=None,
+                 max_estimators: Optional[int] = None, rows_per_building: Optional[int] = None) -> dict:
+    """v0's base design and recipe on real data, with the newer weeks of 2017 H1 added to training (see module doc)."""
+    cfg = load_config()
+    pc = cfg["prediction"]
+    unified = path("unified", cfg)
+    model_dir, rep_dir = dirs(label)
+    model_dir.mkdir(parents=True, exist_ok=True)
+    t0 = time.time()
+    log = log_fn or (lambda msg: print(f"[{label} h={h} {time.time() - t0:6.0f}s] {msg}", flush=True))  # noqa: E731
+    val_lo, val_hi = cfg["splits"]["validation"]
+    if not (pd.Timestamp(val_lo) < pd.Timestamp(until) < pd.Timestamp(val_hi)):
+        raise ValueError(f"--recent {until} must lie inside the validation split ({val_lo} .. {val_hi})")
+    rng = np.random.default_rng(pc["seed"] + h)                       # train.py's per-horizon stream
+    if inputs is None:
+        log(f"horizon t+{h} h: loading the hourly electricity readings, weather and building data of all buildings")
+        y_wide, weather, static, others, sites = tm.load_inputs(unified, "electricity", "base", cfg)
+    else:
+        log(f"horizon t+{h} h: reusing the shared hourly readings, weather and building data")
+        y_wide, weather, static, others, sites = inputs
+    log(f"loaded {y_wide.shape[1]:,} buildings x {y_wide.shape[0]:,} hours; building the features (lags, calendar, weather)")
+    d = tm.build_design_x(h, "electricity", "base", y_wide, weather, static, others)
+    del y_wide, weather, others
+    gc.collect()
+    v0_names = json.loads((path("reports", cfg) / "prediction" / "metrics.json").read_text())["horizons"][str(h)]["feature_names"]
+    base_keys = [k for k in v0_names if k not in ("log_scale", *m2.CALENDAR, *m2.STATIC)]
+    d0 = m2.Design(h, d.index, d.buildings, d.y, d.scale, {k: d.wide[k] for k in base_keys}, d.cal, d.static)
+    if d0.feature_names != v0_names:
+        raise RuntimeError("rebuilt v0 feature columns differ from the published v0 feature names")
+    del d
+    sp, ts = splits(cfg), d0.index
+    m_train = sp["train"].mask(pd.Series(ts)).to_numpy() | _h(ts, val_lo, until)
+    m_val = _h(ts, until, val_hi)
+    m_test = sp["test"].mask(pd.Series(ts)).to_numpy()
+    ok_tr, ok_va, ok_te = m2.eligible(d0, m_train), m2.eligible(d0, m_val), m2.eligible(d0, m_test)
+    row_cap = int(rows_per_building or pc["rows_per_building"])
+    tr = m2.stratified_sample(ok_tr, row_cap, rng)
+    va = m2.stratified_sample(ok_va, max(200, row_cap // 5), rng)
+    new_rows = int(_h(ts, val_lo, until)[tr[0]].sum())
+    del ok_tr
+    log(f"{len(d0.feature_names)} features (v0's); training sample {len(tr[0]):,} rows of {len(np.unique(tr[1])):,} buildings "
+        f"({new_rows:,} of them from {val_lo} .. {until}); early stopping on {until} .. {val_hi}")
+    xgb_params = dict(pc["xgb"])
+    if max_estimators is not None:
+        xgb_params["n_estimators"] = min(int(xgb_params.get("n_estimators", max_estimators)), int(max_estimators))
+    log(f"fitting XGBoost (up to {xgb_params.get('n_estimators', '?')} trees, stops after {xgb_params.get('early_stopping_rounds')} without improvement)")
+    model = m2.fit_xgb(d0, tr, va, xgb_params, pc["seed"])
+    model.save_model(model_dir / f"xgb_h{h}.json")
+    with open(model_dir / f"features_h{h}.json", "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps(d0.feature_names))
+    log(f"model fitted: best iteration {model.best_iteration}")
+    dummy_value = float(np.mean(d0.y[tr]))
+    res = {"label": label, "model": MODEL, "meter": "electricity", "horizon": h, "feature_set": "base", "train_until": until,
+           "recipe": f"train.py (stratified_sample, fit_xgb, configs/phase1.yaml prediction, v0 base features; cap {xgb_params.get('n_estimators')} trees); training rows "
+                     f"= train split + [{val_lo}, {until}) (real data); early stopping on [{until}, {val_hi}); test split untouched",
+           "train_sample_rows": int(len(tr[0])), "train_sample_rows_2017": new_rows,
+           "max_estimators": xgb_params.get("n_estimators"), "rows_per_building_cap": row_cap,
+           "train_buildings": int(len(np.unique(tr[1]))), "best_iteration": int(model.best_iteration),
+           "target_clip_ratio": model.target_clip_, "features": d0.feature_names, "n_features": len(d0.feature_names), "splits": {}}
+    from xgboost import XGBRegressor
+    v0 = XGBRegressor()
+    v0.load_model(path("models", cfg) / "prediction" / f"xgb_h{h}.json")
+    for name, ok in (("validation", ok_va), ("test", ok_te)):
+        ti, bi = np.nonzero(ok)
+        log(f"scoring the {name} split ({len(ti):,} rows){': this version, v0 and persistence on the same rows' if name == 'test' else ''}")
+        f = m2._frame(d0, model, ti, bi, name, dummy_value)
+        split_res = {m: m2.metrics(f["actual"].to_numpy(), f[m].to_numpy()) for m in ["xgboost", "persistence", "seasonal_naive", "dummy"]}
+        pb = m2.per_building(f, ["xgboost", "persistence", "seasonal_naive"])
+        split_res.update(buildings=int(f["building_id"].nunique()), per_building={
+            "median_cvrmse": {c: float(pb[f"{c}_cvrmse"].median()) for c in ["xgboost", "persistence", "seasonal_naive"]},
+            "median_nmae": {c: float(pb[f"{c}_nmae"].median()) for c in ["xgboost", "persistence", "seasonal_naive"]},
+            "median_nmbe_pct": {c: m2.median_nmbe_pct(pb[f"{c}_nmbe_pct"]) for c in ["xgboost", "persistence", "seasonal_naive"]},
+            "share_buildings_xgb_beats_persistence_mae": float((pb["xgboost_mae"] < pb["persistence_mae"]).mean()),
+            "share_buildings_xgb_beats_seasonal_mae": float((pb["xgboost_mae"] < pb["seasonal_naive_mae"]).mean())})
+        if name == "test":
+            f["v0"] = m2.predict_kwh(v0, d0, ti, bi).astype("float32")
+            split_res["comparison_same_rows"] = {label: _summ(f, "xgboost"), "v0": _summ(f, "v0"), "persistence": _summ(f, "persistence")}
+            c = split_res["comparison_same_rows"]
+            log(f"test MAE on the same {c['v0']['rows']:,} rows (kWh): {label} {c[label]['mae']:.3f}, v0 {c['v0']['mae']:.3f}, "
+                f"persistence {c['persistence']['mae']:.3f}")
+        res["splits"][name] = split_res
+        del f, pb
+        gc.collect()
+    imp = pd.Series(model.feature_importances_, index=d0.feature_names).sort_values(ascending=False)
+    res["top_features"] = imp.head(10).round(4).to_dict()
+    res["test_set"] = {"split": "test", "date_range": list(cfg["splits"]["test"]), "rows": res["splits"]["test"]["xgboost"]["rows"],
+                       "buildings": res["splits"]["test"]["buildings"],
+                       "description": "Phase 1 test split, eligible rows (train.eligible) of v0's base design; v0, this version "
+                                      "and persistence scored on identical rows"}
+    res.update(seconds=round(time.time() - t0, 1), peak_rss_gb=_peak_rss_gb(), git_sha=V.git_sha(),
+               generated=datetime.now(timezone.utc).isoformat(timespec="seconds"))
+    _write(rep_dir / f"m2_electricity_h{h}.json", res)
+    log(f"horizon t+{h} h done in {res['seconds']:.0f} s")
+    return res
+
+
 def _v0_vs_stored(f: pd.DataFrame, h: int, cfg: dict, scenario: str, drifted: set) -> dict:
     """v0 recomputed on the drifted copy vs what was stored: the scenario's re-run forecasts (t+1 h, drifted series
     only) and the Phase 1 predictions for the series the scenario did not change."""
@@ -415,6 +516,10 @@ def finalize(label: str, notes: str) -> int:
                                "buildings": {h: per_h[h]["test_set"]["buildings"] for h in per_h},
                                "description": per_h["1"]["test_set"]["description"]},
              notes=notes, nulls={}, sources={})
+    until = per_h["1"].get("train_until")
+    if until:      # real data: 2016 + 2017 up to `until`; early stopping on the rest of 2017 H1
+        r["trained_on"].update(dataset=f"BDG2 unified tables (real data): 2016 + 2017-01-01 .. {until}; early stopping on "
+                                       f"{until} .. {cfg['splits']['validation'][1]}", date_range=[cfg["splits"]["train"][0], until])
     scenario = per_h["1"].get("scenario")
     if scenario:   # synthetic drift: 2016 + the drifted weeks before the cutoff (docs/DRIFT.md §4, §8)
         r["trained_on"].update(dataset=f"BDG2 unified tables 2016 + {scenario} drifted copy {per_h['1']['drift_start']} .. "
@@ -443,6 +548,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     t.add_argument("--scenario", help="drift scenario (data/monitoring/scenarios/<name>): v0's base features and recipe, "
                                       "trained on 2016 + the drifted weeks before --cutoff")
     t.add_argument("--cutoff", help="with --scenario: first held-out day (YYYY-MM-DD) inside the drift period")
+    t.add_argument("--recent", metavar="UNTIL", help="real data: add 2017-01-01 .. UNTIL to training (early stopping on UNTIL .. 2017-07-01)")
     f = sub.add_parser("finalize")
     f.add_argument("--label", required=True)
     f.add_argument("--notes", required=True)
@@ -454,6 +560,9 @@ def main(argv: Optional[list[str]] = None) -> int:
             ap.error("--scenario and --cutoff go together")
         if a.scenario:
             train_scenario(a.label, a.horizon, a.scenario, a.cutoff)
+            return 0
+        if a.recent:
+            train_recent(a.label, a.horizon, a.recent)
             return 0
         train(a.label, a.horizon, a.feature_set)
         return 0

@@ -729,10 +729,8 @@
    "meter": "electricity",
    "label": "v0",
    "wandb_version": "v0",
-   "aliases": [
-    "production"
-   ],
-   "status": "production",
+   "aliases": [],
+   "status": "archived",
    "trained_on": {
     "dataset": "BDG2 unified tables (real data)",
     "scenario": null,
@@ -988,6 +986,97 @@
    "nulls": {},
    "sources": {
     "metrics": "reports/phase3/versions/v2/m2_electricity_h*.json",
+    "data_md5": "dvc.lock + model files",
+    "gates": "scripts/promote.py check_gates()",
+    "v0_reference": "v0 metrics in this record's source files are on the same rows (v0)",
+    "wandb_version": "scripts/log_version_to_wandb.py (W&B API, read-only)",
+    "wandb_run_id": "scripts/log_version_to_wandb.py",
+    "promoted_at": "scripts/promote.py",
+    "promoted_by": "scripts/promote.py --by",
+    "promotion_reason": "scripts/promote.py --reason"
+   }
+  },
+  {
+   "model": "gba-prediction",
+   "component": "prediction",
+   "meter": "electricity",
+   "label": "v3",
+   "wandb_version": "v3",
+   "aliases": [
+    "production"
+   ],
+   "status": "production",
+   "trained_on": {
+    "dataset": "BDG2 unified tables (real data): 2016 + 2017-01-01 .. 2017-06-01; early stopping on 2017-06-01 .. 2017-07-01",
+    "scenario": null,
+    "date_range": [
+     "2016-01-01",
+     "2017-06-01"
+    ],
+    "buildings": {
+     "1": 1562,
+     "24": 1562
+    }
+   },
+   "data_md5": {
+    "unified.meter_readings": "9a3976ce2d06e28618c212109342f2b6.dir",
+    "unified.weather_hourly": "49a9504636362bdd7fb811f599b2a657",
+    "unified.buildings": "ac44c5bb5ba26cebc8112b14b0ba689a",
+    "model_files": "e162f0bada498111f3706ff67f9d24f7"
+   },
+   "git_sha": "06088b772de39e31d9b76bac74f70da8274af23c",
+   "wandb_run_id": "rwrdtmhg",
+   "created_at": "2026-11-28T19:51:01+00:00",
+   "promoted_at": "2026-11-28T19:51:39+00:00",
+   "promoted_by": "live tab Full retrain",
+   "promotion_reason": "full retrain on newer real data (2016 + 2017 up to 2017-06-01); passed the gates and champion vs challenger",
+   "rollback_reason": null,
+   "previous_version": "v0",
+   "metrics": {
+    "1": {
+     "mae": 5.761939730676534,
+     "persistence_mae": 7.076504039618965,
+     "mae_unit": "kWh",
+     "median_nmae": 0.05057941749691963,
+     "persistence_median_nmae": 0.06464877724647522
+    },
+    "24": {
+     "mae": 11.80259878486272,
+     "persistence_mae": 15.125744728261523,
+     "mae_unit": "kWh",
+     "median_nmae": 0.09645117819309235,
+     "persistence_median_nmae": 0.12517040967941284
+    }
+   },
+   "metrics_test_set": {
+    "split": "test",
+    "date_range": [
+     "2017-07-01",
+     "2018-01-01"
+    ],
+    "rows": {
+     "1": 6158601,
+     "24": 6135514
+    },
+    "buildings": {
+     "1": 1493,
+     "24": 1492
+    },
+    "description": "Phase 1 test split, eligible rows (train.eligible) of v0's base design; v0, this version and persistence scored on identical rows"
+   },
+   "gates": {
+    "status": "pass",
+    "passed": 2,
+    "total": 2,
+    "failed": [],
+    "reason": null
+   },
+   "dry_run": false,
+   "notes": "Full retrain from the live Prediction tab: v0's recipe and features on real data 2016 + 2017-01-01 .. 2017-06-01 (early stopping on 2017-06-01 .. 2017-07-01); tested on the unchanged 2017 H2 test split",
+   "origin": "train_m2_version",
+   "nulls": {},
+   "sources": {
+    "metrics": "reports/phase3/versions/v3/m2_electricity_h*.json",
     "data_md5": "dvc.lock + model files",
     "gates": "scripts/promote.py check_gates()",
     "v0_reference": "v0 metrics in this record's source files are on the same rows (v0)",
@@ -2189,6 +2278,92 @@
       "challenger": 0.5140577663588717,
       "champion": 0.5140577663588717,
       "direction": "higher_is_better",
+      "worse": false
+     }
+    ],
+    "failed": []
+   }
+  },
+  {
+   "at": "2026-11-28T19:51:02+00:00",
+   "action": "register",
+   "model": "gba-prediction",
+   "label": "v3",
+   "wandb_version": null,
+   "by": "scripts/train_m2_version.py",
+   "reason": "Full retrain from the live Prediction tab: v0's recipe and features on real data 2016 + 2017-01-01 .. 2017-06-01 (early stopping on 2017-06-01 .. 2017-07-01); tested on the unchanged 2017 H2 test split",
+   "dry_run": false,
+   "gates": {
+    "status": "pass",
+    "passed": 2,
+    "total": 2,
+    "failed": [],
+    "reason": null
+   },
+   "git_sha": "06088b772de39e31d9b76bac74f70da8274af23c"
+  },
+  {
+   "at": "2026-11-28T19:51:33+00:00",
+   "action": "log",
+   "model": "gba-prediction",
+   "label": "v3",
+   "wandb_version": "v3",
+   "wandb_run_id": "rwrdtmhg",
+   "by": "live tab Full retrain",
+   "reason": "logged to W&B and linked into the Registry without an alias",
+   "dry_run": false,
+   "registry": "wandb-registry-model/gba-prediction",
+   "git_sha": "06088b772de39e31d9b76bac74f70da8274af23c"
+  },
+  {
+   "at": "2026-11-28T19:51:39+00:00",
+   "action": "promote",
+   "model": "gba-prediction",
+   "label": "v3",
+   "wandb_version": "v3",
+   "from_label": "v0",
+   "from_wandb_version": "v0",
+   "by": "live tab Full retrain",
+   "reason": "full retrain on newer real data (2016 + 2017 up to 2017-06-01); passed the gates and champion vs challenger",
+   "dry_run": false,
+   "gates": {
+    "status": "pass",
+    "passed": 2,
+    "total": 2,
+    "failed": [],
+    "reason": null
+   },
+   "wandb": {
+    "model": "gba-prediction",
+    "alias": "production",
+    "from_version": "v0",
+    "to_version": "v3",
+    "dry_run": false
+   },
+   "git_sha": "06088b772de39e31d9b76bac74f70da8274af23c",
+   "promotion_type": "normal",
+   "champion_challenger": {
+    "status": "pass",
+    "champion": "v0",
+    "challenger": "v3",
+    "rule": "the challenger may not be worse than the champion on any gate metric, on the same rows",
+    "checks": [
+     {
+      "gate": "m2_h1_test_mae_vs_persistence",
+      "metric": "test MAE (kWh)",
+      "rows": "same rows (m2_electricity_h1.json, 6158601 rows)",
+      "challenger": 5.761939730676534,
+      "champion": 5.766229121110321,
+      "direction": "lower_is_better",
+      "worse": false
+     },
+     {
+      "gate": "m2_h24_test_mae_vs_persistence",
+      "metric": "test MAE (kWh)",
+      "rows": "same rows (m2_electricity_h24.json, 6135514 rows)",
+      "challenger": 11.80259878486272,
+      "champion": 11.87917485975286,
+      "direction": "lower_is_better",
       "worse": false
      }
     ],

@@ -63,6 +63,11 @@ class RetrainIn(BaseModel):
     wait: bool = Field(False, description="true = run in this process and return the result (no job); always so on Vercel")
 
 
+class FullRetrainIn(BaseModel):
+    until: str = Field("2017-06-01", pattern=r"^2017-0[1-6]-\d{2}$", description="last day boundary included in the real-data training window")
+    by: str = Field("live Prediction tab", min_length=1, max_length=120)
+
+
 def _run(fn, *a):
     from src.green_building.live import step as S
     try:
@@ -103,6 +108,7 @@ ROOT = Path(__file__).resolve().parents[4]
 SCRIPT = "scripts/quick_retrain.py"
 JOBS: dict[str, dict] = {}            # job id -> {status, command, log, result, error}; this server process only
 MAX_JOBS = 20
+FULL_JOB_LOCK = threading.Lock()
 
 
 def _command(body: RetrainIn, drift_file: Optional[Path], out_file: Path) -> list[str]:
@@ -130,6 +136,16 @@ def _watch(job_id: str, proc: subprocess.Popen, out_file: Path, tmp: Path) -> No
         res = None
     if proc.returncode == 0 and res and "error" not in res:
         job.update(status="done", result=res)
+        if job.get("kind") == "full" and res.get("promoted"):
+            # The just-promoted files are local version-history artifacts. Clear any v0 cache and
+            # use the production history for this running app process; never load a candidate alias.
+            try:
+                from src.green_building.serving import registry
+                os.environ["GBA_MODEL_SOURCE"] = "history"
+                registry.reset()
+                job["serving"] = "The running app now serves the promoted production version from model history."
+            except Exception as exc:  # noqa: BLE001 - the promotion stands; surface the serving refresh separately
+                job["serving_error"] = f"The alias moved, but model cache refresh failed: {type(exc).__name__}: {exc}"
     else:
         job.update(status="failed", error=(res or {}).get("error") or (job["log"][-1] if job["log"] else f"exit code {proc.returncode}"),
                    error_status=(res or {}).get("status", 500))
@@ -190,6 +206,43 @@ def live_retrain_job(job_id: str, since: int = 0) -> dict:
         raise HTTPException(404, "no such retrain job on this server (jobs live in the server process only)")
     return {**{k: v for k, v in job.items() if k != "log"}, "log": job["log"][max(0, since):], "lines": len(job["log"]),
             "seconds": round(time.time() - job["started"], 1)}
+
+
+@router.post("/full-retrain", dependencies=[Depends(require_api_key)])
+def live_full_retrain(body: FullRetrainIn) -> dict:
+    """Train Model 2 on real recent data, log a candidate to W&B, and promote only after gates pass."""
+    if os.environ.get("VERCEL"):
+        raise HTTPException(501, "Full retraining needs a persistent local worker; it is not available on Vercel.")
+    with FULL_JOB_LOCK:
+        if any(j.get("kind") == "full" and j["status"] == "running" for j in JOBS.values()):
+            raise HTTPException(409, "A full retrain is already running on this server.")
+        tmp = Path(tempfile.mkdtemp(prefix="gba_full_retrain_"))
+        out_file = tmp / "result.json"
+        cmd = [sys.executable, "-u", "scripts/full_retrain.py", "--until", body.until, "--by", body.by, "--out", str(out_file)]
+        shown = _shown(cmd)
+        print(f"\n$ {shown}", flush=True)
+        env = {**os.environ, "PYTHONUNBUFFERED": "1", "PYTHONIOENCODING": "utf-8"}
+        try:
+            proc = subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
+                                    errors="replace", env=env)
+        except OSError as exc:
+            tmp.rmdir()
+            raise HTTPException(503, f"Could not start the full-retrain worker: {exc}") from exc
+        job_id = uuid.uuid4().hex
+        JOBS[job_id] = {"job_id": job_id, "kind": "full", "status": "running", "command": shown,
+                        "started": time.time(), "log": [], "result": None, "error": None}
+    threading.Thread(target=_watch, args=(job_id, proc, out_file, tmp), daemon=True,
+                     name=f"full-retrain-{job_id[:8]}").start()
+    return {"job_id": job_id, "status": "running", "command": shown, "log": [], "result": None}
+
+
+@router.get("/full-retrain/{job_id}")
+def live_full_retrain_job(job_id: str, since: int = 0) -> dict:
+    job = JOBS.get(job_id)
+    if job is None or job.get("kind") != "full":
+        raise HTTPException(404, "no such full-retrain job on this server")
+    return {**{k: v for k, v in job.items() if k != "log"}, "log": job["log"][max(0, since):],
+            "lines": len(job["log"]), "seconds": round(time.time() - job["started"], 1)}
 
 
 # ------------------------------------------------------------------ Recommendations tab (read-only, stored results)

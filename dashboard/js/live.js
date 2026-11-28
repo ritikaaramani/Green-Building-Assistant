@@ -429,6 +429,56 @@ function renderM2Retrain(box, r) {
     { label: "Retrained", data: r.series.map(x => x.candidate), borderColor: css("--good"), borderWidth: 2, pointRadius: 0 }] },
     options: { interaction: { mode: "index", intersect: false }, plugins: { tooltip: { callbacks: { title: c => hourLabel(c[0].label), label: c => `${c.dataset.label}: ${nf(c.raw, 1)} ${live.unit}` } } },
       scales: { x: { ticks: tickHours(L), grid: { display: false } }, y: { beginAtZero: true } } } });
+  box.insertAdjacentHTML("beforeend", `<section class="lv-full-retrain"><h3>Full portfolio retrain</h3>
+    <p class="small">Trains both electricity forecast horizons on real recorded data, logs the version to W&amp;B, and moves the production alias only if the existing quality gates and same-test-row comparison pass. Simulated drift is never used for this run.</p>
+    <button class="act" type="button" id="lv-full-retrain">Start full retrain</button>
+    <pre class="lv-term" id="lv-full-term" aria-live="polite" hidden></pre><div id="lv-full-result"></div></section>`);
+  document.getElementById("lv-full-retrain").addEventListener("click", e => fullRetrain(e.currentTarget));
+}
+
+async function fullRetrain(btn) {
+  const term = document.getElementById("lv-full-term"), result = document.getElementById("lv-full-result");
+  const lines = [];
+  const show = (command, more) => { lines.push(...more); term.hidden = false; term.textContent = `$ ${command}\n${lines.join("\n")}`; term.scrollTop = term.scrollHeight; };
+  stopLive(); btn.disabled = true; btn.textContent = "Training and checking gates…";
+  result.innerHTML = `<p class="small muted">This can take several minutes on this machine. The 2017 H2 test period stays out of training; the run checks W&amp;B access before it starts.</p>`;
+  try {
+    let job = await api("/api/v1/live/full-retrain", post({ until: "2017-06-01", by: "live Prediction tab" }));
+    show(job.command, job.log || []);
+    while (job.status === "running") {
+      await new Promise(r => setTimeout(r, 1000));
+      const update = await api(`/api/v1/live/full-retrain/${job.job_id}?since=${lines.length}`);
+      show(job.command, update.log || []);
+      job = { ...job, ...update };
+    }
+    if (job.status !== "done") throw new Error(job.error || "The full retrain did not finish.");
+    result.innerHTML = fullRetrainSummary(job.result, job);
+    if (job.result?.promoted && !job.result?.dry_run) {
+      live.candidate = null;
+      dropAfter(addH(live.cursor, -1));
+      buildChart(); redrawAll(); refill(); playLive();
+    }
+  } catch (error) {
+    result.innerHTML = `<div class="alert-box fail" role="alert"><b>Full retrain did not complete.</b><p>${esc(error.message || error)}</p><p class="small">The production alias moves only after W&amp;B logging, all quality gates, and the champion comparison pass.</p></div>`;
+  } finally { btn.disabled = false; btn.textContent = "Start full retrain"; }
+}
+
+function fullRetrainSummary(r, job) {
+  if (!r) return `<p class="notice">The worker finished without a result record. Check the run log above.</p>`;
+  const mae = r.test_mae_kwh_same_rows || {};
+  const maeRows = Object.entries(mae).map(([h, vals]) => `<tr><td>${esc(h)}</td><td class="num">${nf(vals[r.label], 3)} kWh</td><td class="num">${nf(vals.v0, 3)} kWh</td><td class="num">${nf(vals.persistence, 3)} kWh</td></tr>`).join("");
+  const gates = (r.gate_results || []).map(g => `<tr><td>${esc(g.gate)}</td><td>${g.passed ? pipeStatus(true, "passed") : pipeStatus(false, "failed")}</td><td class="num">${g.value == null ? "pending" : nf(g.value, 3)}</td></tr>`).join("");
+  const cc = r.champion_challenger || {};
+  const outcome = r.promoted && !r.dry_run
+    ? `<div class="alert-box ok"><b>Production moved to ${esc(r.label)}.</b> New live forecasts will use the promoted version after the cache refresh.</div>`
+    : `<div class="alert-box ${r.dry_run ? "watch" : "medium"}"><b>${r.dry_run ? "Dry run only" : `Production stays on ${esc(r.champion || "the current version")}`}.</b> ${r.dry_run ? "No W&amp;B run or real alias change was made." : "The candidate remains recorded for review; the gates decide promotion."}</div>`;
+  const wandb = r.wandb_run_url ? `<p><a href="${esc(r.wandb_run_url)}" target="_blank" rel="noopener">Open the W&amp;B training run ↗</a> · ${esc(r.wandb_version || r.wandb_run_id || "version link")}</p>` : `<p class="small">W&amp;B version: ${esc(r.wandb_version || "pending")}</p>`;
+  return `<h3>Full retrain result · ${esc(r.label || "candidate")}</h3>${outcome}${wandb}
+    <p>Training time: ${nf(r.seconds, 0)} seconds. Trained on real data through ${esc(r.trained_on?.date_range?.[1] || "2017-06-01")} across all electricity buildings. Test rows: ${Object.values(r.test_rows || {}).map(x => nf(x, 0)).join(" / ") || "pending"}.</p>
+    <h4>Test MAE on the same held-out rows (lower is better)</h4>${pipeTable(["Forecast horizon", "Candidate", "Current production v0", "Repeat-last-hour baseline"], maeRows)}
+    <h4>Promotion gates</h4>${pipeTable(["Gate", "Result", "Measured value"], gates)}
+    <p class="small">Champion comparison: <b>${esc(cc.status || "pending")}</b>${cc.reason ? ` · ${esc(cc.reason)}` : ""}. ${job.serving ? esc(job.serving) : job.serving_error ? esc(job.serving_error) : ""}</p>
+    <p class="small">Rollback command: <code>${esc(r.rollback || "python scripts/rollback.py --model gba-prediction")}</code></p>`;
 }
 
 function renderM3Retrain(box, r) {

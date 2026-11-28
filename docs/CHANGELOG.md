@@ -675,3 +675,13 @@ each section. Each working branch appends under its own heading to avoid merge c
   719 passed, ALL CHECKS PASSED (`reports/phase1/tests/junit.xml` regenerated). Still building stand-in data when a file is
   missing, not changed (not approved): `buildings()`, `availability()`, the hourly prediction and anomaly views ("reconstructed").
 - 2026-11-28 — Model testing page: live-tab tests (`tests/unit/test_live*`, `tests/smoke/test_live*`, 67 in the committed run) in their own "Live tabs" group with a description from their docstrings (were under "Drift monitoring"). Grouping text only; no test changed.
+
+## platform-live
+
+- 2026-11-29 — Added a full real-data Model 2 retrain from the live Prediction tab. It trains both electricity horizons on
+  2016 plus 2017 H1, keeps 2017 H2 untouched, logs a candidate to W&B, and promotes only after configured quality gates
+  and same-row champion comparisons pass. The authorized run logged W&B run `rwrdtmhg` and promoted v3 over v0: t+1 h
+  MAE 5.7619 vs 5.7662 kWh; t+24 h 11.8026 vs 11.8792 kWh; 2/2 gates passed. The local app switches to the promoted
+  version history after promotion; rollback remains available. Full run took 805 seconds on this machine. The UI now says
+  several minutes rather than a few. Added an isolated `--no-wandb` trial mode; it does not change real version history,
+  W&B or aliases.
