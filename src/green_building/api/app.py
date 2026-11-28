@@ -621,6 +621,9 @@ app.include_router(monitoring_router)
 from src.green_building.api.v1.mlops import router as mlops_router  # noqa: E402
 
 app.include_router(mlops_router)
+from src.green_building.api.v1.pipeline_map import router as pipeline_map_router  # noqa: E402
+
+app.include_router(pipeline_map_router)   # GET /api/v1/mlops/pipeline-map (site MLOps -> Pipeline)
 
 # restructured site (dashboard/index.html): Building view + one tab per model, per meter
 from src.green_building.api.site import cards_router, router as site_router  # noqa: E402
