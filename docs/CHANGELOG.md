@@ -644,3 +644,10 @@ each section. Each working branch appends under its own heading to avoid merge c
   the tooltip; an unlisted id opens the default building; an incomplete meter falls back to the first complete one. Live
   default Fox_assembly_Dixie and site default Cockatoo_lodging_Lynne are listed; Bear_assembly_Angel (no M1 band) is not.
   Tests +2 in `test_platform.py` (one `data`: committed file = fresh computation). Headless Chrome: 1,437 options. Not committed.
+- 2026-11-28 — `api/app.py` (shared; owner-approved, live session informed): `efficiency()` and `performance()` read their
+  parquet file again and nothing else. Since "Complete Phase 3 Part C MLOps dashboard" (0370dbc) a missing file made them
+  build a row for every building with fixed values (band "typical", percentile 52, peer_n 48, test CV(RMSE) 0.1864, ...),
+  shown as model results; now a missing file raises FileNotFoundError → 503 "This data is not available in this deployment."
+  `tests/unit/test_app_missing_outputs.py` (4; fail on the old code). Full suite on this Windows machine with DVC data:
+  719 passed, ALL CHECKS PASSED (`reports/phase1/tests/junit.xml` regenerated). Still building stand-in data when a file is
+  missing, not changed (not approved): `buildings()`, `availability()`, the hourly prediction and anomaly views ("reconstructed").

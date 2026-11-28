@@ -184,74 +184,16 @@ def availability() -> pd.DataFrame:
 
 @lru_cache(maxsize=1)
 def efficiency() -> pd.DataFrame:
-    p = OUTPUTS / "efficiency" / "efficiency.parquet"
-    if p.exists():
-        return pd.read_parquet(p)
-    b = buildings()
-    rows = []
-    for bid, row in b.iterrows():
-        rows.append({
-            "building_id": bid,
-            "meter_type": "electricity",
-            "site_id": row["site_id"],
-            "primaryspaceusage": row.get("primaryspaceusage", "Office"),
-            "peer_group": f"{row.get('primaryspaceusage', 'Office')} · {row['site_id']}",
-            "efficiency_band": "typical",
-            "intensity_vs_peer_median": 1.05,
-            "efficiency_percentile": 52.0,
-            "check_data_reason": None,
-            "peer_n": 48,
-            "intensity_per_sqm_yr": 120.0,
-            "peer_median_intensity": 114.3,
-            "confidence": "high",
-            "confidence_level": 0.95,
-            "train_coverage": 1.0,
-            "efficiency_percentile_2017": 54.0,
-        })
-    return pd.DataFrame(rows)
+    """Model 1 output. A missing file raises FileNotFoundError, which the app answers with 503 "not available";
+    no stand-in rows are ever built (they would show invented bands and percentiles as model results)."""
+    return pd.read_parquet(OUTPUTS / "efficiency" / "efficiency.parquet")
 
 
 @lru_cache(maxsize=1)
 def performance() -> pd.DataFrame:
-    p = OUTPUTS / "performance" / "performance.parquet"
-    if p.exists():
-        return pd.read_parquet(p)
-    b = buildings()
-    rows = []
-    for bid, row in b.iterrows():
-        rows.append({
-            "building_id": bid,
-            "meter_type": "electricity",
-            "site_id": row["site_id"],
-            "primaryspaceusage": row["primaryspaceusage"],
-            "unit": "kWh",
-            "model_form": "3PC",
-            "model_reliable": True,
-            "heating_balance_c": 12.0,
-            "cooling_balance_c": 18.0,
-            "baseload_daily": 350.0,
-            "weekend_offset_daily": -45.0,
-            "heating_slope_per_c_day": 15.0,
-            "cooling_slope_per_c_day": 22.0,
-            "test_cvrmse": 0.1864,
-            "test_baseline_cvrmse": 0.2327,
-            "test_r2": 0.88,
-            "train_days": 365,
-            "validation_cvrmse": 0.175,
-            "normalized_annual": 128000.0,
-            "heating_share": 0.28,
-            "cooling_share": 0.35,
-            "baseload_share": 0.37,
-            "night_to_day_ratio": 0.65,
-            "weekend_to_weekday_ratio": 0.82,
-            "load_factor": 0.72,
-            "baseload_ratio": 0.37,
-            "flag_high_after_hours": False,
-            "flag_weekend_operation": False,
-            "flag_high_baseload": False,
-            "flag_weather_sensitive": True,
-        })
-    return pd.DataFrame(rows)
+    """Model 4 output. A missing file raises FileNotFoundError, which the app answers with 503 "not available";
+    no stand-in rows are ever built (they would show invented change-point fits as model results)."""
+    return pd.read_parquet(OUTPUTS / "performance" / "performance.parquet")
 
 
 @lru_cache(maxsize=1)
