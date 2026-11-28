@@ -600,6 +600,10 @@ each section. Each working branch appends under its own heading to avoid merge c
 
 ## platform-live
 
+- 2026-11-28 — Navigation by course phase: the Pipeline, MLOps and Phase 1 top tabs are replaced by Phase 1 / Phase 2 /
+  Phase 3 (`js/pipeline.js` `PHASES`, `phaseNav`), each with its own numbered steps per the owner's mapping. Shared pages get a
+  second address (`#pipe-git` = CI/CD page in Phase 1, `#pipe-versioning` = registry page in Phase 3); the MLOps pages are
+  "The whole platform" in Phase 3; the Phase 1 review is Phase 1's last step. Old `#pipe`, `#mlops` links redirect.
 - 2026-11-28 — MLOps tab: the Drift sub-page removed at the owner's request (drift is shown on the live Prediction and
   Anomalies tabs); its code moved to `legacy/dashboard_mlops_drift_page_2026-11-28/`. Old `#mlops` links open the Pipeline
   map; the Lifecycle drift link and the Pipeline tab's drift note point to Prediction / Anomalies.

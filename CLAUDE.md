@@ -75,7 +75,8 @@ tab with `registerTab(key, label, order[, href])` and `registerView(key, fn, {to
 | pipeline session | `platform-pipeline` (`../gba-pipeline`) | `js/pipeline.js`, `js/mlops.js`, `css/pipeline.css`, `dashboard/present.*` | `api/v1/platform.py`, `api/phase1_summary.py`, `api/v1/{mlops,pipeline_map}.py` | `tests/unit/test_platform*.py`, `test_mlops_api.py`, `test_pipeline_map.py` |
 | shared (ask first) | | `site.js`, `site.css`, `js/boot.js`, `index.html` | `api/app.py`, `api/site.py` | `conftest.py` |
 
-Tab order numbers: building 10, m1–m4 20–50, live tabs 55–69 (Recommendations 56), pipeline tabs 70–79, MLOps 80, Phase 1 90.
+Tab order numbers: building 10, m1–m4 20–50, live tabs 55–69 (Recommendations 56), Phase 1/2/3 tabs 70/74/78 (`js/pipeline.js`
+`PHASES`: every pipeline, MLOps and review page belongs to one phase's step list; no separate Pipeline/MLOps/Phase 1 tabs).
 
 ## Open questions / owner TODOs
 

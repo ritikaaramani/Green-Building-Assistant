@@ -35,3 +35,7 @@
 .pipe-promo { margin:10px 0 14px; padding:10px 12px; border:1px solid var(--line); border-radius:8px; }
 .pipe-promo p { margin:4px 0 8px; }
 .pipe-card iframe.pipe-frame { min-height:240px; height:420px; background:transparent; }
+
+/* Phase 1 / 2 / 3 step navigation (js/pipeline.js phaseNav) */
+.phase-nav { align-items:center; }
+.phase-nav .phase-title { flex-basis:100%; padding:2px 8px 4px; font-size:12px; font-weight:700; color:var(--ink); }

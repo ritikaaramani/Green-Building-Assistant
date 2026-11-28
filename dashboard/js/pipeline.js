@@ -2,12 +2,6 @@
    Values are read from the existing site APIs and reports; missing records stay pending. */
 "use strict";
 
-const PIPE_TABS = [
-  ["acquisition", "Data acquisition"], ["exploration", "Data exploration"], ["validation", "Data validation"],
-  ["features", "Feature engineering"], ["tracking", "Experiment tracking"], ["training", "Training & baselines"],
-  ["testing", "Model testing"], ["quality", "Quality checks"], ["registry", "Registry & versions"],
-  ["delivery", "CI/CD & deployment"], ["serving", "Serving"], ["monitoring", "Monitoring & drift"], ["governance", "Governance"],
-];
 const PIPE_API = p => api(`/api/v1/platform/${p}`);
 const PIPE_MLOPS = p => api(`/api/v1/mlops/${p}`);
 const pipeUrl = p => `/reports/${p}`;
@@ -34,7 +28,6 @@ const pipePending = what => `<p class="pipe-pending"><b>Pending:</b> ${esc(what)
 const pipeIntro = (title, text) => `<div class="intro"><span class="tag">Pipeline checkpoint</span><h1>${esc(title)}</h1><p class="lead">${text}</p></div>`;
 const pipeTable = (headers, rows) => `<div class="tablewrap"><table><thead><tr>${headers.map((h, i) => `<th${i && h.startsWith("#") ? ` class="num"` : ""}>${esc(h.replace(/^#/, ""))}</th>`).join("")}</tr></thead><tbody>${(Array.isArray(rows) ? rows.join("") : rows) || `<tr><td colspan="${headers.length}">No recorded rows.</td></tr>`}</tbody></table></div>`;
 const pipeStatus = (ok, label = null) => `<span class="pill ${ok ? "pass" : "fail"}">${esc(label || (ok ? "pass" : "fail"))}</span>`;
-const pipeNav = key => `<nav class="pipe-nav" aria-label="Pipeline checkpoints">${PIPE_TABS.map(([k, label], i) => `<a href="#pipe-${k}"${k === key ? ` aria-current="page"` : ""}><span class="pipe-n">${i + 1}</span>${esc(label)}</a>`).join("")}</nav>`;
 const pipeTheme = () => matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 const pipeFrame = section => `<iframe class="pipe-frame" data-section="${esc(section)}" src="/present?section=${encodeURIComponent(section)}&theme=${pipeTheme()}" title="Phase 1 record: ${esc(section)}" loading="lazy"></iframe>`;
 window.addEventListener("message", e => {
@@ -42,10 +35,40 @@ window.addEventListener("message", e => {
   document.querySelectorAll(`iframe.pipe-frame[data-section="${CSS.escape(String(e.data.section))}"]`)
     .forEach(f => { if (f.contentWindow === e.source) f.style.height = `${Math.ceil(e.data.gbaPresentHeight) + 4}px`; });
 });
-const pipeView = (key, fn) => registerView(`pipe-${key}`, async el => {
-  el.innerHTML = pipeNav(key);
-  await fn(el);
-}, { top: "pipe", picker: false });
+// ------------------------------------------------------------------ Phase 1 / 2 / 3 navigation
+// Three top tabs; each lists its own steps (the owner's mapping of the course phases to the pages). A page that serves
+// two phases (Git = CI/CD page; versioning = registry page) gets a second address so the right phase stays selected.
+// Entries: [address, label, what renders it]: "pipe:<key>" = a pipeline page below, "view:<key>" = another module's
+// view (registered there), "link" = a plain link to a tab outside the phase tabs.
+const PHASES = {
+  ph1: ["Phase 1 · Development and reproducibility", [
+    ["pipe-acquisition", "Data acquisition", "pipe:acquisition"], ["pipe-exploration", "Data exploration", "pipe:exploration"],
+    ["pipe-validation", "Data validation", "pipe:validation"], ["pipe-features", "Feature engineering", "pipe:features"],
+    ["pipe-tracking", "Experiment tracking", "pipe:tracking"], ["pipe-training", "Training and baselines", "pipe:training"],
+    ["pipe-git", "Git repository", "pipe:delivery"], ["phase1", "Phase 1 review", "view:phase1"]]],
+  ph2: ["Phase 2 · Productionization and deployment", [
+    ["pipe-testing", "Model testing", "pipe:testing"], ["pipe-quality", "Quality checks", "pipe:quality"],
+    ["pipe-registry", "Model registry", "pipe:registry"], ["pipe-serving", "Serving (FastAPI)", "pipe:serving"],
+    ["pipe-delivery", "CI/CD and deployment", "pipe:delivery"]]],
+  ph3: ["Phase 3 · Monitoring and governance", [
+    ["m2", "Induce drift (live model tabs) ↗", "link"], ["pipe-monitoring", "Monitoring and drift", "pipe:monitoring"],
+    ["pipe-versioning", "Versioning and retrains", "pipe:registry"], ["mlops-pipeline", "The whole platform", "view:mlops-pipeline"],
+    ["pipe-governance", "Governance", "pipe:governance"]]],
+};
+const PHASE_OF = {};   // address -> phase tab
+Object.entries(PHASES).forEach(([ph, [, steps]]) => steps.forEach(([k, , r]) => { if (r !== "link") PHASE_OF[k] = ph; }));
+// the MLOps sub-pages sit under "The whole platform" (Phase 3)
+["mlops-lifecycle", "mlops-versioning", "mlops-scores", "mlops-governance", "mlops-system", "mlops-grafana"].forEach(k => { PHASE_OF[k] = "ph3"; });
+function phaseNav(view) {
+  const ph = PHASE_OF[view];
+  if (!ph) return "";
+  const [title, steps] = PHASES[ph];
+  const cur = view.startsWith("mlops-") ? "mlops-pipeline" : view;
+  return `<nav class="pipe-nav phase-nav" aria-label="${esc(title)}"><span class="phase-title">${esc(title)}</span>${steps.map(([k, label], i) =>
+    `<a href="#${k}"${k === cur ? ` aria-current="page"` : ""}><span class="pipe-n">${i + 1}</span>${esc(label)}</a>`).join("")}</nav>`;
+}
+const PIPE_FN = {};
+const pipeView = (key, fn) => { PIPE_FN[key] = fn; };
 
 pipeView("acquisition", async el => {
   const ingest = await api("/reports/phase1/data/ingest.json").catch(() => null);
@@ -246,5 +269,12 @@ function pipeFailure(el, title, error) {
     + pipeWhat("This checkpoint only shows information that the project has recorded. Details that are not available are marked pending rather than inferred.");
 }
 
-// One top-level tab (pipeline tabs own 70-79); the 13 checkpoints are numbered steps inside it (pipeNav).
-registerTab("pipe", "Pipeline", 70, "#pipe-acquisition");
+// Phase tabs (pipeline tabs own 70-79); each phase's pages are numbered steps inside it (phaseNav).
+registerTab("ph1", "Phase 1", 70, "#pipe-acquisition");
+registerTab("ph2", "Phase 2", 74, "#pipe-testing");
+registerTab("ph3", "Phase 3", 78, "#pipe-monitoring");
+Object.entries(PHASES).forEach(([ph, [, steps]]) => steps.forEach(([k, , r]) => {
+  if (!r.startsWith("pipe:")) return;
+  const fn = PIPE_FN[r.slice(5)];
+  registerView(k, async el => { el.innerHTML = phaseNav(k); await fn(el); }, { top: ph, picker: false });
+}));

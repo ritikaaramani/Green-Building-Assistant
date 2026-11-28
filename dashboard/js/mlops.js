@@ -236,21 +236,22 @@ function drawDag(host, S, edges) {
 }
 
 async function viewMlopsPage(el) {
-  el.innerHTML = mlopsNav(state.view);
+  el.innerHTML = phaseNav(state.view) + mlopsNav(state.view);
   await MLOPS_VIEWS[state.view](el);
 }
 
 // ================================================================== PHASE 1 (the /present page, embedded: it keeps its own styles and scripts)
 function viewPhase1(el) {
   if (el.querySelector("iframe")) return;   // keep its scroll position and demo state between visits
-  el.innerHTML = `<div class="intro"><span class="tag">Phase 1</span><h1>Phase 1 review and “Try the models”</h1>
+  el.innerHTML = phaseNav("phase1") + `<div class="intro"><span class="tag">Phase 1</span><h1>Phase 1 review and “Try the models”</h1>
       <p class="lead">The Phase 1 results by checklist item, and live model demos. <a href="/present" target="_blank" rel="noopener">Open full screen ↗</a></p></div>
     <iframe class="p1-frame" src="/present" title="Phase 1 review"></iframe>`;
 }
 
 
-registerTab("mlops", "MLOps", 80, "#mlops-pipeline");
-registerTab("phase1", "Phase 1", 90);
-registerView("mlops", () => { location.replace("#mlops-pipeline"); }, { top: "mlops", picker: false });   // old Drift links
-MLOPS_SUBS.filter(([k]) => k !== "mlops").forEach(([k]) => registerView(k, viewMlopsPage, { top: "mlops", picker: false }));
-registerView("phase1", viewPhase1, { picker: false });
+// No top tabs of their own: the MLOps pages are "The whole platform" in Phase 3, the review page is the last Phase 1 step
+// (phaseNav and the phase tabs are in js/pipeline.js). Old #mlops, #pipe and #pipe-* links keep working.
+registerView("mlops", () => { location.replace("#mlops-pipeline"); }, { top: "ph3", picker: false });   // old Drift links
+registerView("pipe", () => { location.replace("#pipe-acquisition"); }, { top: "ph1", picker: false });
+MLOPS_SUBS.filter(([k]) => k !== "mlops").forEach(([k]) => registerView(k, viewMlopsPage, { top: "ph3", picker: false }));
+registerView("phase1", viewPhase1, { top: "ph1", picker: false });
