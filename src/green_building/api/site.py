@@ -672,18 +672,39 @@ def forecast_input(building_id: str, target: str = "2017-10-11 13:00", horizon: 
 
 # ------------------------------------------------------------------ MLOps tab: "Induce drift" panel (simulated drift)
 # Default building / meter / week of the panel. Chosen by scripts/pick_drift_demo.py (rule in its docstring): not
-# Model 1 "check data" on any meter, complete readings in the week, no alert on the real week, and every drift type at
-# its default size fires at least one alert in POST /api/v1/monitoring/check.
-DRIFT_DEMO = {"building_id": "Bear_assembly_Diana", "meter": "electricity", "week": "2017-09-04"}
+# Model 1 "check data" on any meter, a reliable Model 4 card with a cooling slope (the heatwave visibly changes energy
+# use), complete readings in the week, no alert on the real week, and every drift type at its default size and first
+# mode fires at least one alert in POST /api/v1/monitoring/check.
+DRIFT_DEMO = {"building_id": "Fox_assembly_Dixie", "meter": "electricity", "week": "2017-04-17"}
 DRIFT_YEAR = (pd.Timestamp("2017-01-02"), pd.Timestamp("2017-12-25"))   # Monday weeks fully inside 2017
+DRIFT_MODE_LABELS = {"afternoon_peak": "hottest in the afternoon", "flatline": "stuck at last value", "zero": "reads 0",
+                     "missing": "no data", "spikes": "random spikes", "calibration": "calibration drift",
+                     "cycling": "cycling on and off", "operating_hours": "busy hours only", "weather": "heat-driven (cooling unit)",
+                     "later": "winds down later", "earlier": "starts up earlier", "quiet_days": "quiet days like the busiest"}
+
+
+def m4_card(building_id: str, meter: str) -> Optional[dict]:
+    """The building-meter's Model 4 change-point card (performance.parquet), or None."""
+    try:
+        perf = _app().performance()
+    except (FileNotFoundError, HTTPException):
+        return None
+    r = perf[(perf["building_id"] == building_id) & (perf["meter_type"] == meter)]
+    return None if r.empty else {k: (None if isinstance(v, float) and not np.isfinite(v) else v)
+                                 for k, v in r.iloc[0].to_dict().items()}
 
 
 @router.get("/drift/options")
 def drift_options() -> dict:
     """Defaults and limits of the Induce drift panel."""
     from src.green_building.monitoring import simulate as S
+    spec = lambda k, m: dict(zip(("default", "min", "max", "unit"), S.size_spec(k, m)))  # noqa: E731
     return {"default": DRIFT_DEMO, "kinds": list(S.KINDS), "fault_modes": list(S.FAULT_MODES),
-            "sizes": {k: {"default": d, "min": lo, "max": hi, "unit": u} for k, (d, lo, hi, u) in S.SIZES.items()},
+            "modes": {k: list(m) for k, m in S.MODES.items()},
+            "mode_labels": DRIFT_MODE_LABELS, "ramp_max_days": S.RAMP_MAX,
+            # size limits of each kind's first mode ("sizes", kept for older pages) and of every kind:mode
+            "sizes": {k: spec(k, S.MODES[k][0]) for k in S.KINDS},
+            "sizes_by_mode": {f"{k}:{m}": spec(k, m) for k in S.KINDS for m in S.MODES[k]},
             "weeks": [d.strftime("%Y-%m-%d") for d in pd.date_range(*DRIFT_YEAR, freq="7D")],
             "label": "simulated drift"}
 
@@ -718,7 +739,8 @@ def check_body(building_id: str, meter: str, start: pd.Timestamp, y: np.ndarray,
 @router.get("/drift/week/{building_id}")
 def drift_week(building_id: str, meter: str = "electricity", week: str = Query(..., description="Monday of a 2017 week, YYYY-MM-DD"),
                kind: str = Query("new_equipment", alias="type"), size: Optional[float] = None,
-               mode: str = Query("zero", description="sensor fault: zero | missing")) -> dict:
+               mode: Optional[str] = Query(None, description="per type, see GET /api/site/drift/options `modes`"),
+               ramp: int = Query(0, description="new equipment: phase-in over this many days (0 = at once)")) -> dict:
     """The real week and a simulated-drift copy of it, as two POST /api/v1/monitoring/check bodies plus chart rows.
     Nothing is stored or changed; the drift is applied to a copy (monitoring/simulate.py)."""
     from src.green_building.monitoring import simulate as S
@@ -729,14 +751,17 @@ def drift_week(building_id: str, meter: str = "electricity", week: str = Query(.
         raise HTTPException(422, f"week must be a date, got {week!r}") from exc
     if start.dayofweek != 0 or start != start.normalize() or not DRIFT_YEAR[0] <= start <= DRIFT_YEAR[1]:
         raise HTTPException(422, f"week must be a Monday from {DRIFT_YEAR[0].date()} to {DRIFT_YEAR[1].date()}")
+    if kind in S.MODES and kind != "sensor_fault" and mode not in S.MODES[kind]:
+        mode = None   # older pages send the sensor-fault mode with every type
     try:
-        drift = S.Drift(kind, size, mode).checked()
+        drift = S.Drift(kind, size, mode, ramp).checked()
     except S.SimulationError as exc:
         raise HTTPException(422, str(exc)) from exc
     meta, y, w = drift_week_data(building_id, meter, start)
     if not np.isfinite(y).any():
         raise HTTPException(404, f"{building_id} has no {meter} readings in the week of {start.date()}")
-    y2, w2 = S.apply(drift, start, y, w)
+    res = S.apply(drift, start, y, w, card=m4_card(building_id, meter) if drift.kind == "heatwave" else None)
+    y2, w2 = res.readings, res.weather
     idx = pd.date_range(start, periods=168, freq="h")
     air = w["airTemperature"].to_numpy() if "airTemperature" in w else np.full(168, np.nan)
     air2 = w2["airTemperature"].to_numpy() if "airTemperature" in w2 else air
@@ -744,7 +769,8 @@ def drift_week(building_id: str, meter: str = "electricity", week: str = Query(.
             for i, t in enumerate(idx)]
     return _app().clean({"building_id": building_id, "meter": meter, "site_id": meta["site_id"], **unit_for(meter, meta["site_id"]),
                          "week": start.strftime("%Y-%m-%d"), "drift": {"type": drift.kind, "size": drift.size, "mode": drift.mode,
-                                                                     "description": drift.describe()},
+                                                                     "ramp_days": drift.ramp_days,
+                                                                     "description": drift.describe(), "notes": res.notes},
                          "label": "simulated drift", "rows": rows,
                          "original": check_body(building_id, meter, start, y, w),
                          "drifted": check_body(building_id, meter, start, y2, w2)})
