@@ -912,3 +912,55 @@ Model 2 on the drifted data (section 8), because (a) never fires in the scenario
 changes that stay below every threshold do not accumulate. This is the policy; no scheduler exists in the repo yet.
 The training code and split are unchanged (2016 train today); a scheduled run needs a time split that ends at the
 quarter (section 8) and must pass `scripts/promote.py` like (a) and (b).
+
+## 13. Live replay: gradual drift, verdict and quick retrain (site Prediction tab)
+
+`POST /api/v1/live/step` replays the stored 2017 data hour by hour as if it were live (`src/green_building/live/`). The
+server is stateless: the page holds the clock and the drift settings and asks for the next few hours.
+
+**Simulated drift** (`live/factors.py`, `GET /api/v1/live/factors`) is applied to a copy, never to the data. Each factor
+has an intensity, an onset and a ramp (sudden, or reaching full strength over hours to weeks). Factors can be combined.
+Random parts come from a seeded stream indexed by absolute hour, so any window recomputes identically.
+
+| Group | Factor | Kind |
+|---|---|---|
+| Weather | Warming trend, heatwave, cold snap, humidity rise | Data drift. Energy follows the building's own Model 4 card; humidity changes inputs only. |
+| Occupancy and schedule | Longer operating hours, weekend use creeping up, new night shift | Concept drift |
+| Equipment degradation | Base load creeping up, HVAC losing efficiency (stronger slope per degree-day) | Concept drift |
+| New load | Equipment added: on a timer, cycling at random, in busy hours, or heat-driven | Concept drift |
+| Usage change | Building repurposed: housing profile or round the clock, with the same daily total | Concept drift |
+| Sensor and meter | Calibration bias, noise, stuck value, dropouts | Data quality |
+
+The building's normal pattern (busy days and hours, night base load, busiest day) is learned from its real readings in
+the 28 days before the first onset.
+
+**Verdict.** The calibrated detectors run unchanged (`monitoring/live.check_week`, rule A): per-building data quality,
+level, schedule and own forecast-error ratio, plus site weather KS. Each run covers the 168 h ending at four
+checkpoints: now, and 24, 48 and 72 h ago.
+
+| Urgency | When |
+|---|---|
+| OK | No alert |
+| Watch | Weather, level or schedule alerts, but forecast error is within normal ("inputs changed but the model is coping") |
+| Medium | The forecast-error alert fires now (error ratio ≥ the building's calibrated threshold) |
+| High | The error alert has fired at all four checkpoints (72 h), or error ≥ 2× its threshold |
+| Critical | The meter itself is failing (stuck, zero run, missing run, dead week), or error ≥ 3× its threshold |
+
+The page also shows every detector's value against its alert line, so drift can be seen building up before an alert.
+
+**What we found on the default building** (Fox_assembly_Dixie, electricity, July 2017; factors at 60 % of their range,
+48 h ramp):
+- Model 2 copes with most gradual, structured changes. It rescales to the last 168 h and leans on the last hours (§3),
+  so the error alert stays quiet for the weather, schedule, base-load, HVAC and repurposing factors.
+- Only loads it cannot anticipate push it to Medium/High: random cycling, noise, or a pump on a 3-hour timer.
+- A stuck meter is Critical at once.
+- The level detector's alert line for this building is 1.30× the same weeks of 2016, so a 24 % base-load rise stays
+  under it (the gauge shows 0.84 of the line).
+
+**Quick retrain** (`POST /api/v1/live/retrain`) continues boosting the production Model 2 with 80 trees on this building's
+last 21 days, and scores both models on the 48 h it did not see. Default demo (timer pump, +40 %): the candidate misses
+by 27.8 % of use, production by 54.6 %, repeating the last hour by 76.0 %. For random cycling the candidate is not better,
+and the page says so.
+
+The result is a candidate in temporary server storage. It never goes to the W&B Registry or the `production` alias, and a
+model trained on simulated drift is never promoted.

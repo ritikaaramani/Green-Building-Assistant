@@ -81,7 +81,6 @@ Tab order numbers: building 10, m1–m4 20–50, live tabs 55–69, pipeline tab
 
 - Dataset approval date + approver (`docs/DATA_CARD.md`); formal approvals in `docs/GOVERNANCE.md` are "pending".
 - Units across sites for chilled/hot water (team decision). Ruff `target-version` py39 vs Python ≥3.10 (not fixed).
-- `api/demo.py` `predict()` returns made-up numbers on any error (found 2026-11-28; to fix on `platform-live`).
 - 479 recommendations tie at the max priority, so the portfolio top 50 are one action (diversification not done).
 
 ## Now (2026-11-28; presentation Monday; feature freeze Sunday 16:00)
@@ -93,5 +92,8 @@ OK/Watch/Medium/High/Critical, quick retrain as candidate; (2) same for M3, M4, 
 retrain). Pipeline tabs (A, reduced: `/present?section=`, data-validation + model-testing pages, "What this means") are the
 pipeline session's. Report with a preview URL after (1) and (2).
 
-- **live session:** starting `/api/v1/live/step` + M2 live tab on `platform-live`.
+- **live session:** M2 live tab built on `platform-live` (`live/{data,factors,step,retrain}.py`, `api/v1/live.py`,
+  `js/live.js`; DRIFT.md §13). Fake fallbacks removed from `api/demo.py` (now 503). Next: M3, M4, M1 live, then Recommendations.
+  `phase3-monitoring` was restored by the owner to before PR #28 (a revert commit): **no merges there until the owner says**,
+  and bringing that work back needs a revert of the revert first.
 - **pipeline session:** starting pipeline tabs on `platform-pipeline`.

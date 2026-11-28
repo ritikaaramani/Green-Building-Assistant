@@ -600,6 +600,14 @@ each section. Each working branch appends under its own heading to avoid merge c
 
 ## platform-live
 
+- 2026-11-28 — Site split into modules (`site.js` core + `js/{models,live,pipeline,mlops,boot}.js`, tabs register
+  themselves); CLAUDE.md slimmed, history moved here.
+- 2026-11-28 — Live Prediction tab (Model 2): `POST /api/v1/live/{step,retrain}`, `GET /api/v1/live/factors`; 15 gradual,
+  seeded, combinable drift factors; verdict OK/Watch/Medium/High/Critical from the calibrated detectors at 4 daily
+  checkpoints, with gauges; quick retrain = production + 80 trees on the building's last 21 days, a candidate in temp
+  storage only. Measured on Fox_assembly_Dixie: timer pump +40 % → Medium at day 4, High at day 6; candidate 27.8 % vs
+  production 54.6 % of use on 48 held-out hours. No-drift replay = stored forecasts (smoke test). `api/demo.py`: the
+  predict / what-if / anomaly fallbacks that returned synthesized numbers now return 503.
 
 
 

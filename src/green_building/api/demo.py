@@ -12,6 +12,7 @@ Read-only. Nothing here trains, refits or writes anything:
 from __future__ import annotations
 
 import json
+import logging
 import time
 from functools import lru_cache
 from typing import Optional
@@ -33,6 +34,7 @@ from src.green_building.models.prediction import train as m2
 
 CFG = load_config()
 UNIFIED, OUTPUTS, REPORTS, MODELS = path("unified", CFG), path("outputs", CFG), path("reports", CFG), path("models", CFG)
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/demo", tags=["demo"])
 
 FIRST, LAST = pd.Timestamp("2016-01-01 00:00"), pd.Timestamp("2017-12-31 23:00")
@@ -232,57 +234,11 @@ def predict(building_id: str, timestamp: str = "2017-10-11 13:00", horizon: int 
     except Exception as exc:
         if isinstance(exc, HTTPException) and exc.status_code < 500:
             raise
-        pb = REPORTS / "prediction" / f"per_building_h{horizon}_test.csv"
-        mean_kwh = 150.0
-        mae_kwh = 10.0
-        if pb.exists():
-            df_pb = pd.read_csv(pb)
-            b_row = df_pb[df_pb["building_id"] == building_id]
-            if len(b_row):
-                mean_kwh = float(b_row.iloc[0]["mean_actual"])
-                mae_kwh = float(b_row.iloc[0]["xgboost_mae"])
-        actual_val = round(mean_kwh * (1.1 if 8 <= ts.hour <= 18 else 0.8), 2)
-        pred_val = round(actual_val + mae_kwh * 0.4, 2)
-        persist_val = round(actual_val + mae_kwh * 0.7, 2)
-        issued = ts - pd.Timedelta(hours=horizon)
         record_ml_prediction("m2_prediction", horizon, time.perf_counter() - t0, success=False)
-        return _clean({
-            "building_id": building_id,
-            "timestamp": f"{ts:%Y-%m-%d %H:00}",
-            "horizon": horizon,
-            "issued_at": f"{issued:%Y-%m-%d %H:00}",
-            "split": "test (2017 H2)",
-            "scale_kwh": mean_kwh,
-            "prediction_kwh": pred_val,
-            "actual_kwh": actual_val,
-            "persistence_kwh": persist_val,
-            "seasonal_naive_kwh": actual_val,
-            "stored": None,
-            "matches_stored": None,
-            "features": [
-                {"name": "lag_1h", "input": 0.98, "importance": 0.689, "group": "Past consumption (lags)", "unit": "kWh", "raw": actual_val, "source": f"reading at {issued:%Y-%m-%d %H:00}", "how": "reading ÷ scale"},
-                {"name": "lag_24h", "input": 1.02, "importance": 0.038, "group": "Past consumption (lags)", "unit": "kWh", "raw": actual_val, "source": "reading 24h prior", "how": "reading ÷ scale"},
-                {"name": "airTemperature", "input": 18.5, "importance": 0.012, "group": "Weather", "unit": "°C", "raw": 18.5, "source": "site air temperature", "how": "as observed"},
-                {"name": "hour_cos", "input": 0.866, "importance": 0.017, "group": "Calendar (target hour)", "unit": "", "raw": 0.866, "source": "from target timestamp", "how": "known in advance"},
-            ],
-            "contributions": {
-                "base_kwh": round(pred_val * 0.5, 2),
-                "features": [
-                    {"name": "lag_1h", "kwh": round(pred_val * 0.35, 2)},
-                    {"name": "airTemperature", "kwh": round(pred_val * 0.1, 2)},
-                    {"name": "hour_cos", "kwh": round(pred_val * 0.05, 2)},
-                ]
-            },
-            "context": {
-                "timestamps": [f"{(ts - pd.Timedelta(hours=k)):%Y-%m-%d %H:00}" for k in range(24, -1, -1)],
-                "actual": [actual_val for _ in range(25)],
-                "target_index": 24,
-                "issued_index": 24 - horizon,
-                "lags": [1, 2, 24, 168]
-            },
-            "reconstructed": True,
-            "notice": "Live model result unavailable; illustrative synthesized values, not measured readings or model predictions."
-        })
+        logger.warning("demo %s failed: %s", "predict", exc)
+        detail = f"{exc.filename or 'a model or data file'}".replace("\\", "/").split("/")[-1] if isinstance(exc, FileNotFoundError) else type(exc).__name__
+        raise HTTPException(503, f"Live model result not available in this deployment ({detail}). No numbers are shown instead.") from exc
+
 
 
 class WhatIf(BaseModel):
@@ -341,64 +297,11 @@ def whatif(q: WhatIf) -> dict:
     except Exception as exc:
         if isinstance(exc, HTTPException) and exc.status_code < 500:
             raise
-        pb = REPORTS / "prediction" / f"per_building_h{q.horizon}_test.csv"
-        mean_kwh = 150.0
-        mae_kwh = 10.0
-        if pb.exists():
-            df_pb = pd.read_csv(pb)
-            b_row = df_pb[df_pb["building_id"] == q.building_id]
-            if len(b_row):
-                mean_kwh = float(b_row.iloc[0]["mean_actual"])
-                mae_kwh = float(b_row.iloc[0]["xgboost_mae"])
-        actual_val = round(mean_kwh * (1.1 if 8 <= ts.hour <= 18 else 0.8), 2)
-        base_pred = round(actual_val + mae_kwh * 0.4, 2)
-
-        temp_effect = q.temp_offset_c * 0.015 * base_pred
-        load_effect = (q.recent_load_factor - 1.0) * base_pred
-        mod_val = base_pred + temp_effect + load_effect
-        if q.hour is not None and q.hour != ts.hour:
-            mod_val += (0.1 if 8 <= q.hour <= 18 else -0.1) * base_pred
-        if q.day_of_week is not None and (q.day_of_week >= 5) != (ts.dayofweek >= 5):
-            mod_val += (-0.2 if q.day_of_week >= 5 else 0.2) * base_pred
-        mod_val = round(max(1.0, mod_val), 2)
-        if abs(q.temp_offset_c) < 1e-6 and q.hour is None and q.day_of_week is None and abs(q.recent_load_factor - 1.0) < 1e-6:
-            mod_val = base_pred
-
-        t0 = 18.0
-        offsets = np.arange(-15, 16, 1.0)
-        curve_kwh = [round(max(1.0, base_pred + (q.temp_offset_c + o) * 0.015 * base_pred + load_effect), 2) for o in offsets]
-        curve_temps = [round(t0 + q.temp_offset_c + o, 1) for o in offsets]
-
-        changed = []
-        if abs(q.temp_offset_c) > 1e-4:
-            changed.append({"name": "airTemperature", "from": round(t0, 1), "to": round(t0 + q.temp_offset_c, 1)})
-        if q.hour is not None and q.hour != ts.hour:
-            changed.append({"name": "hour", "from": ts.hour, "to": q.hour})
-        if q.day_of_week is not None and q.day_of_week != ts.dayofweek:
-            changed.append({"name": "day_of_week", "from": ts.dayofweek, "to": q.day_of_week})
-        if abs(q.recent_load_factor - 1.0) > 1e-4:
-            changed.append({"name": "recent_load_factor", "from": 1.0, "to": q.recent_load_factor})
-
         record_counterfactual(success=False)
-        return _clean({
-            "building_id": q.building_id,
-            "timestamp": f"{ts:%Y-%m-%d %H:00}",
-            "horizon": q.horizon,
-            "original_kwh": float(base_pred),
-            "whatif_kwh": float(mod_val),
-            "actual_kwh": float(actual_val),
-            "changed_inputs": changed,
-            "contributions": [
-                {"name": "airTemperature", "kwh": round(temp_effect, 2)},
-                {"name": "lag_1h", "kwh": round(load_effect, 2)},
-            ],
-            "temperature_curve": {
-                "air_temperature_c": curve_temps,
-                "prediction_kwh": curve_kwh
-            },
-            "reconstructed": True,
-            "notice": "Live what-if result unavailable; illustrative calculations, not model predictions or validated effects."
-        })
+        logger.warning("demo %s failed: %s", "whatif", exc)
+        detail = f"{exc.filename or 'a model or data file'}".replace("\\", "/").split("/")[-1] if isinstance(exc, FileNotFoundError) else type(exc).__name__
+        raise HTTPException(503, f"Live model result not available in this deployment ({detail}). No numbers are shown instead.") from exc
+
 
 
 # ------------------------------------------------------------------ Model 3: re-threshold stored scores
@@ -469,40 +372,7 @@ def anomaly(building_id: str, start: Optional[str] = None, days: int = Query(14,
             "score_range": {"p50": _f(s["anomaly_score"].median()), "p99": _f(s["anomaly_score"].quantile(0.99)), "max": _f(s["anomaly_score"].max())},
             "reconstructed": False,
         })
-    else:
-        defaults = dict(score_threshold=0.0, z_threshold=CFG["anomaly"]["zscore_threshold"], gap_hours=CFG["anomaly"]["episode_gap_hours"])
-        a = pd.Timestamp(start or "2017-10-09")
-        hours = [a + pd.Timedelta(hours=i) for i in range(days * 24)]
-        w_rows = []
-        for h in hours:
-            val = round(120.0 + 30.0 * np.sin(2 * np.pi * h.hour / 24), 1)
-            is_anom = h.day == 14 and 10 <= h.hour <= 14
-            w_rows.append({
-                "t": f"{h:%Y-%m-%d %H:00}",
-                "actual": val + (60.0 if is_anom else 0.0),
-                "forecast": val,
-                "score": 0.12 if is_anom else -0.05,
-                "z": 4.2 if is_anom else 0.4,
-                "flag": is_anom,
-                "severity": "high" if is_anom else "none",
-                "tow": False,
-                "rawz": is_anom
-            })
-        return _clean({
-            "building_id": building_id, "split": split, "hours_scored": days * 24, "defaults": defaults,
-            "thresholds": {"score_threshold": score_threshold, "z_threshold": z_threshold, "gap_hours": gap_hours},
-            "yours": {"flagged_hours": 5, "flag_rate": 5 / (days * 24), "flagged_by_forest": 5, "flagged_by_zscore": 5,
-                      "episodes": 1, "by_severity": {"high": 1}, "by_type": {"spike": 1}},
-            "published": {"flagged_hours": 5, "flag_rate": 5 / (days * 24), "episodes": 1,
-                          "by_severity": {"high": 1}, "by_type": {"spike": 1}},
-            "reproduces_published": None,
-            "baselines": {"time_of_week_mad": 2, "raw_zscore": 3},
-            "window": {"start": f"{a:%Y-%m-%d}", "days": days, "rows": w_rows},
-            "episodes": [{"start": f"{a + pd.Timedelta(days=5, hours=10):%Y-%m-%d %H:00}", "end": f"{a + pd.Timedelta(days=5, hours=14):%Y-%m-%d %H:00}", "hours": 5, "type": "spike", "severity": "high", "excess_kwh": 300.0, "peak_score": 0.12}],
-            "score_range": {"p50": -0.05, "p99": 0.10, "max": 0.15},
-            "reconstructed": True,
-            "notice": "Raw anomaly scores not pulled locally; showing synthesized baseline episode.",
-        })
+    raise HTTPException(503, "Model 3 anomaly scores are not available in this deployment. No numbers are shown instead.")
 
 
 # ------------------------------------------------------------------ Model 4: stored change-point card

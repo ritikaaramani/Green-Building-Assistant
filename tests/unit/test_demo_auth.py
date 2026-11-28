@@ -44,7 +44,7 @@ def test_unknown_building_not_reconstructed(client, monkeypatch, route, method):
     assert client.request(method, f"/api/demo/{route}", headers={"X-API-Key": "test-key"}, **kwargs).status_code == 404
 
 
-def test_whatif_fallback_counts_as_failure(client, monkeypatch, tmp_path):
+def test_whatif_failure_is_reported_never_synthesized(client, monkeypatch, tmp_path):
     monkeypatch.setenv("GBA_API_KEY", "test-key")
     monkeypatch.setattr(demo, "_meta", lambda _: None)
     monkeypatch.setattr(demo, "REPORTS", tmp_path)
@@ -56,8 +56,23 @@ def test_whatif_fallback_counts_as_failure(client, monkeypatch, tmp_path):
 
     monkeypatch.setattr(demo, "_row", unavailable)
     response = client.post("/api/demo/whatif", headers={"X-API-Key": "test-key"}, json={"building_id": "example"})
-    assert response.status_code == 200
-    assert response.json()["reconstructed"] is True
+    assert response.status_code == 503                       # an honest error, never made-up numbers
+    assert "No numbers are shown" in response.json()["detail"]
+    assert calls == [False]
+
+
+def test_predict_failure_is_reported_never_synthesized(client, monkeypatch, tmp_path):
+    monkeypatch.setenv("GBA_API_KEY", "test-key")
+    monkeypatch.setattr(demo, "_meta", lambda _: None)
+    calls = []
+    monkeypatch.setattr(demo, "record_ml_prediction", lambda *a, **k: calls.append(k.get("success")))
+
+    def unavailable(*args):
+        raise FileNotFoundError("model unavailable")
+
+    monkeypatch.setattr(demo, "_row", unavailable)
+    r = client.get("/api/demo/predict", headers={"X-API-Key": "test-key"}, params={"building_id": "example"})
+    assert r.status_code == 503 and "prediction_kwh" not in r.json()
     assert calls == [False]
 
 
