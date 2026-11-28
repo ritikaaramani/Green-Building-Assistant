@@ -68,11 +68,9 @@ def meta(building_id: str) -> dict:
 
 
 def m4_card(building_id: str, meter: str) -> Optional[dict]:
-    from src.green_building.api import site
-    try:
-        return site.m4_card(building_id, meter)
-    except Exception:          # no card for this building-meter: weather factors change the weather only
-        return None
+    """The stored Model 4 card (None when there is none: weather factors then change the weather only)."""
+    from src.green_building.live.models import m4_card as card
+    return card(building_id, meter)
 
 
 def parse_drift(spec: Optional[dict], default_onset: pd.Timestamp) -> F.Drift:

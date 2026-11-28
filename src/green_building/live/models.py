@@ -36,6 +36,30 @@ def _f(x, d: int = 4) -> Optional[float]:
     return round(x, d) if np.isfinite(x) else None
 
 
+@lru_cache(maxsize=8)
+def _read(p: str) -> pd.DataFrame:
+    return pd.read_parquet(p)
+
+
+def stored(folder: str, name: str) -> pd.DataFrame:
+    """A stored model output (data/outputs/<folder>/<name>), read directly and cached per path. Never a stand-in: a missing
+    file raises, and the tab says the model is not available."""
+    from src.green_building import remote_data as rd
+    from src.green_building.config import path
+    p = path("outputs", load_config()) / folder / name
+    return _read(str(p if p.exists() else rd.local_file(p)))
+
+
+def m4_card(building_id: str, meter: str) -> Optional[dict]:
+    """The building-meter's stored Model 4 change-point card, or None."""
+    try:
+        perf = stored("performance", "performance.parquet")
+    except (FileNotFoundError, OSError, ValueError):
+        return None
+    r = perf[(perf["building_id"] == building_id) & (perf["meter_type"] == meter)]
+    return None if r.empty else {k: (None if isinstance(v, float) and not np.isfinite(v) else v) for k, v in r.iloc[0].to_dict().items()}
+
+
 # ------------------------------------------------------------------ the verdict rule, shared by the three models
 def model_verdict(base: dict, ratios: list[Optional[float]], gauge: dict, words: dict, retrain: bool = False) -> dict:
     """ratios: the model's drift measure / its alert line at the 4 checkpoints (oldest first, last = now).
@@ -133,9 +157,8 @@ def daily(idx: pd.DatetimeIndex, y: np.ndarray, air: np.ndarray) -> pd.DataFrame
 
 
 def _card(building_id: str, meter: str):
-    from src.green_building.live import step as S
     from src.green_building.models.performance import model as m4
-    c = S.m4_card(building_id, meter)
+    c = m4_card(building_id, meter)
     return (c, m4.card_fit(pd.Series(c))) if c and c.get("model_form") else (None, None)
 
 
@@ -250,10 +273,8 @@ def m4_block(base: dict, building_id: str, site_id: str, meter: str, unit: str, 
 
 
 # ------------------------------------------------------------------ Model 1
-@lru_cache(maxsize=1)
 def _eff() -> pd.DataFrame:
-    from src.green_building.api import site
-    return site._app().efficiency()
+    return stored("efficiency", "efficiency.parquet")
 
 
 def _peers(row: pd.Series) -> np.ndarray:
@@ -312,7 +333,10 @@ BAND_WORDS = {"efficient": "efficient (uses less than most of its peers)", "typi
 def m1_block(base: dict, building_id: str, site_id: str, meter: str, unit: str, idx: pd.DatetimeIndex, y1: np.ndarray,
              latest: pd.Timestamp) -> dict[str, Any]:
     from src.green_building.models.efficiency import model as m1
-    row = _row(building_id, meter)
+    try:
+        row = _row(building_id, meter)
+    except (FileNotFoundError, OSError, ValueError) as exc:
+        return {"available": False, "reason": f"Model 1 ratings are not available here ({type(exc).__name__})"}
     if row is None:
         return {"available": False, "reason": f"{building_id} has no Model 1 rating for {meter} (no 2016 rating, or 'check data')"}
     cuts = load_config()["efficiency"]["bands"]
