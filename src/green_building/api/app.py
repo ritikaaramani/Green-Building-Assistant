@@ -74,6 +74,17 @@ runtime_files.start()
 
 
 @app.middleware("http")
+async def _no_stale_pages(request: Request, call_next):
+    """The site's page and scripts are re-checked on every load (ETag, so usually a 304), so a browser never keeps
+    running an older dashboard/js/*.js after a deploy (their URLs carry no version)."""
+    resp = await call_next(request)
+    p = request.url.path
+    if p == "/" or p.startswith("/dashboard/") or p == "/present":
+        resp.headers["Cache-Control"] = "no-cache"
+    return resp
+
+
+@app.middleware("http")
 async def _runtime_files_ready(request: Request, call_next):
     p = request.url.path
     if runtime_files.active() and (p.startswith("/api") or p.startswith("/reports")):

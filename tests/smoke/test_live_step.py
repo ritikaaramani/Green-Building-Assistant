@@ -150,3 +150,10 @@ def test_recommendations_endpoint(client):
     assert p == sorted(p, reverse=True)
     b = client.get("/api/v1/live/recommendations?building_id=Fox_assembly_Dixie").json()
     assert all(r["building_id"] == "Fox_assembly_Dixie" for r in b["rows"]) and b["best_per_action"] == []
+
+
+def test_site_scripts_are_never_served_stale_and_have_the_drift_button(client):
+    r = client.get("/dashboard/js/live.js")
+    assert r.status_code == 200 and r.headers["cache-control"] == "no-cache"
+    assert 'id="lv-inject"' in r.text and "Simulate drift" in r.text
+    assert client.get("/").headers["cache-control"] == "no-cache"

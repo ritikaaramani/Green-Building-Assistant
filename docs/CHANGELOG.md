@@ -600,6 +600,9 @@ each section. Each working branch appends under its own heading to avoid merge c
 
 ## platform-live
 
+- 2026-11-28 — `api/app.py`: the page and `/dashboard/*` scripts are sent with `Cache-Control: no-cache` (revalidated on
+  every load), so a browser never keeps an older `live.js` after a deploy (the owner did not see the new Simulate drift
+  button). Smoke test checks the header and that the served `live.js` has the button. Full suite 721 passed.
 - 2026-11-28 — Live tabs: a **Simulate drift** button (controls bar and drift panel). The replay starts on the real data;
   the button injects the chosen scenario from the current replay hour (buffered hours after it are refetched), and becomes
   **Remove drift** (back to the real readings). Scenario buttons choose what goes wrong; they no longer start drift by themselves.
