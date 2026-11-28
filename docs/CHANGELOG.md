@@ -600,6 +600,9 @@ each section. Each working branch appends under its own heading to avoid merge c
 
 ## platform-live
 
+- 2026-11-28 — Live tabs: a **Simulate drift** button (controls bar and drift panel). The replay starts on the real data;
+  the button injects the chosen scenario from the current replay hour (buffered hours after it are refetched), and becomes
+  **Remove drift** (back to the real readings). Scenario buttons choose what goes wrong; they no longer start drift by themselves.
 - 2026-11-28 — Navigation by course phase: the Pipeline, MLOps and Phase 1 top tabs are replaced by Phase 1 / Phase 2 /
   Phase 3 (`js/pipeline.js` `PHASES`, `phaseNav`), each with its own numbered steps per the owner's mapping. Shared pages get a
   second address (`#pipe-git` = CI/CD page in Phase 1, `#pipe-versioning` = registry page in Phase 3); the MLOps pages are

@@ -26,7 +26,7 @@ const LIVE_QUESTION = {
 const LIVE_RETRAIN_TEXT = { m2: "Refitting Model 2 on this building's last 3 weeks…", m3: "Refitting this building's anomaly detector on its last 4 weeks…" };
 const live = {
   catalog: null, key: "", start: null, cursor: null, buffer: new Map(), verdicts: new Map(), playing: false, speed: 3,
-  timer: null, fetching: false, gen: 0, factors: [], seed: null, el: null, lastVerdict: null, unit: "kWh", info: null, retrain: null,
+  timer: null, fetching: false, gen: 0, factors: [], scenario: null, preset: "default", seed: null, el: null, lastVerdict: null, unit: "kWh", info: null, retrain: null,
 };
 const liveCatalog = () => once("live:factors", () => api("/api/v1/live/factors"));
 const addH = (t, h) => { const d = new Date(t + ":00Z"); d.setUTCHours(d.getUTCHours() + h); return d.toISOString().slice(0, 16); };
@@ -41,7 +41,8 @@ async function viewPredictionLive(el, ctx, model = "m2") {
     stopLive();
     live.key = key;
     live.start = live.start || cat.default.start;
-    if (!live.factors.length && !live.touched) live.factors = JSON.parse(JSON.stringify(cat.default.drift.factors));
+    if (!live.scenario) live.scenario = scenarioFor("default");   // chosen, not applied: the replay starts clean
+    live.factors = [];
     resetLive();
   }
   // the four live tabs share element ids (lv-chart, lv-panel, …); hidden sections stay in the page, so clear the other
@@ -53,6 +54,7 @@ async function viewPredictionLive(el, ctx, model = "m2") {
       <p class="small"><span class="pill">Replaying 2017 data as if live</span> <span class="pill simdrift" id="lv-simtag" hidden>simulated drift</span></p></div>
     <div class="card lv-controls">
       <button class="act" id="lv-play" type="button">Play</button>
+      <button class="act lv-inject" id="lv-inject" type="button"></button>
       <button type="button" class="lv-btn" id="lv-step">+1 hour</button>
       <button type="button" class="lv-btn" id="lv-day">+1 day</button>
       <label>Speed <select id="lv-speed">${LIVE_SPEEDS.map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select></label>
@@ -85,17 +87,49 @@ async function viewPredictionLive(el, ctx, model = "m2") {
   document.getElementById("lv-speed").addEventListener("change", e => { live.speed = Number(e.target.value); if (live.playing) { stopLive(); playLive(); } });
   document.getElementById("lv-start").addEventListener("change", e => {
     if (!e.target.value) return;
-    const old = live.start;
     live.start = `${e.target.value}T00:00`;
-    const shift = (new Date(live.start + ":00Z") - new Date(old + ":00Z")) / 3600e3;
-    live.factors.forEach(f => { if (f.onset) f.onset = addH(f.onset, shift); });
-    stopLive(); resetLive(); renderDrift(); refill();
+    live.factors = [];
+    stopLive(); resetLive(); buildChart(); renderDrift(); refill();
   });
-  document.getElementById("lv-reset").addEventListener("click", () => { stopLive(); resetLive(); refill(); });
+  document.getElementById("lv-reset").addEventListener("click", () => { stopLive(); live.factors = []; resetLive(); buildChart(); renderDrift(); refill(); });
+  document.getElementById("lv-inject").addEventListener("click", () => live.factors.length ? removeDrift() : injectDrift());
   renderDrift();
   buildChart();
   refill().then(() => { redrawAll(); });
   viewModel(document.getElementById("lv-static"), model, ctx).catch(e => console.warn(e));
+}
+
+// ------------------------------------------------------------------ simulate drift (the button)
+function scenarioFor(preset) {
+  const cat = live.catalog;
+  return { default: JSON.parse(JSON.stringify(cat.default.drift.factors)).map(f => ({ ...f, onset: null })),
+    heat: [{ key: "heatwave", intensity: 8, ramp_hours: 48 }, { key: "new_shift", intensity: 80, ramp_hours: 168 }],
+    stuck: [{ key: "stuck", intensity: 1, ramp_hours: 0 }] }[preset] || [];
+}
+function dropAfter(t) {      // forget everything fetched after hour t (it was computed without the new drift)
+  live.gen++;
+  for (const k of [...live.buffer.keys()]) if (k > t) live.buffer.delete(k);
+  for (const k of [...live.verdicts.keys()]) if (k > t) live.verdicts.delete(k);
+}
+function injectDrift() {
+  if (!live.scenario || !live.scenario.length) return;
+  const now = live.buffer.size ? live.cursor : live.start;
+  live.factors = live.scenario.map(f => ({ ...f, onset: now, mode: f.mode ?? null }));
+  dropAfter(now);
+  buildChart(); renderDrift(); redrawAll(); refill();
+  if (!live.playing) playLive();
+}
+function removeDrift() {
+  live.factors = [];
+  stopLive(); resetLive(); buildChart(); renderDrift(); refill();   // back to the clean replay from the start
+}
+function syncInject() {
+  const b = document.getElementById("lv-inject");
+  if (!b) return;
+  const on = live.factors.length > 0;
+  b.textContent = on ? "Remove drift" : "Simulate drift";
+  b.classList.toggle("on", on);
+  b.disabled = !on && !(live.scenario && live.scenario.length);
 }
 
 // ------------------------------------------------------------------ clock + buffer
@@ -365,51 +399,53 @@ function renderDrift() {
   const el = document.getElementById("lv-drift"), cat = live.catalog;
   const fmeta = k => cat.factors.find(f => f.key === k);
   const groups = cat.groups.map(g => `<optgroup label="${esc(g.group)}">${g.factors.map(k => `<option value="${k}">${esc(fmeta(k).label)}</option>`).join("")}</optgroup>`).join("");
-  const days = h => Math.round(hoursBetween(live.start, h) / 24);
-  const rows = live.factors.map((f, i) => {
+  const active = live.factors.length > 0;
+  const list = active ? live.factors : live.scenario || [];
+  const rows = list.map((f, i) => {
     const m = fmeta(f.key);
     return `<div class="lv-factor" data-i="${i}">
       <div class="lv-f-top"><b>${esc(m.label)}</b> <span class="pill kind" tabindex="0" data-tip="${esc(KIND_TIP[m.kind])}">${esc(m.kind)}</span>
-        <button type="button" class="lv-x" data-act="rm" aria-label="Remove ${esc(m.label)}">×</button></div>
+        ${active ? "" : `<button type="button" class="lv-x" data-act="rm" aria-label="Remove ${esc(m.label)}">×</button>`}</div>
       <p class="small muted">${esc(m.what)}</p>
       <div class="lv-f-ctl">
-        ${m.modes.length ? `<label>How <select data-act="mode">${m.modes.map(x => `<option value="${x}"${x === f.mode ? " selected" : ""}>${esc(cat.mode_labels[x] || x)}</option>`).join("")}</select></label>` : ""}
-        ${m.min !== m.max ? `<label>Size <input type="number" data-act="intensity" min="${m.min}" max="${m.max}" step="any" value="${f.intensity ?? m.default}"> <span class="muted small">${esc(m.unit)}</span></label>` : ""}
-        <label>Starts <select data-act="onset">${[0, 1, 2, 3, 5, 7, 10, 14].map(d => `<option value="${d}"${d === days(f.onset) ? " selected" : ""}>${d ? `day ${d} of the replay` : "at the start"}</option>`).join("")}</select></label>
-        <label>Arrives <select data-act="ramp">${RAMPS.map(([h, l]) => `<option value="${h}"${h === f.ramp_hours ? " selected" : ""}>${l}</option>`).join("")}</select></label>
+        ${m.modes.length ? `<label>How <select data-act="mode"${active ? " disabled" : ""}>${m.modes.map(x => `<option value="${x}"${x === f.mode ? " selected" : ""}>${esc(cat.mode_labels[x] || x)}</option>`).join("")}</select></label>` : ""}
+        ${m.min !== m.max ? `<label>Size <input type="number" data-act="intensity" min="${m.min}" max="${m.max}" step="any" value="${f.intensity ?? m.default}"${active ? " disabled" : ""}> <span class="muted small">${esc(m.unit)}</span></label>` : ""}
+        <label>Arrives <select data-act="ramp"${active ? " disabled" : ""}>${RAMPS.map(([h, l]) => `<option value="${h}"${h === f.ramp_hours ? " selected" : ""}>${l}</option>`).join("")}</select></label>
+        ${active ? `<p class="small">Started ${esc(hourLabel(f.onset))}.</p>` : ""}
       </div></div>`;
   }).join("");
   el.innerHTML = `<h2>Simulated drift</h2>
-    <p class="small muted">Changes a copy of the replayed data, gradually, from the chosen day. The real data is never changed. Same settings and seed = the same drift every time.</p>
-    <div class="lv-presets">${[["default", "Pump on a timer (default)"], ["heat", "Heatwave + night shift"], ["stuck", "Stuck meter"], ["none", "No drift"]].map(([k, l]) => `<button type="button" class="lv-btn" data-preset="${k}">${l}</button>`).join("")}</div>
-    ${rows || `<p class="small">No drift: the replay shows the real 2017 data.</p>`}
-    ${live.factors.length < 6 ? `<label class="lv-add">Add a factor <select id="lv-add"><option value="">choose…</option>${groups}</select></label>` : ""}`;
-  const changed = () => { live.touched = true; stopLive(); resetLive(); buildChart(); renderDrift(); refill(); };
+    <p class="small muted">${active
+      ? "Drift is on: from the hour you pressed the button, a copy of the readings changes gradually. The real data is never changed. Press Remove drift to go back to the real readings."
+      : "Choose what goes wrong, then press <b>Simulate drift</b>: it starts at the current replay hour and builds up gradually. The real data is never changed; the same settings give the same drift every time."}</p>
+    <div class="lv-presets">${[["default", "Pump on a timer"], ["heat", "Heatwave + night shift"], ["stuck", "Stuck meter"]].map(([k, l]) =>
+      `<button type="button" class="lv-btn${live.preset === k ? " on" : ""}" data-preset="${k}"${active ? " disabled" : ""} aria-pressed="${live.preset === k}">${l}</button>`).join("")}</div>
+    ${rows || `<p class="small">No factor chosen: pick a scenario above or add a factor.</p>`}
+    ${!active && list.length < 6 ? `<label class="lv-add">Add a factor <select id="lv-add"><option value="">choose…</option>${groups}</select></label>` : ""}
+    <button class="act lv-inject lv-inject-side${active ? " on" : ""}" type="button" data-act="inject">${active ? "Remove drift" : "Simulate drift"}</button>`;
+  el.querySelector("[data-act=inject]").addEventListener("click", () => active ? removeDrift() : injectDrift());
   el.querySelectorAll("[data-preset]").forEach(b => b.addEventListener("click", () => {
-    const at = d => addH(live.start, 24 * d);
-    live.factors = { default: JSON.parse(JSON.stringify(cat.default.drift.factors)).map(f => ({ ...f, onset: at(3) })),
-      heat: [{ key: "heatwave", intensity: 8, onset: at(3), ramp_hours: 48 }, { key: "new_shift", intensity: 80, onset: at(3), ramp_hours: 168 }],
-      stuck: [{ key: "stuck", intensity: 1, onset: at(5), ramp_hours: 0 }], none: [] }[b.dataset.preset];
-    changed();
+    live.preset = b.dataset.preset; live.scenario = scenarioFor(live.preset); renderDrift();
   }));
   const add = document.getElementById("lv-add");
   if (add) add.addEventListener("change", () => {
     const m = fmeta(add.value); if (!m) return;
-    live.factors.push({ key: m.key, intensity: m.default, onset: addH(live.start, 72), ramp_hours: 48, mode: m.modes[0] || null });
-    changed();
+    live.scenario = [...(live.scenario || []), { key: m.key, intensity: m.default, ramp_hours: 48, mode: m.modes[0] || null }];
+    live.preset = null; renderDrift();
   });
-  el.querySelectorAll(".lv-factor").forEach(div => {
-    const f = live.factors[Number(div.dataset.i)], m = fmeta(f.key);
-    div.querySelector("[data-act=rm]").addEventListener("click", () => { live.factors.splice(Number(div.dataset.i), 1); changed(); });
+  if (!active) el.querySelectorAll(".lv-factor").forEach(div => {
+    const f = live.scenario[Number(div.dataset.i)], m = fmeta(f.key);
+    div.querySelector("[data-act=rm]").addEventListener("click", () => { live.scenario.splice(Number(div.dataset.i), 1); live.preset = null; renderDrift(); });
     div.querySelectorAll("select[data-act], input[data-act]").forEach(c => c.addEventListener("change", () => {
       const a = c.dataset.act;
       if (a === "mode") f.mode = c.value;
       if (a === "intensity") { const v = Number(c.value); if (!isNum(c.value) || v < m.min || v > m.max) { c.value = f.intensity ?? m.default; return; } f.intensity = v; }
-      if (a === "onset") f.onset = addH(live.start, 24 * Number(c.value));
       if (a === "ramp") f.ramp_hours = Number(c.value);
-      changed();
+      live.preset = null;
     }));
   });
+  const tag = document.getElementById("lv-simtag"); if (tag) tag.hidden = !active;
+  syncInject();
 }
 
 registerView("m2", (el, ctx) => viewPredictionLive(el, ctx, "m2"));

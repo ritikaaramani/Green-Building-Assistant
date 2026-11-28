@@ -230,3 +230,10 @@
 .lv-grid > * { min-width: 0; }
 .lv-side .lv-f-ctl label { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-width: 0; max-width: 100%; }
 .lv-side .lv-f-ctl select { min-width: 0; max-width: 100%; width: 100%; text-overflow: ellipsis; }
+
+/* Simulate drift button (controls bar + drift panel) */
+.lv-inject { background:var(--s2, #c2410c); border-color:var(--s2, #c2410c); color:#fff; }
+.lv-inject.on { background:var(--panel); color:var(--ink); border:1px solid var(--line); }
+.lv-inject:disabled { opacity:.5; cursor:not-allowed; }
+.lv-inject-side { width:100%; margin-top:10px; }
+.lv-presets .lv-btn.on { background:var(--accent-soft); color:var(--accent); border-color:var(--accent); }
