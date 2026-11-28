@@ -152,3 +152,50 @@ def test_urgency_levels(d, expected):
 
 def test_watch_says_the_model_is_coping():
     assert "coping" in S.verdict(det([], [], [], ["site_weather"]), 0.1, 0.09, 3.0)["headline"]
+
+
+# ------------------------------------------------------------------ Models 1, 3, 4: shared verdict rule (live/models.py)
+from src.green_building.live import models as LM  # noqa: E402
+
+WORDS = {i: f"level {i}" for i in range(5)}
+GAUGE = {"key": "x", "label": "x", "value": 1, "threshold": 1}
+
+
+@pytest.mark.parametrize("ratios,base,expected", [
+    ([0.1, 0.1, 0.1, 0.2], {}, "OK"),
+    ([0.1, 0.1, 0.1, 0.8], {}, "Watch"),
+    ([0.1, 0.1, 0.1, 0.2], {"level": 1}, "Watch"),            # inputs changed, the model's own measure is normal
+    ([0.1, 0.1, 0.5, 1.2], {}, "Medium"),
+    ([1.1, 1.2, 1.1, 1.3], {}, "High"),                      # over the line at all four checkpoints
+    ([0.1, 0.1, 0.5, 2.1], {}, "High"),
+    ([0.1, 0.1, 0.5, 3.2], {}, "Critical"),
+    ([0.1, 0.1, 0.1, 0.1], {"alerts": [{"check": "stuck_value"}]}, "Critical"),
+    ([None, None, None, None], {}, "OK"),
+])
+def test_model_verdict_levels(ratios, base, expected):
+    v = LM.model_verdict(base, ratios, GAUGE, WORDS, retrain=True)
+    assert v["urgency"] == expected
+    fault = any(a["check"] == "stuck_value" for a in base.get("alerts", []))
+    assert v["retrain_offered"] == (expected in ("Medium", "High", "Critical") and not fault)
+    if fault:
+        assert "meter" in v["headline"]
+    assert v["gauges"][0] is GAUGE
+
+
+def test_model_verdict_without_retrain_never_offers_it():
+    assert not LM.model_verdict({}, [2, 2, 2, 2], GAUGE, WORDS)["retrain_offered"]
+
+
+def test_daily_totals_follow_the_pipeline_gate():
+    idx = pd.date_range("2017-07-10", periods=72, freq="h")
+    y = np.ones(72)
+    y[24:24 + 10] = np.nan                         # day 2 has 14 hours: under daily_min_hours -> missing, never zero
+    d = LM.daily(idx, y, np.full(72, 20.0))
+    assert d["total"].iloc[0] == 24 and np.isnan(d["total"].iloc[1]) and d["total"].iloc[2] == 24
+    assert list(d["weekend"]) == [0.0, 0.0, 0.0]
+
+
+def test_energy_is_kwh_only_for_electricity_evidence():
+    assert S.kwh_only([{"meter": "electricity"}, {"meter": "solar"}])
+    assert not S.kwh_only([{"meter": "electricity"}, {"meter": "chilledwater"}])
+    assert not S.kwh_only([]) and not S.kwh_only('[{"meter": "steam"}]') and S.kwh_only('[{"meter": "electricity"}]')

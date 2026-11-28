@@ -97,3 +97,51 @@ def live_retrain(body: RetrainIn) -> dict:
     return _run(fn, body.building_id, body.meter, body.latest, body.drift.model_dump() if body.drift else None)
 
 
+
+
+# ------------------------------------------------------------------ Recommendations tab (read-only, stored results)
+REC_FIELDS = ["building_id", "action_id", "action", "description", "reason", "evidence", "triggered_by", "models", "priority_score",
+              "severity", "energy_impact_kwh_yr", "evidence_count", "confidence", "score_basis", "requires_capability_check", "rank", "energy_comparable"]
+
+
+@router.get("/recommendations")
+def recommendations(building_id: Optional[str] = None, meter: Optional[str] = None, severity: Optional[str] = None,
+                    action: Optional[str] = None, model: Optional[str] = None, limit: int = 25) -> dict:
+    """The stored recommendations (data/outputs/recommendations), ordered by priority, then by the energy involved, then
+    by how many models agree. 479 recommendations share the top priority score, so the second and third keys decide
+    their order; the portfolio list also shows the best one per action so one action cannot fill it."""
+    import numpy as np
+
+    from src.green_building.api import site
+    app = site._app()
+    r = app.recommendations().copy()
+    total_all = len(r)
+    if building_id:
+        r = r[r["building_id"] == building_id]
+    if severity:
+        r = r[r["severity"] == severity]
+    if action:
+        r = r[r["action_id"] == action]
+    if model:
+        r = r[r["models"].apply(lambda ms: any(model in m for m in ms))]
+    if meter:
+        r = r[r["triggered_by"].apply(lambda ts: any((t or {}).get("meter") == meter for t in ts))]
+    from src.green_building.live.step import kwh_only
+    ok = r["triggered_by"].apply(kwh_only)
+    # the stored number is the largest piece of evidence in its own meter's unit; only electricity/solar are kWh
+    r = r.assign(energy_impact_kwh_yr=r["energy_impact_kwh_yr"].where(ok), energy_comparable=ok)
+    r = r.assign(_e=r["energy_impact_kwh_yr"].fillna(-1.0), _n=r["models"].apply(len))
+    r = r.sort_values(["priority_score", "_e", "_n"], ascending=False)
+    top_priority = float(app.recommendations()["priority_score"].max())
+    tied = int((app.recommendations()["priority_score"] == top_priority).sum())
+    per_action = r.drop_duplicates("action_id") if not building_id else r.iloc[0:0]
+    cols = [c for c in REC_FIELDS if c in r.columns]
+    rows = r.head(int(np.clip(limit, 1, 200)))[cols]
+    return app.clean({"total": len(r), "total_all": total_all, "rows": app.records(rows), "best_per_action": app.records(per_action[cols]),
+                      "order": "priority score, then energy involved (kWh/yr, electricity evidence only; not a savings estimate), then number of models agreeing",
+                      "energy_note": ("Energy involved is shown only when all the evidence is from electricity (kWh). Other meters are in "
+                                      "unconfirmed native BDG2 units, so their quantities cannot be compared or added to kWh."),
+                      "tie": {"top_priority": top_priority, "recommendations_at_top_priority": tied},
+                      "facets": {"severity": r["severity"].value_counts().to_dict(),
+                                 "action": r.drop_duplicates("action_id").set_index("action_id")["action"].to_dict()},
+                      "summary": app._json(app.REPORTS / "recommendations" / "summary.json")})

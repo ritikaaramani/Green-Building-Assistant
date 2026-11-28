@@ -9,6 +9,7 @@ const LIVE_AHEAD = 18;           // keep this many hours buffered ahead of the c
 const LIVE_WINDOW = 24 * 7;      // hours shown on the chart
 const LIVE_SPEEDS = [[1, "1 h/s"], [3, "3 h/s"], [6, "6 h/s"], [12, "12 h/s"]];
 const RAMPS = [[0, "suddenly"], [24, "over 1 day"], [48, "over 2 days"], [168, "over 1 week"], [336, "over 2 weeks"], [672, "over 4 weeks"]];
+const URGENCY_ORDER = ["OK", "Watch", "Medium", "High", "Critical"];
 const URGENCY_CLASS = { OK: "ok", Watch: "watch", Medium: "medium", High: "high", Critical: "critical" };
 const KIND_TIP = {
   "data drift": "The inputs change (here: the weather); the building still responds the way the model learned.",
@@ -16,6 +17,13 @@ const KIND_TIP = {
   "data quality": "The meter reports wrongly; the building may be fine.",
 };
 
+const LIVE_QUESTION = {
+  m1: "Is this building still as efficient as its peers?",
+  m2: "What will this building use in the next hour?",
+  m3: "Is anything unusual happening right now?",
+  m4: "Is the building performing the way its weather model expects?",
+};
+const LIVE_RETRAIN_TEXT = { m2: "Refitting Model 2 on this building's last 3 weeks…", m3: "Refitting this building's anomaly detector on its last 4 weeks…" };
 const live = {
   catalog: null, key: "", start: null, cursor: null, buffer: new Map(), verdicts: new Map(), playing: false, speed: 3,
   timer: null, fetching: false, gen: 0, factors: [], seed: null, el: null, lastVerdict: null, unit: "kWh", info: null, retrain: null,
@@ -36,8 +44,11 @@ async function viewPredictionLive(el, ctx, model = "m2") {
     if (!live.factors.length && !live.touched) live.factors = JSON.parse(JSON.stringify(cat.default.drift.factors));
     resetLive();
   }
+  // the four live tabs share element ids (lv-chart, lv-panel, …); hidden sections stay in the page, so clear the other
+  // live tabs first or getElementById would find their (hidden) elements instead of this tab's
+  document.querySelectorAll(".view").forEach(s => { if (s !== el && s.querySelector("#lv-chart")) s.innerHTML = ""; });
   el.innerHTML = `<div class="card intro live-head"><span class="tag">${esc(model.toUpperCase())} · ${esc(modelLabel)} · live</span>
-      <h1>${model === "m2" ? "What will this building use in the next hour?" : `How is ${esc(modelLabel.toLowerCase())} working?`}</h1>
+      <h1>${esc(LIVE_QUESTION[model] || "")}</h1>
       <p class="lead">Replays ${esc(ctx.b.building_id)}'s ${esc(state.meter)} readings from 2017 hour by hour, as if they were arriving live. The original readings stay visible beside the gradually changed copy; ${esc(modelLabel)} updates as the replay advances.</p>
       <p class="small"><span class="pill">Replaying 2017 data as if live</span> <span class="pill simdrift" id="lv-simtag" hidden>simulated drift</span></p></div>
     <div class="card lv-controls">
@@ -98,10 +109,9 @@ function driftBody() {
   return live.factors.length ? { factors: live.factors.map(f => ({ key: f.key, intensity: f.intensity, onset: f.onset, ramp_hours: f.ramp_hours, mode: f.mode })), seed: live.seed } : null;
 }
 async function refill() {
-  if (live.fetching) return;
+  if (live.fetching === live.gen) return;      // one loader per replay; a reset (new gen) may start its own at once
   const [bid, meter] = live.key.split("|");
-  live.fetching = true;
-  const gen = live.gen;
+  const gen = live.fetching = live.gen;
   try {
     let next = live.buffer.size ? addH([...live.buffer.keys()].pop(), 1) : live.cursor;
     while (gen === live.gen && hoursBetween(live.cursor, next) < LIVE_AHEAD) {
@@ -122,7 +132,7 @@ async function refill() {
     stopLive();
     const p = document.getElementById("lv-panel");
     if (p) p.innerHTML = `<h2>What the model says now</h2><p class="sub">${esc(e.message)}.</p>`;
-  } finally { live.fetching = false; }
+  } finally { if (live.fetching === gen) live.fetching = null; }
 }
 const hoursBetween = (a, b) => (new Date(b + ":00Z") - new Date(a + ":00Z")) / 3600e3;
 function playLive() {
@@ -151,14 +161,14 @@ function buildChart() {
   const C = COLOR(), drifted = css("--s2");
   const isForecast = live.currentModel === "m2";
   const legend = [["Original reading", C.guess, "line"]];
-  if (live.currentModel === "m3") legend.push(["Detector flagged", "#c84b45", "dot"]);
+  if (live.currentModel === "m3") legend.push(["Detector flagged", css("--critical"), "dot"]);
   if (isForecast) legend.push(["Model 2 forecast (made 1 hour earlier)", C.model, "line"]);
   if (live.factors.length) legend.splice(1, 0, ["Reading with simulated drift", drifted, "line"]);
   document.getElementById("lv-legend").innerHTML = legendHtml(legend);
   const ds = [
     { label: "Original reading", data: [], borderColor: C.guess, borderWidth: 1.5, pointRadius: 0, spanGaps: false },
     { label: "With simulated drift", data: [], borderColor: drifted, borderWidth: 2, pointRadius: 0, spanGaps: false, hidden: !live.factors.length },
-    { label: isForecast ? "Forecast" : "Detector flagged", data: [], borderColor: isForecast ? C.model : "#c84b45", backgroundColor: "#c84b45", borderWidth: 2, borderDash: [5, 3], pointRadius: isForecast ? 0 : 4, showLine: isForecast, spanGaps: false, hidden: !isForecast && live.currentModel !== "m3" },
+    { label: isForecast ? "Forecast" : "Detector flagged", data: [], borderColor: isForecast ? C.model : css("--critical"), backgroundColor: css("--critical"), borderWidth: 2, borderDash: [5, 3], pointRadius: isForecast ? 0 : 4, showLine: isForecast, spanGaps: false, hidden: !isForecast && live.currentModel !== "m3" },
   ];
   lvChart = chart("lv-chart", { type: "line", data: { labels: [], datasets: ds }, options: {
     interaction: { mode: "index", intersect: false },
@@ -196,7 +206,9 @@ function redrawAll() {
   }
   document.getElementById("lv-simtag").hidden = !drift;
   const last = rows[rows.length - 1];
-  document.getElementById("lv-clock").textContent = last ? `Replay clock: ${hourLabel(hourKey(addH(last.t, 1)))} (2017 data)` : "Loading…";
+  const clock = last ? `Replay clock: ${hourLabel(hourKey(addH(last.t, 1)))}` : "Loading…";
+  document.getElementById("lv-clock").textContent = last ? `${clock} (replayed data)` : clock;
+  const top = document.getElementById("top-replay-clock"); if (top) { top.textContent = clock; top.hidden = false; }
   const vk = [...live.verdicts.keys()].filter(t => last && t <= last.t).pop();
   if (live.currentModel === "m2") renderPanel(last);
   else {
@@ -222,11 +234,11 @@ function renderPanel(row) {
   const v = live.verdicts.get([...live.verdicts.keys()].filter(t => t <= row.t).pop() || "") || {};
   const sugg = (v.suggestions || []).map(s => `<li><b>${esc(s.action)}</b>: ${esc(s.why)}${isNum(s.energy_at_stake_kwh_yr) ? ` <span class="muted">(about ${nf(s.energy_at_stake_kwh_yr, 0)} ${esc(u)}/yr involved; not a savings estimate)</span>` : ""}</li>`).join("");
   el.innerHTML = `<h2>What the model says now</h2>
-    <p class="lv-say">For <b>${esc(at)}</b> this building will use about <b>${nf(p.forecast, 0)} ${esc(u)}</b>${p.range ? ` <span class="term" tabindex="0" data-tip="${esc(basis.range || "")}">(likely ${nf(p.range[0], 0)}–${nf(p.range[1], 0)})</span>` : ""}.${vs}</p>
+    <p class="lv-say">For <b>${esc(at)}</b> this building will use about <b>${nf(p.forecast, 0)} ${esc(u)}</b>${p.range ? ` <span class="term" tabindex="0" data-tip="${esc(basis.range || "")}">(likely ${nf(p.range[0], 0)}–${nf(p.range[1], 0)} ${esc(u)})</span>` : ""}.${vs}</p>
     ${actual}
-    ${reasons ? `<h3>Why</h3><p class="small muted">Starting from <span class="term" tabindex="0" data-tip="${esc(basis.base || "")}">its usual level (${nf(p.base_kwh, 0)} ${esc(u)})</span>, the biggest pushes (XGBoost's own feature contributions):</p><ul class="lv-reasons">${reasons}</ul>` : ""}
-    <h3>How accurate</h3><p class="small">${acc}</p>
-    ${sugg ? `<h3>What to do</h3><ul class="lv-sugg">${sugg}</ul><p class="small muted">From the recommendation engine for this building, ordered by what drives the forecast.</p>` : ""}`;
+    ${reasons ? `<h3>Primary Drivers (Explainable AI)</h3><p class="small muted">Starting from <span class="term" tabindex="0" data-tip="${esc(basis.base || "")}">its baseline expected load (${nf(p.base_kwh, 0)} ${esc(u)})</span>, primary real-time pushes:</p><ul class="lv-reasons">${reasons}</ul>` : ""}
+    <h3>Model Forecast Accuracy</h3><p class="small">${acc}</p>
+    ${sugg ? `<h3>Actionable Advice (How to Reduce Consumption)</h3><ul class="lv-sugg">${sugg}</ul><p class="small muted">From the recommendation engine for this building, ordered by what drives this forecast.</p>` : ""}`;
 }
 
 function renderOtherPanel(el, row) {
@@ -245,7 +257,9 @@ function renderModelChart(info) {
   if (!d?.available || !["m1", "m4"].includes(model)) { wrap.hidden = true; return; }
   let labels, sets, title;
   if (model === "m1") {
-    const rows = d.history || []; title = "Current peer rating vs 2016 rating (percentile)";
+    const rows = [...live.verdicts.entries()].filter(([t]) => t < live.cursor).map(([t, v]) => ({ date: t.slice(0, 10) + " " + t.slice(11), percentile: v.modelInference?.percentile_now }))
+      .filter(x => isNum(x.percentile));
+    title = "Peer percentile at the current rate (higher = more efficient than peers), vs the 2016 rating";
     labels = rows.map(x => x.date);
     sets = [{ label: "Current peer percentile", data: rows.map(x => x.percentile), borderColor: COLOR().model, pointRadius: 3, spanGaps: false },
       { label: "2016 percentile", data: rows.map(() => d.percentile_2016), borderColor: css("--s2"), borderDash: [5, 3], pointRadius: 0 }];
@@ -271,17 +285,32 @@ function renderVerdict(v) {
   const gauges = (x.gauges || []).map(g => {
     const share = Math.min(1.5, Math.max(0, g.share_of_threshold || 0));
     return `<div class="gauge"><div class="g-top"><span class="term" tabindex="0" data-tip="${esc(g.explain)}">${esc(g.label)}</span>
-      <span class="small">${nf(g.value, 2)}${g.unit && g.unit !== "x" ? " " + esc(g.unit) : g.unit === "x" ? "×" : ""} <span class="muted">(alert at ${nf(g.threshold, 2)})</span></span></div>
+      <span class="small">${nf(g.value, 2)}${g.unit && g.unit !== "x" ? " " + esc(g.unit) : g.unit === "x" ? "×" : ""} <span class="muted">(alert threshold: ${nf(g.threshold, 2)})</span></span></div>
       <div class="g-bar"><i style="width:${(share / 1.5) * 100}%" class="${share >= 1 ? "over" : share >= 0.75 ? "near" : ""}"></i><b style="left:${100 / 1.5}%"></b></div></div>`;
   }).join("");
-  const causes = (x.causes || []).length ? `<p class="small"><b>Cause:</b> ${x.causes.map(esc).join("; ")}.</p>` : "";
-  el.innerHTML = `<h2>Drift check <span class="muted small">· the 7 days up to ${esc(hourLabel(hourKey(addH(live.lastVerdict, 1))))}</span></h2>
-    <div class="verdict ${cls}"><span class="urg">${esc(x.urgency)}</span><p>${esc(x.headline)}</p></div>
+  const causes = (x.causes || []).length ? `<p class="small"><b>Detected Root Cause:</b> ${x.causes.map(esc).join("; ")}.</p>` : "";
+  
+  // a banner only when the verdict says this model is getting worse (Medium and up), with what the verdict recommends
+  let alertBanner = "";
+  const meterFault = (x.alerts || []).some(a => ["stuck_value", "zero_run", "missing_run", "dead_meter"].includes(a.check));
+  if ((x.level ?? URGENCY_ORDER.indexOf(x.urgency)) >= 2) {
+    const g = (x.gauges || [])[0];
+    const over = g && isNum(g.share_of_threshold) ? ` ${esc(g.label)} is at ${nf(g.share_of_threshold, 1)}× its alert line.` : "";
+    const todo = meterFault ? "Fix the meter first: retraining on faulty readings would teach the model the fault."
+      : x.retrain_offered ? "A quick retrain on the recent data is available below (as a candidate, never production)."
+      : "Find the cause (see below); this model has no quick retrain here.";
+    alertBanner = `<div class="alert-box ${cls}" role="status"><strong>${meterFault ? "Meter fault" : "This model is drifting"}</strong>
+      <p class="small">${over} ${todo}</p></div>`;
+  }
+
+  el.innerHTML = `<h2>Data & Concept Drift Monitor <span class="muted small">· rolling 7 days up to ${esc(hourLabel(hourKey(addH(live.lastVerdict, 1))))}</span></h2>
+    ${alertBanner}
+    <div class="verdict ${cls}"><span class="urg">${esc(x.urgency)} Urgency</span><p>${esc(x.headline)}</p></div>
     ${causes}
     <div class="gauges">${gauges}</div>
-    <p class="small muted">The alert line is measured against this model's recorded normal behavior. "Normal" baseline: ${esc(x.normal_basis || "")}.
-      <span class="term" tabindex="0" data-tip="${esc((live.catalog.urgency || []).map(u => `${u.level}: ${u.when}`).join(" · "))}">How urgency is decided</span></p>
-    ${x.retrain_offered ? `<button class="act" type="button" id="lv-do-retrain">Quick retrain on the recent data</button>` : ""}`;
+    <p class="small muted">Alert lines come from this building's own real data, never from the drifted copy. ${x.normal_basis ? `Normal is measured on ${esc(x.normal_basis)}.` : ""}
+      <span class="term" tabindex="0" data-tip="${esc((live.catalog.urgency || []).map(u => `${u.level}: ${u.when}`).join(" · "))}">How urgency is calculated</span></p>
+    ${x.retrain_offered ? `<button class="act lv-retrain-btn" type="button" id="lv-do-retrain">Quick retrain on the recent data</button>` : ""}`;
   const b = document.getElementById("lv-do-retrain");
   if (b) b.addEventListener("click", () => quickRetrain(b));
 }
@@ -290,12 +319,13 @@ async function quickRetrain(btn) {
   const [bid, meter] = live.key.split("|");
   const box = document.getElementById("lv-retrain");
   btn.disabled = true; btn.textContent = "Retraining…";
-  box.hidden = false; box.innerHTML = `<h2>Quick retrain</h2><p class="muted">Refitting Model 2 on this building's last 3 weeks…</p>`;
+  box.hidden = false; box.innerHTML = `<h2>Quick retrain</h2><p class="muted">${LIVE_RETRAIN_TEXT[live.currentModel] || "Refitting…"}</p>`;
   try {
     const latest = addH(live.cursor, -1);
     const model = live.currentModel || "m2";
     const r = await api("/api/v1/live/retrain", post({ model, building_id: bid, meter, latest, drift: driftBody() }));
     const C = COLOR();
+    if (model === "m3") { renderM3Retrain(box, r); return; }
     box.innerHTML = `<h2>Quick retrain <span class="pill">candidate</span> ${r.trained_on.simulated_drift ? `<span class="pill simdrift">trained on simulated drift</span>` : ""}</h2>
       <p>${esc(r.summary)}</p>
       <div class="gauges">${[["Retrained candidate", r.error_pct_of_use.candidate, C.model], ["Production model", r.error_pct_of_use.production, css("--s2")], ["Repeat the last hour", r.error_pct_of_use.repeat_last_hour, C.guess]]
@@ -315,6 +345,19 @@ async function quickRetrain(btn) {
     console.warn(e);
     box.innerHTML = `<h2>Quick retrain</h2><p class="sub">${esc(e.message)}.</p>`;
   } finally { btn.disabled = false; btn.textContent = "Quick retrain on the recent data"; }
+}
+
+function renderM3Retrain(box, r) {
+  const C = COLOR(), f = r.flag_rate, sp = r.planted_spikes;
+  const bar = (l, v, c, scale) => `<div class="gauge"><div class="g-top"><span>${esc(l)}</span><span class="small">${v}</span></div><div class="g-bar plain"><i style="width:${Math.min(100, scale)}%;background:${c}"></i></div></div>`;
+  box.innerHTML = `<h2>Quick refit <span class="pill">candidate</span> ${r.trained_on.simulated_drift ? `<span class="pill simdrift">fitted on simulated drift</span>` : ""}</h2>
+    <p>${esc(r.summary)}</p>
+    <h3>Hours flagged in the ${r.held_out.hours} held-out hours</h3>
+    <div class="gauges">${bar("Refitted detector", `${nf(100 * f.candidate, 0)}%`, C.model, 100 * f.candidate)}${bar("Production detector", `${nf(100 * f.production, 0)}%`, css("--s2"), 100 * f.production)}${bar("A typical week for this building", `${nf(100 * f.normal, 1)}%`, C.guess, 100 * f.normal)}</div>
+    <h3>Planted spikes still caught</h3>
+    <div class="gauges">${bar("Refitted detector", `${sp.caught_by_candidate} of ${sp.planted}`, C.model, 100 * sp.caught_by_candidate / Math.max(1, sp.planted))}${bar("Production detector", `${sp.caught_by_production} of ${sp.planted}`, css("--s2"), 100 * sp.caught_by_production / Math.max(1, sp.planted))}</div>
+    <p class="small muted">${esc(r.method)}. Fitted on ${nf(r.trained_on.hours, 0)} hours up to ${esc(hourLabel(hourKey(r.trained_on.to)))}. Saved as <code>${esc(r.candidate_id)}</code> in ${esc(r.stored)}.</p>
+    <p class="small"><b>Not production.</b> ${esc(r.promotion)}</p>`;
 }
 
 // ------------------------------------------------------------------ drift panel
@@ -371,3 +414,9 @@ function renderDrift() {
 
 registerView("m2", (el, ctx) => viewPredictionLive(el, ctx, "m2"));
 for (const model of ["m1", "m3", "m4"]) registerView(model, (el, ctx) => viewPredictionLive(el, ctx, model));
+window.addEventListener("hashchange", () => {     // the header replay clock belongs to the live tabs only
+  if (!["m1", "m2", "m3", "m4"].includes(location.hash.slice(1).split("/")[0])) {
+    stopLive();
+    const top = document.getElementById("top-replay-clock"); if (top) top.hidden = true;
+  }
+});

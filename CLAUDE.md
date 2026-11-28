@@ -71,11 +71,11 @@ tab with `registerTab(key, label, order[, href])` and `registerView(key, fn, {to
 
 | Owner | Branch (worktree) | Frontend | Backend | Tests |
 |---|---|---|---|---|
-| live session | `platform-live` (main tree) | `js/models.js`, `js/live.js`, `css/live.css` | `api/v1/live.py`, `src/green_building/live/`, `monitoring/simulate.py`, `api/demo.py` | `tests/unit/test_live*.py`, `tests/smoke/test_live*.py` |
+| live session | `platform-live` (main tree) | `js/models.js`, `js/live.js`, `js/recommendations.js`, `css/live.css` | `api/v1/live.py`, `src/green_building/live/`, `monitoring/simulate.py`, `api/demo.py` | `tests/unit/test_live*.py`, `tests/smoke/test_live*.py` |
 | pipeline session | `platform-pipeline` (`../gba-pipeline`) | `js/pipeline.js`, `js/mlops.js`, `css/pipeline.css`, `dashboard/present.*` | `api/v1/platform.py`, `api/phase1_summary.py`, `api/v1/{mlops,pipeline_map}.py` | `tests/unit/test_platform*.py`, `test_mlops_api.py`, `test_pipeline_map.py` |
 | shared (ask first) | | `site.js`, `site.css`, `js/boot.js`, `index.html` | `api/app.py`, `api/site.py` | `conftest.py` |
 
-Tab order numbers: building 10, m1–m4 20–50, live tabs 55–69, pipeline tabs 70–79, MLOps 80, Phase 1 90.
+Tab order numbers: building 10, m1–m4 20–50, live tabs 55–69 (Recommendations 56), pipeline tabs 70–79, MLOps 80, Phase 1 90.
 
 ## Open questions / owner TODOs
 
@@ -92,8 +92,9 @@ OK/Watch/Medium/High/Critical, quick retrain as candidate; (2) same for M3, M4, 
 retrain). Pipeline tabs (A, reduced: `/present?section=`, data-validation + model-testing pages, "What this means") are the
 pipeline session's. Report with a preview URL after (1) and (2).
 
-- **live session:** M2 live tab built on `platform-live` (`live/{data,factors,step,retrain}.py`, `api/v1/live.py`,
-  `js/live.js`; DRIFT.md §13). Fake fallbacks removed from `api/demo.py` (now 503). Next: M3, M4, M1 live, then Recommendations.
+- **live session:** stage 1 + 2 built on `platform-live`: live M1–M4 tabs (`live/`, `api/v1/live.py`, `js/live.js`;
+  DRIFT.md §13, §13.1), M2 + M3 quick retrain, Recommendations tab (`js/recommendations.js`). `api/demo.py` fallbacks now 503.
+  Owner decision pending: stored `energy_impact_kwh_yr` mixes meter units (DRIFT.md §13.1).
   `phase3-monitoring` was restored by the owner to before PR #28 (a revert commit): **no merges there until the owner says**,
   and bringing that work back needs a revert of the revert first.
 - **pipeline session:** starting pipeline tabs on `platform-pipeline`.

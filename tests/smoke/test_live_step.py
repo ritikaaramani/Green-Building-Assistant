@@ -33,8 +33,8 @@ def default(client):
     return client.get("/api/v1/live/factors").json()["default"]
 
 
-def step(client, default, sim_time, hours=6, drift=None, building=None, meter="electricity"):
-    body = {"building_id": building or default["building_id"], "meter": meter, "sim_time": sim_time, "hours": hours, "drift": drift}
+def step(client, default, sim_time, hours=6, drift=None, building=None, meter="electricity", model="m2"):
+    body = {"model": model, "building_id": building or default["building_id"], "meter": meter, "sim_time": sim_time, "hours": hours, "drift": drift}
     r = client.post("/api/v1/live/step", json=body, headers=KEY)
     assert r.status_code == 200, r.text
     return r.json()
@@ -98,3 +98,46 @@ def test_bad_input(client, default):
                                                  "drift": {"factors": [{"key": "flood"}]}}, headers=KEY)
     assert bad.status_code == 422 and "unknown drift factor" in bad.json()["detail"]
     assert client.post("/api/v1/live/step", json={"building_id": "nope", "sim_time": "2017-07-10T00:00"}, headers=KEY).status_code == 404
+
+
+@pytest.mark.parametrize("model", ["m1", "m3", "m4"])
+def test_other_models_replay_and_escalate(client, default, model):
+    calm = step(client, default, "2017-07-05T00:00", 6, None, model=model)
+    blk = calm.get("model_inference") or calm.get("anomaly")
+    assert blk["available"] and calm["verdict"]["urgency"] in ("OK", "Watch")
+    assert calm["verdict"]["gauges"][0]["threshold"]                    # an alert line measured on real data
+    stuck = {"factors": [{"key": "stuck", "onset": "2017-07-06T00:00", "ramp_hours": 0}]}
+    assert step(client, default, "2017-07-12T00:00", 6, stuck, model=model)["verdict"]["urgency"] == "Critical"
+    assert not step(client, default, "2017-07-12T00:00", 6, stuck, model=model)["verdict"]["retrain_offered"]
+
+
+def test_model4_timer_pump_reaches_high(client, default):
+    v = step(client, default, "2017-07-24T00:00", 6, default["drift"], model="m4")
+    assert v["verdict"]["urgency"] in ("High", "Critical") and v["model_inference"]["days"]
+
+
+def test_model3_flags_drift_and_refit_is_a_candidate(client, default):
+    d = default["drift"]
+    v = step(client, default, "2017-07-12T00:00", 6, d, model="m3")
+    assert v["verdict"]["urgency"] in ("Medium", "High", "Critical") and v["verdict"]["retrain_offered"]
+    assert any(s.get("flag") for s in v["series"]) and v["anomaly"]["episodes"]
+    r = client.post("/api/v1/live/retrain", json={"model": "m3", "building_id": default["building_id"], "latest": "2017-07-12T00:00",
+                                                  "drift": d}, headers=KEY)
+    assert r.status_code == 200, r.text
+    c = r.json()
+    assert c["status"] == "candidate" and "not the model registry" in c["stored"]
+    assert c["flag_rate"]["candidate"] < c["flag_rate"]["production"] and c["planted_spikes"]["planted"] == 4
+    assert client.post("/api/v1/live/retrain", json={"model": "m4", "building_id": default["building_id"],
+                                                     "latest": "2017-07-12T00:00"}, headers=KEY).status_code == 422
+
+
+def test_recommendations_endpoint(client):
+    j = client.get("/api/v1/live/recommendations?limit=5").json()
+    assert j["total"] == j["total_all"] > 0 and len(j["rows"]) == 5
+    assert len({r["action_id"] for r in j["best_per_action"]}) == len(j["best_per_action"])
+    for r in j["rows"] + j["best_per_action"]:          # energy shown only for kWh evidence
+        assert r["energy_impact_kwh_yr"] is None or all(t["meter"] in ("electricity", "solar") for t in r["triggered_by"])
+    p = [r["priority_score"] for r in j["rows"]]
+    assert p == sorted(p, reverse=True)
+    b = client.get("/api/v1/live/recommendations?building_id=Fox_assembly_Dixie").json()
+    assert all(r["building_id"] == "Fox_assembly_Dixie" for r in b["rows"]) and b["best_per_action"] == []

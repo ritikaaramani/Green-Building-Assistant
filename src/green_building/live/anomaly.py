@@ -24,6 +24,7 @@ EPISODE_TEXT = {   # what it looks like, what to check (plain words; mapped from
     "weekend_operation": ("weekend use like a working day", "check the weekend schedule"),
     "abnormal_operation": ("use unlike this building's normal pattern", "compare with the operating schedule and recent changes"),
 }
+CHECK_SPAN_H = 168 + 72      # the 7-day flag rate at the four checkpoints (now, -24, -48, -72 h)
 SEVERITY_TEXT = {"high": "strong", "medium": "clear", "low": "weak"}
 
 
@@ -109,7 +110,7 @@ def explain(e: dict, unit: str) -> str:
 
 
 def block(building_id: str, meter: str, unit: str, idx: pd.DatetimeIndex, y: np.ndarray, w: pd.DataFrame, fc: np.ndarray,
-          t0: pd.Timestamp, latest: pd.Timestamp) -> dict[str, Any]:
+          t0: pd.Timestamp, latest: pd.Timestamp, base: Optional[dict] = None) -> dict[str, Any]:
     """Flags per animated hour, episodes ending in the batch (with explanations), recent flag rate and the detector's skill."""
     from src.green_building.serving import registry
     if not registry.has_detector(building_id, meter):
@@ -117,12 +118,13 @@ def block(building_id: str, meter: str, unit: str, idx: pd.DatetimeIndex, y: np.
                                               "and some meters have no detectors at all"}
     week0 = latest - pd.Timedelta(hours=167)
     try:
-        r = score(building_id, meter, idx, y, w, fc, min(t0, week0), latest)
+        r = score(building_id, meter, idx, y, w, fc, min(t0, latest - pd.Timedelta(hours=CHECK_SPAN_H - 1)), latest)
     except inf.InferenceError as exc:
         return {"available": False, "reason": str(exc)}
     hours = r["hours"]
+    shown = [h for h in hours if pd.Timestamp(h["timestamp"]) >= t0]
     flags = {pd.Timestamp(h["timestamp"]).strftime("%Y-%m-%dT%H:00"): {"flag": h["is_anomaly"], "severity": h["severity"],
-                                                                        "score": round(h["anomaly_score"], 4)} for h in hours}
+                                                                        "score": round(h["anomaly_score"], 4)} for h in shown}
     wk = [h for h in hours if pd.Timestamp(h["timestamp"]) >= week0]
     rate = sum(h["is_anomaly"] for h in wk) / len(wk) if wk else None
     eps = []
@@ -140,10 +142,12 @@ def block(building_id: str, meter: str, unit: str, idx: pd.DatetimeIndex, y: np.
     sk = skill_words(meter)
     normal = sk["false_alarm_rate"] if sk else None
     from src.green_building.live.models import m3_verdict
-    verdict = m3_verdict({}, building_id, meter, hours, latest, normal)
-    return {"available": True, "flags": flags, "episodes": eps[-12:], "flag_rate_7d": rate, "normal_flag_rate": normal,
-            "rate_text": (None if rate is None else f"It flagged {100 * rate:.1f}% of the last 7 days' hours" +
-                          (f"; on normal data it flags about {100 * normal:.1f}%." if normal else ".")),
+    verdict = m3_verdict(base or {}, building_id, meter, hours, latest, normal)
+    own = verdict.get("normal_flag_rate")
+    typ = f"; in this building's typical 2017 H1 week it flags {100 * own:.1f}%" if own is not None else (
+        f"; on normal data it flags about {100 * normal:.1f}% (portfolio)" if normal else "")
+    return {"available": True, "flags": flags, "episodes": eps[-12:], "flag_rate_7d": rate, "normal_flag_rate": own if own is not None else normal,
+            "rate_text": None if rate is None else f"It flagged {100 * rate:.1f}% of the last 7 days' hours{typ}.",
             "skill": sk, "model": registry.public_info(registry.component("anomaly", meter)), "verdict": verdict}
 
 
@@ -253,31 +257,38 @@ def quick_retrain(building_id: str, meter: str, latest: str, drift: Optional[dic
 
     h_prod, h_cand = hours_of(prod, y1), hours_of(cand, y1)
     # a planted spike inside the held-out hours: does each detector still catch a real problem?
-    ys = y1.copy()
-    mid = np.flatnonzero((idx >= hold_from + pd.Timedelta(hours=20)) & np.isfinite(y1) & np.isfinite(fc))[:3]
-    ys[mid] = y1[mid] + SPIKE * float(frame["actual"].mean())
-    spike_t = {pd.Timestamp(t) for t in idx[mid]}
+    ok = np.flatnonzero((idx >= hold_from) & np.isfinite(y1) & np.isfinite(fc))
+    starts = [ok[int(q * (len(ok) - 4))] for q in (0.15, 0.4, 0.65, 0.9)] if len(ok) >= 12 else []
 
-    def caught(hs):
-        return any(h["is_anomaly"] and pd.Timestamp(h["timestamp"]) in spike_t for h in hs)
+    def caught(det) -> int:
+        n = 0
+        for i0 in starts:          # one 3-hour spike at a time, at four places (night and day hours)
+            ys = y1.copy()
+            ys[i0:i0 + 3] = y1[i0:i0 + 3] + SPIKE * float(frame["actual"].mean())
+            ts = set(idx[i0:i0 + 3])
+            n += any(h["is_anomaly"] and pd.Timestamp(h["timestamp"]) in ts for h in hours_of(det, ys))
+        return n
 
-    sp_prod, sp_cand = caught(hours_of(prod, ys)), caught(hours_of(cand, ys))
+    sp_prod, sp_cand = caught(prod), caught(cand)
+    n_sp = len(starts)
 
     def rate(hs):
         return sum(h["is_anomaly"] for h in hs) / len(hs) if hs else None
 
     rp, rc = rate(h_prod), rate(h_cand)
     sk = skill_words(meter)
-    normal = sk["false_alarm_rate"] if sk else float(cfg["anomaly"]["contamination"])
+    from src.green_building.live.models import _m3_baseline
+    own = _m3_baseline().get(meter, {}).get(building_id)
+    normal = own[0] if own else (sk["false_alarm_rate"] if sk else float(cfg["anomaly"]["contamination"]))
     fewer = rp is not None and rc is not None and rc < rp
     words = (f"On the last {len(h_prod)} hours, which neither detector was fitted on, production flags {100 * (rp or 0):.0f}% "
-             f"of hours and the refitted detector {100 * (rc or 0):.0f}% (on normal data about {100 * normal:.0f}%). "
-             f"A planted 3-hour spike (+{round(100 * SPIKE)}% of average use) is caught by production: "
-             f"{'yes' if sp_prod else 'no'}; by the refitted detector: {'yes' if sp_cand else 'no'}. ")
-    if fewer and sp_cand:
+             f"of hours and the refitted detector {100 * (rc or 0):.0f}% (in a typical week about {100 * normal:.1f}%). "
+             f"Of {n_sp} planted 3-hour spikes (+{round(100 * SPIKE)}% of average use, one at a time) production catches "
+             f"{sp_prod} and the refitted detector {sp_cand}. ")
+    if fewer and sp_cand >= sp_prod:
         words += "The refit has learned the new normal and still catches a real problem."
     elif fewer:
-        words += "The refit raises fewer alarms but missed the planted spike: it may have learned the problem as normal."
+        words += "The refit raises fewer alarms but catches fewer planted spikes: it may have learned a real problem as normal."
     else:
         words += "The refit does not reduce the alarms here, so there is no reason to use it."
     if dr.factors:
@@ -297,8 +308,8 @@ def quick_retrain(building_id: str, meter: str, latest: str, drift: Optional[dic
             "method": (f"same recipe as production (scaler + IsolationForest, {cfg['anomaly']['n_estimators']} trees, "
                        f"contamination {cfg['anomaly']['contamination']}) refitted on this building's last {RETRAIN_DAYS} days"),
             "flag_rate": {"production": rp, "candidate": rc, "normal": normal},
-            "planted_spike_caught": {"production": sp_prod, "candidate": sp_cand},
-            "better_than_production": bool(fewer and sp_cand), "summary": words,
+            "planted_spikes": {"planted": n_sp, "caught_by_production": sp_prod, "caught_by_candidate": sp_cand},
+            "better_than_production": bool(fewer and sp_cand >= sp_prod), "summary": words,
             "promotion": ("Not promoted, and it cannot be from here: a detector refitted on simulated drift is never promoted."
                           if dr.factors else "Not promoted: promotion needs the quality gates and an approval record."),
             "stored": "temporary server storage (not the model registry)", "seconds": round(time.perf_counter() - t_start, 2)}

@@ -600,6 +600,13 @@ each section. Each working branch appends under its own heading to avoid merge c
 
 ## platform-live
 
+- 2026-11-28 — Stage 2: live Model 3, 4 and 1 tabs, each with its own drift measure against an alert line measured on the
+  building's real 2017 H1 data (`live/models.py`, `live/anomaly.py`, `reports/phase3/live_m3_baseline.json` from
+  `scripts/build_live_baselines.py`). Model 3 quick refit (candidate only; planted-spike check at 4 positions).
+  Recommendations tab (`js/recommendations.js`, `GET /api/v1/live/recommendations`): tie-break by kWh-only energy, best
+  per action. Found: stored `energy_impact_kwh_yr` mixes meter units (187 values > 1e7); shown only for kWh evidence.
+  Fixed: live tabs shared element ids across hidden sections (switching tabs wired the new tab to the old one's
+  elements); the loader lock blocked a new replay after a reset; banner claims tied to the verdict.
 - 2026-11-28 — Site split into modules (`site.js` core + `js/{models,live,pipeline,mlops,boot}.js`, tabs register
   themselves); CLAUDE.md slimmed, history moved here.
 - 2026-11-28 — Live Prediction tab (Model 2): `POST /api/v1/live/{step,retrain}`, `GET /api/v1/live/factors`; 15 gradual,

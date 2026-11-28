@@ -147,7 +147,23 @@ def _recs() -> pd.DataFrame:
     p = path("outputs", load_config()) / "recommendations" / "recommendations.parquet"
     src = p if p.exists() else rd.local_file(p)
     return pd.read_parquet(src, columns=["building_id", "action_id", "action", "description", "reason", "priority_score",
-                                         "severity", "energy_impact_kwh_yr", "models"])
+                                         "severity", "energy_impact_kwh_yr", "models", "triggered_by"])
+
+
+KWH_METERS = {"electricity", "solar"}     # configs/phase1.yaml units: the only meters confirmed in kWh
+
+
+def kwh_only(triggered_by) -> bool:
+    """energy_impact_kwh_yr is the largest single quantity among the evidence, whatever its meter; it is in kWh only when
+    every piece of evidence comes from a kWh meter (other meters are in unconfirmed native BDG2 units)."""
+    if isinstance(triggered_by, str):
+        import json
+        try:
+            triggered_by = json.loads(triggered_by)
+        except ValueError:
+            return False
+    ms = {(t or {}).get("meter") for t in (triggered_by if triggered_by is not None else [])}
+    return bool(ms) and ms <= KWH_METERS
 
 
 DRIVER_ACTIONS = {   # which catalogue actions fit which reason (action_id substrings), most relevant first
@@ -175,7 +191,7 @@ def suggestions(building_id: str, meter: str, reasons: list[dict], verdict: dict
         return len(keys)
     r = r.assign(_k=r["action_id"].map(score)).sort_values(["_k", "priority_score"], ascending=[True, False]).head(3)
     return [{"action": a.action, "why": a.reason, "severity": a.severity,
-             "energy_at_stake_kwh_yr": _f(a.energy_impact_kwh_yr, 0),
+             "energy_at_stake_kwh_yr": _f(a.energy_impact_kwh_yr, 0) if kwh_only(a.triggered_by) else None,
              "tied_to": next((x["reason"] for x in reasons[:3] if any(k in a.action_id for k in DRIVER_ACTIONS.get(x["reason"], []))), None)}
             for a in r.itertuples()]
 
@@ -404,18 +420,18 @@ def step(building_id: str, meter: str, sim_time: str, hours: int = 24, drift: Op
     if model in {"m1", "m3", "m4"}:
         from src.green_building.live import models as LM
     if model == "m1":
-        block = LM.m1_block(det, building_id, site, meter, unit, idx, y1, latest)
+        block = LM.m1_block(v, building_id, site, meter, unit, idx, y1, latest)
         extra["model_inference"] = block
         if block.get("available"):
             v = block["verdict"]
     elif model == "m4":
-        block = LM.m4_block(det, building_id, site, meter, unit, idx, y1, y0, air1, latest)
+        block = LM.m4_block(v, building_id, site, meter, unit, idx, y1, y0, air1, latest)
         extra["model_inference"] = block
         if block.get("available"):
             v = block["verdict"]
     elif model == "m3":
         from src.green_building.live import anomaly as A
-        a = A.block(building_id, meter, unit, idx, y1, w1, fc1, t0, latest)
+        a = A.block(building_id, meter, unit, idx, y1, w1, fc1, t0, latest, v)
         if a.get("available"):
             for row in series:
                 f = a["flags"].get(row["t"])

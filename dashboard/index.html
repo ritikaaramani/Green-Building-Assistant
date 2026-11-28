@@ -3,9 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Green Building Assistant</title>
+  <title>Green Building Assistant · BDG2 Energy Intelligence</title>
   <link rel="icon" href="data:,">
-  <meta name="description" content="Energy efficiency, forecasts, anomalies and performance for the BDG2 buildings.">
+  <meta name="description" content="AI-powered energy efficiency, live forecasting, multi-factor drift detection and MLOps pipeline for the BDG2 dataset.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/dashboard/site.css">
   <link rel="stylesheet" href="/dashboard/css/live.css">
   <link rel="stylesheet" href="/dashboard/css/pipeline.css">
@@ -14,10 +17,22 @@
 <body>
 <header class="top">
   <div class="bar">
-    <a class="brand" href="#building">Green Building Assistant<small>BDG2 · 1,636 buildings · 19 sites · 8 meters</small></a>
-    <nav class="tabs" id="tabs" aria-label="Views"></nav>
+    <a class="brand" href="#building">
+      <svg class="brand-leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+        <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+      </svg>
+      <div class="brand-text">
+        <span class="brand-title">Green Building Assistant</span>
+        <small class="brand-sub">BDG2 Energy Intelligence · 1,636 buildings · 19 sites · 8 meters</small>
+      </div>
+    </a>
+    <div class="header-right">
+      <span class="replay-clock-badge" id="top-replay-clock" hidden></span>
+      <nav class="tabs" id="tabs" aria-label="Views"></nav>
+    </div>
   </div>
-  <div class="gpick" id="gpick" role="search" aria-label="Building and meter"></div>
+  <div class="gpick" id="gpick" role="search" aria-label="Building and meter selection"></div>
 </header>
 <main id="main">
 </main>
@@ -26,6 +41,7 @@
 <script src="/dashboard/site.js"></script>
 <script src="/dashboard/js/models.js"></script>
 <script src="/dashboard/js/live.js"></script>
+<script src="/dashboard/js/recommendations.js"></script>
 <script src="/dashboard/js/pipeline.js"></script>
 <script src="/dashboard/js/mlops.js"></script>
 <script src="/dashboard/js/boot.js"></script>

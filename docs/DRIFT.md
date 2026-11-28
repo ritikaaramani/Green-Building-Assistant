@@ -964,3 +964,52 @@ and the page says so.
 
 The result is a candidate in temporary server storage. It never goes to the W&B Registry or the `production` alias, and a
 model trained on simulated drift is never promoted.
+
+### 13.1 Models 3, 4 and 1 on the live replay (`live/models.py`, `live/anomaly.py`)
+
+The same replay and drift factors feed every model. Each model has its own drift measure and an alert line measured
+on the building's own **real** 2017 H1 data (never the drifted copy). The urgency scale is the same as Model 2's:
+- **Critical:** a meter fault, or ≥ 3× the line.
+- **High:** over the line at all four checkpoints (72 h), or ≥ 2×.
+- **Medium:** over the line now.
+- **Watch:** ≥ 0.75× the line, or only the inputs changed.
+- **OK:** none of the above.
+
+| Model | Drift measure (last 7 days unless noted) | Alert line |
+|---|---|---|
+| 3 anomaly | Share of hours flagged by the building's stored detector, scoring the replay's own Model 2 forecasts | 95th percentile of the building's weekly flag rate in 2017 H1 (`reports/phase3/live_m3_baseline.json`, from the stored scores by `scripts/build_live_baselines.py`) |
+| 4 performance | Weather-adjusted gap: use vs the 2016 change-point model at the temperatures that happened | 95th percentile of the building's weekly gap in 2017 H1 |
+| 1 efficiency | Peer percentile at the current rate (2016 intensity × last 28 days / same weekdays of 2016) vs the 2016 rating | 95th percentile of that movement in 2017 H1; an alert also needs a band change |
+
+Measured on Fox_assembly_Dixie (electricity), drift from 2017-07-06:
+
+| Drift | Model 3 | Model 4 | Model 1 |
+|---|---|---|---|
+| Timer pump, +40 % | Critical by day 6 (46 % of hours flagged; the line is 7.7 %) | High by day 18 (gap 41 %; the line is 39 %) | Watch: the rank moves, the band stays "efficient" |
+| HVAC losing efficiency | High by day 18 (11 % flagged) | Watch (28 %) | Watch |
+| Stuck meter | Critical (meter fault) | Critical | Critical |
+
+**Quick retrain** is offered for Models 2 and 3 only.
+
+For Model 3, the quick retrain refits the building's detector with the production recipe on its last 28 days. It then
+compares both detectors on the last 48 hours neither was fitted on: the share of hours flagged, and how many of four
+planted 3-hour spikes (+60 % of average use, one at a time) each still catches.
+
+Results with the timer pump:
+- At day 6, production flags 65 % of hours and the refit 29 %; both catch 4 of 4 spikes.
+- By day 14, the refit catches 3 of 4, and the page says it may have learned a real problem as normal.
+
+The page also warns that refitting on drift is right for a lasting change and wrong for a fault.
+
+**Recommendations tab.** It shows the stored recommendations, ordered by:
+1. priority;
+2. energy involved, using only evidence from kWh meters;
+3. number of models agreeing.
+
+The portfolio view shows the best recommendation for each action, because 479 of them share the top priority score.
+
+Finding: `energy_impact_kwh_yr` in `recommendations.parquet` is the largest single evidence quantity in **its own
+meter's unit**. Only electricity and solar are kWh; the rest are "unconfirmed (BDG2 native)". So the stored value is
+not kWh whenever the evidence comes from another meter: 187 values are above 10 million, many from Eagle
+chilled water. The site shows the number only when all the evidence is from electricity. The stored file is
+unchanged; fixing it in the recommender is an owner decision.

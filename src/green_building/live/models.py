@@ -57,6 +57,8 @@ def model_verdict(base: dict, ratios: list[Optional[float]], gauge: dict, words:
         level = 0
     if level == 4 and dq:
         head = "Critical: the meter itself looks faulty, so this model's results on it cannot be trusted. Fix the meter first."
+    elif level == 1 and not (now is not None and now >= 0.75):
+        head = "Watch: the inputs changed (see the cause), but this model's own measure is still normal."
     else:
         head = words[level]
     gauges = [gauge] + [g for g in base.get("gauges", []) if g["key"] != "error"]
@@ -103,14 +105,15 @@ def m3_verdict(base: dict, building_id: str, meter: str, hours: list[dict], late
                f"Share of the last week's hours Model 3 flagged. This building's typical week: {100 * (normal or 0):.1f}%; "
                f"the alert line is its unusual-week level ({100 * (line or 0):.1f}%).", basis)
     words = {0: "OK: Model 3 flags no more hours than in this building's normal weeks.",
-             1: "Watch: a few more hours flagged than usual, or the inputs changed; the detector is coping.",
+             1: "Watch: more hours flagged than in a typical week, though not yet an unusual week.",
              2: "Medium: Model 3 flags more hours than in an unusual week. Either the building really has a problem, "
                 "or it has changed and the detector now calls the new normal an anomaly. Check the episodes below.",
              3: "High: the detector keeps flagging for days. If the building changed for good (new equipment, new "
                 "schedule), refit the detector; if not, fix the cause.",
-             4: "Critical: the detector flags most hours; its alerts are no longer useful until the cause is fixed or it is refitted."}
+             4: "Critical: the detector flags at least 3 times as many hours as in this building's unusual weeks; its alerts are no "
+                "longer useful until the cause is fixed or it is refitted."}
     v = model_verdict(base, ratios, g, words, retrain=True)
-    if v["level"] >= 2:
+    if v["retrain_offered"]:
         v["headline"] += " A quick refit on the recent weeks is available below."
     v["flag_rate_7d"], v["normal_flag_rate"], v["alert_flag_rate"] = _f(rate_now), _f(normal), _f(line)
     return v
@@ -189,7 +192,7 @@ def m4_block(base: dict, building_id: str, site_id: str, meter: str, unit: str, 
                f"actually happened (up or down). Its typical week is {100 * line[0]:.0f}% off." if line else
                "How far the last week's use is from the 2016 model at the actual temperatures.", basis)
     words = {0: "OK: the building performs the way its 2016 model expects for this weather.",
-             1: "Watch: the gap to the 2016 model is growing, or the inputs changed; still within normal weeks.",
+             1: "Watch: the gap to the 2016 model is growing, but is still within this building's normal weeks.",
              2: "Medium: weather-adjusted, the building uses clearly {} than its 2016 model; something in the building changed.",
              3: "High: the weather-adjusted gap has lasted for days. Look for the cause below; the 2016 model may need refitting "
                 "once the change is confirmed as permanent.",
@@ -212,12 +215,12 @@ def m4_block(base: dict, building_id: str, site_id: str, meter: str, unit: str, 
             slope = float(np.polyfit(deg, res, 1)[0])
             base_share = abs(float(np.mean(res - slope * deg)))
             weather_part = abs(slope * float(np.mean(deg)))
-            where = ("mostly weather-driven: the gap grows on hotter or colder days, which points at heating or cooling "
+            where = ("Where the gap is: mostly weather-driven: the gap grows on hotter or colder days, which points at heating or cooling "
                      "equipment (indicative, from the last 14 days)" if weather_part > base_share else
-                     "mostly the same on every day, mild or not, which points at base load: equipment running all the time "
+                     "Where the gap is: about the same on every day, mild or not, which points at base load: equipment running all the time "
                      "(indicative, from the last 14 days)")
         else:
-            where = "the last 14 days had too little heating or cooling demand to tell weather-driven use from base load"
+            where = "Where the gap is: the last 14 days had too little heating or cooling demand to tell weather-driven use from base load"
     days = [{"date": f"{t:%Y-%m-%d}", "temp_c": _f(r.temp, 1), "actual": _f(r.total, 1),
              "real": _f(d0["total"].get(t), 1), "expected": _f(x, 1)} for (t, r), x in zip(d.iterrows(), e)]
     last = days[-1] if days else None
@@ -349,7 +352,7 @@ def m1_block(base: dict, building_id: str, site_id: str, meter: str, unit: str, 
     if now is not None:
         say = (f"At the current rate (the last {M1_DAYS} days, compared with the same days of 2016) this building would use "
                f"{now[0]:,.0f} {unit}/m² a year. Its {int(row['peer_n'])} peers ({row['peer_group']}) have a median of "
-               f"{row['peer_median_intensity']:,.0f}. It uses less than {now[1]:.0f}% of them: {BAND_WORDS.get(band_now, band_now)}.")
+               f"{row['peer_median_intensity']:,.0f}; {now[1]:.0f}% of them use more per m² than it would: {BAND_WORDS.get(band_now, band_now)}.")
     rating = (f"2016 rating: {row['intensity_per_sqm_yr']:,.0f} {unit}/m² a year, percentile {p16:.0f}, {band16} "
               f"(confidence {row['confidence_level']}).")
     return {"available": True, "say": say, "rating": rating, "percentile_now": _f(now[1], 1) if now else None,
