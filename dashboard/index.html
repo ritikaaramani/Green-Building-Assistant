@@ -7,6 +7,8 @@
   <link rel="icon" href="data:,">
   <meta name="description" content="Energy efficiency, forecasts, anomalies and performance for the BDG2 buildings.">
   <link rel="stylesheet" href="/dashboard/site.css">
+  <link rel="stylesheet" href="/dashboard/css/live.css">
+  <link rel="stylesheet" href="/dashboard/css/pipeline.css">
   <script src="/dashboard/vendor/chart.umd.min.js"></script>
 </head>
 <body>
@@ -18,15 +20,14 @@
   <div class="gpick" id="gpick" role="search" aria-label="Building and meter"></div>
 </header>
 <main id="main">
-  <section class="view" id="v-building" aria-label="Building"></section>
-  <section class="view" id="v-m1" aria-label="Model 1 efficiency"></section>
-  <section class="view" id="v-m2" aria-label="Model 2 prediction"></section>
-  <section class="view" id="v-m3" aria-label="Model 3 anomaly detection"></section>
-  <section class="view" id="v-m4" aria-label="Model 4 performance"></section>
-  <section class="view" id="v-mlops" aria-label="MLOps: lifecycle, pipeline, drift, versioning, model scores, governance, system"></section>
-  <section class="view" id="v-phase1" aria-label="Phase 1 review and Try the models"></section>
 </main>
 <footer class="foot" id="foot" aria-label="Data and reproducibility"></footer>
+<!-- core first, then one module per area (each registers its tabs), boot last -->
 <script src="/dashboard/site.js"></script>
+<script src="/dashboard/js/models.js"></script>
+<script src="/dashboard/js/live.js"></script>
+<script src="/dashboard/js/pipeline.js"></script>
+<script src="/dashboard/js/mlops.js"></script>
+<script src="/dashboard/js/boot.js"></script>
 </body>
 </html>
