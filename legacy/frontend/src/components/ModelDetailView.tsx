@@ -12,6 +12,7 @@ import {
   Cpu,
   RefreshCw,
 } from 'lucide-react';
+import { SITE_URL } from '../config';
 import { mlopsApi } from '../services/api';
 import { ModelDetailData } from '../types/mlops';
 
@@ -25,9 +26,7 @@ export const ModelDetailView: React.FC<ModelDetailViewProps> = ({ modelId, onSel
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  const backendUrl = typeof window !== 'undefined' && window.location.port === '5173'
-    ? `http://${window.location.hostname}:8000`
-    : '';
+  const backendUrl = SITE_URL;
 
   const loadModel = async () => {
     setLoading(true);

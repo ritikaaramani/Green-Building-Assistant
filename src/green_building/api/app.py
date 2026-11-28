@@ -639,7 +639,7 @@ try:  # original Model 2 demo API (loads its own model lazily); kept for continu
 except Exception as exc:  # legacy inputs missing must not break the platform
     print(f"legacy Model 2 API not mounted: {exc}")
 
-FRONTEND_DIST = ROOT / "frontend" / "dist"
+FRONTEND_DIST = ROOT / "legacy" / "frontend" / "dist"   # legacy React MLOps app; the site's MLOps tab replaces it
 if FRONTEND_DIST.exists():
     app.mount("/mlops", StaticFiles(directory=FRONTEND_DIST, html=True), name="mlops")
 

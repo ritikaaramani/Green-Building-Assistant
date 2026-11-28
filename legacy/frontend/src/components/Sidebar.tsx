@@ -8,7 +8,9 @@ import {
   Zap,
   Shield,
   ExternalLink,
+  ListChecks,
 } from 'lucide-react';
+import { SITE_URL } from '../config';
 
 interface SidebarProps {
   activeTab: string;
@@ -16,11 +18,10 @@ interface SidebarProps {
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({ activeTab, onSelectTab }) => {
-  const backendUrl = typeof window !== 'undefined' && window.location.port === '5173'
-    ? `http://${window.location.hostname}:8000`
-    : '';
+  const backendUrl = SITE_URL;
 
   const navItems = [
+    { id: 'lifecycle', label: 'MLOps Lifecycle', icon: <ListChecks size={18} /> },
     { id: 'pipeline', label: 'Pipeline Overview', icon: <Layers size={18} /> },
     { id: 'drift', label: 'Drift Monitoring', icon: <Activity size={18} /> },
     { id: 'versioning', label: 'Model Versioning', icon: <GitBranch size={18} /> },
