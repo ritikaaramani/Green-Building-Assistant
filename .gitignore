@@ -51,3 +51,5 @@ artifacts/models/registry/
 reports/phase3/demo/
 # written by the Vercel build (deployment/vercel/fetch_data.py)
 deployment/vercel/runtime_manifest.json
+
+docker-config-inspection.txt

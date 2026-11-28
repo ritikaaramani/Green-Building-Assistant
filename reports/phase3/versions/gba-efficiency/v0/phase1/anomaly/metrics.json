@@ -1,0 +1,177 @@
+{
+  "generated": "2026-11-12T17:37:40.235126+00:00",
+  "meter": "electricity",
+  "detectors": 1514,
+  "buildings_with_crossfit_residuals": 1528,
+  "real_data": {
+    "test": {
+      "buildings": 1444,
+      "hours": 5954348,
+      "flag_rate": 0.03489634801325015,
+      "flag_rate_iforest": 0.03211619475381688,
+      "flag_rate_zscore": 0.011586826970811918,
+      "suppressed_transition_hours": 14720,
+      "flag_rate_baseline_zscore_raw": 0.013371741120942209,
+      "flag_rate_baseline_time_of_week": 0.097450300184,
+      "episodes": 59017,
+      "episodes_by_type": {
+        "spike": 27449,
+        "drop": 22666,
+        "abnormal_operation": 4939,
+        "weekend_operation": 2665,
+        "elevated_baseload": 755,
+        "level_shift": 543
+      },
+      "episodes_by_severity": {
+        "low": 41636,
+        "medium": 9382,
+        "high": 7999
+      },
+      "monthly_flag_rate": {
+        "2017-07": 0.0375,
+        "2017-08": 0.0331,
+        "2017-09": 0.0373,
+        "2017-10": 0.0281,
+        "2017-11": 0.0362,
+        "2017-12": 0.0374
+      }
+    },
+    "validation": {
+      "buildings": 1482,
+      "hours": 5969181,
+      "flag_rate": 0.027585358862463712,
+      "flag_rate_iforest": 0.02483473025864017,
+      "flag_rate_zscore": 0.010888428412541017,
+      "suppressed_transition_hours": 14778,
+      "flag_rate_baseline_zscore_raw": 0.007177701597589351,
+      "flag_rate_baseline_time_of_week": 0.07791387126642667,
+      "episodes": 51842,
+      "episodes_by_type": {
+        "spike": 24620,
+        "drop": 19370,
+        "abnormal_operation": 4679,
+        "weekend_operation": 2138,
+        "elevated_baseload": 602,
+        "level_shift": 433
+      },
+      "episodes_by_severity": {
+        "low": 36820,
+        "medium": 8161,
+        "high": 6861
+      },
+      "monthly_flag_rate": {
+        "2017-01": 0.0298,
+        "2017-02": 0.0308,
+        "2017-03": 0.0244,
+        "2017-04": 0.0259,
+        "2017-05": 0.0234,
+        "2017-06": 0.0317
+      }
+    }
+  },
+  "injection": {
+    "buildings": 150,
+    "injected_windows": 489,
+    "labelled_hours": 15185,
+    "scored_hours": 622855,
+    "hour_level": {
+      "iforest_residual (Model 3)": {
+        "precision": 0.24981912584585267,
+        "recall": 0.38656568982548567,
+        "f1": 0.303500336073626,
+        "tp": 5870,
+        "fp": 17627,
+        "fn": 9315,
+        "flag_rate_clean_hours": 0.029007520529234616
+      },
+      "zscore_raw (baseline)": {
+        "precision": 0.22430887670593724,
+        "recall": 0.12663812973328942,
+        "f1": 0.16188231332603753,
+        "tp": 1923,
+        "fp": 6650,
+        "fn": 13262,
+        "flag_rate_clean_hours": 0.01094343969588757
+      },
+      "time_of_week (baseline)": {
+        "precision": 0.11613702302380427,
+        "recall": 0.45077378992426737,
+        "f1": 0.18469051859047,
+        "tp": 6845,
+        "fp": 52094,
+        "fn": 8340,
+        "flag_rate_clean_hours": 0.08572745075452137
+      }
+    },
+    "window_detection_rate": {
+      "iforest_residual (Model 3)": {
+        "spike": 0.9333333333333333,
+        "level_shift": 0.7933333333333333,
+        "elevated_baseload": 0.8733333333333333,
+        "weekend_operation": 0.6666666666666666
+      },
+      "zscore_raw (baseline)": {
+        "spike": 0.6466666666666666,
+        "level_shift": 0.5,
+        "elevated_baseload": 0.15333333333333332,
+        "weekend_operation": 0.05128205128205128
+      },
+      "time_of_week (baseline)": {
+        "spike": 0.88,
+        "level_shift": 0.7066666666666667,
+        "elevated_baseload": 0.8133333333333334,
+        "weekend_operation": 0.717948717948718
+      }
+    },
+    "hour_recall_by_type": {
+      "iforest_residual (Model 3)": {
+        "spike": 0.9611307420494699,
+        "level_shift": 0.31906460562822037,
+        "elevated_baseload": 0.4949817518248175,
+        "weekend_operation": 0.48826291079812206
+      },
+      "zscore_raw (baseline)": {
+        "spike": 0.6713780918727915,
+        "level_shift": 0.12475227903289735,
+        "elevated_baseload": 0.1062956204379562,
+        "weekend_operation": 0.018779342723004695
+      },
+      "time_of_week (baseline)": {
+        "spike": 0.9151943462897526,
+        "level_shift": 0.3629607609988109,
+        "elevated_baseload": 0.6186131386861314,
+        "weekend_operation": 0.4953051643192488
+      }
+    },
+    "windows_by_type": {
+      "spike": 150,
+      "level_shift": 150,
+      "elevated_baseload": 150,
+      "weekend_operation": 39
+    },
+    "transition_suppression": {
+      "f1_before": 0.29375909977050074,
+      "f1_after": 0.303500336073626,
+      "precision_before": 0.23490409661378167,
+      "precision_after": 0.24981912584585267,
+      "recall_before": 0.3919657556799473,
+      "recall_after": 0.38656568982548567,
+      "suppressed_hours": 1841,
+      "kept": true,
+      "rule": "kept only if hour-level F1 on the injected test does not drop"
+    }
+  },
+  "method_note": "Unsupervised: no ground-truth labels exist in BDG2. Real-data figures are flag rates, not accuracy. Injection metrics measure detection of known synthetic anomalies; precision is a lower bound.",
+  "transition_suppression": {
+    "f1_before": 0.29375909977050074,
+    "f1_after": 0.303500336073626,
+    "precision_before": 0.23490409661378167,
+    "precision_after": 0.24981912584585267,
+    "recall_before": 0.3919657556799473,
+    "recall_after": 0.38656568982548567,
+    "suppressed_hours": 1841,
+    "kept": true,
+    "rule": "kept only if hour-level F1 on the injected test does not drop"
+  },
+  "seconds": 417.0
+}

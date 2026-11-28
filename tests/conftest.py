@@ -23,6 +23,20 @@ N_B, SITE = 12, "Synth"
 IDX = pd.date_range("2016-01-01 00:00", "2017-12-31 23:00", freq="h")
 
 
+@pytest.fixture(autouse=True)
+def _no_real_wandb_api(monkeypatch):
+    """No test may reach the real W&B: wandb.Api ignores WANDB_MODE and would use this machine's login (a test once moved
+    gba-prediction:production, 2026-11-27). Tests that need the API stub it themselves."""
+    try:
+        import wandb
+    except ImportError:
+        return
+
+    def _refuse(*a, **k):
+        raise RuntimeError("tests must not call the real wandb.Api; stub it in the test")
+    monkeypatch.setattr(wandb, "Api", _refuse)
+
+
 def _make_raw(root):
     rng = np.random.default_rng(7)
     raw = root / "data/raw/bdg2"

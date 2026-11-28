@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -98,7 +99,23 @@ class ChampionError(RuntimeError):
 
 def _test_set_key(r: dict) -> Optional[tuple]:
     t = r.get("metrics_test_set") or {}
-    return (t.get("split"), tuple(t.get("date_range") or ()), json.dumps(t.get("rows"), sort_keys=True), t.get("scenario")) if t else None
+    return (t.get("split"), tuple(t.get("date_range") or ()), json.dumps(t.get("rows"), sort_keys=True), t.get("scenario"),
+            t.get("series_sha256")) if t else None
+
+
+def version_metrics_root(model: str, label: str) -> Optional[Path]:
+    """Metrics folder of a version, laid out like reports/ (None = the committed reports/).
+    gba-prediction: v0 -> reports/, vN -> reports/phase3/versions/vN (scripts/train_m2_version.py).
+    Other collections: reports/phase3/versions/<model>/<label> (e.g. scripts/register_m1_version.py) when it exists;
+    v0 without one -> reports/; any other label without one -> ChampionError."""
+    if model == "gba-prediction":
+        return None if label == "v0" else VERSIONS_DIR / label
+    folder = VERSIONS_DIR / model / label
+    if folder.is_dir():
+        return folder
+    if label == "v0":
+        return None
+    raise ChampionError(f"no metrics folder for {model} {label} ({folder.relative_to(ROOT)})")
 
 
 def champion_challenger(history: dict, target: dict, results: list, metrics_root: Optional[Path]) -> dict:
@@ -128,7 +145,7 @@ def champion_challenger(history: dict, target: dict, results: list, metrics_root
         if _test_set_key(target) is None or _test_set_key(target) != _test_set_key(champ):
             raise ChampionError(f"{r.id}: {target['label']} and the production version {champ['label']} are not measured on the "
                                 f"same rows (different metrics_test_set and no comparison_same_rows entry); cannot compare")
-        croot = None if champ["label"] == "v0" else VERSIONS_DIR / champ["label"]
+        croot = version_metrics_root(target["model"], champ["label"])
         cval = next(x for x in qg.evaluate_all(root=croot) if x.id == r.id).value
         checks.append({"gate": r.id, "metric": r.label, "rows": "same test set (metrics_test_set)",
                        "challenger": r.value, "champion": cval, "direction": direction[r.id]})
@@ -151,7 +168,11 @@ def format_champion(cc: dict) -> str:
 
 
 def move_alias(model_name: str, version: str, alias_name: str, dry_run: bool) -> dict[str, Any]:
-    """Point ``alias_name`` at ``version`` in the registry collection (only reachable after check_gates passes)."""
+    """Point ``alias_name`` at ``version`` in the registry collection (only reachable after check_gates passes).
+    A real move is refused under WANDB_MODE=disabled/offline: wandb.Api ignores WANDB_MODE and would use the machine's
+    login (a test once moved gba-prediction:production this way, 2026-11-27)."""
+    if not dry_run and os.environ.get("WANDB_MODE", "").lower() in ("disabled", "offline"):
+        raise RuntimeError(f"refused to move {model_name}:{alias_name}: WANDB_MODE={os.environ['WANDB_MODE']}")
     import wandb
     api = wandb.Api(timeout=60)
     target = api.artifact(f"{COLLECTION}/{model_name}:{version}")

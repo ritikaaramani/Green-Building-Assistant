@@ -13,9 +13,11 @@ from pathlib import Path
 
 import pandas as pd
 import pyarrow.dataset as ds
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from xgboost import XGBRegressor
+
+from src.green_building.api.auth import require_api_key
 
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -136,7 +138,7 @@ def timestamps(building_id: str = Query(..., min_length=1)) -> dict[str, list[st
     return {"timestamps": [pd.Timestamp(value).strftime("%Y-%m-%d %H:%M:%S") for value in table.column("prediction_timestamp").to_pylist()]}
 
 
-@app.get("/predict_range")
+@app.get("/predict_range", dependencies=[Depends(require_api_key)])
 def predict_range(
     building_id: str = Query(..., min_length=1),
     date: Optional[str] = Query(None),
@@ -207,7 +209,7 @@ def predict_range(
     }
 
 
-@app.get("/predict")
+@app.get("/predict", dependencies=[Depends(require_api_key)])
 def predict(building_id: str = Query(..., min_length=1), timestamp: str = Query(..., min_length=1)) -> dict[str, Any]:
     try:
         frame = _row(building_id, timestamp)

@@ -1,0 +1,38 @@
+groups:
+  - name: green_building_alerts
+    rules:
+      - alert: APIDown
+        expr: up{job="green-building-api"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Green Building Assistant API is down"
+          description: "FastAPI service container (api:8000) has been unreachable for more than 30 seconds."
+
+      - alert: HighAPIErrorRate
+        expr: (sum(rate(http_requests_total{status_code=~"5.."}[2m])) / sum(rate(http_requests_total[2m]))) * 100 > 5
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Elevated 5xx HTTP error rate"
+          description: "HTTP 5xx error rate is above 5% over the last 2 minutes."
+
+      - alert: HighAPILatency
+        expr: histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[2m])) by (le)) > 0.5
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High API request latency (p95 > 500ms)"
+          description: "95th percentile HTTP request latency exceeds 500ms."
+
+      - alert: NodeHighMemoryUsage
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 90
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High host / container VM memory utilization"
+          description: "Available memory has dropped below 10% for over 2 minutes."

@@ -45,7 +45,14 @@ STAGE = {"efficiency": "efficiency", "prediction": "prediction", "anomaly": "ano
 RECORDED = {
     ("gba-prediction", "v0"): {"wandb_version": "v0", "source": "CLAUDE.md change log 2026-11-10: live dry-run of "
                                "scripts/promote.py 'gba-prediction v0 -> 2/2 PASS, alias already v0'"},
+    ("gba-efficiency", "v0"): {"wandb_version": "v0", "source": "CLAUDE.md change log 2026-11-27: W&B Registry read-only "
+                               "check, gba-efficiency has one version v0 (run krintimk), its peer_distributions.parquet md5 = "
+                               "the model files of dvc.lock at V0_COMMIT"},
 }
+# Models whose committed state moved on to a registered later version: their v0 record is built from the commit before
+# that change (dvc.lock md5s, metrics folder reports/phase3/versions/<model>/v0 written by scripts/register_m1_version.py).
+V0_COMMIT = {"gba-efficiency": "90823a3e9bae63728538a973e38266eccce3b449"}   # before 576b9ac, Model 1 dead-meter fix
+VERSIONS = REPO / "reports" / "phase3" / "versions"
 VARIANTS = [  # CLAUDE.md change log, entry "2026-11-13 (committed 2026-11-23) scripts/train_variant.py"
     {"model": "gba-prediction-water", "meter": "water", "label": "v1", "wandb_version": "v1", "variant": "depth6-lr0.1", "run": "ik5nkv8i"},
     {"model": "gba-prediction-water", "meter": "water", "label": "v2", "wandb_version": "v2", "variant": "depth10-lr0.03", "run": "ve1rrjs6"},
@@ -70,9 +77,10 @@ def data_name(p: str) -> str:
     return p.replace("reports/phase1/", "reports.").replace("/", ".")
 
 
-def stage_md5(stage: str) -> dict[str, str]:
-    """md5 of the stage's data inputs (deps under data/ or reports/*.csv) and of its model files (dvc.lock)."""
-    st = _lock()[stage]
+def stage_md5(stage: str, lock_entry: Optional[dict] = None) -> dict[str, str]:
+    """md5 of the stage's data inputs (deps under data/ or reports/*.csv) and of its model files (dvc.lock, or the
+    given stage entry of an older dvc.lock)."""
+    st = lock_entry or _lock()[stage]
     out = {data_name(d["path"]): d["md5"] for d in st["deps"]
            if d["path"].startswith(("data/", "artifacts/")) or d["path"].endswith(".csv")}
     for o in st["outs"]:
@@ -131,8 +139,14 @@ def phase1_record(comp: str, cfg: dict, tr: dict) -> dict[str, Any]:
     else:
         null(r, "wandb_version", f"not recorded in the repo: {TRACKING} records only the alias ({run['registry']}); "
                                  "to be filled from a read-only W&B API call once W&B access works")
+    pinned = V0_COMMIT.get(model)
+    entry = None
+    if pinned:   # the stage entry of dvc.lock at that commit, saved by scripts/register_m1_version.py
+        saved = json.loads((VERSIONS / model / "v0" / "dvc_lock_efficiency.json").read_text(encoding="utf-8"))
+        assert saved["commit"] == pinned, saved["commit"]
+        entry = saved["stage"]
     r.update(aliases=["production"], status="production", wandb_run_id=run["run_id"], git_sha=tr.get("git_sha"),
-             created_at=tr.get("logged_at"), data_md5=stage_md5(STAGE[comp]), gates=registry.gate_status(comp))
+             created_at=tr.get("logged_at"), data_md5=stage_md5(STAGE[comp], entry), gates=registry.gate_status(comp))
     r["sources"].update(aliases=f"{TRACKING} runs.{comp}.registry", status=f"{TRACKING} runs.{comp}.registry",
                         wandb_run_id=f"{TRACKING} runs.{comp}.run_id", git_sha=f"{TRACKING} git_sha",
                         created_at=f"{TRACKING} logged_at (time the Phase 1 runs were logged)",
@@ -161,6 +175,22 @@ def phase1_record(comp: str, cfg: dict, tr: dict) -> dict[str, Any]:
         null(r, "metrics", why)
         null(r, "metrics_test_set", why)
     r["notes"] = "Phase 1 model, trained on real data; the committed metrics and DVC outputs are this version's."
+    if pinned:
+        folder = VERSIONS / model / "v0"
+        r["sources"]["data_md5"] = (f"dvc.lock stage {STAGE[comp]} at {pinned[:7]} (before the later version; "
+                                    f"reports/phase3/versions/{model}/v0/dvc_lock_efficiency.json)")
+        r["notes"] = (f"Phase 1 model, trained on real data. The committed metrics and DVC outputs are a later version's; this "
+                      f"version's are at commit {pinned[:7]} and in reports/phase3/versions/{model}/v0.")
+        if (folder / "series.json").exists():
+            from src.green_building import quality_gates as qg
+            from scripts.register_m1_version import test_set
+            s = json.loads((folder / "series.json").read_text(encoding="utf-8"))
+            r["metrics_test_set"] = test_set(s, cfg)
+            r["nulls"].pop("metrics_test_set", None)
+            r["sources"]["metrics_test_set"] = f"reports/phase3/versions/{model}/v0/series.json"
+            res = [x for x in qg.evaluate_all(root=folder) if x.model == "M1" and x.meter is None]
+            r["gates"] = V.gate_summary(res)
+            r["sources"]["gates"] = f"configs/quality_gates.yaml (M1 gates) on reports/phase3/versions/{model}/v0"
     return r
 
 
@@ -250,12 +280,31 @@ def build() -> list[dict[str, Any]]:
     return recs
 
 
+# Set by promote.py / rollback.py after the first backfill; a re-run keeps them (with their nulls/sources entries).
+LIFECYCLE = ("status", "aliases", "previous_version", "promoted_at", "promoted_by", "promotion_reason", "rollback_reason")
+
+
+def keep_lifecycle(new: list[dict[str, Any]], existing: list[dict[str, Any]]) -> None:
+    old = {(r["model"], r["label"]): r for r in existing if r.get("origin") == "backfill"}
+    for r in new:
+        o = old.get((r["model"], r["label"]))
+        if not o:
+            continue
+        for f in LIFECYCLE:
+            r[f] = o.get(f)
+            for side in ("nulls", "sources"):
+                r[side].pop(f, None)
+                if f in o.get(side, {}):
+                    r[side][f] = o[side][f]
+
+
 def main(argv: Optional[list[str]] = None) -> int:
     ap = argparse.ArgumentParser(description="Backfill the model version history from committed files (read-only).")
     ap.add_argument("--check", action="store_true", help="compare with the history file, write nothing")
     args = ap.parse_args(argv)
     new = build()
     data = V.load()
+    keep_lifecycle(new, data["versions"])
     kept = [r for r in data["versions"] if r.get("origin") != "backfill"]
     keys = {(r["model"], r["label"]) for r in kept}
     merged = kept + [r for r in new if (r["model"], r["label"]) not in keys]

@@ -32,8 +32,17 @@ def test_health_reports_training_schema(client: TestClient) -> None:
     assert response.json()["feature_columns"] == 18
 
 
-def test_known_prediction_matches_saved_feature_schema(client: TestClient) -> None:
-    response = client.get("/predict", params={"building_id": "Panther_education_Janis", "timestamp": "2016-06-26 16:00:00"})
+@pytest.mark.parametrize("endpoint", ["/predict", "/predict_range"])
+@pytest.mark.parametrize("key,status", [(None, 401), ("wrong", 401), ("test-key", 422)])
+def test_legacy_prediction_auth(client, monkeypatch, endpoint, key, status):
+    monkeypatch.setenv("GBA_API_KEY", "test-key")
+    headers = {} if key is None else {"X-API-Key": key}
+    assert client.get(endpoint, headers=headers).status_code == status
+
+
+def test_known_prediction_matches_saved_feature_schema(client: TestClient, monkeypatch) -> None:
+    monkeypatch.setenv("GBA_API_KEY", "test-key")
+    response = client.get("/predict", headers={"X-API-Key": "test-key"}, params={"building_id": "Panther_education_Janis", "timestamp": "2016-06-26 16:00:00"})
     assert response.status_code == 200
     body = response.json()
     assert body["feature_schema_matches_training"] is True

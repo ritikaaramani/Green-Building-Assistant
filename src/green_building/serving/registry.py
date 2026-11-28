@@ -3,7 +3,9 @@
 Source order for a component ("prediction" or "anomaly"):
 
 1. The W&B Registry collection ``wandb-registry-model/gba-<component>`` at alias ``production``
-   (``GBA_MODEL_ALIAS`` overrides the alias). Only the files that are asked for are downloaded,
+   (``GBA_MODEL_ALIAS`` overrides the alias, but any alias other than ``production`` is refused with
+   ``AliasNotAllowedError`` unless ``GBA_ALLOW_NON_PRODUCTION_ALIAS=1``: W&B puts ``latest`` on the newest version by
+   itself, which may be an unpromoted candidate). Only the files that are asked for are downloaded,
    into ``artifacts/models/registry/<component>/<version>/`` (git-ignored) and reused afterwards.
    The anomaly bundle holds one detector per building (about 1.1 GB in total), so per-file
    download keeps a cold start to the few files a request needs.
@@ -53,6 +55,13 @@ HISTORY_COMPONENTS = {"prediction": "gba-prediction"}
 VERSIONS_ROOT = ROOT / "artifacts" / "models" / "phase3" / "prediction"   # vN folders (scripts/train_m2_version.py)
 
 
+ALLOW_ALIAS_ENV = "GBA_ALLOW_NON_PRODUCTION_ALIAS"
+
+
+class AliasNotAllowedError(RuntimeError):
+    """GBA_MODEL_ALIAS names an alias other than production without GBA_ALLOW_NON_PRODUCTION_ALIAS=1; nothing is served."""
+
+
 class HistorySourceError(RuntimeError):
     """GBA_MODEL_SOURCE=history cannot be honoured; raised instead of serving a version the history does not name."""
 
@@ -72,7 +81,15 @@ class ModelSource:
 
 
 def alias() -> str:
-    return os.environ.get("GBA_MODEL_ALIAS", DEFAULT_ALIAS)
+    """The Registry alias to serve: production, or GBA_MODEL_ALIAS when GBA_ALLOW_NON_PRODUCTION_ALIAS=1 is also set.
+    Any other alias raises AliasNotAllowedError (no fallback to production or local files)."""
+    name = os.environ.get("GBA_MODEL_ALIAS", "").strip() or DEFAULT_ALIAS
+    if name != DEFAULT_ALIAS and os.environ.get(ALLOW_ALIAS_ENV, "").strip() != "1":
+        raise AliasNotAllowedError(
+            f"GBA_MODEL_ALIAS={name!r} refused: only the {DEFAULT_ALIAS!r} alias is served (W&B moves 'latest' to the newest "
+            f"version by itself, which may be an unpromoted candidate). Unset GBA_MODEL_ALIAS, or set {ALLOW_ALIAS_ENV}=1 "
+            "to serve it on purpose.")
+    return name
 
 
 def wandb_allowed() -> bool:
@@ -160,6 +177,11 @@ def source(component: str) -> ModelSource:
     with _lock:
         if component in _sources:
             return _sources[component]
+        try:
+            alias()
+        except AliasNotAllowedError as exc:   # refuse instead of falling back to production or local files
+            log.error("%s model not served: %s", component, exc)
+            raise
         if history_mode() and component in HISTORY_COMPONENTS:   # opt-in; raises instead of falling back
             _sources[component] = src = _history_source(component)
             return src

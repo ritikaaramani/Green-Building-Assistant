@@ -234,6 +234,9 @@ The project provides a production-grade, containerized deployment using Docker a
 ```bash
 # 1. Setup environment configuration
 cp .env.example .env
+# Edit .env locally: set GBA_API_KEY and GBA_GRAFANA_ADMIN_PASSWORD to unique random secrets.
+# Grafana anonymous Viewer access is for the localhost demo only. Do not expose publicly.
+# A pre-existing Grafana volume retains its initialized admin password; rotate it separately.
 
 # 2. Build the API Docker image
 docker compose build api
@@ -377,6 +380,7 @@ the `production` alias only after that model's gates pass (see [docs/TRACKING.md
 - [Architecture and methods](docs/phase1_architecture.md): unified tables and the four models.
 - [Testing & quality gates](docs/TESTING.md): the one command, each test group, each gate and what to do when one fails.
 - [Drift monitoring (Phase 3 Part A)](docs/DRIFT.md): detectors, calibrated thresholds, induced scenarios, results, `GET /api/v1/monitoring` contract.
+- [Incidents](docs/INCIDENTS.md): post-incident reports (2026-11-27: a unit test moved `gba-prediction:production` to v2).
 - [Model cards](docs/model_cards/README.md): one card per model (M1–M4, recommendations, legacy CBECS Model 1) with results vs baseline, quality gates and limitations.
 
 The MIT license below covers this repository's code. The BDG2 data has its own license; see the data card.
