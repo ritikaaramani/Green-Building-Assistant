@@ -838,6 +838,17 @@ anomaly view adds 2–6 s of DagsHub reads. So 2–5 minutes before the demo, op
    `python scripts/drift_live_demo.py --scenario heatwave --size 4 --meter electricity --weeks 3` (site weather
    alerts for Bear, Gator, Lamb, Bull in weeks 1–3) or `--scenario sensor_fault --size 7 --meter gas --weeks 3`
    (`[CHECK METER] … dead meter, zero or missing in 168 of 168 hours` from week 1).
+6b. **(1:40) On the site: MLOps tab → Induce drift** (`/#mlops`; the same live check, clicked instead of typed).
+   It opens on the suggested example, Bear_assembly_Diana, electricity, week of 4 September 2017. That example is
+   picked by `scripts/pick_drift_demo.py`: not "check data" on any meter, no alert on the real week, and every drift
+   type at its default size raises one. Pick New equipment, size 30 %, "Run the drift check" (the site asks for the
+   API key once). "The real week raises no alert; with +30 % the level check fires: weekly use 1.31 x the same weeks
+   of 2016, threshold x1.11, action: keep watching." Switch to Heatwave (+4 °C: site weather alert), Sensor fault
+   (stuck at 0 or missing: data-quality and dead-meter alerts, action: check the meter) and Schedule change
+   (weekend = weekday: schedule alert). Everything is labelled "simulated drift"; the drift is applied to a copy in
+   `monitoring/simulate.py`, never to the data. Below it, "Monitoring over time" shows, for the meter in the
+   picker, the weeks of 2017 H2 in which each batch scenario raised alerts the real data does not, with the drift
+   start outlined: monitoring, not one check.
 7. **(1:45) Honest limits.** "Not caught at meter level: the heatwave on solar (site weather now catches chilledwater and steam), new
    equipment on six meters, the schedule change on six meters. The schedule check finds 38 of 156 electricity
    buildings. Portfolio level alerts fire in most real H2 weeks on electricity, steam and hotwater: 2017 H2 differs

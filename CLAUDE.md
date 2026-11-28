@@ -773,3 +773,13 @@ No duplicate timestamps, duplicate rows or negatives in any meter file.
   is unknown (owner-checked). Prevention: check Vercel's runtime logs immediately after an incident. Docs only.
 - 2026-11-27 — `docs/INCIDENTS.md` Impact: Render "not affected" (`render.yaml` `GBA_MODEL_SOURCE=local` + `WANDB_MODE=disabled` →
   `wandb_allowed()` False, never reads the alias); the repo does not show whether a Render service is deployed. Docs only.
+- 2026-11-28 — Branch `phase3-live-drift` (owner-requested): site tab **MLOps** (`dashboard/site.js` `viewMlops`, `#mlops`) with an
+  "Induce drift" panel (labelled "simulated drift"). Building and meter come from the picker, plus week, drift type and size. The drift
+  is applied to a copy by the new `monitoring/simulate.py` (heatwave +°C, sensor fault stuck at 0 / missing for N days, new equipment
+  +%, schedule change weekend = weekday). New public endpoints `GET /api/site/drift/{options,week/{id}}` return the original + drifted
+  `POST /api/v1/monitoring/check` bodies, and the browser posts both (existing in-memory X-API-Key prompt). Before/after chart; alerts
+  side by side with value vs threshold and `recommended_action` in plain words; "Monitoring over time" grid from
+  `GET /api/v1/monitoring` (4 scenarios, 2017 H2, new alerts vs the real data). Default example from `scripts/pick_drift_demo.py`:
+  Bear_assembly_Diana, electricity, 2017-09-04. Real week 0 alerts; heatwave 1, sensor fault 2, new equipment 1, schedule change 1.
+  Headless Chrome at 1280 and 390 px: all four fire, no console errors (`index.html` empty favicon), no horizontal overflow. Tests
+  `test_simulate_drift.py` (7), `tests/smoke/test_site_drift.py` (3, `data`). DRIFT.md §10 step 6b.

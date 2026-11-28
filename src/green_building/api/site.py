@@ -668,3 +668,83 @@ def forecast_input(building_id: str, target: str = "2017-10-11 13:00", horizon: 
         if len(s):
             stored = {"actual_kwh": s["actual"].iloc[0], "prediction_kwh": s["xgboost"].iloc[0]}
     return a.clean({"meter": "electricity", "predict": predict, "anomaly": anomaly, "stored": stored})
+
+
+# ------------------------------------------------------------------ MLOps tab: "Induce drift" panel (simulated drift)
+# Default building / meter / week of the panel. Chosen by scripts/pick_drift_demo.py (rule in its docstring): not
+# Model 1 "check data" on any meter, complete readings in the week, no alert on the real week, and every drift type at
+# its default size fires at least one alert in POST /api/v1/monitoring/check.
+DRIFT_DEMO = {"building_id": "Bear_assembly_Diana", "meter": "electricity", "week": "2017-09-04"}
+DRIFT_YEAR = (pd.Timestamp("2017-01-02"), pd.Timestamp("2017-12-25"))   # Monday weeks fully inside 2017
+
+
+@router.get("/drift/options")
+def drift_options() -> dict:
+    """Defaults and limits of the Induce drift panel."""
+    from src.green_building.monitoring import simulate as S
+    return {"default": DRIFT_DEMO, "kinds": list(S.KINDS), "fault_modes": list(S.FAULT_MODES),
+            "sizes": {k: {"default": d, "min": lo, "max": hi, "unit": u} for k, (d, lo, hi, u) in S.SIZES.items()},
+            "weeks": [d.strftime("%Y-%m-%d") for d in pd.date_range(*DRIFT_YEAR, freq="7D")],
+            "label": "simulated drift"}
+
+
+def drift_week_data(building_id: str, meter: str, start: pd.Timestamp) -> tuple[pd.Series, np.ndarray, pd.DataFrame]:
+    """(building row, 168 hourly readings with NaN = missing, hourly site weather) of one real week, read-only."""
+    a = _app()
+    meta = a._require(building_id)
+    end = start + pd.Timedelta(hours=167)
+    r = rd.building_rows(UNIFIED / "panel_hourly", building_id, columns=["timestamp", meter],
+                         filter=(ds.field("timestamp") >= start) & (ds.field("timestamp") <= end),
+                         partition={"site_id": meta["site_id"]}).to_pandas()
+    idx = pd.date_range(start, periods=168, freq="h")
+    y = r.set_index("timestamp")[meter].astype("float64").reindex(idx).to_numpy() if len(r) else np.full(168, np.nan)
+    w = pd.read_parquet(UNIFIED / "weather_hourly.parquet", columns=["site_id", "timestamp", *V1_WEATHER],
+                        filters=[("site_id", "==", meta["site_id"])])
+    w = w[(w["timestamp"] >= start) & (w["timestamp"] <= end)].drop(columns="site_id").set_index("timestamp").sort_index()
+    return meta, y, w.reindex(idx)
+
+
+def check_body(building_id: str, meter: str, start: pd.Timestamp, y: np.ndarray, w: pd.DataFrame) -> dict:
+    """POST /api/v1/monitoring/check body for one week (missing hours sent as null, never 0)."""
+    iso = lambda t: pd.Timestamp(t).strftime("%Y-%m-%dT%H:00:00")  # noqa: E731
+    num = lambda v: None if v is None or not np.isfinite(v) else round(float(v), 6)  # noqa: E731
+    idx = pd.date_range(start, periods=168, freq="h")
+    weather = [{"timestamp": iso(t), **{v: num(w.at[t, v]) for v in V1_WEATHER if v in w}} for t in idx]
+    return {"building_id": building_id, "meter": meter, "window_start": iso(start),
+            "readings": [{"timestamp": iso(t), "kwh": num(v)} for t, v in zip(idx, y)],
+            "weather": [x for x in weather if any(x[v] is not None for v in V1_WEATHER if v in x)] or None}
+
+
+@router.get("/drift/week/{building_id}")
+def drift_week(building_id: str, meter: str = "electricity", week: str = Query(..., description="Monday of a 2017 week, YYYY-MM-DD"),
+               kind: str = Query("new_equipment", alias="type"), size: Optional[float] = None,
+               mode: str = Query("zero", description="sensor fault: zero | missing")) -> dict:
+    """The real week and a simulated-drift copy of it, as two POST /api/v1/monitoring/check bodies plus chart rows.
+    Nothing is stored or changed; the drift is applied to a copy (monitoring/simulate.py)."""
+    from src.green_building.monitoring import simulate as S
+    _meter(meter)
+    try:
+        start = pd.Timestamp(week)
+    except ValueError as exc:
+        raise HTTPException(422, f"week must be a date, got {week!r}") from exc
+    if start.dayofweek != 0 or start != start.normalize() or not DRIFT_YEAR[0] <= start <= DRIFT_YEAR[1]:
+        raise HTTPException(422, f"week must be a Monday from {DRIFT_YEAR[0].date()} to {DRIFT_YEAR[1].date()}")
+    try:
+        drift = S.Drift(kind, size, mode).checked()
+    except S.SimulationError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    meta, y, w = drift_week_data(building_id, meter, start)
+    if not np.isfinite(y).any():
+        raise HTTPException(404, f"{building_id} has no {meter} readings in the week of {start.date()}")
+    y2, w2 = S.apply(drift, start, y, w)
+    idx = pd.date_range(start, periods=168, freq="h")
+    air = w["airTemperature"].to_numpy() if "airTemperature" in w else np.full(168, np.nan)
+    air2 = w2["airTemperature"].to_numpy() if "airTemperature" in w2 else air
+    rows = [{"timestamp": t.strftime("%Y-%m-%d %H:00"), "original": y[i], "drifted": y2[i], "air": air[i], "air_drifted": air2[i]}
+            for i, t in enumerate(idx)]
+    return _app().clean({"building_id": building_id, "meter": meter, "site_id": meta["site_id"], **unit_for(meter, meta["site_id"]),
+                         "week": start.strftime("%Y-%m-%d"), "drift": {"type": drift.kind, "size": drift.size, "mode": drift.mode,
+                                                                     "description": drift.describe()},
+                         "label": "simulated drift", "rows": rows,
+                         "original": check_body(building_id, meter, start, y, w),
+                         "drifted": check_body(building_id, meter, start, y2, w2)})
