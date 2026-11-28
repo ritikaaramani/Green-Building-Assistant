@@ -3,7 +3,15 @@ and quick retrain. Owner: platform-live session. Stateless: the browser holds th
 for the next few hours; every response is recomputed from the request (src/green_building/live/)."""
 from __future__ import annotations
 
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import threading
 import time
+import uuid
+from pathlib import Path
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -42,6 +50,8 @@ class StepIn(BaseModel):
     sim_time: str = Field(..., description="first hour to return, local time, e.g. 2017-07-03T00:00")
     hours: int = Field(6, ge=1, le=168)
     drift: Optional[DriftIn] = None
+    candidate: Optional[str] = Field(None, description="a quick-retrain candidate id: forecasts from candidate_from on use it")
+    candidate_from: Optional[str] = Field(None, description="first hour forecast by the candidate, e.g. 2017-07-12T05:00")
 
 
 class RetrainIn(BaseModel):
@@ -50,6 +60,7 @@ class RetrainIn(BaseModel):
     meter: str = "electricity"
     latest: str = Field(..., description="the replay's current hour; the last 48 hours up to it are held out")
     drift: Optional[DriftIn] = None
+    wait: bool = Field(False, description="true = run in this process and return the result (no job); always so on Vercel")
 
 
 def _run(fn, *a):
@@ -81,22 +92,104 @@ def live_step(body: StepIn) -> dict:
     if body.model not in LIVE_MODELS:
         raise HTTPException(422, f"model must be one of {', '.join(LIVE_MODELS)}")
     t0 = time.perf_counter()
-    out = _run(S.step, body.building_id, body.meter, body.sim_time, body.hours, body.drift.model_dump() if body.drift else None, body.model)
+    out = _run(S.step, body.building_id, body.meter, body.sim_time, body.hours, body.drift.model_dump() if body.drift else None,
+               body.model, body.candidate, body.candidate_from)
     out["seconds"] = round(time.perf_counter() - t0, 2)
     return out
 
 
+# ------------------------------------------------------------------ quick retrain: a real script, its progress visible
+ROOT = Path(__file__).resolve().parents[4]
+SCRIPT = "scripts/quick_retrain.py"
+JOBS: dict[str, dict] = {}            # job id -> {status, command, log, result, error}; this server process only
+MAX_JOBS = 20
+
+
+def _command(body: RetrainIn, drift_file: Optional[Path], out_file: Path) -> list[str]:
+    cmd = [sys.executable, "-u", SCRIPT, "--model", body.model, "--building", body.building_id, "--meter", body.meter,
+           "--latest", body.latest, "--out", str(out_file)]
+    return cmd + (["--drift", str(drift_file)] if drift_file else [])
+
+
+def _shown(cmd: list[str]) -> str:
+    """The command as typed in a terminal (python, not the full interpreter path; temp files by name only)."""
+    shown = ["python", *cmd[2:]]
+    return " ".join(Path(x).name if x.startswith(tempfile.gettempdir()) else x for x in shown)
+
+
+def _watch(job_id: str, proc: subprocess.Popen, out_file: Path, tmp: Path) -> None:
+    job = JOBS[job_id]
+    for line in proc.stdout:                       # each line: to the server terminal and to the page
+        line = line.rstrip("\n")
+        print(line, flush=True)
+        job["log"].append(line)
+    proc.wait()
+    try:
+        res = json.loads(out_file.read_text(encoding="utf-8")) if out_file.exists() else None
+    except ValueError:
+        res = None
+    if proc.returncode == 0 and res and "error" not in res:
+        job.update(status="done", result=res)
+    else:
+        job.update(status="failed", error=(res or {}).get("error") or (job["log"][-1] if job["log"] else f"exit code {proc.returncode}"),
+                   error_status=(res or {}).get("status", 500))
+    for f in tmp.glob("*"):
+        f.unlink(missing_ok=True)
+    tmp.rmdir()
+
+
 @router.post("/retrain", dependencies=[Depends(require_api_key)])
 def live_retrain(body: RetrainIn) -> dict:
-    """Quick retrain of Model 2 or Model 3 for this building and meter on its recent (drifted) data; a candidate only."""
-    from src.green_building.live import anomaly as A
-    from src.green_building.live import retrain as R
-    fn = {"m2": R.quick_retrain, "m3": A.quick_retrain}.get(body.model)
-    if fn is None:
+    """Quick retrain of Model 2 or Model 3 for this building and meter on its recent (drifted) data; a candidate only.
+
+    Starts `python scripts/quick_retrain.py ...` as a separate process and returns a job id at once; the script's lines
+    are printed in the server terminal and returned by GET /retrain/{job_id}. With wait=true (and always on Vercel,
+    where a function cannot keep a process running after it answers) it runs here and returns the result."""
+    if body.model not in ("m2", "m3"):
         raise HTTPException(422, "quick retrain is available for m2 and m3 only")
-    return _run(fn, body.building_id, body.meter, body.latest, body.drift.model_dump() if body.drift else None)
+    drift = body.drift.model_dump() if body.drift else None
+    if body.wait or os.environ.get("VERCEL"):
+        from src.green_building.live import anomaly as A
+        from src.green_building.live import retrain as R
+        lines: list[str] = []
+
+        def log(msg: str) -> None:
+            line = f"[quick_retrain {time.strftime('%H:%M:%S')}] {msg}"
+            print(line, flush=True)
+            lines.append(line)
+        log(f"in-process quick retrain --model {body.model} --building {body.building_id} --meter {body.meter} --latest {body.latest}")
+        fn = (lambda *a: R.quick_retrain(*a, log=log)) if body.model == "m2" else A.quick_retrain
+        res = _run(fn, body.building_id, body.meter, body.latest, drift)
+        return {"job_id": None, "status": "done", "command": "in-process (no separate script on this deployment)", "log": lines, "result": res}
+    tmp = Path(tempfile.mkdtemp(prefix="gba_retrain_"))
+    drift_file = None
+    if drift:
+        drift_file = tmp / "drift.json"
+        drift_file.write_text(json.dumps(drift), encoding="utf-8")
+    out_file = tmp / "result.json"
+    cmd = _command(body, drift_file, out_file)
+    job_id = uuid.uuid4().hex
+    shown = _shown(cmd)
+    print(f"\n$ {shown}", flush=True)
+    env = {**os.environ, "PYTHONUNBUFFERED": "1", "PYTHONIOENCODING": "utf-8"}
+    proc = subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
+                            errors="replace", env=env)
+    JOBS[job_id] = {"job_id": job_id, "status": "running", "command": shown, "started": time.time(), "log": [], "result": None, "error": None}
+    for old in sorted(JOBS, key=lambda k: JOBS[k]["started"])[:-MAX_JOBS]:
+        if JOBS[old]["status"] != "running":
+            del JOBS[old]
+    threading.Thread(target=_watch, args=(job_id, proc, out_file, tmp), daemon=True, name=f"retrain-{job_id[:8]}").start()
+    return {"job_id": job_id, "status": "running", "command": shown, "log": [], "result": None}
 
 
+@router.get("/retrain/{job_id}")
+def live_retrain_job(job_id: str, since: int = 0) -> dict:
+    """A quick-retrain job: status (running/done/failed), the script's output lines from `since`, and the result."""
+    job = JOBS.get(job_id)
+    if job is None:
+        raise HTTPException(404, "no such retrain job on this server (jobs live in the server process only)")
+    return {**{k: v for k, v in job.items() if k != "log"}, "log": job["log"][max(0, since):], "lines": len(job["log"]),
+            "seconds": round(time.time() - job["started"], 1)}
 
 
 # ------------------------------------------------------------------ Recommendations tab (read-only, stored results)

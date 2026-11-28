@@ -237,3 +237,8 @@
 .lv-inject:disabled { opacity:.5; cursor:not-allowed; }
 .lv-inject-side { width:100%; margin-top:10px; }
 .lv-presets .lv-btn.on { background:var(--accent-soft); color:var(--accent); border-color:var(--accent); }
+
+/* Quick retrain: the script's output, as in a terminal */
+.lv-term { margin:8px 0 12px; padding:10px 12px; max-height:280px; overflow:auto; background:#0f1419; color:#d7e0e8;
+  border-radius:8px; font:12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
+.lv-confirmed .lv-retrain-btn { margin:6px 10px 2px 0; }

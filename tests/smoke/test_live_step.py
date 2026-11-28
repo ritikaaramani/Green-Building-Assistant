@@ -3,6 +3,7 @@ the real readings and the pipeline's stored Model 2 forecasts, the default demo 
 meter runs, the API key is required, and quick retrain returns a candidate that is never production."""
 from __future__ import annotations
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -69,10 +70,12 @@ def test_default_drift_escalates_and_retrain_helps(client, default):
     v = step(client, default, f"{later:%Y-%m-%dT%H:00}", 1, d)
     assert v["labels"]["drift"] == "simulated drift" and v["verdict"]["urgency"] in ("Medium", "High", "Critical")
     assert v["verdict"]["retrain_offered"] and v["verdict"]["gauges"]
-    r = client.post("/api/v1/live/retrain", json={"building_id": default["building_id"], "latest": f"{later:%Y-%m-%dT%H:00}", "drift": d},
-                    headers=KEY)
+    r = client.post("/api/v1/live/retrain", json={"building_id": default["building_id"], "latest": f"{later:%Y-%m-%dT%H:00}", "drift": d,
+                                                  "wait": True}, headers=KEY)
     assert r.status_code == 200, r.text
-    c = r.json()
+    j = r.json()
+    assert j["status"] == "done" and any("choosing settings" in x for x in j["log"]) and any("tree" in x for x in j["log"])
+    c = j["result"]
     assert c["status"] == "candidate" and c["trained_on"]["simulated_drift"] is True
     assert "never promoted" in c["promotion"] and "not the model registry" in c["stored"]
     assert c["mae"]["candidate"] < c["mae"]["production"]
@@ -122,9 +125,9 @@ def test_model3_flags_drift_and_refit_is_a_candidate(client, default):
     assert v["verdict"]["urgency"] in ("Medium", "High", "Critical") and v["verdict"]["retrain_offered"]
     assert any(s.get("flag") for s in v["series"]) and v["anomaly"]["episodes"]
     r = client.post("/api/v1/live/retrain", json={"model": "m3", "building_id": default["building_id"], "latest": "2017-07-12T00:00",
-                                                  "drift": d}, headers=KEY)
+                                                  "drift": d, "wait": True}, headers=KEY)
     assert r.status_code == 200, r.text
-    c = r.json()
+    c = r.json()["result"]
     assert c["status"] == "candidate" and "not the model registry" in c["stored"]
     assert c["flag_rate"]["candidate"] < c["flag_rate"]["production"] and c["planted_spikes"]["planted"] == 4
     assert client.post("/api/v1/live/retrain", json={"model": "m4", "building_id": default["building_id"],
@@ -157,3 +160,39 @@ def test_site_scripts_are_never_served_stale_and_have_the_drift_button(client):
     assert r.status_code == 200 and r.headers["cache-control"] == "no-cache"
     assert 'id="lv-inject"' in r.text and "Simulate drift" in r.text
     assert client.get("/").headers["cache-control"] == "no-cache"
+
+
+def test_quick_retrain_runs_the_script_as_a_job_and_the_replay_uses_the_candidate(client, default):
+    """The button's path: POST starts `python scripts/quick_retrain.py` as a separate process (its lines are returned
+    by the job endpoint, as printed in the server terminal); the candidate then forecasts the rest of the replay."""
+    import time
+    d = default["drift"]
+    later = pd.Timestamp(d["factors"][0]["onset"]) + pd.Timedelta(days=6)
+    j = client.post("/api/v1/live/retrain", json={"building_id": default["building_id"], "latest": f"{later:%Y-%m-%dT%H:00}", "drift": d},
+                    headers=KEY).json()
+    assert j["status"] == "running" and j["command"].startswith("python scripts/quick_retrain.py --model m2")
+    t0, lines = time.time(), []
+    while True:
+        k = client.get(f"/api/v1/live/retrain/{j['job_id']}?since={len(lines)}").json()
+        lines += k["log"]
+        if k["status"] != "running" or time.time() - t0 > 300:
+            break
+        time.sleep(0.5)
+    assert k["status"] == "done", (k.get("error"), lines[-5:])
+    assert any("choosing settings" in x for x in lines) and any("saved candidate" in x for x in lines)
+    cid = k["result"]["candidate_id"]
+    nxt = later + pd.Timedelta(hours=1)
+    body = {"building_id": default["building_id"], "meter": "electricity", "sim_time": f"{nxt:%Y-%m-%dT%H:00}", "hours": 48, "drift": d}
+    prod = client.post("/api/v1/live/step", json=body, headers=KEY).json()
+    cand = client.post("/api/v1/live/step", json={**body, "candidate": cid, "candidate_from": f"{nxt:%Y-%m-%dT%H:00}"}, headers=KEY).json()
+    assert {s["forecast_by"] for s in cand["series"]} == {"retrained"} and cand["forecast_model"]["candidate_id"] == cid
+
+    def err(o):
+        y = np.array([s["drifted"] for s in o["series"]], float)
+        f = np.array([np.nan if s["forecast"] is None else s["forecast"] for s in o["series"]], float)
+        ok = np.isfinite(y) & np.isfinite(f)
+        return np.mean(np.abs(y[ok] - f[ok]))
+    assert err(cand) < err(prod)                         # the retrained forecasts follow the drifted readings better
+    assert client.get("/api/v1/live/retrain/nope").status_code == 404
+    bad = client.post("/api/v1/live/step", json={**body, "candidate": "live-000000000000"}, headers=KEY)
+    assert bad.status_code == 409

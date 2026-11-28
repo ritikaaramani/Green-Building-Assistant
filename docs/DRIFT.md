@@ -957,10 +957,17 @@ The page also shows every detector's value against its alert line, so drift can 
 - The level detector's alert line for this building is 1.30× the same weeks of 2016, so a 24 % base-load rise stays
   under it (the gauge shows 0.84 of the line).
 
-**Quick retrain** (`POST /api/v1/live/retrain`) continues boosting the production Model 2 with 80 trees on this building's
-last 21 days, and scores both models on the 48 h it did not see. Default demo (timer pump, +40 %): the candidate misses
-by 27.8 % of use, production by 54.6 %, repeating the last hour by 76.0 %. For random cycling the candidate is not better,
-and the page says so.
+**Quick retrain** (`POST /api/v1/live/retrain`) starts `python scripts/quick_retrain.py` as a separate process; its
+lines are printed in the server terminal and streamed to the page (`GET /api/v1/live/retrain/{job_id}`). On Vercel (no
+process can outlive the request) it runs in-process and returns the same lines. The script continues boosting the
+production Model 2 on this building's last 21 days: 6 settings (learning rate x depth, early stopping) are compared on
+the last 72 training hours, the best number of trees is added, and both models are scored on the 48 h it did not see.
+The page offers it only once the drift is confirmed (High: above the line at all four daily checks, or 2x the line;
+never for a meter fault). After it finishes, the replay continues with the candidate's forecasts (`candidate`,
+`candidate_from` in `POST /step`; this replay only). Measured on the default demo (timer pump +40 % from 2017-07-06,
+retrain up to 2017-07-14 00:00): held-out error 18.8 % of use for the candidate, 49.0 % for production, 62.3 % for
+repeating the last hour; over the next 4 replayed days 24.1 % vs 47.8 % for production. Script run about 17 s
+(cold start, data load and 7 fits). For random cycling the candidate is not better, and the page says so.
 
 The result is a candidate in temporary server storage. It never goes to the W&B Registry or the `production` alias, and a
 model trained on simulated drift is never promoted.

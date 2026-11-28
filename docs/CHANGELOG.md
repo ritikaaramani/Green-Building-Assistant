@@ -600,6 +600,11 @@ each section. Each working branch appends under its own heading to avoid merge c
 
 ## platform-live
 
+- 2026-11-29 — Prediction tab flow: actual readings only until Play (forecasts from the first Play); Simulate drift turns the
+  actual line orange (real reading dotted); the retrain is recommended only once drift is confirmed (High, not a meter
+  fault); Quick retrain runs `scripts/quick_retrain.py` as a process (lines in the server terminal and a terminal box on the
+  page; 6 settings compared, then the candidate); the replay then forecasts with the candidate (green). Measured: held-out
+  18.8 % vs production 49.0 %; next 4 days 24.1 % vs 47.8 % (DRIFT.md §13).
 - 2026-11-28 — `api/app.py`: the page and `/dashboard/*` scripts are sent with `Cache-Control: no-cache` (revalidated on
   every load), so a browser never keeps an older `live.js` after a deploy (the owner did not see the new Simulate drift
   button). Smoke test checks the header and that the served `live.js` has the button. Full suite 721 passed.

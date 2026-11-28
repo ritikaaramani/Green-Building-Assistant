@@ -92,11 +92,11 @@ def forecasts(building_id: str, meter: str, y: pd.Series, w: pd.DataFrame, other
     return d, ti, pred
 
 
-def contributions(d: m2.Design, tis: np.ndarray, meter: str) -> list[tuple[float, list[dict]]]:
+def contributions(d: m2.Design, tis: np.ndarray, meter: str, model=None) -> list[tuple[float, list[dict]]]:
     """Per row: XGBoost pred_contribs (best iteration) x scale, grouped into plain-language reasons (kWh; base + reasons
-    = the forecast before clipping at 0)."""
+    = the forecast before clipping at 0). model = the production model unless a retrained candidate is given."""
     import xgboost as xgb
-    model = inf._xgb(1, meter)
+    model = model if model is not None else inf._xgb(1, meter)
     x = d.rows(tis, np.zeros(len(tis), dtype=int))
     best = getattr(model, "best_iteration", None)
     c = model.get_booster().predict(xgb.DMatrix(x), pred_contribs=True,
@@ -294,7 +294,9 @@ def verdict(det: dict, normal_nmae: Optional[float], now_nmae: Optional[float], 
 
 
 # ------------------------------------------------------------------ the step
-def step(building_id: str, meter: str, sim_time: str, hours: int = 24, drift: Optional[dict] = None, model: str = "m2") -> dict[str, Any]:
+def step(building_id: str, meter: str, sim_time: str, hours: int = 24, drift: Optional[dict] = None, model: str = "m2",
+         candidate: Optional[str] = None, candidate_from: Optional[str] = None) -> dict[str, Any]:
+    """... candidate / candidate_from: forecasts from that hour on come from a quick-retrain candidate (this replay only)."""
     if meter not in D.meters():
         raise StepError(422, f"unknown meter {meter!r}")
     if not 1 <= int(hours) <= MAX_HOURS:
@@ -333,8 +335,21 @@ def step(building_id: str, meter: str, sim_time: str, hours: int = 24, drift: Op
     y1, w1 = res.readings, res.weather
     others = {o: rows[o] for o in D.meters() if o != meter}
     s1 = pd.Series(y1, index=idx)
+    cand, t_cand = None, None
+    if candidate:
+        from src.green_building.live import retrain as R
+        cand = R.load_candidate(candidate, building_id, meter)
+        try:
+            t_cand = pd.Timestamp(candidate_from).floor("h") if candidate_from else t0
+        except (ValueError, TypeError) as exc:
+            raise StepError(422, "candidate_from must be a date and hour") from exc
     try:
         d1, ti1, p1 = forecasts(building_id, meter, s1, w1, others, latest, ref_start)
+        if cand is not None and len(ti1):
+            after = np.asarray(d1.index[ti1] >= t_cand)
+            if after.any():
+                p1 = p1.copy()
+                p1[after] = m2.predict_kwh(cand, d1, ti1[after], np.zeros(int(after.sum()), dtype=int))
         d0, ti0, p0 = forecasts(building_id, meter, pd.Series(y0, index=idx), w0, others, latest, ref_start) if dr.factors else (d1, ti1, p1)
     except inf.InferenceError as exc:
         raise StepError(exc.status, str(exc)) from exc
@@ -349,6 +364,7 @@ def step(building_id: str, meter: str, sim_time: str, hours: int = 24, drift: Op
     air0, air1 = w0["airTemperature"].to_numpy(dtype=float), w1["airTemperature"].to_numpy(dtype=float)
     series = [{"t": f"{idx[i]:%Y-%m-%dT%H:00}", "original": _f(y0[i], 3), "drifted": _f(y1[i], 3) if dr.factors else None,
                "forecast": _f(fc1[i], 3), "forecast_original": _f(fc0[i], 3) if dr.factors else None,
+               "forecast_by": "retrained" if cand is not None and idx[i] >= t_cand else "production",
                "air_c": _f(air0[i], 1), "air_drifted_c": _f(air1[i], 1) if dr.factors else None,
                "drift_strength": {k: _f(v[i], 3) for k, v in res.strength.items()} or None} for i in out_sel]
 
@@ -361,7 +377,13 @@ def step(building_id: str, meter: str, sim_time: str, hours: int = 24, drift: Op
     have = np.flatnonzero(np.isfinite(fc1) & (idx <= latest) & (idx >= t0))
     prev = np.r_[np.nan, y1[:-1]]
     pos = {t: k for k, t in enumerate(d1.index)}
-    contrib = contributions(d1, np.array([pos[idx[i]] for i in have], dtype=int), meter) if len(have) else []
+    tis_have = np.array([pos[idx[i]] for i in have], dtype=int)
+    contrib = contributions(d1, tis_have, meter) if len(have) else []
+    if cand is not None and len(have):
+        late = np.flatnonzero(idx[have] >= t_cand)
+        if len(late):
+            for k, c in zip(late, contributions(d1, tis_have[late], meter, cand)):
+                contrib[k] = c
     panels: list[dict] = []
     for i, (base, reasons) in zip(have, contrib):
         tl = idx[i]
@@ -441,4 +463,7 @@ def step(building_id: str, meter: str, sim_time: str, hours: int = 24, drift: Op
                                    "strength_now": _f(res.strength[f.key][np.flatnonzero(idx == latest)[0]], 3)} for f in dr.factors],
                       "seed": dr.seed, "notes": res.notes},
             "series": series, "panels": panels, "panel_basis": bases, "suggestions": sugg, "verdict": v,
+            "forecast_model": ({"candidate_id": candidate, "from": f"{t_cand:%Y-%m-%dT%H:00}",
+                                "note": "forecasts from this hour come from the quick-retrain candidate (this replay only; production unchanged)"}
+                               if cand is not None else None),
             "model": registry.public_info(registry.component("prediction", meter)), **extra}
