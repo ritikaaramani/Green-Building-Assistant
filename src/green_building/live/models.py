@@ -196,7 +196,7 @@ def m4_block(base: dict, building_id: str, site_id: str, meter: str, unit: str, 
              4: "Critical: use is far from anything the 2016 model expects."}
     if now is not None:
         words[2] = words[2].format("more" if now > 0 else "less")
-    v = model_verdict(base, ratios, g, words, retrain=True)
+    v = model_verdict(base, ratios, g, words)
     # where the gap is: does it grow with cooling / heating degrees (equipment efficiency) or sit everywhere (base load)?
     rec = (d.index > last_day - pd.Timedelta(days=14)) & d["total"].notna().to_numpy() & np.isfinite(e)
     where = None
@@ -344,7 +344,7 @@ def m1_block(base: dict, building_id: str, site_id: str, meter: str, unit: str, 
              3: f"High: for days the building has been rated {band_now} instead of {band16} at the current rate. "
                 "The 2016 rating no longer describes it; re-rate it on a full year of new data.",
              4: "Critical: the building's use is far from its 2016 rating."}
-    v = model_verdict(base, ratios, g, words, retrain=True)
+    v = model_verdict(base, ratios, g, words)
     say = None
     if now is not None:
         say = (f"At the current rate (the last {M1_DAYS} days, compared with the same days of 2016) this building would use "
