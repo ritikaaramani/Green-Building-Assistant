@@ -287,7 +287,7 @@ def verdict(det: dict, normal_nmae: Optional[float], now_nmae: Optional[float], 
 
 
 # ------------------------------------------------------------------ the step
-def step(building_id: str, meter: str, sim_time: str, hours: int = 24, drift: Optional[dict] = None) -> dict[str, Any]:
+def step(building_id: str, meter: str, sim_time: str, hours: int = 24, drift: Optional[dict] = None, model: str = "m2") -> dict[str, Any]:
     if meter not in D.meters():
         raise StepError(422, f"unknown meter {meter!r}")
     if not 1 <= int(hours) <= MAX_HOURS:
@@ -400,6 +400,31 @@ def step(building_id: str, meter: str, sim_time: str, hours: int = 24, drift: Op
     v["normal_basis"] = ("this building's own 2017 H1 forecast error (calibration file)" if h1 and np.isfinite(h1)
                          else "the model's error on the real (undrifted) data over the same week")
     sugg = suggestions(building_id, meter, panels[-1]["reasons"] if panels else [], v)
+    extra: dict[str, Any] = {}
+    if model in {"m1", "m3", "m4"}:
+        from src.green_building.live import models as LM
+    if model == "m1":
+        block = LM.m1_block(det, building_id, site, meter, unit, idx, y1, latest)
+        extra["model_inference"] = block
+        if block.get("available"):
+            v = block["verdict"]
+    elif model == "m4":
+        block = LM.m4_block(det, building_id, site, meter, unit, idx, y1, y0, air1, latest)
+        extra["model_inference"] = block
+        if block.get("available"):
+            v = block["verdict"]
+    elif model == "m3":
+        from src.green_building.live import anomaly as A
+        a = A.block(building_id, meter, unit, idx, y1, w1, fc1, t0, latest)
+        if a.get("available"):
+            for row in series:
+                f = a["flags"].get(row["t"])
+                row["flag"], row["severity"] = (f["flag"], f["severity"]) if f else (None, None)
+            del a["flags"]
+            if a["flag_rate_7d"] is not None and a["normal_flag_rate"]:
+                v["anomaly_rate_ratio"] = _f(a["flag_rate_7d"] / a["normal_flag_rate"], 2)
+            v = a.get("verdict", v)
+        extra["anomaly"] = a
     return {"building_id": building_id, "meter": meter, "unit": unit, "site_id": site, "sim_time": f"{t0:%Y-%m-%dT%H:00}",
             "hours": int(hours), "latest": f"{latest:%Y-%m-%dT%H:00}",
             "labels": {"replay": "Replaying 2017 data as if live", "drift": "simulated drift" if dr.factors else None},
@@ -409,4 +434,4 @@ def step(building_id: str, meter: str, sim_time: str, hours: int = 24, drift: Op
                                    "strength_now": _f(res.strength[f.key][np.flatnonzero(idx == latest)[0]], 3)} for f in dr.factors],
                       "seed": dr.seed, "notes": res.notes},
             "series": series, "panels": panels, "panel_basis": bases, "suggestions": sugg, "verdict": v,
-            "model": registry.public_info(registry.component("prediction", meter))}
+            "model": registry.public_info(registry.component("prediction", meter)), **extra}

@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 from src.green_building.api.auth import require_api_key
 
 router = APIRouter(prefix="/api/v1/live", tags=["live"])
+LIVE_MODELS = ("m1", "m2", "m3", "m4")
 
 DEFAULT = {"building_id": "Fox_assembly_Dixie", "meter": "electricity", "start": "2017-07-03T00:00",
            "drift": {"factors": [{"key": "equipment_added", "intensity": 40, "onset": "2017-07-06T00:00", "ramp_hours": 48,
@@ -75,23 +76,24 @@ def factors() -> dict:
 
 @router.post("/step", dependencies=[Depends(require_api_key)])
 def live_step(body: StepIn) -> dict:
-    """The next `hours` hours of the replay: real and drifted readings, Model 2 forecasts, the inference panel per hour
-    and the verdict from the calibrated detectors."""
+    """The next replay window for one of the four models, including its model-specific inference and verdict."""
     from src.green_building.live import step as S
-    if body.model != "m2":
-        raise HTTPException(422, f"model {body.model!r} is not live yet; m2 is")
+    if body.model not in LIVE_MODELS:
+        raise HTTPException(422, f"model must be one of {', '.join(LIVE_MODELS)}")
     t0 = time.perf_counter()
-    out = _run(S.step, body.building_id, body.meter, body.sim_time, body.hours, body.drift.model_dump() if body.drift else None)
+    out = _run(S.step, body.building_id, body.meter, body.sim_time, body.hours, body.drift.model_dump() if body.drift else None, body.model)
     out["seconds"] = round(time.perf_counter() - t0, 2)
     return out
 
 
 @router.post("/retrain", dependencies=[Depends(require_api_key)])
 def live_retrain(body: RetrainIn) -> dict:
-    """Quick retrain of Model 2 for this building and meter on its recent (drifted) data; result is a candidate only."""
+    """Quick retrain of Model 2 or Model 3 for this building and meter on its recent (drifted) data; a candidate only."""
+    from src.green_building.live import anomaly as A
     from src.green_building.live import retrain as R
-    if body.model != "m2":
-        raise HTTPException(422, "quick retrain is available for m2 (and m3 later)")
-    return _run(R.quick_retrain, body.building_id, body.meter, body.latest, body.drift.model_dump() if body.drift else None)
+    fn = {"m2": R.quick_retrain, "m3": A.quick_retrain}.get(body.model)
+    if fn is None:
+        raise HTTPException(422, "quick retrain is available for m2 and m3 only")
+    return _run(fn, body.building_id, body.meter, body.latest, body.drift.model_dump() if body.drift else None)
 
 
