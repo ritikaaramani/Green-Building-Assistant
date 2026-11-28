@@ -600,6 +600,9 @@ each section. Each working branch appends under its own heading to avoid merge c
 
 ## platform-live
 
+- 2026-11-28 — MLOps tab: the Drift sub-page removed at the owner's request (drift is shown on the live Prediction and
+  Anomalies tabs); its code moved to `legacy/dashboard_mlops_drift_page_2026-11-28/`. Old `#mlops` links open the Pipeline
+  map; the Lifecycle drift link and the Pipeline tab's drift note point to Prediction / Anomalies.
 - 2026-11-28 — Recommender energy per meter (owner approved): `energy_by_meter` = one figure per meter in its own unit
   (`unit`: kWh / kWh (converted) / native units), share of that meter's annual use, `rank_in_meter`; never added or
   compared across meters. Tie-break = unit-free share. `energy_impact_kwh_yr` = electricity figure only. Recommendations
