@@ -43,7 +43,7 @@ export const ModelPerformanceView: React.FC<ModelPerformanceViewProps> = ({
           <span className="badge badge-primary">Split: 2017 H2 Test</span>
           <span className="badge badge-success">
             <ShieldCheck size={12} />
-            Committed Metrics Verified
+            Recorded Evaluation Metrics
           </span>
         </div>
       </div>
@@ -70,12 +70,12 @@ export const ModelPerformanceView: React.FC<ModelPerformanceViewProps> = ({
             <span>M2 Energy Forecast</span>
             <TrendingUp size={16} />
           </div>
-          <div className="card-value">{M2_Prediction.horizons['t+1h']?.mae} <span style={{ fontSize: '14px', fontWeight: 400 }}>kWh MAE</span></div>
+          <div className="card-value">{M2_Prediction.horizons['t+1h']?.mae ?? 'Unavailable'} <span style={{ fontSize: '14px', fontWeight: 400 }}>kWh MAE</span></div>
           <div className="card-subtext">
             <span className="badge badge-success">{M2_Prediction.horizons['t+1h']?.improvement_pct} vs Persistence</span>
           </div>
           <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px solid var(--panel-border)', fontSize: '12px' }}>
-            <div>t+1h NMAE: <strong>{M2_Prediction.horizons['t+1h']?.nmae}</strong> | t+24h MAE: <strong>{M2_Prediction.horizons['t+24h']?.mae} kWh</strong></div>
+            <div>t+1h NMAE: <strong>{M2_Prediction.horizons['t+1h']?.nmae}</strong> | t+24h MAE: <strong>{M2_Prediction.horizons['t+24h']?.mae ?? 'Unavailable'} kWh</strong></div>
             <div style={{ marginTop: '4px', color: 'var(--ink-muted)' }}>Trained Horizons: {M2_Prediction.supported_horizons.join(', ')}</div>
           </div>
         </div>
@@ -86,13 +86,16 @@ export const ModelPerformanceView: React.FC<ModelPerformanceViewProps> = ({
             <span>M3 Anomaly Detection</span>
             <AlertCircle size={16} />
           </div>
-          <div className="card-value">F1 {M3_Anomaly.f1_score}</div>
+          <div className="card-value">Synthetic F1 {M3_Anomaly.f1_score?.toFixed(4) ?? "Unavailable"}</div>
           <div className="card-subtext">
-            <span className="badge badge-success">Caught Rate: {M3_Anomaly.caught_rate}</span>
+            <span className="badge">Synthetic hour recall: {M3_Anomaly.recall}</span>
           </div>
           <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px solid var(--panel-border)', fontSize: '12px' }}>
-            <div>False Alarm Rate: <strong>{M3_Anomaly.false_alarm_rate}</strong></div>
-            <div style={{ marginTop: '4px', color: 'var(--ink-muted)' }}>Baseline F1: {M3_Anomaly.baseline_f1} (+50% gain)</div>
+            <div>Synthetic precision: <strong>{M3_Anomaly.precision}</strong></div>
+            <div>Real-data flag rate: {M3_Anomaly.real_flag_rate}</div>
+            <div>Non-injected hour flag rate: {M3_Anomaly.synthetic_non_injected_flag_rate}</div>
+            <div>Real false alarm rate: {M3_Anomaly.false_alarm_rate}</div>
+            <div style={{ marginTop: '4px', color: 'var(--ink-muted)' }}>Time-of-week baseline F1: {M3_Anomaly.baseline_f1?.toFixed(4) ?? "Unavailable"}</div>
           </div>
         </div>
 
@@ -103,10 +106,10 @@ export const ModelPerformanceView: React.FC<ModelPerformanceViewProps> = ({
             <Thermometer size={16} />
           </div>
           <div className="card-value">{M4_Performance.median_test_cvrmse} <span style={{ fontSize: '13px', fontWeight: 400 }}>CV-RMSE</span></div>
-          <div className="card-subtext">ASHRAE Guideline: {M4_Performance.ashrae_guideline_cvrmse}</div>
+          <div className="card-subtext">{M4_Performance.ashrae_guideline_cvrmse}</div>
           <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px solid var(--panel-border)', fontSize: '12px' }}>
-            <div>NMBE: <strong>{M4_Performance.nmbe_metric.median_nmbe}</strong> (Guideline: {M4_Performance.nmbe_metric.ashrae_guideline_hourly})</div>
-            <div style={{ marginTop: '4px', color: 'var(--ink-muted)' }}>Fitted Models: {M4_Performance.models_fitted} buildings</div>
+            <div>NMBE: <strong>{M4_Performance.nmbe_metric.median_nmbe}</strong> (compliance not assessed)</div>
+            <div style={{ marginTop: '4px', color: 'var(--ink-muted)' }}>Fitted Models: {M4_Performance.models_fitted ?? "Unavailable"} buildings</div>
           </div>
         </div>
       </div>
@@ -125,21 +128,21 @@ export const ModelPerformanceView: React.FC<ModelPerformanceViewProps> = ({
               <th>XGBoost RMSE</th>
               <th>Normalized MAE (NMAE)</th>
               <th>Persistence Baseline MAE</th>
-              <th>Gain Over Baseline</th>
-              <th>Gate Status</th>
+              <th>MAE Reduction vs Persistence</th>
+              <th>Evaluation Source</th>
             </tr>
           </thead>
           <tbody>
             {Object.values(M2_Prediction.horizons).map((h) => (
               <tr key={h.horizon}>
                 <td style={{ fontWeight: 600 }}>{h.horizon}</td>
-                <td>{h.best_iteration}</td>
-                <td style={{ fontWeight: 700, color: 'var(--primary)' }}>{h.mae} kWh</td>
-                <td>{h.rmse} kWh</td>
+                <td>{h.best_iteration ?? "Unavailable"}</td>
+                <td style={{ fontWeight: 700, color: 'var(--primary)' }}>{h.mae ?? "Unavailable"}{h.mae == null ? "" : " kWh"}</td>
+                <td>{h.rmse ?? "Unavailable"}{h.rmse == null ? "" : " kWh"}</td>
                 <td>{h.nmae}</td>
-                <td>{h.baseline_mae} kWh</td>
+                <td>{h.baseline_mae ?? "Unavailable"}{h.baseline_mae == null ? "" : " kWh"}</td>
                 <td><span className="badge badge-success">{h.improvement_pct}</span></td>
-                <td><span className="badge badge-success">PASSED</span></td>
+                <td><span>Test report</span></td>
               </tr>
             ))}
           </tbody>
@@ -148,7 +151,7 @@ export const ModelPerformanceView: React.FC<ModelPerformanceViewProps> = ({
 
       {/* Model 4 Change-Point Breakdown with NMBE */}
       <div className="section-header">
-        <h2 style={{ fontSize: '16px', fontWeight: 600 }}>Model 4 Change-Point & NMBE Compliance</h2>
+        <h2 style={{ fontSize: '16px', fontWeight: 600 }}>Model 4 Change-Point & Bias Reporting</h2>
       </div>
       <div className="table-container" style={{ marginBottom: '24px' }}>
         <table>
@@ -157,31 +160,31 @@ export const ModelPerformanceView: React.FC<ModelPerformanceViewProps> = ({
               <th>Evaluation Metric</th>
               <th>Formula / Definition</th>
               <th>Observed Value</th>
-              <th>ASHRAE Guideline 14 Threshold</th>
-              <th>Governance Compliance</th>
+              <th>Evaluation context</th>
+              <th>Evidence status</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td style={{ fontWeight: 600 }}>CV-RMSE (Test)</td>
-              <td><code>std(resid) / y_mean</code></td>
+              <td><code>sqrt(sum(resid²)/(N - p)) / y_mean</code></td>
               <td style={{ fontWeight: 700, color: 'var(--primary)' }}>{M4_Performance.median_test_cvrmse}</td>
-              <td>&lt; 30.0%</td>
-              <td><span className="badge badge-success">COMPLIANT</span></td>
+              <td>Daily test median; validation screen is separate</td>
+              <td><span>Not assessed</span></td>
             </tr>
             <tr>
               <td style={{ fontWeight: 600 }}>NMBE (Normalized Mean Bias Error)</td>
               <td><code>sum(actual - pred) / ((N - p) * y_mean)</code></td>
               <td style={{ fontWeight: 700, color: 'var(--primary)' }}>{M4_Performance.nmbe_metric.median_nmbe}</td>
-              <td>Within ±10.0% (hourly)</td>
-              <td><span className="badge badge-success">COMPLIANT</span></td>
+              <td>Daily aggregates; no compliance assessment</td>
+              <td><span>Not assessed</span></td>
             </tr>
             <tr>
               <td style={{ fontWeight: 600 }}>Beats 1P Baseline Share</td>
               <td>Proportion of change-point models beating mean baseline</td>
-              <td style={{ fontWeight: 700 }}>61.9% of electricity models</td>
-              <td>&gt; 50.0%</td>
-              <td><span className="badge badge-success">PASSED</span></td>
+              <td style={{ fontWeight: 700 }}>{M4_Performance.share_beats_baseline_test} of electricity models</td>
+              <td>Descriptive comparison</td>
+              <td><span>Test report</span></td>
             </tr>
           </tbody>
         </table>

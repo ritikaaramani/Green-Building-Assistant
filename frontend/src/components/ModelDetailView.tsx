@@ -133,7 +133,7 @@ export const ModelDetailView: React.FC<ModelDetailViewProps> = ({ modelId, onSel
                   </span>
                   <h1 style={{ fontSize: '20px', fontWeight: 700, margin: 0 }}>{data.name}</h1>
                   <span className="badge badge-success" style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                    <CheckCircle size={12} /> Quality Gate Passed
+                    <CheckCircle size={12} /> {data.model_id.toLowerCase() === "m3" ? "Evaluation reported" : "Quality Gate Passed"}
                   </span>
                 </div>
                 <div style={{ fontSize: '13px', color: 'var(--ink-muted)', marginBottom: '12px' }}>
@@ -150,7 +150,7 @@ export const ModelDetailView: React.FC<ModelDetailViewProps> = ({ modelId, onSel
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                     <Database size={14} />
-                    <span>Data: {data.dataset_info}</span>
+                    <span>Data: {typeof data.dataset_info === "string" ? data.dataset_info : Object.entries(data.dataset_info).map(([k, v]) => `${k}: ${typeof v === "object" ? JSON.stringify(v) : String(v ?? "Unavailable")}`).join(" · ")}</span>
                   </div>
                 </div>
               </div>
@@ -398,7 +398,7 @@ export const ModelDetailView: React.FC<ModelDetailViewProps> = ({ modelId, onSel
           )}
 
           {/* M3: Synthetic Injections & Real-data Episodes */}
-          {data.model_id === 'm3' && (
+          {data.model_id.toLowerCase() === 'm3' && (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: '20px', marginBottom: '24px' }}>
               {data.window_detection_by_type && (
                 <div className="card">
@@ -417,7 +417,7 @@ export const ModelDetailView: React.FC<ModelDetailViewProps> = ({ modelId, onSel
                           <tr key={idx}>
                             <td style={{ fontWeight: 600, textTransform: 'capitalize' }}>{row.type.replace('_', ' ')}</td>
                             <td><span className="badge badge-success">{row.caught_rate}</span></td>
-                            <td>{row.benchmark_n} injected windows</td>
+                            <td>{row.benchmark_n ?? "Unavailable"} injected windows</td>
                           </tr>
                         ))}
                       </tbody>

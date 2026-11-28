@@ -19,7 +19,8 @@ def client(monkeypatch_module):
     from fastapi.testclient import TestClient
 
     from src.green_building.api.app import app
-    return TestClient(app)
+    monkeypatch_module.setenv("GBA_API_KEY", "gba-test-only-not-a-secret")
+    return TestClient(app, headers={"X-API-Key": "gba-test-only-not-a-secret"})
 
 
 @pytest.fixture(scope="module")

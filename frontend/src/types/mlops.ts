@@ -8,7 +8,7 @@ export interface MLOpsOverview {
   active_drift_scenarios: number;
   quality_gates_total: number;
   api_uptime_seconds: number;
-  process_memory_mb: number;
+  process_memory_mb: number | null;
   environment: string;
   last_deployment: string;
   head_commit: string;
@@ -53,9 +53,9 @@ export interface DriftData {
   margin: number;
   drift_start: string | null;
   summary: {
-    detected: boolean;
+    detected: boolean | null;
     first_alert_week: string | null;
-    delay_days: number;
+    delay_days: number | null;
     detectors_fired: string[];
     checks_fired: string[];
     max_error_ratio: number | null;
@@ -88,7 +88,7 @@ export interface VersionRecord {
     buildings?: any;
   };
   git_sha: string;
-  created_at: string;
+  created_at: string | null;
   promoted_at?: string | null;
   promoted_by?: string | null;
   promotion_reason?: string | null;
@@ -148,11 +148,11 @@ export interface VersioningData {
 
 export interface HorizonMetric {
   horizon: string;
-  best_iteration: number;
-  mae: number;
-  rmse: number;
+  best_iteration: number | null;
+  mae: number | null;
+  rmse: number | null;
   nmae: string;
-  baseline_mae: number;
+  baseline_mae: number | null;
   improvement_pct: string;
 }
 
@@ -177,18 +177,22 @@ export interface PerformanceData {
     M3_Anomaly: {
       name: string;
       model_family: string;
-      f1_score: number;
-      baseline_f1: number;
-      caught_rate: string;
+      f1_score: number | null;
+      baseline_f1: number | null;
+      precision: string;
+      recall: string;
+      synthetic_non_injected_flag_rate: string;
+      real_flag_rate: string;
       false_alarm_rate: string;
       status: string;
     };
     M4_Performance: {
       name: string;
       model_family: string;
-      models_fitted: number;
+      models_fitted: number | null;
       forms_breakdown: Record<string, number>;
       median_test_cvrmse: string;
+      share_beats_baseline_test: string;
       ashrae_guideline_cvrmse: string;
       nmbe_metric: {
         definition: string;
@@ -211,10 +215,10 @@ export interface SystemHealthData {
   python_version: string;
   platform: string;
   cpu_count: number;
-  process_memory_mb: number;
+  process_memory_mb: number | null;
   uptime_seconds: number;
   uptime_human: string;
-  measured_api_latency_ms: number;
+  measured_api_latency_ms: number | null;
   prometheus?: {
     status: string;
     url: string;
@@ -318,14 +322,14 @@ export interface ModelDetailData {
   model_card: string;
   model_family: string;
   status: string;
-  dataset_info: string;
+  dataset_info: string | Record<string, unknown>;
   kpis: MetricCard[];
   metrics: MetricTableRow[];
   bands_breakdown?: Record<string, any>;
   meter_comparison?: Array<{ meter: string; spearman: number; band_agreement: string; status: string }>;
   baseline_comparison?: Array<{ metric: string; xgboost: string; persistence: string; improvement: string; gate: string }>;
   top_features?: Array<{ name: string; gain_share: number; description: string }>;
-  window_detection_by_type?: Array<{ type: string; caught_rate: string; benchmark_n: number }>;
+  window_detection_by_type?: Array<{ type: string; caught_rate: string; benchmark_n: number | null }>;
   episodes_breakdown?: Record<string, any>;
   severity_breakdown?: Record<string, any>;
   forms_distribution?: Record<string, number>;

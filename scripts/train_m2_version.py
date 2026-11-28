@@ -81,7 +81,8 @@ def _summ(f: pd.DataFrame, col: str) -> dict:
     pb = m2.per_building(f.rename(columns={col: "_m"}), ["_m"])
     return {**m2.metrics(f["actual"].to_numpy(), f[col].to_numpy()),
             "median_nmae": float(pb["_m_nmae"].median()), "mean_nmae": float(pb["_m_nmae"].mean()),
-            "median_cvrmse": float(pb["_m_cvrmse"].median()), "buildings": int(len(pb))}
+            "median_cvrmse": float(pb["_m_cvrmse"].median()),
+            "median_nmbe_pct": m2.median_nmbe_pct(pb["_m_nmbe_pct"]), "buildings": int(len(pb))}
 
 
 def train(label: str, h: int, feature_set: str = "full") -> dict:
@@ -135,6 +136,7 @@ def train(label: str, h: int, feature_set: str = "full") -> dict:
         split_res.update(buildings=int(f["building_id"].nunique()), per_building={
             "median_cvrmse": {c: float(pb[f"{c}_cvrmse"].median()) for c in ["xgboost", "persistence", "seasonal_naive"]},
             "median_nmae": {c: float(pb[f"{c}_nmae"].median()) for c in ["xgboost", "persistence", "seasonal_naive"]},
+            "median_nmbe_pct": {c: m2.median_nmbe_pct(pb[f"{c}_nmbe_pct"]) for c in ["xgboost", "persistence", "seasonal_naive"]},
             "share_buildings_xgb_beats_persistence_mae": float((pb["xgboost_mae"] < pb["persistence_mae"]).mean()),
             "share_buildings_xgb_beats_seasonal_mae": float((pb["xgboost_mae"] < pb["seasonal_naive_mae"]).mean())})
         if name == "test":
@@ -281,6 +283,7 @@ def train_scenario(label: str, h: int, scenario: str, cutoff: str) -> dict:
         split_res.update(buildings=int(f["building_id"].nunique()), per_building={
             "median_cvrmse": {c: float(pb[f"{c}_cvrmse"].median()) for c in ["xgboost", "persistence", "seasonal_naive"]},
             "median_nmae": {c: float(pb[f"{c}_nmae"].median()) for c in ["xgboost", "persistence", "seasonal_naive"]},
+            "median_nmbe_pct": {c: m2.median_nmbe_pct(pb[f"{c}_nmbe_pct"]) for c in ["xgboost", "persistence", "seasonal_naive"]},
             "share_buildings_xgb_beats_persistence_mae": float((pb["xgboost_mae"] < pb["persistence_mae"]).mean()),
             "share_buildings_xgb_beats_seasonal_mae": float((pb["xgboost_mae"] < pb["seasonal_naive_mae"]).mean())})
         if name == "test":

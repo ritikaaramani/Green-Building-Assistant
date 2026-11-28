@@ -14,7 +14,8 @@ def client(monkeypatch, tmp_path):
     monkeypatch.setenv("GBA_ROOT", str(tmp_path))
     monkeypatch.setenv("GBA_REMOTE_DATA", "0")
     from src.green_building.api.app import app
-    return TestClient(app)
+    monkeypatch.setenv("GBA_API_KEY", "gba-test-only-not-a-secret")
+    return TestClient(app, headers={"X-API-Key": "gba-test-only-not-a-secret"})
 
 
 def _lines(out: str) -> list[dict]:
@@ -56,6 +57,7 @@ def test_error_status_logged_without_bodies_or_secrets(client, capsys):
     out = capsys.readouterr().out
     (line,) = _lines(out)
     assert line["status"] == 422 and line["endpoint"] == "/api/v1/predict/energy"
+    assert "gba-test-only-not-a-secret" not in out
     assert secret not in out and "readings" not in out and "token" not in out
     assert set(line) <= {"event", "ts", "method", "endpoint", "status", "latency_ms", "building_id", "meter", "horizon",
                          "model", "model_version", "prediction", "unit", "scenario", "flagged_hours", "alerts", "error"}
@@ -67,3 +69,12 @@ def test_monitoring_get_logged_and_other_paths_not(client, capsys):
     lines = _lines(capsys.readouterr().out)
     assert len(lines) == 1 and lines[0]["scenario"] == "none" and lines[0]["meter"] == "steam"
     assert lines[0]["status"] == 503     # no results file under the empty GBA_ROOT
+
+
+def test_rejected_api_key_not_logged(client, capsys):
+    bad = "invalid-test-key-not-a-secret"
+    r = client.post("/api/v1/predict/energy", json={}, headers={"X-API-Key": bad})
+    assert r.status_code == 401
+    out = capsys.readouterr().out
+    assert bad not in out
+    assert _lines(out)[0]["status"] == 401

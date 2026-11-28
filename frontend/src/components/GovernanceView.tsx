@@ -38,7 +38,7 @@ export const GovernanceView: React.FC<GovernanceViewProps> = ({ data, loading })
         <div style={{ display: 'flex', gap: '8px' }}>
           <span className="badge badge-success">
             <ShieldCheck size={12} />
-            Governance Complete
+            Governance Controls Documented
           </span>
         </div>
       </div>
@@ -64,7 +64,7 @@ export const GovernanceView: React.FC<GovernanceViewProps> = ({ data, loading })
             <Key size={16} />
           </div>
           <div className="card-value" style={{ fontSize: '18px' }}>
-            {data.authentication.status === 'configured' ? 'ACTIVE / CONFIGURED' : 'PENDING BRANCH MERGE'}
+            {data.authentication.status === 'configured' ? 'ACTIVE / CONFIGURED' : 'NOT CONFIGURED'}
           </div>
           <div className="card-subtext">
             <span className={`badge badge-${data.authentication.status === 'configured' ? 'success' : 'warning'}`}>
@@ -78,14 +78,14 @@ export const GovernanceView: React.FC<GovernanceViewProps> = ({ data, loading })
 
         <div className="card">
           <div className="card-title">
-            <span>ASHRAE 14 Compliance</span>
+            <span>M2 Electricity Forecast Bias</span>
             <Scale size={16} />
           </div>
-          <div className="card-value" style={{ color: 'var(--success)' }}>100% PASS</div>
-          <div className="card-subtext">Both NMBE and CV-RMSE standards satisfied</div>
+          <div className="card-value" style={{ fontSize: "18px" }}>Recorded test results</div>
+          <div className="card-subtext">Aggregate NMBE; not a compliance or fairness claim</div>
           <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px solid var(--panel-border)', fontSize: '12px' }}>
-            <div>NMBE: <strong>-1.4%</strong> (limit ±10.0%)</div>
-            <div style={{ marginTop: '4px' }}>CV-RMSE: <strong>18.6%</strong> (limit &lt;30.0%)</div>
+            <div>1h NMBE: <strong>+0.0310%</strong></div>
+            <div style={{ marginTop: '4px' }}>24h NMBE: <strong>−0.1741%</strong></div>
           </div>
         </div>
 
@@ -125,7 +125,7 @@ export const GovernanceView: React.FC<GovernanceViewProps> = ({ data, loading })
                 <td>
                   <span className="badge badge-success">
                     <CheckCircle2 size={12} />
-                    Complete
+                    Documented
                   </span>
                 </td>
               </tr>
@@ -145,7 +145,7 @@ export const GovernanceView: React.FC<GovernanceViewProps> = ({ data, loading })
               <th>Evaluation Metric</th>
               <th>Formula</th>
               <th>Benchmark Guideline</th>
-              <th>Governance Compliance</th>
+              <th>Evaluation scope</th>
             </tr>
           </thead>
           <tbody>
@@ -153,13 +153,13 @@ export const GovernanceView: React.FC<GovernanceViewProps> = ({ data, loading })
               <td style={{ fontWeight: 600 }}>{data.evaluation_standards.nmbe.name}</td>
               <td><code>{data.evaluation_standards.nmbe.formula}</code></td>
               <td>{data.evaluation_standards.nmbe.ashrae_14_guideline}</td>
-              <td><span className="badge badge-success">{data.evaluation_standards.nmbe.status}</span></td>
+              <td><span className="badge badge-neutral">{data.evaluation_standards.nmbe.status}</span></td>
             </tr>
             <tr>
               <td style={{ fontWeight: 600 }}>{data.evaluation_standards.cvrmse.name}</td>
-              <td><code>std(y - y_hat) / mean(y)</code></td>
+              <td><code>RMSE / mean(actual)</code></td>
               <td>{data.evaluation_standards.cvrmse.ashrae_14_guideline}</td>
-              <td><span className="badge badge-success">{data.evaluation_standards.cvrmse.status}</span></td>
+              <td><span className="badge badge-neutral">{data.evaluation_standards.cvrmse.status}</span></td>
             </tr>
           </tbody>
         </table>

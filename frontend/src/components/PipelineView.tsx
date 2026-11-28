@@ -34,14 +34,14 @@ export const PipelineView: React.FC<PipelineViewProps> = ({ data, loading }) => 
         <div>
           <h1 className="section-title">End-to-End DVC Pipeline Lifecycle</h1>
           <p className="section-desc">
-            All 15 pipeline stages parsed dynamically from <code>dvc.lock</code> and orchestrated deterministically through DVC.
+            {data.total_stages} pipeline stages parsed from <code>dvc.lock</code> with recorded dependencies and outputs.
           </p>
         </div>
         <div style={{ display: 'flex', gap: '8px' }}>
           <span className="badge badge-primary">Config: {data.dvc_pipeline}</span>
           <span className="badge badge-success">
             <ShieldCheck size={12} />
-            Lockfile Verified ({data.total_stages} stages)
+            Lockfile Loaded ({data.total_stages} stages)
           </span>
         </div>
       </div>
@@ -114,7 +114,7 @@ export const PipelineView: React.FC<PipelineViewProps> = ({ data, loading }) => 
               <span className="badge badge-primary">Stage {activeStage.order} of {data.total_stages}</span>
               <span className="badge badge-success">
                 <CheckCircle2 size={12} />
-                DVC VERIFIED
+                DVC TRACKED
               </span>
               <span className="badge badge-neutral">Stage ID: {activeStage.dvc_stage}</span>
             </div>
@@ -160,7 +160,7 @@ export const PipelineView: React.FC<PipelineViewProps> = ({ data, loading }) => 
           </div>
           <div>
             <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--ink-muted)', marginBottom: '8px', textTransform: 'uppercase', display: 'flex', justifyContent: 'space-between' }}>
-              <span>Deterministic Outputs</span>
+              <span>Recorded Outputs</span>
               <span>{activeStage.total_outputs} outputs</span>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>

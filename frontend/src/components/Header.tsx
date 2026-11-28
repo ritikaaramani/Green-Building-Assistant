@@ -1,13 +1,15 @@
 import React from 'react';
-import { RefreshCw, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { RefreshCw, ShieldCheck } from 'lucide-react';
 
 interface HeaderProps {
   onRefresh: () => void;
   loading: boolean;
   lastUpdated: string;
+  platform?: string;
+  operational: boolean;
 }
 
-export const Header: React.FC<HeaderProps> = ({ onRefresh, loading, lastUpdated }) => {
+export const Header: React.FC<HeaderProps> = ({ onRefresh, loading, lastUpdated, platform, operational }) => {
   return (
     <header className="top-header">
       <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
@@ -17,18 +19,18 @@ export const Header: React.FC<HeaderProps> = ({ onRefresh, loading, lastUpdated 
               width: '8px',
               height: '8px',
               borderRadius: '50%',
-              backgroundColor: 'var(--success)',
+              backgroundColor: operational ? 'var(--success)' : 'var(--ink-muted)',
               display: 'inline-block',
             }}
           />
           <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--ink)' }}>
-            System Operational
+            {operational ? 'System Operational' : 'System status unverified'}
           </span>
         </div>
-        <span className="badge badge-neutral">Docker Linux ARM64</span>
-        <span className="badge badge-success">
+        <span className="badge badge-neutral">{platform || "Runtime unavailable"}</span>
+        <span className="badge badge-neutral">
           <ShieldCheck size={12} />
-          Quality Gates 100% Passed
+          Quality gates configured separately
         </span>
       </div>
 

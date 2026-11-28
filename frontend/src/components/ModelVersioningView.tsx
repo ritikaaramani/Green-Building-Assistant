@@ -87,13 +87,13 @@ export const ModelVersioningView: React.FC<ModelVersioningViewProps> = ({
 
       {/* Production Models Cards */}
       <div className="section-header">
-        <h2 style={{ fontSize: '16px', fontWeight: 600 }}>Active Production Registry Aliases</h2>
+        <h2 style={{ fontSize: '16px', fontWeight: 600 }}>Recorded Production Registry Aliases</h2>
       </div>
       <div className="cards-grid">
         <div className="card">
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
             <span className="badge badge-success">production</span>
-            <span className="badge badge-primary">{data.active_production['gba-prediction'] || 'v0'}</span>
+            <span className="badge badge-primary">{data.active_production['gba-prediction'] || 'Not recorded'}</span>
           </div>
           <div style={{ fontSize: '15px', fontWeight: 700 }}>M2 Energy Prediction</div>
           <div style={{ fontSize: '12px', color: 'var(--ink-muted)', marginTop: '2px' }}><code>gba-prediction</code></div>
@@ -105,19 +105,19 @@ export const ModelVersioningView: React.FC<ModelVersioningViewProps> = ({
         <div className="card">
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
             <span className="badge badge-success">production</span>
-            <span className="badge badge-primary">{data.active_production['gba-efficiency'] || 'v1'}</span>
+            <span className="badge badge-primary">{data.active_production['gba-efficiency'] || 'Not recorded'}</span>
           </div>
           <div style={{ fontSize: '15px', fontWeight: 700 }}>M1 Efficiency Benchmark</div>
           <div style={{ fontSize: '12px', color: 'var(--ink-muted)', marginTop: '2px' }}><code>gba-efficiency</code></div>
           <div style={{ marginTop: '10px', fontSize: '12px', color: 'var(--ink-subtle)' }}>
-            Promoted to v1 (dead or zero meters excluded from peer groups). Target: v0.
+            Promoted to v1 (dead or zero meters excluded from peer groups).
           </div>
         </div>
 
         <div className="card">
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
             <span className="badge badge-success">production</span>
-            <span className="badge badge-primary">{data.active_production['gba-anomaly'] || 'v0'}</span>
+            <span className="badge badge-primary">{data.active_production['gba-anomaly'] || 'Not recorded'}</span>
           </div>
           <div style={{ fontSize: '15px', fontWeight: 700 }}>M3 Anomaly Detection</div>
           <div style={{ fontSize: '12px', color: 'var(--ink-muted)', marginTop: '2px' }}><code>gba-anomaly</code></div>
@@ -129,7 +129,7 @@ export const ModelVersioningView: React.FC<ModelVersioningViewProps> = ({
         <div className="card">
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
             <span className="badge badge-success">production</span>
-            <span className="badge badge-primary">{data.active_production['gba-performance'] || 'v0'}</span>
+            <span className="badge badge-primary">{data.active_production['gba-performance'] || 'Not recorded'}</span>
           </div>
           <div style={{ fontSize: '15px', fontWeight: 700 }}>M4 Weather Performance</div>
           <div style={{ fontSize: '12px', color: 'var(--ink-muted)', marginTop: '2px' }}><code>gba-performance</code></div>
@@ -171,7 +171,7 @@ export const ModelVersioningView: React.FC<ModelVersioningViewProps> = ({
                 <td>{v.wandb_version || 'local'}</td>
                 <td style={{ fontSize: '12px' }}>{v.trained_on.scenario || v.trained_on.dataset}</td>
                 <td><code>{v.git_sha ? v.git_sha.slice(0, 7) : '—'}</code></td>
-                <td>{new Date(v.created_at).toLocaleDateString()}</td>
+                <td>{v.created_at && Number.isFinite(Date.parse(v.created_at)) ? new Date(v.created_at).toLocaleDateString() : "Not recorded"}</td>
                 <td style={{ fontSize: '12px' }}>{v.promoted_by || '—'}</td>
               </tr>
             ))}

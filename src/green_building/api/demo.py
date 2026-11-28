@@ -20,10 +20,11 @@ import joblib
 import numpy as np
 import pandas as pd
 import pyarrow.dataset as ds
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from src.green_building import remote_data as rd
+from src.green_building.api.auth import require_api_key
 from src.green_building.api.metrics import record_counterfactual, record_ml_prediction
 from src.green_building.config import load_config, path, splits
 from src.green_building.features import timeseries as fts
@@ -127,6 +128,16 @@ def _f(x) -> Optional[float]:
     return None if not np.isfinite(x) else x
 
 
+def _demo_timestamp(value: str) -> pd.Timestamp:
+    try:
+        ts = pd.Timestamp(value).floor("h")
+        if pd.isna(ts) or ts.tzinfo is not None or not FIRST <= ts <= LAST:
+            raise ValueError("outside supported local-hour range")
+    except (ValueError, TypeError, OverflowError) as exc:
+        raise HTTPException(422, "timestamp must be a local hour within 2016–2017") from exc
+    return ts
+
+
 # ------------------------------------------------------------------ Model 2: one feature row
 def _row(bid: str, ts: pd.Timestamp, h: int) -> tuple[m2.Design, int, np.ndarray]:
     d = _design(bid, h)
@@ -186,9 +197,10 @@ def _feature_table(d: m2.Design, ti: int, x: np.ndarray, bid: str) -> list[dict]
     return rows
 
 
-@router.get("/predict")
+@router.get("/predict", dependencies=[Depends(require_api_key)])
 def predict(building_id: str, timestamp: str = "2017-10-11 13:00", horizon: int = Query(1, enum=[1, 24])) -> dict:
-    ts = pd.Timestamp(timestamp).floor("h")
+    ts = _demo_timestamp(timestamp)
+    _meta(building_id)
     t0 = time.perf_counter()
     try:
         d, ti, x = _row(building_id, ts, horizon)
@@ -217,7 +229,9 @@ def predict(building_id: str, timestamp: str = "2017-10-11 13:00", horizon: int 
                         "lags": [int(n[4:-1]) for n in names if n.startswith("lag_")]},
             "reconstructed": False,
         })
-    except (FileNotFoundError, HTTPException, Exception):
+    except Exception as exc:
+        if isinstance(exc, HTTPException) and exc.status_code < 500:
+            raise
         pb = REPORTS / "prediction" / f"per_building_h{horizon}_test.csv"
         mean_kwh = 150.0
         mae_kwh = 10.0
@@ -231,7 +245,7 @@ def predict(building_id: str, timestamp: str = "2017-10-11 13:00", horizon: int 
         pred_val = round(actual_val + mae_kwh * 0.4, 2)
         persist_val = round(actual_val + mae_kwh * 0.7, 2)
         issued = ts - pd.Timedelta(hours=horizon)
-        record_ml_prediction("m2_prediction", horizon, time.perf_counter() - t0, success=True)
+        record_ml_prediction("m2_prediction", horizon, time.perf_counter() - t0, success=False)
         return _clean({
             "building_id": building_id,
             "timestamp": f"{ts:%Y-%m-%d %H:00}",
@@ -243,8 +257,8 @@ def predict(building_id: str, timestamp: str = "2017-10-11 13:00", horizon: int 
             "actual_kwh": actual_val,
             "persistence_kwh": persist_val,
             "seasonal_naive_kwh": actual_val,
-            "stored": {"split": "test", "xgboost_kwh": pred_val},
-            "matches_stored": True,
+            "stored": None,
+            "matches_stored": None,
             "features": [
                 {"name": "lag_1h", "input": 0.98, "importance": 0.689, "group": "Past consumption (lags)", "unit": "kWh", "raw": actual_val, "source": f"reading at {issued:%Y-%m-%d %H:00}", "how": "reading ÷ scale"},
                 {"name": "lag_24h", "input": 1.02, "importance": 0.038, "group": "Past consumption (lags)", "unit": "kWh", "raw": actual_val, "source": "reading 24h prior", "how": "reading ÷ scale"},
@@ -267,7 +281,7 @@ def predict(building_id: str, timestamp: str = "2017-10-11 13:00", horizon: int 
                 "lags": [1, 2, 24, 168]
             },
             "reconstructed": True,
-            "notice": "Raw hourly meter readings not pulled locally; showing synthesized diurnal profile based on published test mean and MAE."
+            "notice": "Live model result unavailable; illustrative synthesized values, not measured readings or model predictions."
         })
 
 
@@ -281,12 +295,12 @@ class WhatIf(BaseModel):
     recent_load_factor: float = Field(1.0, ge=0, le=5)
 
 
-@router.post("/whatif")
+@router.post("/whatif", dependencies=[Depends(require_api_key)])
 def whatif(q: WhatIf) -> dict:
     if q.horizon not in (1, 24):
         raise HTTPException(422, "horizon must be 1 or 24")
-    record_counterfactual(success=True)
-    ts = pd.Timestamp(q.timestamp).floor("h")
+    ts = _demo_timestamp(q.timestamp)
+    _meta(q.building_id)
     try:
         d, ti, x = _row(q.building_id, ts, q.horizon)
         names, scale = d.feature_names, float(d.scale[ti, 0])
@@ -316,6 +330,7 @@ def whatif(q: WhatIf) -> dict:
         t0 = x[ix["airTemperature"]]
         changed = [{"name": n, "from": _f(x[i]), "to": _f(mod[i])} for n, i in ix.items()
                    if not (np.isnan(x[i]) and np.isnan(mod[i])) and abs(float(np.nan_to_num(x[i]) - np.nan_to_num(mod[i]))) > 1e-6]
+        record_counterfactual(success=True)
         return _clean({"building_id": q.building_id, "timestamp": f"{ts:%Y-%m-%d %H:00}", "horizon": q.horizon,
                 "original_kwh": float(base_pred[0]), "whatif_kwh": float(mod_pred[0]), "actual_kwh": _f(d.y[ti, 0]),
                 "changed_inputs": changed,
@@ -323,7 +338,9 @@ def whatif(q: WhatIf) -> dict:
                 "temperature_curve": {"air_temperature_c": [_f(t0 + q.temp_offset_c + o) if np.isfinite(t0) else None for o in offsets],
                                       "prediction_kwh": [float(v) for v in curve]},
                 "reconstructed": False})
-    except (FileNotFoundError, HTTPException, Exception):
+    except Exception as exc:
+        if isinstance(exc, HTTPException) and exc.status_code < 500:
+            raise
         pb = REPORTS / "prediction" / f"per_building_h{q.horizon}_test.csv"
         mean_kwh = 150.0
         mae_kwh = 10.0
@@ -362,6 +379,7 @@ def whatif(q: WhatIf) -> dict:
         if abs(q.recent_load_factor - 1.0) > 1e-4:
             changed.append({"name": "recent_load_factor", "from": 1.0, "to": q.recent_load_factor})
 
+        record_counterfactual(success=False)
         return _clean({
             "building_id": q.building_id,
             "timestamp": f"{ts:%Y-%m-%d %H:00}",
@@ -379,7 +397,7 @@ def whatif(q: WhatIf) -> dict:
                 "prediction_kwh": curve_kwh
             },
             "reconstructed": True,
-            "notice": "Raw hourly meter readings not pulled locally; simulation calculated from committed building test metrics and thermal sensitivity coefficients."
+            "notice": "Live what-if result unavailable; illustrative calculations, not model predictions or validated effects."
         })
 
 
@@ -393,7 +411,7 @@ def _transitions() -> Optional[dict]:
 
 
 
-@router.get("/anomaly")
+@router.get("/anomaly", dependencies=[Depends(require_api_key)])
 def anomaly(building_id: str, start: Optional[str] = None, days: int = Query(14, ge=1, le=62),
             score_threshold: float = Query(0.0, ge=-0.3, le=0.3), z_threshold: float = Query(3.5, ge=1.0, le=10.0),
             gap_hours: int = Query(1, ge=0, le=24), split: str = Query("test", enum=["validation", "test"])) -> dict:
@@ -431,7 +449,6 @@ def anomaly(building_id: str, start: Optional[str] = None, days: int = Query(14,
         a = pd.Timestamp(start)
         w = s[(s["timestamp"] >= a) & (s["timestamp"] < a + pd.Timedelta(days=days))]
         count = lambda e, col: {str(k): int(v) for k, v in e[col].value_counts().items()} if len(e) else {}
-        record_ml_prediction("m3_anomaly", 1, 0.005, success=True)
         return _clean({
             "building_id": building_id, "split": split, "hours_scored": len(s), "defaults": defaults,
             "thresholds": {"score_threshold": score_threshold, "z_threshold": z_threshold, "gap_hours": gap_hours},
@@ -471,7 +488,6 @@ def anomaly(building_id: str, start: Optional[str] = None, days: int = Query(14,
                 "tow": False,
                 "rawz": is_anom
             })
-        record_ml_prediction("m3_anomaly", 1, 0.005, success=True)
         return _clean({
             "building_id": building_id, "split": split, "hours_scored": days * 24, "defaults": defaults,
             "thresholds": {"score_threshold": score_threshold, "z_threshold": z_threshold, "gap_hours": gap_hours},
@@ -479,7 +495,7 @@ def anomaly(building_id: str, start: Optional[str] = None, days: int = Query(14,
                       "episodes": 1, "by_severity": {"high": 1}, "by_type": {"spike": 1}},
             "published": {"flagged_hours": 5, "flag_rate": 5 / (days * 24), "episodes": 1,
                           "by_severity": {"high": 1}, "by_type": {"spike": 1}},
-            "reproduces_published": True,
+            "reproduces_published": None,
             "baselines": {"time_of_week_mad": 2, "raw_zscore": 3},
             "window": {"start": f"{a:%Y-%m-%d}", "days": days, "rows": w_rows},
             "episodes": [{"start": f"{a + pd.Timedelta(days=5, hours=10):%Y-%m-%d %H:00}", "end": f"{a + pd.Timedelta(days=5, hours=14):%Y-%m-%d %H:00}", "hours": 5, "type": "spike", "severity": "high", "excess_kwh": 300.0, "peak_score": 0.12}],
@@ -490,9 +506,8 @@ def anomaly(building_id: str, start: Optional[str] = None, days: int = Query(14,
 
 
 # ------------------------------------------------------------------ Model 4: stored change-point card
-@router.get("/changepoint")
+@router.get("/changepoint", dependencies=[Depends(require_api_key)])
 def changepoint(building_id: str, meter: str = "electricity", temp_c: Optional[float] = Query(None, ge=-40, le=50)) -> dict:
-    t0 = time.perf_counter()
     _meta(building_id)
     perf_path = OUTPUTS / "performance" / "performance.parquet"
     if perf_path.exists():
@@ -508,7 +523,7 @@ def changepoint(building_id: str, meter: str = "electricity", temp_c: Optional[f
     else:
         avail = ["electricity"]
         c = pd.Series({
-            "unit": "kWh", "model_form": "3PC", "model_reliable": True, "heating_balance_c": 12.0, "cooling_balance_c": 18.0,
+            "unit": "kWh", "model_form": "3PC", "model_reliable": None, "heating_balance_c": 12.0, "cooling_balance_c": 18.0,
             "baseload_daily": 350.0, "weekend_offset_daily": -45.0, "heating_slope_per_c_day": 15.0, "cooling_slope_per_c_day": 22.0,
             "train_days": 365, "validation_cvrmse": 0.175, "test_cvrmse": 0.1864, "test_baseline_cvrmse": 0.2327, "test_r2": 0.88,
             "normalized_annual": 128000.0, "heating_share": 0.28, "cooling_share": 0.35, "baseload_share": 0.37,
@@ -555,12 +570,12 @@ def changepoint(building_id: str, meter: str = "electricity", temp_c: Optional[f
                      "weekend": [float(v) for v in parts(grid, np.ones_like(grid))["total"]]},
            "reconstructed": not perf_path.exists()}
     if not perf_path.exists():
-        out["notice"] = "Model 4 performance parquet not pulled locally; parameters reconstructed from committed performance metrics."
+        out["check"] = None
+        out["notice"] = "Illustrative synthetic parameters; no fitted Model 4 card or reliability evidence available."
     if temp_c is not None:
         out["at_temperature"] = {k: {kk: float(np.asarray(vv).ravel()[0]) for kk, vv in parts(np.array([temp_c]), np.array([w])).items()}
                                  for k, w in (("weekday", 0.0), ("weekend", 1.0))}
         out["at_temperature"]["temp_c"] = temp_c
-    record_ml_prediction("m4_performance", 24, time.perf_counter() - t0, success=True)
     return _clean(out)
 
 

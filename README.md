@@ -234,6 +234,9 @@ The project provides a production-grade, containerized deployment using Docker a
 ```bash
 # 1. Setup environment configuration
 cp .env.example .env
+# Edit .env locally: set GBA_API_KEY and GBA_GRAFANA_ADMIN_PASSWORD to unique random secrets.
+# Grafana anonymous Viewer access is for the localhost demo only. Do not expose publicly.
+# A pre-existing Grafana volume retains its initialized admin password; rotate it separately.
 
 # 2. Build the API Docker image
 docker compose build api

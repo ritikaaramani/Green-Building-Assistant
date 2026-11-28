@@ -1,7 +1,10 @@
+
 """/api/v1 inference routes: Model 2 energy forecasts and Model 3 anomaly scores on caller-supplied data.
 
 Models come from src.green_building.serving.registry (W&B Registry alias, local fallback); the feature
 code is the Phase 1 training code (see serving.inference). The read-only /api/* endpoints are untouched.
+
+Protected inference endpoints require a valid X-API-Key header.
 """
 from __future__ import annotations
 
@@ -11,8 +14,9 @@ from typing import Optional
 
 import numpy as np
 import pandas as pd
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 
+from src.green_building.api.auth import require_api_key
 from src.green_building.api.v1 import request_log
 from src.green_building.api.v1 import schemas as S
 from src.green_building.api.metrics import record_ml_prediction, record_ml_error
@@ -46,9 +50,18 @@ def _serve(fn, *args):
         raise HTTPException(503, f"model files not available: {name} is missing") from exc
 
 
-@router.post("/predict/energy", response_model=S.EnergyPredictResponse, summary="Model 2 forecast for one hour (electricity by default; `meter` picks another trained meter)",
-             responses={404: {"description": "unknown building"}, 422: {"description": "invalid or insufficient inputs"},
-                        503: {"description": "model or building table not available"}})
+@router.post(
+    "/predict/energy",
+    dependencies=[Depends(require_api_key)],
+    response_model=S.EnergyPredictResponse,
+    summary="Model 2 forecast for one hour (electricity by default; `meter` picks another trained meter)",
+    responses={
+        401: {"description": "Missing or invalid API key"},
+        404: {"description": "unknown building"},
+        422: {"description": "invalid or insufficient inputs"},
+        503: {"description": "authentication not configured or model or building table not available"},
+    },
+)
 def predict_energy(req: S.EnergyPredictRequest) -> dict:
     request_log.note(building_id=req.building_id, meter=req.meter, horizon=req.horizon_hours)
     t0 = time.perf_counter()
@@ -65,9 +78,18 @@ def predict_energy(req: S.EnergyPredictRequest) -> dict:
     return res
 
 
-@router.post("/score/anomaly", response_model=S.AnomalyScoreResponse, summary="Model 3 anomaly scores and flags for a window of hours",
-             responses={404: {"description": "unknown building or no detector for it"}, 422: {"description": "invalid or insufficient inputs"},
-                        503: {"description": "model or building table not available"}})
+@router.post(
+    "/score/anomaly",
+    dependencies=[Depends(require_api_key)],
+    response_model=S.AnomalyScoreResponse,
+    summary="Model 3 anomaly scores and flags for a window of hours",
+    responses={
+        401: {"description": "Missing or invalid API key"},
+        404: {"description": "unknown building or no detector for it"},
+        422: {"description": "invalid or insufficient inputs"},
+        503: {"description": "authentication not configured or model or building table not available"},
+    },
+)
 def score_anomaly(req: S.AnomalyScoreRequest) -> dict:
     forecasts: Optional[pd.Series] = _series(req.forecasts) if req.forecasts is not None else None
     weather = _weather_frame(req.weather) if req.weather else None

@@ -167,6 +167,7 @@ def evaluate(f: pd.DataFrame, kwh: set[str] | None, sites: pd.Series) -> dict:
     pb = m2.per_building(f, ["xgboost", "persistence", "seasonal_naive"])
     out = {"rows": int(len(f)), "buildings": int(len(pb)), "per_building": {
         "median_nmae": {c: float(pb[f"{c}_nmae"].median()) for c in ["xgboost", "persistence", "seasonal_naive"]},
+        "median_nmbe_pct": {c: m2.median_nmbe_pct(pb[f"{c}_nmbe_pct"]) for c in ["xgboost", "persistence", "seasonal_naive"]},
         "median_cvrmse": {c: float(pb[f"{c}_cvrmse"].median()) for c in ["xgboost", "persistence", "seasonal_naive"]},
         "share_buildings_xgb_beats_persistence_mae": float((pb["xgboost_mae"] < pb["persistence_mae"]).mean()),
         "share_buildings_xgb_beats_seasonal_mae": float((pb["xgboost_mae"] < pb["seasonal_naive_mae"]).mean()),

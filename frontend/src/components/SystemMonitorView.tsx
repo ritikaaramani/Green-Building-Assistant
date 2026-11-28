@@ -58,8 +58,8 @@ export const SystemMonitorView: React.FC<SystemMonitorViewProps> = ({
             <span>Server Process Memory</span>
             <HardDrive size={16} />
           </div>
-          <div className="card-value">{data.process_memory_mb} <span style={{ fontSize: '14px', fontWeight: 400 }}>MB</span></div>
-          <div className="card-subtext">Genuine RSS memory measured via <code>getrusage</code></div>
+          <div className="card-value">{data.process_memory_mb == null ? "Unavailable" : `${data.process_memory_mb} MB`}</div>
+          <div className="card-subtext">Process RSS memory measured via <code>psutil</code> when available</div>
         </div>
 
         <div className="card">
@@ -91,9 +91,9 @@ export const SystemMonitorView: React.FC<SystemMonitorViewProps> = ({
             <Activity size={16} />
           </div>
           <div className="card-value" style={{ color: 'var(--primary)' }}>
-            {data.measured_api_latency_ms.toFixed(1)} <span style={{ fontSize: '14px', fontWeight: 400 }}>ms</span>
+            {data.measured_api_latency_ms == null ? "Unavailable" : `${data.measured_api_latency_ms.toFixed(1)} ms`}
           </div>
-          <div className="card-subtext">Live measured round-trip response time</div>
+          <div className="card-subtext">In-process /docs response time (not network latency)</div>
         </div>
       </div>
 

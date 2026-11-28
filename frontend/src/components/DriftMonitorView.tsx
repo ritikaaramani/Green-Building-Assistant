@@ -133,14 +133,14 @@ export const DriftMonitorView: React.FC<DriftMonitorViewProps> = ({
       <div className="cards-grid">
         <div className="card">
           <div className="card-title">Detection Status</div>
-          <div className="card-value" style={{ color: isDetected ? 'var(--danger)' : 'var(--success)' }}>
-            {isDetected ? 'DRIFT DETECTED' : 'NORMAL / IN CONTROL'}
+          <div className="card-value" style={{ color: isDetected === null ? 'var(--ink-muted)' : isDetected ? 'var(--danger)' : 'var(--success)' }}>
+            {isDetected === null ? 'RESULT UNAVAILABLE' : isDetected ? 'DRIFT DETECTED' : 'NO DRIFT DETECTED'}
           </div>
           <div className="card-subtext">
-            {isDetected ? (
+            {isDetected === null ? (<span className="badge badge-neutral">No recorded result</span>) : isDetected ? (
               <span className="badge badge-danger">Alert Fired</span>
             ) : (
-              <span className="badge badge-success">Baseline Natural</span>
+              <span className="badge badge-success">No alert recorded</span>
             )}
             <span>{data.scenario === 'none' ? 'Natural 2017 H2 baseline' : `Scenario: ${data.scenario}`}</span>
           </div>
@@ -149,18 +149,18 @@ export const DriftMonitorView: React.FC<DriftMonitorViewProps> = ({
         <div className="card">
           <div className="card-title">First Alert Week</div>
           <div className="card-value">
-            {data.summary.first_alert_week || 'None'}
+            {isDetected === null ? 'Unavailable' : (data.summary.first_alert_week || 'None')}
           </div>
           <div className="card-subtext">
             <Calendar size={13} />
-            <span>Detection Delay: <strong>{data.summary.delay_days} days</strong></span>
+            <span>Detection Delay: <strong>{data.summary.delay_days === null ? "Unavailable" : `${data.summary.delay_days} days`}</strong></span>
           </div>
         </div>
 
         <div className="card">
           <div className="card-title">Detectors Fired</div>
           <div className="card-value">
-            {data.summary.detectors_fired.length}
+            {isDetected === null ? "Unavailable" : data.summary.detectors_fired.length}
           </div>
           <div className="card-subtext" style={{ flexWrap: 'wrap' }}>
             {data.summary.detectors_fired.map((d) => (
@@ -168,17 +168,17 @@ export const DriftMonitorView: React.FC<DriftMonitorViewProps> = ({
                 {d.replace('_', ' ')}
               </span>
             ))}
-            {data.summary.detectors_fired.length === 0 && <span>No detectors triggered</span>}
+            {data.summary.detectors_fired.length === 0 && <span>{isDetected === null ? "Unavailable" : "No detectors triggered"}</span>}
           </div>
         </div>
 
         <div className="card">
           <div className="card-title">Max Error Ratio</div>
           <div className="card-value">
-            {data.summary.max_error_ratio ? `${data.summary.max_error_ratio.toFixed(2)}x` : '1.00x'}
+            {data.summary.max_error_ratio !== null ? `${data.summary.max_error_ratio.toFixed(2)}x` : 'Unavailable'}
           </div>
           <div className="card-subtext">
-            <span>Threshold: {data.thresholds.prediction_psi || 1.25}x</span>
+            <span>Prediction PSI threshold: {data.thresholds.prediction_psi}</span>
             {data.summary.max_error_increase_vs_none && data.summary.max_error_increase_vs_none > 0 && (
               <span className="badge badge-danger">
                 +{(data.summary.max_error_increase_vs_none * 100).toFixed(1)}% vs baseline

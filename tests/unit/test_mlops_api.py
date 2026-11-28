@@ -22,7 +22,7 @@ def test_mlops_overview(client):
     assert data["models_in_production"] >= 1
     assert data["production_prediction_version"] == "v0"
     assert data["production_efficiency_version"] == "v1"
-    assert data["process_memory_mb"] > 0
+    assert data["process_memory_mb"] is None or data["process_memory_mb"] > 0
 
 
 def test_mlops_pipeline(client):
@@ -99,10 +99,22 @@ def test_mlops_performance_genuine_metrics(client):
     assert "t+6h" not in m2["horizons"]
     assert m2["horizons"]["t+1h"]["mae"] == 5.766
     assert m2["horizons"]["t+24h"]["mae"] == 11.879
+    assert m2["horizons"]["t+1h"]["improvement_pct"] == "18.52%"
+    assert m2["horizons"]["t+24h"]["improvement_pct"] == "21.46%"
     # Check Model 4 NMBE
     m4 = data["models"]["M4_Performance"]
     assert "nmbe_metric" in m4
-    assert m4["nmbe_metric"]["compliance"] == "compliant"
+    assert m4["nmbe_metric"]["compliance"] == "not_assessed"
+    assert m4["nmbe_metric"]["median_nmbe"] == "Unavailable"
+    assert m4["median_test_cvrmse"] == "18.64%"
+    assert m4["share_beats_baseline_test"] == "61.90%"
+
+
+def test_m4_detail_does_not_claim_unreported_bias(client):
+    data = client.get("/api/v1/mlops/models/m4").json()
+    bias = next(m for m in data["metrics"] if m["name"] == "Normalized Mean Bias Error (NMBE)")
+    assert bias["value"] == "Unavailable"
+    assert "does not publish" in bias["explanation"]
 
 
 def test_mlops_system_genuine_telemetry(client):
@@ -111,9 +123,9 @@ def test_mlops_system_genuine_telemetry(client):
     data = r.json()
     assert data["status"] == "healthy"
     assert data["api_liveness"] == "pass"
-    assert data["process_memory_mb"] > 0
+    assert data["process_memory_mb"] is None or data["process_memory_mb"] > 0
     assert data["cpu_count"] >= 1
-    assert data["measured_api_latency_ms"] >= 0
+    assert data["measured_api_latency_ms"] is None or data["measured_api_latency_ms"] >= 0
 
 
 def test_mlops_governance(client):
@@ -144,3 +156,49 @@ def test_mlops_model_detail_endpoints(client):
             assert "model_method" in metric
             assert "explanation" in metric
 
+
+
+def test_missing_drift_result_is_unavailable(client, monkeypatch):
+    from src.green_building.api.v1 import mlops
+    monkeypatch.setattr(mlops, "_read_json", lambda path: {})
+    summary = client.get("/api/v1/mlops/drift?scenario=heatwave").json()["summary"]
+    assert summary["detected"] is None
+    assert summary["first_alert_week"] is None
+    assert summary["delay_days"] is None
+    assert summary["max_error_ratio"] is None
+
+
+def test_memory_unavailable(monkeypatch):
+    import sys
+    from src.green_building.api.v1.mlops import _get_process_memory_mb
+
+    monkeypatch.setitem(sys.modules, "psutil", None)
+    assert _get_process_memory_mb() is None
+
+
+def test_m3_report_metrics(client):
+    data = client.get("/api/v1/mlops/performance").json()["models"]["M3_Anomaly"]
+    assert data["f1_score"] == pytest.approx(0.303500336073626)
+    assert data["baseline_f1"] == pytest.approx(0.18469051859047)
+    assert data["recall"] == "38.66%"
+    assert data["precision"] == "24.98%"
+    assert data["real_flag_rate"] == "3.49%"
+    assert data["synthetic_non_injected_flag_rate"] == "2.90%"
+    assert "Unavailable" in data["false_alarm_rate"]
+    detail = client.get("/api/v1/mlops/models/m3").json()
+    spike = next(row for row in detail["window_detection_by_type"] if row["type"] == "spike")
+    assert spike["caught_rate"] == "93.33%"
+    assert spike["benchmark_n"] == 150
+
+
+def test_m3_missing_report(client, monkeypatch):
+    from src.green_building.api.v1 import mlops
+    original = mlops._read_json
+    monkeypatch.setattr(mlops, "_read_json", lambda path: {} if path == mlops.ANOMALY_METRICS else original(path))
+    data = client.get("/api/v1/mlops/performance").json()["models"]["M3_Anomaly"]
+    assert data["f1_score"] is None
+    assert data["baseline_f1"] is None
+    assert data["recall"] == "Unavailable"
+    detail = client.get("/api/v1/mlops/models/m3").json()
+    assert detail["window_detection_by_type"] == []
+    assert detail["episodes_breakdown"] == {}

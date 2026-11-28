@@ -12,12 +12,13 @@ services:
     container_name: gba-api
     restart: unless-stopped
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     environment:
       - PYTHONUNBUFFERED=1
       - GBA_ROOT=/app
       - WANDB_MODE=${WANDB_MODE:-disabled}
       - WANDB_API_KEY=${WANDB_API_KEY:-}
+      - GBA_API_KEY=${GBA_API_KEY:-}
       - GBA_MODEL_ALIAS=${GBA_MODEL_ALIAS:-production}
       - UVICORN_RELOAD=1
       - HOST=0.0.0.0
@@ -66,7 +67,7 @@ services:
     container_name: gba-frontend
     restart: unless-stopped
     ports:
-      - "5173:5173"
+      - "127.0.0.1:5173:5173"
     environment:
       - VITE_BACKEND_URL=http://api:8000
     volumes:
@@ -124,7 +125,7 @@ services:
       - "127.0.0.1:3000:3000"
     environment:
       - GF_SECURITY_ADMIN_USER=admin
-      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_SECURITY_ADMIN_PASSWORD=${GBA_GRAFANA_ADMIN_PASSWORD:?Set GBA_GRAFANA_ADMIN_PASSWORD in your local environment}
       - GF_AUTH_ANONYMOUS_ENABLED=true
       - GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer
       - GF_SECURITY_ALLOW_EMBEDDING=true

@@ -32,7 +32,8 @@ def client(monkeypatch, tmp_path):
     inference.buildings_table.cache_clear()
     monkeypatch.setattr(inference, "buildings_table", lambda: _fake_buildings())
     from src.green_building.api.app import app
-    yield TestClient(app)
+    monkeypatch.setenv("GBA_API_KEY", "gba-test-only-not-a-secret")
+    yield TestClient(app, headers={"X-API-Key": "gba-test-only-not-a-secret"})
     registry.reset()
     inference.buildings_table.cache_clear() if hasattr(inference.buildings_table, "cache_clear") else None
 

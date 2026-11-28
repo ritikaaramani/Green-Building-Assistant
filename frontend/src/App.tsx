@@ -115,7 +115,7 @@ export const App: React.FC = () => {
     <div className="app-container">
       <Sidebar activeTab={activeTab} onSelectTab={setTabAndHash} />
       <div className="main-content">
-        <Header onRefresh={loadData} loading={loading} lastUpdated={lastUpdated} />
+        <Header onRefresh={loadData} loading={loading} lastUpdated={lastUpdated} platform={systemData?.platform} operational={!error && systemData?.api_liveness === "pass" && systemData?.api_readiness === "pass"} />
 
         <main className="content-body">
           {error && (

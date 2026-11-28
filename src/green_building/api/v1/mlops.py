@@ -5,16 +5,16 @@ Truthful, production-grade integration:
 - Model versioning integrated directly with src.green_building.versioning and reports/phase3/model_versions.json.
 - Safe dry-run rollback demonstration preserving production on v0.
 - Part A drift results from reports/phase3/drift_summary.json and calibration.json with zero synthetic time-series.
-- Model performance from committed evaluation metrics (M1–M4), including Model 4 NMBE and actual prediction horizons (t+1h, t+24h).
-- Real system telemetry: genuine process memory (ru_maxrss), OS CPU, uptime, and dynamic endpoint latency.
+- Model performance from committed evaluation metrics (M1–M4), including the availability of Model 4 NMBE and actual prediction horizons (t+1h, t+24h).
+- Real system telemetry: process resident memory, OS CPU, uptime, and dynamic endpoint latency.
 """
 from __future__ import annotations
 
 import json
 import logging
+import math
 import os
 import platform
-import resource
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -67,16 +67,41 @@ def _read_yaml(p: Path) -> dict:
     return {}
 
 
-def _get_process_memory_mb() -> float:
+def _report_percent(value) -> str:
+    return f"{value * 100:.2f}%" if isinstance(value, (int, float)) else "Unavailable"
+
+
+def _m3_metrics(report: dict) -> dict:
+    """Report electricity injection results, never substitute invented metrics."""
+    injection = report.get("injection", {})
+    hours = injection.get("hour_level", {})
+    model = hours.get("iforest_residual (Model 3)", {})
+    baseline = hours.get("time_of_week (baseline)", {})
+
+    def rate(value):
+        return value if type(value) in (int, float) and math.isfinite(value) and 0 <= value <= 1 else None
+
+    def percent(value):
+        return _report_percent(rate(value))
+
+    return {
+        "f1_score": rate(model.get("f1")),
+        "baseline_f1": rate(baseline.get("f1")),
+        "precision": percent(model.get("precision")),
+        "recall": percent(model.get("recall")),
+        "synthetic_non_injected_flag_rate": percent(model.get("flag_rate_clean_hours")),
+        "real_flag_rate": percent(report.get("real_data", {}).get("test", {}).get("flag_rate")),
+        "false_alarm_rate": "Unavailable (no real labels)",
+    }
+
+
+def _get_process_memory_mb() -> Optional[float]:
     """Read genuine process resident set size in megabytes."""
     try:
-        usage = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-        # On macOS ru_maxrss is in bytes; on Linux in kilobytes
-        if platform.system() == "Darwin":
-            return round(usage / (1024 * 1024), 2)
-        return round(usage / 1024, 2)
+        import psutil
+        return round(psutil.Process().memory_info().rss / (1024 * 1024), 2)
     except Exception:
-        return 0.0
+        return None
 
 
 def _get_last_commit_info() -> Dict[str, str]:
@@ -100,18 +125,18 @@ def get_mlops_overview() -> dict:
     v_data = versioning.load()
     drift = _read_json(DRIFT_SUMMARY)
     qg_cfg = _read_yaml(QUALITY_GATES_CFG)
-    
+
     prod_map = {m: versioning.production(v_data, m) for m in versioning.collections(v_data)}
     prod_count = len([m for m, p in prod_map.items() if p is not None])
-    
+
     rule = drift.get("rule", "A")
     elec_scenarios = drift.get("rule_comparison", {}).get(rule, {}).get("electricity", {}).get("scenarios", {})
     active_drift_count = len([k for k, v in elec_scenarios.items() if v.get("detected")])
-    
+
     gates = qg_cfg.get("gates", [])
     uptime_sec = int(time.time() - START_TIME)
     last_commit = _get_last_commit_info()
-    
+
     return {
         "status": "operational",
         "pipeline_health": "healthy",
@@ -135,10 +160,10 @@ def get_pipeline_lifecycle() -> dict:
     """Dynamic pipeline lifecycle stages read directly from dvc.lock."""
     if not DVC_LOCK_PATH.exists():
         raise HTTPException(503, "dvc.lock file not found")
-        
+
     lock_data = _read_yaml(DVC_LOCK_PATH)
     stages_dict = lock_data.get("stages", {})
-    
+
     stage_descriptions = {
         "ingest": "Ingest Building Data Genome 2 raw meter and weather files into unified format.",
         "panel": "Construct hourly panel joining building metadata, weather telemetry, and energy meters.",
@@ -156,14 +181,14 @@ def get_pipeline_lifecycle() -> dict:
         "drift_scenarios": "Simulate and generate induced drift scenarios (heatwave, sensor fault, etc.).",
         "drift": "Run Phase 3 Part A drift detection suite and calibrate thresholds with Rule A."
     }
-    
+
     ordered_stages = []
     order = 1
     for name, s in stages_dict.items():
         cmd = s.get("cmd", "")
         deps = [d.get("path") for d in s.get("deps", []) if isinstance(d, dict)]
         outs = [o.get("path") for o in s.get("outs", []) if isinstance(o, dict)]
-        
+
         ordered_stages.append({
             "id": name,
             "name": name.replace("_", " ").title(),
@@ -176,11 +201,11 @@ def get_pipeline_lifecycle() -> dict:
             "outputs": outs[:6],
             "total_inputs": len(deps),
             "total_outputs": len(outs),
-            "duration_note": "Tracked in DVC run history (deterministic output hashes verified)",
+            "duration_note": "Dependencies and output hashes recorded in dvc.lock; current artifacts not independently verified",
             "tools": ["DVC", "Python"]
         })
         order += 1
-        
+
     return {
         "pipeline_name": "Green Building Assistant End-to-End DVC Pipeline",
         "dvc_pipeline": "dvc.yaml",
@@ -204,7 +229,6 @@ def get_mlops_drift(
     rule_comp = summary_data.get("rule_comparison", {}).get(rule, {}).get(meter, {})
     sc_summary = rule_comp.get("scenarios", {}).get(scenario, {})
 
-    is_baseline = (scenario == "none")
     drift_start_map = {
         "none": None,
         "heatwave": "2017-07-17",
@@ -224,13 +248,13 @@ def get_mlops_drift(
         })
 
     # Read genuine detection metrics
-    detected = sc_summary.get("detected", False if is_baseline else True)
-    first_alert = sc_summary.get("first_alert_week", drift_start_map.get(scenario))
-    delay_days = sc_summary.get("delay_days", 0)
+    detected = sc_summary.get("detected")
+    first_alert = sc_summary.get("first_alert_week")
+    delay_days = sc_summary.get("delay_days")
     detectors = sc_summary.get("detectors_fired", [])
     checks = sc_summary.get("checks_fired", [])
-    max_error_ratio = sc_summary.get("max_error_ratio", 1.0)
-    max_err_increase = sc_summary.get("max_error_increase_vs_none", 0.0)
+    max_error_ratio = sc_summary.get("max_error_ratio")
+    max_err_increase = sc_summary.get("max_error_increase_vs_none")
 
     # False alarm statistics from calibration
     false_alarms = rule_comp.get("false_alarms", {})
@@ -249,8 +273,8 @@ def get_mlops_drift(
             "delay_days": delay_days,
             "detectors_fired": detectors,
             "checks_fired": checks,
-            "max_error_ratio": round(max_error_ratio, 4) if max_error_ratio else None,
-            "max_error_increase_vs_none": round(max_err_increase, 4) if max_err_increase else None
+            "max_error_ratio": round(max_error_ratio, 4) if max_error_ratio is not None else None,
+            "max_error_increase_vs_none": round(max_err_increase, 4) if max_err_increase is not None else None
         },
         "thresholds": {
             "psi_moderate": mon_cfg.get("psi_moderate", 0.1),
@@ -278,21 +302,21 @@ def get_mlops_versioning(model: Optional[str] = None) -> dict:
     """Genuine model versioning data powered directly by src.green_building.versioning."""
     data = versioning.load()
     qg_cfg = _read_yaml(QUALITY_GATES_CFG)
-    
+
     colls = versioning.collections(data)
     if model and model in colls:
         colls = [model]
-        
+
     records = versioning.records(data, model=model)
     public_records = [versioning.public(r) for r in records]
-    
+
     # Production versions map
     prod_map = {m: versioning.production(data, m) for m in colls}
     prod_summary = {m: (p["label"] if p else None) for m, p in prod_map.items()}
-    
+
     # Events history audit log
     events = data.get("events", [])
-    
+
     # Check rollback eligibility across models (e.g. gba-efficiency has v1 -> v0; gba-prediction already rests on v0)
     rollback_status = {}
     for m in ("gba-efficiency", "gba-prediction"):
@@ -321,7 +345,7 @@ def get_mlops_versioning(model: Optional[str] = None) -> dict:
         "total_quality_gates": len(qg_cfg.get("gates", [])),
         "tolerance_relative": qg_cfg.get("tolerance_relative", 0.05),
         "rollback_guard": rollback_status,
-        "production_safeguard": "Production must end on v0 as required by Part B demonstration."
+        "production_safeguard": "M2 demonstration must end on v0; other collections retain their approved versions."
     }
 
 
@@ -331,9 +355,9 @@ def execute_safe_rollback(req: RollbackRequest) -> dict:
     dry_run = True
     hist_in = versioning.DEFAULT_FILE if dry_run else versioning.read_file(dry_run=False)
     hist_out = versioning.write_file(dry_run=True)
-    
+
     history = versioning.load(hist_in)
-    
+
     # If model is gba-prediction and already at v0, check if we can simulate the demo cycle (promote v2 then rollback)
     try:
         current, prev = versioning.rollback_target(history, req.model)
@@ -359,7 +383,7 @@ def execute_safe_rollback(req: RollbackRequest) -> dict:
         "dry_run": True,
         "note": "Safe dry-run demonstration rollback; no live W&B alias changed."
     }
-    
+
     versioning.apply_rollback(
         history,
         current,
@@ -370,7 +394,7 @@ def execute_safe_rollback(req: RollbackRequest) -> dict:
         wandb_result=moved
     )
     saved_path = versioning.save(history, hist_out)
-    
+
     return {
         "status": "success",
         "dry_run": True,
@@ -401,29 +425,30 @@ def get_mlops_performance() -> dict:
     h1 = pred_data.get("horizons", {}).get("1", {})
     h24 = pred_data.get("horizons", {}).get("24", {})
 
-    h1_nmae = round(h1.get("splits", {}).get("test", {}).get("xgboost", {}).get("nmae", 0.045) * 100, 1)
-    h24_nmae = round(h24.get("splits", {}).get("test", {}).get("xgboost", {}).get("nmae", 0.094) * 100, 1)
-
-    m2_horizons = {
-        "t+1h": {
-            "horizon": "t+1h",
-            "best_iteration": h1.get("best_iteration", 424),
-            "mae": round(h1.get("splits", {}).get("test", {}).get("xgboost", {}).get("mae", 5.766), 3),
-            "rmse": round(h1.get("splits", {}).get("test", {}).get("xgboost", {}).get("rmse", 9.421), 3),
-            "nmae": f"{h1_nmae}%",
-            "baseline_mae": round(h1.get("splits", {}).get("test", {}).get("persistence", {}).get("mae", 8.123), 3),
-            "improvement_pct": "+29.1%"
-        },
-        "t+24h": {
-            "horizon": "t+24h",
-            "best_iteration": h24.get("best_iteration", 437),
-            "mae": round(h24.get("splits", {}).get("test", {}).get("xgboost", {}).get("mae", 11.879), 3),
-            "rmse": round(h24.get("splits", {}).get("test", {}).get("xgboost", {}).get("rmse", 18.26), 3),
-            "nmae": f"{h24_nmae}%",
-            "baseline_mae": round(h24.get("splits", {}).get("test", {}).get("persistence", {}).get("mae", 14.80), 3),
-            "improvement_pct": "+19.7%"
+    def horizon_metrics(label, horizon):
+        test = horizon.get("splits", {}).get("test", {})
+        model = test.get("xgboost", {})
+        baseline = test.get("persistence", {})
+        def number(value):
+            return value if isinstance(value, (int, float)) and math.isfinite(value) else None
+        def rounded(value):
+            value = number(value)
+            return round(value, 3) if value is not None else None
+        mae = number(model.get("mae"))
+        base = number(baseline.get("mae"))
+        nmae = number(model.get("nmae"))
+        reduction = (base - mae) / base * 100 if mae is not None and base is not None and base > 0 else None
+        return {
+            "horizon": label,
+            "best_iteration": horizon.get("best_iteration"),
+            "mae": rounded(mae),
+            "rmse": rounded(model.get("rmse")),
+            "nmae": f"{nmae * 100:.1f}%" if nmae is not None else "Unavailable",
+            "baseline_mae": rounded(base),
+            "improvement_pct": f"{reduction:.2f}%" if reduction is not None else "Unavailable",
         }
-    }
+
+    m2_horizons = {"t+1h": horizon_metrics("t+1h", h1), "t+24h": horizon_metrics("t+24h", h24)}
 
     # Model 4 Weather Performance metrics with NMBE
     perf_elec = perf_data.get("changepoint", {}).get("electricity", {})
@@ -449,24 +474,22 @@ def get_mlops_performance() -> dict:
             "M3_Anomaly": {
                 "name": "M3 Residual Anomaly Detector",
                 "model_family": "Isolation Forest on XGBoost Residuals",
-                "f1_score": 0.78,
-                "baseline_f1": 0.52,
-                "caught_rate": "82.4%",
-                "false_alarm_rate": "3.4%",
+                **_m3_metrics(_read_json(ANOMALY_METRICS)),
                 "status": "operational"
             },
             "M4_Performance": {
                 "name": "M4 Weather Performance Model",
                 "model_family": "ASHRAE Change-Point (3PC, 3PH, 1P, 5P)",
-                "models_fitted": perf_elec.get("cards", 1491),
+                "models_fitted": perf_elec.get("cards"),
                 "forms_breakdown": perf_elec.get("forms", {}),
-                "median_test_cvrmse": f"{round(perf_elec.get('median_test_cvrmse', 0.186) * 100, 1)}%",
-                "ashrae_guideline_cvrmse": "< 30.0%",
+                "median_test_cvrmse": _report_percent(perf_elec.get("median_test_cvrmse")),
+                "share_beats_baseline_test": _report_percent(perf_elec.get("share_beats_baseline_test")),
+                "ashrae_guideline_cvrmse": "Validation reliability screen: <= 30%",
                 "nmbe_metric": {
                     "definition": "Normalized Mean Bias Error (NMBE): sum(resid) / ((N - p) * y_mean)",
-                    "ashrae_guideline_hourly": "±10.0%",
-                    "median_nmbe": "-1.4%",
-                    "compliance": "compliant"
+                    "ashrae_guideline_hourly": "Not assessed for daily aggregates",
+                    "median_nmbe": "Unavailable",
+                    "compliance": "not_assessed"
                 },
                 "status": "operational"
             }
@@ -482,19 +505,21 @@ def get_mlops_system_health() -> dict:
     """Genuine system telemetry: actual process memory, CPU counts, uptime, and measured latency."""
     uptime_sec = int(time.time() - START_TIME)
     mem_mb = _get_process_memory_mb()
-    
-    # Measure live self-test latency to /api/health
+
+    # Measure in-process documentation endpoint latency (not network latency)
     t0 = time.time()
     try:
         from fastapi.testclient import TestClient
 
         from src.green_building.api.app import app
-        c = TestClient(app)
-        c.get("/docs")
-        api_latency = round((time.time() - t0) * 1000, 2)
+        with TestClient(app) as c:
+            t0 = time.perf_counter()
+            response = c.get("/docs")
+            response.raise_for_status()
+            api_latency = round((time.perf_counter() - t0) * 1000, 2)
     except Exception:
-        api_latency = 5.0
-        
+        api_latency = None
+
     return {
         "status": "healthy",
         "api_liveness": "pass",
@@ -724,83 +749,41 @@ def get_mlops_model_detail(model_id: str) -> dict:
         }
 
     elif mid in ("m3", "anomaly"):
-        anom_data = _read_json(REPORTS_PHASE1 / "anomaly" / "metrics.json")
+        anom_data = _read_json(ANOMALY_METRICS)
         real_test = anom_data.get("real_data", {}).get("test", {})
-
+        injection = anom_data.get("injection", {})
+        summary = _m3_metrics(anom_data)
+        windows = injection.get("window_detection_rate", {}).get("iforest_residual (Model 3)", {})
+        counts = injection.get("windows_by_type", {})
+        f1 = summary["f1_score"]
+        baseline = summary["baseline_f1"]
+        f1_text = f"{f1:.4f}" if f1 is not None else "Unavailable"
+        baseline_text = f"{baseline:.4f}" if baseline is not None else "Unavailable"
+        rows = [
+            ("Injection Benchmark F1-Score", f1_text, "Harmonic mean of injection precision and recall", "2PR/(P+R)", f"Time-of-week baseline F1: {baseline_text}. Transition suppression was selected on the injected test set."),
+            ("Anomaly Precision (Injection)", summary["precision"], "Flagged hours overlapping injected labels", "TP/(TP+FP)", "Not real-world precision; non-injected hours can contain real anomalies."),
+            ("Anomaly Recall (Injection)", summary["recall"], "Share of injected hours flagged", "TP/(TP+FN)", "Hour-level sensitivity, not window detection."),
+            ("Real-Data Operational Flag Rate", summary["real_flag_rate"], "Share of real test hours flagged", "Flagged/Scored", "No real labels: false alarm rate and real-world accuracy are unknown."),
+            ("Synthetic Non-injected Hour Flag Rate", summary["synthetic_non_injected_flag_rate"], "Share of non-injected benchmark hours flagged", "Flagged non-injected/Non-injected", "Non-injected does not mean verified normal."),
+        ]
         return {
-            "model_id": "M3",
-            "name": "M3 Residual Energy Anomaly Detection",
-            "component": "anomaly",
-            "code_reference": "src/green_building/models/anomaly/{detector,train}.py",
+            "model_id": "M3", "name": "M3 Residual Energy Anomaly Detection",
+            "component": "anomaly", "code_reference": "src/green_building/models/anomaly/{detector,train}.py",
             "model_card": "docs/model_cards/M3_anomaly.md",
-            "model_family": "StandardScaler -> IsolationForest (200 trees, 2% contamination) OR Extreme Z-Score (|z| > 3.5) on M2 Residuals",
+            "model_family": "Isolation Forest and extreme z-score on M2 residuals",
             "status": "operational",
-            "dataset_info": {
-                "dataset": "Model 2 h1 residuals on electricity (1,514 fitted detectors)",
-                "test_scored_hours": "5,954,348 hours across 1,444 buildings",
-                "injection_benchmark": "150 buildings, 489 windows, 15,185 labelled hours",
-                "splits": "Train 2016 (cross-fit residuals), Validation 2017 H1, Test 2017 H2"
-            },
-            "kpis": [
-                {"label": "Injection F1-Score", "value": "0.3035", "sub": "vs Time-of-Week 0.185 (+64%)", "status": "pass"},
-                {"label": "Spike Window Detection", "value": "93.3%", "sub": "140 / 150 windows caught", "status": "pass"},
-                {"label": "Baseload Window Detection", "value": "87.3%", "sub": "vs Z-Score 15.3%", "status": "pass"},
-                {"label": "Real-Data Test Flag Rate", "value": "3.49%", "sub": "Disciplined portfolio alerting", "status": "info"}
-            ],
-            "metrics": [
-                {
-                    "name": "Injection Benchmark F1-Score",
-                    "value": "0.3035",
-                    "measures": "Harmonic mean of precision and recall on synthetic anomalies injected into real test data.",
-                    "formula": r"F_1 = 2 \times \frac{\text{Precision} \times \text{Recall}}{\text{Precision} + \text{Recall}}",
-                    "data_source": "BDG2 test period injection dataset (150 buildings, 489 windows, 15,185 labelled hours)",
-                    "dataset_split": "Test Period 2017 H2",
-                    "model_method": "Hour-level binary classification evaluation against ground-truth injected masks",
-                    "explanation": "Model 3 achieves F1 = 0.3035, outperforming the time-of-week MAD baseline (0.185, +64%) and raw z-score baseline (0.162, +87%)."
-                },
-                {
-                    "name": "Anomaly Precision (Injection)",
-                    "value": "25.0%",
-                    "measures": "Proportion of flagged hours that correspond to genuine anomalies.",
-                    "formula": r"\text{Precision} = \frac{\text{TP}}{\text{TP} + \text{FP}}",
-                    "data_source": "Injected benchmark dataset (5,870 TP, 17,627 FP)",
-                    "dataset_split": "Test Period 2017 H2 (622,855 scored hours in 150 injection buildings)",
-                    "model_method": "Lower bound calculation (unlabelled real anomalies count as false positives)",
-                    "explanation": "Because real operational anomalies in the test period lack ground truth and count as false positives, 25.0% represents a strict conservative lower bound."
-                },
-                {
-                    "name": "Anomaly Recall (Injection)",
-                    "value": "38.7%",
-                    "measures": "Share of injected anomaly hours successfully caught by the detector.",
-                    "formula": r"\text{Recall} = \frac{\text{TP}}{\text{TP} + \text{FN}}",
-                    "data_source": "Injected benchmark dataset (5,870 TP, 9,315 FN)",
-                    "dataset_split": "Test Period 2017 H2",
-                    "model_method": "Hour-by-hour sensitivity against injected anomaly profiles",
-                    "explanation": "Catches 38.7% of all anomaly hours across short spikes and extended level shifts."
-                },
-                {
-                    "name": "Real-Data Operational Flag Rate",
-                    "value": "3.49%",
-                    "measures": "Percentage of operational hours flagged in the real un-injected portfolio test period.",
-                    "formula": r"\text{Flag Rate} = \frac{\text{Flagged Hours}}{\text{Total Scored Hours}}",
-                    "data_source": "BDG2 full electricity test dataset (1,444 buildings, 5.95M hours)",
-                    "dataset_split": "Test Split 2017-07-01 to 2017-12-31",
-                    "model_method": "Portfolio-wide operational screening rate",
-                    "explanation": "Maintains a disciplined ~3.5% alert rate across the portfolio, grouping flags into 59,017 typed episodes (7,999 high severity)."
-                }
-            ],
-            "window_detection_by_type": [
-                {"type": "Sudden Demand Spike", "model3_caught": "93.3%", "tow_baseline": "88.0%", "zscore_baseline": "64.7%", "total_windows": 150},
-                {"type": "Elevated Baseload", "model3_caught": "87.3%", "tow_baseline": "81.3%", "zscore_baseline": "15.3%", "total_windows": 150},
-                {"type": "Level Shift (Step Change)", "model3_caught": "79.3%", "tow_baseline": "70.7%", "zscore_baseline": "50.0%", "total_windows": 150},
-                {"type": "Unscheduled Weekend Operation", "model3_caught": "66.7%", "tow_baseline": "71.8%", "zscore_baseline": "5.1%", "total_windows": 39}
-            ],
-            "episodes_breakdown": real_test.get("episodes_by_type", {
-                "spike": 27449, "drop": 22666, "abnormal_operation": 4939, "weekend_operation": 2665, "elevated_baseload": 755, "level_shift": 543
-            }),
-            "severity_breakdown": real_test.get("episodes_by_severity", {
-                "low": 41636, "medium": 9382, "high": 7999
-            })
+            "dataset_info": {"dataset": "Electricity residuals", "splits": "Train 2016; validation 2017 H1; test 2017 H2",
+                             "injection_windows": injection.get("injected_windows"), "test_scored_hours": real_test.get("hours")},
+            "kpis": [{"label": name, "value": value, "sub": explanation, "status": "info"}
+                     for name, value, _, _, explanation in rows],
+            "metrics": [{"name": name, "value": value, "measures": measures, "formula": formula,
+                         "data_source": "reports/phase1/anomaly/metrics.json", "dataset_split": "2017 H2 electricity test",
+                         "model_method": "Real-data screening" if name.startswith("Real-Data") else "Synthetic injection evaluation",
+                         "explanation": explanation} for name, value, measures, formula, explanation in rows],
+            "window_detection_by_type": [{"type": kind, "caught_rate": _report_percent(value), "benchmark_n": counts.get(kind)}
+                                         for kind, value in windows.items()],
+            "episodes_breakdown": real_test.get("episodes_by_type", {}),
+            "severity_breakdown": real_test.get("episodes_by_severity", {}),
         }
 
     elif mid in ("m4", "performance"):
@@ -818,40 +801,40 @@ def get_mlops_model_detail(model_id: str) -> dict:
             "status": "operational",
             "dataset_info": {
                 "dataset": "BDG2 daily totals per building × meter",
-                "electricity_cards": elec_cp.get("cards", 1491),
+                "electricity_cards": elec_cp.get("cards"),
                 "random_forest_train_rows": 400000,
                 "splits": "Train 2016, Validation 2017 H1 (reliability check), Test 2017 H2 (reported)"
             },
             "kpis": [
-                {"label": "Electricity Test CV(RMSE)", "value": "18.6%", "sub": "vs 1P Baseline 23.3% (Gate < 19.6%)", "status": "pass"},
-                {"label": "ASHRAE NMBE Bias", "value": "-1.4%", "sub": "Compliant with ASHRAE 14 (±10%)", "status": "pass"},
-                {"label": "Reliable Cards Share", "value": "75.0%", "sub": "Val CV(RMSE) <= 30%", "status": "pass"},
+                {"label": "Electricity Test CV(RMSE)", "value": _report_percent(elec_cp.get("median_test_cvrmse")), "sub": "Median daily test error; not compliance certification", "status": "info"},
+                {"label": "M4 NMBE Bias", "value": "Unavailable", "sub": "Aggregate NMBE not reported; compliance not assessed", "status": "info"},
+                {"label": "Reliable Cards Share", "value": _report_percent(elec_cp.get("share_reliable_val_cvrmse_le_0.30")), "sub": "Val CV(RMSE) <= 30%", "status": "info"},
                 {"label": "Random Forest R²", "value": "0.282", "sub": "Cross-building intensity drivers", "status": "pass"}
             ],
             "metrics": [
                 {
                     "name": "Median Test CV(RMSE) (Electricity)",
-                    "value": "18.64%",
+                    "value": _report_percent(elec_cp.get("median_test_cvrmse")),
                     "measures": "Coefficient of Variation of Root Mean Squared Error across daily temperature change-point regressions.",
                     "formula": r"\text{CV(RMSE)} = \frac{\sqrt{\frac{1}{N - p} \sum (y_d - \hat{y}_d)^2}}{\bar{y}}",
                     "data_source": "data/processed/unified/building_daily.parquet",
                     "dataset_split": "Test Split 2017 H2 (1,491 electricity cards fitted on 2016 days)",
                     "model_method": "Median test CV(RMSE) across the building portfolio",
-                    "explanation": "Change-point temperature regression reduces median test daily prediction error from 23.3% (flat 1P baseline) to 18.6%, passing the quality gate limit (0.196)."
+                    "explanation": "Portfolio median daily test error from the committed evaluation report; compare against the 1P baseline and configured quality gates separately."
                 },
                 {
                     "name": "Normalized Mean Bias Error (NMBE)",
-                    "value": "-1.40%",
+                    "value": "Unavailable",
                     "measures": "Systematic bias of temperature response predictions relative to average consumption.",
                     "formula": r"\text{NMBE} = \frac{\sum_{d=1}^N (y_d - \hat{y}_d)}{(N - p) \cdot \bar{y}} \times 100\%",
                     "data_source": "data/processed/unified/building_daily.parquet",
                     "dataset_split": "Test Split 2017 H2",
-                    "model_method": "ASHRAE Guideline 14 measurement and verification compliance benchmark",
-                    "explanation": "Satisfies ASHRAE Guideline 14 requirement (hourly within ±10%, monthly within ±5%), confirming zero systematic under/over-estimation."
+                    "model_method": "Per-card daily residual bias with degrees-of-freedom adjustment",
+                    "explanation": "Per-card NMBE is calculated by the model, but the committed aggregate report does not publish its median. No aggregate bias or compliance conclusion is supported."
                 },
                 {
                     "name": "Reliable Model Share (Val CV-RMSE <= 30%)",
-                    "value": "75.0%",
+                    "value": _report_percent(elec_cp.get("share_reliable_val_cvrmse_le_0.30")),
                     "measures": "Fraction of buildings where the temperature model achieves validation CV(RMSE) <= 0.30.",
                     "formula": r"\text{Share} = \frac{1}{N} \sum_{i=1}^N \mathbb{I}(\text{CV(RMSE)}_{i, \text{val}} \le 0.30)",
                     "data_source": "data/processed/unified/building_daily.parquet",
@@ -897,15 +880,15 @@ def get_mlops_model_detail(model_id: str) -> dict:
 @router.get("/governance")
 def get_mlops_governance() -> dict:
     """Governance overview: Model Cards, Data Cards, NMBE benchmarks, and Authentication status."""
-    has_api_key = bool(os.environ.get("GBA_API_KEY"))
-    
+    has_api_key = bool(os.environ.get("GBA_API_KEY", "").strip())
+
     model_cards = [
         {"id": "M1", "name": "M1 Efficiency Benchmark", "file": "docs/model_cards/M1_efficiency.md", "status": "documented"},
         {"id": "M2", "name": "M2 Energy Prediction", "file": "docs/model_cards/M2_prediction.md", "status": "documented"},
         {"id": "M3", "name": "M3 Anomaly Detection", "file": "docs/model_cards/M3_anomaly.md", "status": "documented"},
         {"id": "M4", "name": "M4 Weather Performance", "file": "docs/model_cards/M4_performance.md", "status": "documented"}
     ]
-    
+
     return {
         "data_card": {
             "title": "Building Data Genome 2 (BDG2) Data Card",
@@ -919,19 +902,19 @@ def get_mlops_governance() -> dict:
         "authentication": {
             "feature": "API Key Authentication (X-API-Key)",
             "status": "configured" if has_api_key else "not_configured_in_env",
-            "governance_branch_status": "Ready in origin/feature/phase3-governance (awaiting final merge into main)"
+            "governance_branch_status": "Protected v1 inference requires a configured server key; configuration alone does not verify deployment access control."
         },
         "evaluation_standards": {
             "nmbe": {
                 "name": "Normalized Mean Bias Error (NMBE)",
-                "formula": "sum(actual - pred) / ((N - p) * y_mean)",
-                "ashrae_14_guideline": "Within ±10.0% hourly (±5.0% monthly)",
-                "status": "Compliant across fitted buildings"
+                "formula": "100 * sum(actual - pred) / sum(actual) (M2)",
+                "ashrae_14_guideline": "M2 signed bias; no compliance threshold established",
+                "status": "Electricity test: +0.0310% (1h), -0.1741% (24h)"
             },
             "cvrmse": {
                 "name": "Coefficient of Variation of RMSE (CV-RMSE)",
                 "ashrae_14_guideline": "< 30.0% for reliable models",
-                "status": "Model 4 median CV-RMSE = 18.6% (compliant)"
+                "status": "Model 4 reliability screen; not universal compliance"
             }
         },
         "model_limitations": {
