@@ -245,7 +245,7 @@ export const ModelVersioningView: React.FC<ModelVersioningViewProps> = ({
               Execute Safe Dry-Run Rollback
             </h3>
             <p style={{ fontSize: '13px', color: 'var(--ink-muted)', marginBottom: '16px' }}>
-              Runs the same steps as <code>scripts/rollback.py</code> (<code>src.green_building.versioning</code>) as a dry run: the result is written to a demo copy of the version history. No W&amp;B alias moves and the committed history is unchanged. Asks for the API key once.
+              Calls <code>scripts/rollback.py</code> via <code>src.green_building.versioning</code> in dry-run mode. This tests rollback validation into a demo copy without touching live production.
             </p>
 
             <div style={{ marginBottom: '14px' }}>

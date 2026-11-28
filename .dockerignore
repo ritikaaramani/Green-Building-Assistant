@@ -69,8 +69,8 @@ docker-config-inspection.txt
 .dvc/tmp/
 
 # Host-only dependencies and generated frontend assets; build inside the image.
-legacy/frontend/node_modules/
-legacy/frontend/dist/
+frontend/node_modules/
+frontend/dist/
 **/node_modules/
 
 # DVC workspace data is bind-mounted locally or retrieved at runtime.

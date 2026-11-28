@@ -325,25 +325,3 @@ tr:hover td {
     padding: 20px;
   }
 }
-
-/* MLOps lifecycle view */
-.lc-flow { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0 0 20px; }
-.lc-flow a { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
-  border: 1px solid var(--panel-border); color: inherit; text-decoration: none; font-size: 13px; }
-.lc-flow a:hover { border-color: var(--primary); }
-.lc-n { font-size: 11px; color: var(--ink-muted); }
-.lc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
-.lc-card { display: flex; flex-direction: column; gap: 10px; scroll-margin-top: 16px; }
-.lc-facts { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.5; }
-.lc-files { display: flex; flex-wrap: wrap; gap: 4px; }
-.lc-files code { font-size: 11px; color: var(--ink-muted); overflow-wrap: anywhere; }
-.lc-more { align-self: flex-start; margin-top: auto; }
-@media (max-width: 560px) { .lc-grid { grid-template-columns: minmax(0, 1fr); } }
-
-/* Buttons (used across the views; was not defined) */
-.btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 6px; font-size: 13px;
-  font-weight: 500; border: 1px solid var(--panel-border); background: var(--panel, #fff); color: var(--ink, #0f172a); }
-.btn:hover:not(:disabled) { border-color: var(--primary); }
-.btn:disabled { opacity: 0.6; cursor: default; }
-.btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
-.btn-primary:hover:not(:disabled) { background: var(--primary-hover); }

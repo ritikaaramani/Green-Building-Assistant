@@ -219,18 +219,15 @@ export interface SystemHealthData {
   uptime_seconds: number;
   uptime_human: string;
   measured_api_latency_ms: number | null;
-  deployment?: string;
   prometheus?: {
     status: string;
-    url: string | null;
-    note?: string | null;
+    url: string;
     metrics_endpoint: string;
     scrape_interval: string;
   };
   grafana?: {
     status: string;
-    url: string | null;
-    note?: string | null;
+    url: string;
     dashboards: Array<{
       title: string;
       uid: string;
@@ -238,7 +235,7 @@ export interface SystemHealthData {
   };
   node_exporter?: {
     status: string;
-    url: string | null;
+    url: string;
   };
   monitored_endpoints: Array<{
     endpoint: string;
@@ -338,18 +335,4 @@ export interface ModelDetailData {
   forms_distribution?: Record<string, number>;
   meter_benchmarks?: Array<{ meter: string; median_cvrmse: string; baseline_cvrmse: string; reliable_share: string }>;
   rf_drivers?: Array<{ feature: string; importance: number; description: string }>;
-}
-
-export interface LifecycleStage {
-  id: string;
-  name: string;
-  tab: string;
-  status: 'ok' | 'partial' | 'fail' | 'missing' | 'unavailable';
-  facts: string[];
-  files: string[];
-}
-
-export interface LifecycleData {
-  stages: LifecycleStage[];
-  source: string;
 }

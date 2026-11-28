@@ -53,6 +53,3 @@ reports/phase3/demo/
 deployment/vercel/runtime_manifest.json
 
 docker-config-inspection.txt
-
-# local secrets (copy of .env.example with real values)
-.env

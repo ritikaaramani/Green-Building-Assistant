@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { SystemHealthData } from '../types/mlops';
-import { API_ORIGIN } from '../config';
 import {
   ExternalLink,
   Activity,
@@ -30,11 +29,12 @@ export const GrafanaMonitorView: React.FC<GrafanaMonitorViewProps> = ({
   const [timeRange, setTimeRange] = useState<string>('now-15m');
   const [isIframeLoaded, setIsIframeLoaded] = useState<boolean>(true);
 
-  // URLs come from the API (GBA_GRAFANA_URL / GBA_PROMETHEUS_URL); none are guessed from this page's host.
-  const grafanaBaseUrl = systemData?.grafana?.url || '';
-  const prometheusBaseUrl = systemData?.prometheus?.url || '';
-  const nodeExporterBaseUrl = prometheusBaseUrl;
-  const metricsEndpointUrl = `${API_ORIGIN}/metrics`;
+  // Determine host URLs for browser navigation
+  const host = typeof window !== 'undefined' ? window.location.hostname : 'localhost';
+  const grafanaBaseUrl = `http://${host}:3000`;
+  const prometheusBaseUrl = `http://${host}:9090`;
+  const nodeExporterBaseUrl = `http://${host}:9100`;
+  const metricsEndpointUrl = `http://${host}:8000/metrics`;
 
   const dashboards = [
     {
@@ -65,34 +65,6 @@ export const GrafanaMonitorView: React.FC<GrafanaMonitorViewProps> = ({
 
   const currentDashboard = dashboards.find((d) => d.uid === selectedDashboard) || dashboards[0];
   const iframeSrc = `${grafanaBaseUrl}/d/${selectedDashboard}?orgId=1&kiosk=tv&from=${timeRange}&to=now&theme=dark`;
-
-  if (!grafanaBaseUrl) {
-    return (
-      <div>
-        <div className="section-header">
-          <div>
-            <h1 className="section-title">Prometheus & Grafana</h1>
-            <p className="section-desc">Request metrics are exported by the API; the Prometheus and Grafana servers are a local docker-compose add-on.</p>
-          </div>
-        </div>
-        <div className="card" style={{ marginBottom: '16px' }}>
-          <div className="card-title"><span>Status in this deployment</span><span className="badge"><Info size={12} /> {systemData?.grafana?.status || 'unknown'}</span></div>
-          <div className="card-subtext" style={{ marginTop: '8px' }}>
-            {systemData?.grafana?.note || 'Grafana is not linked to this deployment.'}
-          </div>
-        </div>
-        <div className="card">
-          <div className="card-title"><span>FastAPI Prometheus metrics</span></div>
-          <div className="card-value" style={{ fontSize: '16px', marginTop: '6px' }}><code>GET /metrics</code></div>
-          <div className="card-subtext" style={{ marginTop: '8px' }}>
-            <a href={metricsEndpointUrl} target="_blank" rel="noreferrer" style={{ color: 'var(--primary)', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '4px' }}>
-              <span>View raw metrics</span><ExternalLink size={12} />
-            </a>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div>

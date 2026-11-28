@@ -11,7 +11,6 @@ from __future__ import annotations
 import json
 import logging
 import math
-import os
 import time
 from functools import lru_cache
 from pathlib import Path
@@ -35,23 +34,12 @@ DASHBOARD = ROOT / "dashboard"
 METERS = CFG["meters"]
 
 app = FastAPI(title="Green Building Assistant", version="1.0.0")
-# CORS: the site, /present and the MLOps pages are same-origin, so no cross-origin caller is needed today.
-# GBA_CORS_ORIGINS = comma-separated exact origins for any future one; the Vite dev server (legacy/frontend) is allowed
-# locally. No wildcard, no cookies (the API key travels in the X-API-Key header).
-DEV_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"]
-
-
-def cors_origins() -> list[str]:
-    extra = [o.strip().rstrip("/") for o in os.environ.get("GBA_CORS_ORIGINS", "").split(",") if o.strip()]
-    return [o for o in extra if o != "*"] + ([] if os.environ.get("VERCEL") else DEV_ORIGINS)
-
-
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=cors_origins(),
-    allow_credentials=False,
-    allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type", "X-API-Key"],
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 from src.green_building.api.v1 import request_log as _request_log  # noqa: E402
 
@@ -621,9 +609,6 @@ app.include_router(monitoring_router)
 from src.green_building.api.v1.mlops import router as mlops_router  # noqa: E402
 
 app.include_router(mlops_router)
-from src.green_building.api.v1.pipeline_map import router as pipeline_map_router  # noqa: E402
-
-app.include_router(pipeline_map_router)   # GET /api/v1/mlops/pipeline-map (site MLOps -> Pipeline)
 
 # restructured site (dashboard/index.html): Building view + one tab per model, per meter
 from src.green_building.api.site import cards_router, router as site_router  # noqa: E402
@@ -639,7 +624,7 @@ try:  # original Model 2 demo API (loads its own model lazily); kept for continu
 except Exception as exc:  # legacy inputs missing must not break the platform
     print(f"legacy Model 2 API not mounted: {exc}")
 
-FRONTEND_DIST = ROOT / "legacy" / "frontend" / "dist"   # legacy React MLOps app; the site's MLOps tab replaces it
+FRONTEND_DIST = ROOT / "frontend" / "dist"
 if FRONTEND_DIST.exists():
     app.mount("/mlops", StaticFiles(directory=FRONTEND_DIST, html=True), name="mlops")
 

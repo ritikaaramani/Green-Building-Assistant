@@ -12,13 +12,13 @@ LABEL maintainer="Green Building Assistant Team" \
 WORKDIR /app/frontend
 
 # Copy package specifications
-COPY legacy/frontend/package*.json ./
+COPY frontend/package*.json ./
 
 # Install npm dependencies
 RUN npm ci
 
 # Copy application source
-COPY legacy/frontend/ ./
+COPY frontend/ ./
 
 EXPOSE 5173
 

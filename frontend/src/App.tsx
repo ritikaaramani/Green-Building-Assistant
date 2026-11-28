@@ -9,7 +9,6 @@ import { GovernanceView } from './components/GovernanceView';
 import { SystemMonitorView } from './components/SystemMonitorView';
 import { GrafanaMonitorView } from './components/GrafanaMonitorView';
 import { ModelDetailView } from './components/ModelDetailView';
-import { LifecycleView } from './components/LifecycleView';
 import { mlopsApi } from './services/api';
 import {
   PipelineData,
@@ -18,11 +17,10 @@ import {
   PerformanceData,
   SystemHealthData,
   GovernanceData,
-  LifecycleData,
 } from './types/mlops';
 
 export const App: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<string>('lifecycle');
+  const [activeTab, setActiveTab] = useState<string>('pipeline');
   const [loading, setLoading] = useState<boolean>(false);
   const [lastUpdated, setLastUpdated] = useState<string>('');
   const [error, setError] = useState<string | null>(null);
@@ -34,7 +32,6 @@ export const App: React.FC = () => {
   const [performanceData, setPerformanceData] = useState<PerformanceData | null>(null);
   const [systemData, setSystemData] = useState<SystemHealthData | null>(null);
   const [governanceData, setGovernanceData] = useState<GovernanceData | null>(null);
-  const [lifecycleData, setLifecycleData] = useState<LifecycleData | null>(null);
 
   // Drift parameters
   const [scenario, setScenario] = useState<string>('none');
@@ -44,8 +41,7 @@ export const App: React.FC = () => {
     setLoading(true);
     setError(null);
     try {
-      const [life, pipe, drift, ver, perf, sys, gov] = await Promise.all([
-        mlopsApi.getLifecycle(),
+      const [pipe, drift, ver, perf, sys, gov] = await Promise.all([
         mlopsApi.getPipeline(),
         mlopsApi.getDrift(scenario, meter),
         mlopsApi.getVersioning(),
@@ -54,7 +50,6 @@ export const App: React.FC = () => {
         mlopsApi.getGovernance(),
       ]);
 
-      setLifecycleData(life);
       setPipelineData(pipe);
       setDriftData(drift);
       setVersioningData(ver);
@@ -106,7 +101,7 @@ export const App: React.FC = () => {
 
     const handleHash = () => {
       const hash = window.location.hash.replace(/^#\/?/, '').toLowerCase();
-      if (['m1', 'm2', 'm3', 'm4', 'lifecycle', 'pipeline', 'drift', 'versioning', 'performance', 'governance', 'system', 'grafana'].includes(hash)) {
+      if (['m1', 'm2', 'm3', 'm4', 'pipeline', 'drift', 'versioning', 'performance', 'governance', 'system', 'grafana'].includes(hash)) {
         setActiveTab(hash);
       }
     };
@@ -151,10 +146,6 @@ export const App: React.FC = () => {
                 Retry
               </button>
             </div>
-          )}
-
-          {activeTab === 'lifecycle' && (
-            <LifecycleView data={lifecycleData} loading={loading} onSelectTab={setTabAndHash} />
           )}
 
           {activeTab === 'pipeline' && (
