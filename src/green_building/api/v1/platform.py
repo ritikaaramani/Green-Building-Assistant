@@ -141,7 +141,7 @@ TEST_GROUPS: list[tuple[str, str, str, tuple[str, ...]]] = [
      "The drift measures react to a known, planted shift, the alert thresholds and actions follow their written "
      "rules, and dead meters are recognised.",
      ("tests/unit/test_drift", "tests/unit/test_monitoring_api.py", "tests/unit/test_energy_ranking.py",
-      "tests/unit/test_simulate_drift.py")),
+      "tests/unit/test_simulate_drift.py", "tests/unit/test_live", "tests/smoke/test_live")),
     ("tracking", "Tracking and documentation",
      "Charts reach W&B without breaking a run, the tracking log never carries a credential path, and every model "
      "card names the gates that really exist.",
@@ -150,7 +150,8 @@ TEST_GROUPS: list[tuple[str, str, str, tuple[str, ...]]] = [
     ("deploy", "Deployment",
      "The Vercel build fetches exactly the files dvc.lock names, data downloaded at start-up equals a local read, "
      "and a missing file gives a clear 503 instead of a crash.",
-     ("tests/unit/test_deploy_vercel.py", "tests/unit/test_runtime_files.py", "tests/unit/test_remote_data.py")),
+     ("tests/unit/test_deploy_vercel.py", "tests/unit/test_runtime_files.py", "tests/unit/test_remote_data.py",
+      "tests/unit/test_app_missing_outputs.py")),
 ]
 
 

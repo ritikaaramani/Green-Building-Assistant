@@ -232,7 +232,7 @@ function renderPanel(row) {
   const acc = isNum(a.model_error_pct) ? `Over the last ${a.hours} hours its forecasts were off by <b>${nf(a.model_error_pct, 0)}%</b> on average; simply repeating the last hour would have been off by <b>${nf(a.repeat_last_hour_error_pct, 0)}%</b>.` : "Not enough recent hours yet to say how accurate it has been.";
   const actual = isNum(p.actual) ? `<p class="small muted">Actually used: ${nf(p.actual, 1)} ${esc(u)}${row.drifted !== null && row.drifted !== undefined && live.factors.length ? " (with simulated drift)" : ""}.</p>` : "";
   const v = live.verdicts.get([...live.verdicts.keys()].filter(t => t <= row.t).pop() || "") || {};
-  const sugg = (v.suggestions || []).map(s => `<li><b>${esc(s.action)}</b>: ${esc(s.why)}${isNum(s.energy_at_stake_kwh_yr) ? ` <span class="muted">(about ${nf(s.energy_at_stake_kwh_yr, 0)} ${esc(u)}/yr involved; not a savings estimate)</span>` : ""}</li>`).join("");
+  const sugg = (v.suggestions || []).map(s => `<li><b>${esc(s.action)}</b>: ${esc(s.why)}${isNum(s.energy_at_stake_yr) ? ` <span class="muted">(about ${nf(s.energy_at_stake_yr, 0)} ${esc(s.energy_unit)}/yr on this meter above the expected level; not a savings estimate)</span>` : ""}</li>`).join("");
   el.innerHTML = `<h2>What the model says now</h2>
     <p class="lv-say">For <b>${esc(at)}</b> this building will use about <b>${nf(p.forecast, 0)} ${esc(u)}</b>${p.range ? ` <span class="term" tabindex="0" data-tip="${esc(basis.range || "")}">(likely ${nf(p.range[0], 0)}–${nf(p.range[1], 0)} ${esc(u)})</span>` : ""}.${vs}</p>
     ${actual}

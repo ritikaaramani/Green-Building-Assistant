@@ -135,8 +135,17 @@ def test_recommendations_endpoint(client):
     j = client.get("/api/v1/live/recommendations?limit=5").json()
     assert j["total"] == j["total_all"] > 0 and len(j["rows"]) == 5
     assert len({r["action_id"] for r in j["best_per_action"]}) == len(j["best_per_action"])
-    for r in j["rows"] + j["best_per_action"]:          # energy shown only for kWh evidence
-        assert r["energy_impact_kwh_yr"] is None or all(t["meter"] in ("electricity", "solar") for t in r["triggered_by"])
+    units = {"electricity": {"kWh"}, "solar": {"kWh"}, "chilledwater": {"kWh (converted)", "native units"},
+             "hotwater": {"kWh (converted)", "native units"}}
+    for r in j["rows"] + j["best_per_action"]:          # one figure per meter, in that meter's unit
+        ms = [x["meter"] for x in r["energy_by_meter"]]
+        assert len(ms) == len(set(ms))
+        for x in r["energy_by_meter"]:
+            assert x["unit"] in units.get(x["meter"], {"native units"}) and x["rank_in_meter"] >= 1
+    st = client.get("/api/v1/live/recommendations?meter=steam&limit=50").json()["rows"]
+    top = [r for r in st if r["priority_score"] == st[0]["priority_score"]]
+    v = [next((x["value"] for x in r["energy_by_meter"] if x["meter"] == "steam"), -1) for r in top]
+    assert v == sorted(v, reverse=True)                 # ranked within steam only
     p = [r["priority_score"] for r in j["rows"]]
     assert p == sorted(p, reverse=True)
     b = client.get("/api/v1/live/recommendations?building_id=Fox_assembly_Dixie").json()

@@ -94,7 +94,7 @@ pipeline session's. Report with a preview URL after (1) and (2).
 
 - **live session:** stage 1 + 2 built on `platform-live`: live M1–M4 tabs (`live/`, `api/v1/live.py`, `js/live.js`;
   DRIFT.md §13, §13.1), M2 + M3 quick retrain, Recommendations tab (`js/recommendations.js`). `api/demo.py` fallbacks now 503.
-  Owner decision pending: stored `energy_impact_kwh_yr` mixes meter units (DRIFT.md §13.1).
+  Recommendation energy is per meter in its own unit (`energy_by_meter`, `rank_in_meter`; DRIFT.md §13.1).
   `phase3-monitoring` was restored by the owner to before PR #28 (a revert commit): **no merges there until the owner says**,
   and bringing that work back needs a revert of the revert first.
 - **pipeline session:** pipeline tab (13 steps) reviewed and fixed; Building dropdown limited to the 1,437 buildings with all four

@@ -600,6 +600,11 @@ each section. Each working branch appends under its own heading to avoid merge c
 
 ## platform-live
 
+- 2026-11-28 — Recommender energy per meter (owner approved): `energy_by_meter` = one figure per meter in its own unit
+  (`unit`: kWh / kWh (converted) / native units), share of that meter's annual use, `rank_in_meter`; never added or
+  compared across meters. Tie-break = unit-free share. `energy_impact_kwh_yr` = electricity figure only. Recommendations
+  stage re-run (`dvc repro -s recommendations`): 4,650 recommendations, 1,453 buildings, severities unchanged. Live API,
+  suggestions and Recommendations tab show each meter's figure with its unit (DRIFT.md §13.1).
 - 2026-11-28 — Stage 2: live Model 3, 4 and 1 tabs, each with its own drift measure against an alert line measured on the
   building's real 2017 H1 data (`live/models.py`, `live/anomaly.py`, `reports/phase3/live_m3_baseline.json` from
   `scripts/build_live_baselines.py`). Model 3 quick refit (candidate only; planted-spike check at 4 positions).

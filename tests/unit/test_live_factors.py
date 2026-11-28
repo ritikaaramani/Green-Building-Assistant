@@ -195,7 +195,21 @@ def test_daily_totals_follow_the_pipeline_gate():
     assert list(d["weekend"]) == [0.0, 0.0, 0.0]
 
 
-def test_energy_is_kwh_only_for_electricity_evidence():
-    assert S.kwh_only([{"meter": "electricity"}, {"meter": "solar"}])
-    assert not S.kwh_only([{"meter": "electricity"}, {"meter": "chilledwater"}])
-    assert not S.kwh_only([]) and not S.kwh_only('[{"meter": "steam"}]') and S.kwh_only('[{"meter": "electricity"}]')
+def test_suggestion_energy_is_this_meters_own_figure():
+    ebm = '[{"meter": "electricity", "value": 1200.4, "unit": "kWh", "rank_in_meter": 7}, {"meter": "steam", "value": 9e6, "unit": "native units", "rank_in_meter": 2}]'
+    assert S.meter_energy(ebm, "electricity") == {"energy_at_stake_yr": 1200.0, "energy_unit": "kWh", "energy_rank_in_meter": 7}
+    assert S.meter_energy(ebm, "steam")["energy_unit"] == "native units"          # never relabelled as kWh
+    assert S.meter_energy(ebm, "gas") == {"energy_at_stake_yr": None, "energy_unit": None, "energy_rank_in_meter": None}
+    assert S.meter_energy(None, "electricity")["energy_at_stake_yr"] is None
+
+
+def test_recommender_keeps_one_figure_per_meter_in_its_own_unit():
+    from src.green_building.recommendations import integrated as I
+    trig = [I._ev("M1", "o", 1, "d", 0.5, None, "electricity", 500.0, "kWh"),
+            I._ev("M4", "o", 1, "d", 0.5, None, "electricity", 800.0, "kWh"),          # overlapping: the larger, not the sum
+            I._ev("M4", "o", 1, "d", 0.5, None, "steam", 9e6, "native units"),
+            I._ev("M4", "o", 1, "d", 0.5, None, "gas", None, None)]                   # no quantity: no figure
+    out = I.energy_by_meter(trig, {"electricity": 8000.0, "steam": 3e7})
+    assert [(x["meter"], x["value"], x["unit"]) for x in out] == [("electricity", 800.0, "kWh"), ("steam", 9e6, "native units")]
+    assert out[0]["share_of_meter_use"] == 0.1 and out[1]["share_of_meter_use"] == 0.3
+    assert trig[2]["impact_kwh_yr"] is None                                       # native units never reach the kWh field

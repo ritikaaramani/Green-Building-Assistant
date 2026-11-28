@@ -145,23 +145,16 @@ def _recs() -> pd.DataFrame:
     p = path("outputs", load_config()) / "recommendations" / "recommendations.parquet"
     src = p if p.exists() else rd.local_file(p)
     return pd.read_parquet(src, columns=["building_id", "action_id", "action", "description", "reason", "priority_score",
-                                         "severity", "energy_impact_kwh_yr", "models", "triggered_by"])
+                                         "severity", "energy_by_meter", "models", "triggered_by"])
 
 
-KWH_METERS = {"electricity", "solar"}     # configs/phase1.yaml units: the only meters confirmed in kWh
-
-
-def kwh_only(triggered_by) -> bool:
-    """energy_impact_kwh_yr is the largest single quantity among the evidence, whatever its meter; it is in kWh only when
-    every piece of evidence comes from a kWh meter (other meters are in unconfirmed native BDG2 units)."""
-    if isinstance(triggered_by, str):
-        import json
-        try:
-            triggered_by = json.loads(triggered_by)
-        except ValueError:
-            return False
-    ms = {(t or {}).get("meter") for t in (triggered_by if triggered_by is not None else [])}
-    return bool(ms) and ms <= KWH_METERS
+def meter_energy(energy_by_meter, meter: str) -> dict:
+    """This meter's own energy-at-stake figure and unit from a stored recommendation (never another meter's)."""
+    import json
+    xs = json.loads(energy_by_meter) if isinstance(energy_by_meter, str) else (energy_by_meter or [])
+    x = next((x for x in xs if x.get("meter") == meter), None)
+    return {"energy_at_stake_yr": _f(x["value"], 0) if x else None, "energy_unit": x["unit"] if x else None,
+            "energy_rank_in_meter": x.get("rank_in_meter") if x else None}
 
 
 DRIVER_ACTIONS = {   # which catalogue actions fit which reason (action_id substrings), most relevant first
@@ -189,7 +182,7 @@ def suggestions(building_id: str, meter: str, reasons: list[dict], verdict: dict
         return len(keys)
     r = r.assign(_k=r["action_id"].map(score)).sort_values(["_k", "priority_score"], ascending=[True, False]).head(3)
     return [{"action": a.action, "why": a.reason, "severity": a.severity,
-             "energy_at_stake_kwh_yr": _f(a.energy_impact_kwh_yr, 0) if kwh_only(a.triggered_by) else None,
+             **meter_energy(a.energy_by_meter, meter),
              "tied_to": next((x["reason"] for x in reasons[:3] if any(k in a.action_id for k in DRIVER_ACTIONS.get(x["reason"], []))), None)}
             for a in r.itertuples()]
 

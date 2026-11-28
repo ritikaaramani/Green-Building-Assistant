@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-27T07:34:55.307434+00:00",
+  "generated": "2026-11-28T16:57:39.271892+00:00",
   "buildings": 1636,
   "buildings_with_recommendations": 1453,
   "recommendations": 4650,
@@ -56,9 +56,53 @@
   "inefficient_buildings": 555,
   "high_energy_buildings": 83,
   "merged_hvac_weekend": 655,
-  "with_energy_impact": 3335,
+  "with_energy_impact": 2759,
+  "energy_at_stake_by_meter": {
+    "chilledwater": {
+      "recommendations": 959,
+      "units": [
+        "kWh (converted)"
+      ]
+    },
+    "electricity": {
+      "recommendations": 2759,
+      "units": [
+        "kWh"
+      ]
+    },
+    "gas": {
+      "recommendations": 293,
+      "units": [
+        "native units"
+      ]
+    },
+    "hotwater": {
+      "recommendations": 262,
+      "units": [
+        "kWh (converted)"
+      ]
+    },
+    "irrigation": {
+      "recommendations": 26,
+      "units": [
+        "native units"
+      ]
+    },
+    "steam": {
+      "recommendations": 608,
+      "units": [
+        "native units"
+      ]
+    },
+    "water": {
+      "recommendations": 232,
+      "units": [
+        "native units"
+      ]
+    }
+  },
   "severity_rule": "priority >= 0.75 is high only if some evidence's annualised kWh above expected is >= 1% of that meter's normalised annual use (kWh-confirmed meters); otherwise medium. Without a kWh quantity the priority bands apply (>= 0.75 high, >= 0.6 medium).",
-  "ranking": "priority, then energy impact (annualised kWh above expected), then number of evidence items",
+  "ranking": "priority, then the largest energy at stake as a share of that meter's own normalised annual use (unit-free), then number of evidence items. Energy figures are per meter, in that meter's unit, ranked only within the same meter (rank_in_meter); never added or compared across meters",
   "m4_flags_skipped_zero_peer_p75": {
     "gas:high_baseload": 25,
     "water:high_baseload": 12

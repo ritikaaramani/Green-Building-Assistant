@@ -6,13 +6,17 @@
 const REC_SEV = { high: "High", medium: "Medium", low: "Low" };
 const REC_MODELS = ["Model 1 efficiency", "Model 2 prediction", "Model 3 anomaly", "Model 4 performance"];
 const recState = { severity: "", action: "", model: "", meter: "" };
+const REC_METER = { chilledwater: "chilled water", hotwater: "hot water" };
+const recMeter = m => REC_METER[m] || m;
 const recApi = q => api(`/api/v1/live/recommendations?${new URLSearchParams(Object.entries(q).filter(([, v]) => v !== "" && v !== null && v !== undefined))}`);
 
 function recCard(r, { showBuilding = true } = {}) {
   const ev = (r.evidence || []).map(e => `<li>${esc(e)}</li>`).join("");
-  const energy = isNum(r.energy_impact_kwh_yr)
-    ? `<span class="term" tabindex="0" data-tip="The largest single quantity behind this recommendation, from electricity evidence, annualised. It is the energy involved, not a savings estimate.">about ${nf(r.energy_impact_kwh_yr, 0)} kWh/yr involved</span>`
-    : `<span class="muted">energy involved not shown${r.energy_comparable === false ? " (the evidence is in non-kWh meter units)" : ""}</span>`;
+  const ebm = r.energy_by_meter || [];
+  const energy = ebm.length
+    ? `<span class="term" tabindex="0" data-tip="Use above the expected or peer level, annualised, one figure per meter in that meter's own unit. Meters are never added or compared; the rank is against the same meter's figures only. Not a savings estimate.">energy at stake:</span> ${ebm.map(x =>
+        `${esc(recMeter(x.meter))} ${nf(x.value, 0)} ${esc(x.unit)}/yr${isNum(x.rank_in_meter) ? ` <span class="muted">(#${nf(x.rank_in_meter, 0)} for ${esc(recMeter(x.meter))})</span>` : ""}`).join("; ")}`
+    : `<span class="muted">no energy quantity in the evidence</span>`;
   return `<article class="rec-card sev-${esc(r.severity)}">
     <div class="rec-top"><span class="pill sev">${esc(REC_SEV[r.severity] || r.severity)}</span> <b>${esc(r.action)}</b>
       ${showBuilding ? `<a class="rec-b" href="#recs/${encodeURIComponent(r.building_id)}/electricity" data-b="${esc(r.building_id)}">${esc(r.building_id)}</a>` : ""}</div>
@@ -39,7 +43,7 @@ async function viewRecommendations(el, ctx) {
     <div class="card" id="rc-best"></div>
     <div class="card" id="rc-list"></div>
     <div class="card" id="rc-why"></div>
-    <div class="card what"><h2>What this means</h2><p>Every action on this page is backed by named model evidence, shown under each one, so nothing is recommended without a reason. The priority is a documented rule (catalogue weight and strength of evidence), not a predicted saving, and the energy figure is the energy involved, not what an action would save. Many buildings tie at the top priority, so we break ties by the electricity involved and by how many models agree.</p></div>`;
+    <div class="card what"><h2>What this means</h2><p>Every action on this page is backed by named model evidence, shown under each one, so nothing is recommended without a reason. The priority is a documented rule (catalogue weight and strength of evidence), not a predicted saving, and the energy figure is the energy involved, not what an action would save. Each meter's energy figure is in that meter's own unit and is never added to or compared with another meter's. Many buildings tie at the top priority, so we break ties by the energy at stake as a share of that meter's own yearly use (which has no unit), then by how many models agree.</p></div>`;
   const [mine, all] = await Promise.all([bid ? recApi({ building_id: bid, limit: 10 }) : null, recApi({ limit: 1 })]);
   const s = all.summary || {};
   const b = document.getElementById("rc-b");

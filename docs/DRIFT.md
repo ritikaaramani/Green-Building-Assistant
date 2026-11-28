@@ -1003,13 +1003,21 @@ The page also warns that refitting on drift is right for a lasting change and wr
 
 **Recommendations tab.** It shows the stored recommendations, ordered by:
 1. priority;
-2. energy involved, using only evidence from kWh meters;
+2. energy at stake as a share of that meter's own normalised annual use (unit-free); with a meter filter, that meter's
+   own figure (ranked within the meter);
 3. number of models agreeing.
 
 The portfolio view shows the best recommendation for each action, because 479 of them share the top priority score.
 
-Finding: `energy_impact_kwh_yr` in `recommendations.parquet` is the largest single evidence quantity in **its own
-meter's unit**. Only electricity and solar are kWh; the rest are "unconfirmed (BDG2 native)". So the stored value is
-not kWh whenever the evidence comes from another meter: 187 values are above 10 million, many from Eagle
-chilled water. The site shows the number only when all the evidence is from electricity. The stored file is
-unchanged; fixing it in the recommender is an owner decision.
+Finding (before 2026-11-28): `energy_impact_kwh_yr` was the largest single evidence quantity across meters, so it
+compared different meters (187 values above 10 million, many from Eagle chilled water). Fixed in the recommender
+(owner approved, stage re-run 2026-11-28): every recommendation stores `energy_by_meter`, one figure per meter (the
+largest evidence item of that meter, never summed) in that meter's own unit with a `unit` field ("kWh" for
+electricity/solar, "kWh (converted)" for chilled/hot water at the Kaggle-checked sites, "native units" otherwise),
+its share of that meter's annual use, and `rank_in_meter` (ranked only against the same meter).
+`energy_impact_kwh_yr` now holds the electricity figure only. Recommendation count, severities and buildings are
+unchanged (4,650; 1,453 buildings). Measured per meter (recommendations with a figure, median, max per year):
+electricity 2,759, 1,903 kWh, 1.09e7 kWh; chilled water 959, 148,516, 1.23e10 kWh (converted); hot water 262,
+1.77e6, 2.21e9 kWh (converted); steam 608, 4,906, 6.01e7 native; gas 293, 5,767, 5.84e7 native; water 232,
+18,831, 3.04e7 native; irrigation 26, 1.04e5, 6.35e6 native. The converted chilled/hot water maxima are not
+plausible for one building, so the site-conversion question in CLAUDE.md stays open.

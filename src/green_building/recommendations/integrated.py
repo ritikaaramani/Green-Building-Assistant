@@ -14,11 +14,14 @@ For every building the adapter builds the `building_state` that the ranker accep
 evidence list naming the model, the meter, the output and its value. Priority = 0.6 x catalogue priority (assumption)
 + 0.4 x evidence strength (0-1, from the model outputs). Catalogue scores are assumptions, never measured savings.
 
-Energy impact: where the meter's unit is confirmed kWh, each evidence item carries the annualised kWh above the
-expected or peer level that it measures (M1 intensity above the peer median x floor area; M2 forecast above the M4
-expectation; M3 use above forecast in episodes; M4 baseload above the peer 75th percentile). A recommendation's impact
-is the largest of these (they can overlap, so they are never summed). It weights severity and breaks ties. It is a
-measured excess, not an estimate of savings.
+Energy at stake: each evidence item carries the annualised use above the expected or peer level that it measures (M1
+intensity above the peer median x floor area; M2 forecast above the M4 expectation; M3 use above forecast in episodes;
+M4 baseload above the peer 75th percentile), in that meter's own unit, with the unit stored beside it: "kWh" for
+electricity and solar, "kWh (converted)" for chilled/hot water at the Kaggle-checked sites, "native units" otherwise.
+Quantities of different meters are never added or compared: a recommendation keeps one figure per meter (the largest
+evidence item of that meter; evidence can overlap, so never summed), ranked only against the same meter's figures.
+Ties in priority are broken by the unit-free share of that meter's normalised annual use. Severity uses the kWh
+meters only (as before). It is a measured excess, not an estimate of savings.
 
 Usage: python -m src.green_building.recommendations.integrated
 """
@@ -61,14 +64,20 @@ def _pct_pair(a: float, b: float) -> tuple[str, str]:
     return f"{a:.3%}", f"{b:.3%}"
 
 
+KWH_METERS = {"electricity", "solar"}   # stored in kWh at every site
+
+
 def _ev(model: str, output: str, value, detail: str, strength: float, confidence=None, meter: str | None = None,
-        impact_kwh_yr: float | None = None) -> dict:
-    """One piece of model evidence. impact_kwh_yr = annualised kWh above the expected/peer level that the evidence
-    measures (None when the meter's unit is not confirmed kWh or the evidence has no energy quantity)."""
-    ok = impact_kwh_yr is not None and np.isfinite(impact_kwh_yr)
+        impact_yr: float | None = None, impact_unit: str | None = None) -> dict:
+    """One piece of model evidence. impact_yr = annualised use above the expected/peer level that the evidence measures,
+    in the meter's own unit impact_unit (None when the evidence has no energy quantity). impact_kwh_yr repeats it only
+    where the unit is kWh (electricity/solar, or converted chilled/hot water); it feeds the severity rule, unchanged."""
+    ok = impact_yr is not None and np.isfinite(impact_yr)
+    v = float(max(impact_yr, 0.0)) if ok else None
     return {"model": model, "output": output, "value": value, "detail": detail, "meter": meter,
             "strength": float(np.clip(strength, 0, 1)), "confidence": confidence,
-            "impact_kwh_yr": float(max(impact_kwh_yr, 0.0)) if ok else None}
+            "impact_yr": v, "impact_unit": impact_unit if ok else None,
+            "impact_kwh_yr": v if ok and impact_unit in ("kWh", "kWh (converted)") else None}
 
 
 def expected_vs_forecast(perf: pd.DataFrame, preds24: pd.DataFrame, daily: pd.DataFrame, end: pd.Timestamp,
@@ -155,7 +164,10 @@ def build_states(cfg: dict) -> tuple[pd.DataFrame, dict[str, list[dict]]]:
         return s is None or site in s
 
     def unit(m: str, site: str) -> str:
-        return "kWh" if kwh(m, site) else "units"
+        """The unit the meter's values are stored in at this site (never plain "kWh" unless the meter is kWh)."""
+        if m in KWH_METERS:
+            return "kWh"
+        return "kWh (converted)" if kwh(m, site) else "native units"
 
     eff_by_b = {b: g for b, g in eff.groupby("building_id")}
     perf_by_b = {b: g for b, g in perf.groupby("building_id")}
@@ -173,13 +185,13 @@ def build_states(cfg: dict) -> tuple[pd.DataFrame, dict[str, list[dict]]]:
             for _, r in e.iterrows():
                 st["efficiency_category"] = "inefficient"
                 m = r["meter_type"]
-                imp = (r["intensity_per_sqm_yr"] - r["peer_median_intensity"]) * b["sqm"] if kwh(m, site) else None
-                u = "kWh" if kwh(m, site) else "native units"
+                imp = (r["intensity_per_sqm_yr"] - r["peer_median_intensity"]) * b["sqm"]
+                u = unit(m, site)
                 ev.append(_ev("Model 1 efficiency", f"{m} efficiency percentile", round(r["efficiency_percentile"], 1),
                               f"{m} intensity {r['intensity_per_sqm_yr']:.1f} {u}/m²/yr is in the "
                               f"{_ordinal(r['efficiency_percentile'])} efficiency percentile of {r['peer_n']} peers ({r['peer_group']}); "
                               f"{r['intensity_vs_peer_median']:.2f}× the peer median",
-                              1 - r["efficiency_percentile"] / 100, r["confidence"], m, imp) | {"condition": "inefficient_building"})
+                              1 - r["efficiency_percentile"] / 100, r["confidence"], m, imp, u) | {"condition": "inefficient_building"})
         # Model 2 + Model 4 - forecast demand vs weather-normalised expectation, per meter
         for m, dm in demand.items():
             if bid not in dm.index:
@@ -195,7 +207,7 @@ def build_states(cfg: dict) -> tuple[pd.DataFrame, dict[str, list[dict]]]:
                 ev.append(_ev("Model 2 prediction + Model 4 performance", f"{m} day-ahead forecast / weather-normalised expectation", round(ratio, 2),
                               f"{m}: day-ahead forecasts average {d['forecast_daily_kwh']:.0f} {u}/day over the last {WINDOW_DAYS} days vs "
                               f"{d['expected_daily_kwh']:.0f} {u}/day expected for the observed weather ({ratio:.2f}×)",
-                              (ratio - 1) / 0.6, None, m, (d["forecast_daily_kwh"] - exp_d) * 365 if kwh(m, site) else None) | {"condition": "high_energy"})
+                              (ratio - 1) / 0.6, None, m, (d["forecast_daily_kwh"] - exp_d) * 365, u) | {"condition": "high_energy"})
         # Model 3 - anomaly episodes (medium/high severity), per meter
         for m, by_b in eps_by_b.items():
             a = by_b.get(bid)
@@ -215,7 +227,7 @@ def build_states(cfg: dict) -> tuple[pd.DataFrame, dict[str, list[dict]]]:
                                   f"{_plural(int(sub['flagged_hours'].sum()), 'flagged hour')}, {excess:.0f} {u} above forecast; "
                                   f"strongest {top['start']:%Y-%m-%d %H:00} ({top['severity']})",
                                   max(sev_strength[s] for s in sub["severity"]), None, m,
-                                  excess * 365 / TEST_DAYS if kwh(m, site) else None) | {"condition": cond})
+                                  excess * 365 / TEST_DAYS, u) | {"condition": cond})
         # Model 4 - performance indicators for every consumption meter (flags are strictly above the peer 75th percentile)
         pf = perf_by_b.get(bid)
         for _, r in (pf.iterrows() if pf is not None else []):
@@ -223,10 +235,11 @@ def build_states(cfg: dict) -> tuple[pd.DataFrame, dict[str, list[dict]]]:
             if r["flag_high_baseload"] and _peer_ok(r["baseload_ratio_peer_p75"], m, "high_baseload"):
                 st["high_baseload"] = True
                 v, t = _pct_pair(r["baseload_ratio"], r["baseload_ratio_peer_p75"])
-                imp = (r["baseload_ratio"] - r["baseload_ratio_peer_p75"]) * r["mean_hourly"] * 8760 if kwh(m, site) else None
+                imp = (r["baseload_ratio"] - r["baseload_ratio_peer_p75"]) * r["mean_hourly"] * 8760
                 ev.append(_ev("Model 4 performance", f"{m} baseload ratio (p5 / mean)", round(r["baseload_ratio"], 3),
                               f"{m}: baseload is {v} of mean load (peer 75th percentile {t})",
-                              (r["baseload_ratio"] / r["baseload_ratio_peer_p75"] - 1) * 2 + 0.4, None, m, imp) | {"condition": "high_baseload"})
+                              (r["baseload_ratio"] / r["baseload_ratio_peer_p75"] - 1) * 2 + 0.4, None, m, imp,
+                              unit(m, site)) | {"condition": "high_baseload"})
             if r["flag_high_after_hours"] and _peer_ok(r["night_to_day_ratio_peer_p75"], m, "high_after_hours"):
                 st["high_after_hours"] = True
                 v, t = _pct_pair(r["night_to_day_ratio"], r["night_to_day_ratio_peer_p75"])
@@ -253,6 +266,9 @@ def build_states(cfg: dict) -> tuple[pd.DataFrame, dict[str, list[dict]]]:
         # normalised annual use per kWh-confirmed meter, to weigh severity by energy impact
         st["annual_kwh"] = {m: float(annual[(bid, m)]) for m in cfg["consumption_meters"]
                             if (bid, m) in annual.index and kwh(m, site) and pd.notna(annual[(bid, m)])}
+        # the same per meter in its own unit (every meter): only for the unit-free share that breaks ties
+        st["annual_use"] = {m: float(annual[(bid, m)]) for m in cfg["consumption_meters"]
+                            if (bid, m) in annual.index and pd.notna(annual[(bid, m)])}
         # capability flags: HVAC assumed present when a thermal meter or heating type is recorded
         st["hvac_available"] = bool(any(b.get(f"has_{m}", False) for m in THERMAL_METERS) or pd.notna(b.get("heatingtype")))
         st["occupancy_control_available"] = None  # not recorded in BDG2 -> action excluded
@@ -346,9 +362,24 @@ def _merge_hvac_weekend(recs: list[dict]) -> list[dict]:
     return [r for r in recs if r is not w]
 
 
+def energy_by_meter(trig: list[dict], annual_use: dict) -> list[dict]:
+    """One figure per meter: the largest evidence quantity of that meter, in that meter's unit, with its share of the
+    meter's normalised annual use. Different meters are never added or compared."""
+    out: dict = {}
+    for e in trig:
+        m, v = e.get("meter"), e.get("impact_yr")
+        if m is None or v is None:
+            continue
+        if m not in out or v > out[m]["value"]:
+            a = annual_use.get(m)
+            out[m] = {"meter": m, "value": round(v, 1), "unit": e["impact_unit"],
+                      "share_of_meter_use": round(v / a, 4) if a and a > 0 else None}
+    return sorted(out.values(), key=lambda x: (x["meter"] != "electricity", x["meter"]))
+
+
 def recommend(state: dict, ev: list[dict], top_n: int = 5) -> list[dict]:
     clean = {k: v for k, v in state.items() if not (isinstance(v, float) and np.isnan(v))}
-    rank_state = {k: v for k, v in clean.items() if k not in ("annual_kwh", "weekend_ratios", "high_energy_any")}
+    rank_state = {k: v for k, v in clean.items() if k not in ("annual_kwh", "annual_use", "weekend_ratios", "high_energy_any")}
     conditions = get_conditions(rank_state)
     if clean.get("high_energy_any") is True:
         conditions.add("high_energy")  # any meter's day-ahead forecast > 1.2 x its weather-normalised expectation
@@ -363,8 +394,9 @@ def recommend(state: dict, ev: list[dict], top_n: int = 5) -> list[dict]:
         trig = [e for e in ev if e.get("condition") in matched]
         strength = max((e["strength"] for e in trig), default=0.0)
         confs = [e["confidence"] for e in trig if e.get("confidence") is not None]
-        impacts = [e["impact_kwh_yr"] for e in trig if e.get("impact_kwh_yr") is not None]
-        impact = max(impacts) if impacts else None  # largest single quantity: evidence can overlap, so never summed
+        per_meter = energy_by_meter(trig, clean.get("annual_use") or {})
+        kwh_fig = next((x["value"] for x in per_meter if x["meter"] == "electricity"), None)
+        share = max((x["share_of_meter_use"] for x in per_meter if x["share_of_meter_use"] is not None), default=None)
         cat = calculate_priority(it)
         prio = round(0.6 * cat + 0.4 * strength, 4)
         reason = " ".join(x for x in (_condition_reason(c, trig, clean) for c in matched) if x)
@@ -375,13 +407,15 @@ def recommend(state: dict, ev: list[dict], top_n: int = 5) -> list[dict]:
             "triggered_by": [{"model": e["model"], "output": e["output"], "value": e["value"], "meter": e.get("meter")} for e in trig],
             "models": sorted({e["model"] for e in trig}),
             "priority_score": prio, "severity": _severity(prio, clean.get("annual_kwh") or {}, trig),
-            "energy_impact_kwh_yr": round(impact, 1) if impact is not None else None, "evidence_count": len(trig),
+            "energy_by_meter": per_meter, "energy_share_of_meter_use": share,
+            "energy_impact_kwh_yr": kwh_fig,   # the electricity figure only (kWh); every meter's is in energy_by_meter
+            "evidence_count": len(trig),
             "confidence": round(float(np.mean(confs)), 3) if confs else None,
             "catalog_priority": cat, "evidence_strength": round(strength, 3), "score_basis": SCORE_BASIS,
             "requires_capability_check": bool(req), "merged_actions": None,
         })
     recs = _merge_hvac_weekend(recs)
-    recs.sort(key=lambda r: (-r["priority_score"], -(r["energy_impact_kwh_yr"] or 0.0), -r["evidence_count"], r["action_id"]))
+    recs.sort(key=lambda r: (-r["priority_score"], -(r["energy_share_of_meter_use"] or 0.0), -r["evidence_count"], r["action_id"]))
     for i, r in enumerate(recs[:top_n], 1):
         r["rank"] = i
     return recs[:top_n]
@@ -398,10 +432,19 @@ def run(cfg: dict | None = None) -> dict:
     for st in states.to_dict(orient="records"):
         all_recs += recommend(st, evidence[st["building_id"]])
     recs = pd.DataFrame(all_recs)
-    states.drop(columns=[c for c in ("annual_kwh", "weekend_ratios") if c in states]).to_parquet(out_dir / "building_state.parquet", index=False)
+    # rank within each meter by that meter's figure, portfolio-wide (1 = most energy at stake on that meter)
+    flat = pd.DataFrame([{"i": i, "meter": x["meter"], "value": x["value"]}
+                         for i, xs in recs["energy_by_meter"].items() for x in xs], columns=["i", "meter", "value"])
+    rk = {}
+    if len(flat):
+        flat["rk"] = flat.groupby("meter")["value"].rank(method="min", ascending=False).astype(int)
+        rk = {(r.i, r.meter): int(r.rk) for r in flat.itertuples()}
+    recs["energy_by_meter"] = [[{**x, "rank_in_meter": rk[(i, x["meter"])]} for x in xs] for i, xs in recs["energy_by_meter"].items()]
+    flat_u = pd.DataFrame([x for xs in recs["energy_by_meter"] for x in xs], columns=["meter", "unit"])
+    states.drop(columns=[c for c in ("annual_kwh", "annual_use", "weekend_ratios") if c in states]).to_parquet(out_dir / "building_state.parquet", index=False)
     pd.DataFrame([{**e, "building_id": b} for b, evs in evidence.items() for e in evs]).to_parquet(out_dir / "evidence.parquet", index=False)
     store = recs.copy()
-    for c in ["matched_conditions", "evidence", "models", "triggered_by"]:
+    for c in ["matched_conditions", "evidence", "models", "triggered_by", "energy_by_meter"]:
         store[c] = store[c].apply(json.dumps)
     store["merged_actions"] = store["merged_actions"].apply(lambda v: json.dumps(v) if isinstance(v, list) else None)
     store.to_parquet(out_dir / "recommendations.parquet", index=False)
@@ -421,11 +464,15 @@ def run(cfg: dict | None = None) -> dict:
                "inefficient_buildings": int((states.get("efficiency_category") == "inefficient").sum()),
                "high_energy_buildings": int(states["high_energy_any"].fillna(False).astype(bool).sum()) if "high_energy_any" in states else 0,
                "merged_hvac_weekend": int(recs["merged_actions"].notna().sum()),
-               "with_energy_impact": int(recs["energy_impact_kwh_yr"].notna().sum()),
+               "with_energy_impact": int(recs["energy_impact_kwh_yr"].notna().sum()),   # the electricity (kWh) figure
+               "energy_at_stake_by_meter": {m: {"recommendations": int(len(g)), "units": sorted(g["unit"].unique())}
+                                            for m, g in flat_u.groupby("meter")},
                "severity_rule": f"priority >= 0.75 is high only if some evidence's annualised kWh above expected is >= {HIGH_SHARE:.0%} "
                                 "of that meter's normalised annual use (kWh-confirmed meters); otherwise medium. Without a kWh "
                                 "quantity the priority bands apply (>= 0.75 high, >= 0.6 medium).",
-               "ranking": "priority, then energy impact (annualised kWh above expected), then number of evidence items",
+               "ranking": "priority, then the largest energy at stake as a share of that meter's own normalised annual use "
+                          "(unit-free), then number of evidence items. Energy figures are per meter, in that meter's unit, "
+                          "ranked only within the same meter (rank_in_meter); never added or compared across meters",
                "m4_flags_skipped_zero_peer_p75": dict(sorted(SKIPPED_ZERO_PEER.items())),
                "score_basis": "catalogue impact/urgency/feasibility/cost scores are assumptions, not measured savings"}
     with open((rep_dir / "summary.json"), "w", encoding="utf-8", newline="\n") as fh:  # LF on Windows too

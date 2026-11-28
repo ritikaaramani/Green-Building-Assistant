@@ -101,15 +101,18 @@ def live_retrain(body: RetrainIn) -> dict:
 
 # ------------------------------------------------------------------ Recommendations tab (read-only, stored results)
 REC_FIELDS = ["building_id", "action_id", "action", "description", "reason", "evidence", "triggered_by", "models", "priority_score",
-              "severity", "energy_impact_kwh_yr", "evidence_count", "confidence", "score_basis", "requires_capability_check", "rank", "energy_comparable"]
+              "severity", "energy_by_meter", "energy_share_of_meter_use", "evidence_count", "confidence", "score_basis",
+              "requires_capability_check", "rank"]
 
 
 @router.get("/recommendations")
 def recommendations(building_id: Optional[str] = None, meter: Optional[str] = None, severity: Optional[str] = None,
                     action: Optional[str] = None, model: Optional[str] = None, limit: int = 25) -> dict:
-    """The stored recommendations (data/outputs/recommendations), ordered by priority, then by the energy involved, then
-    by how many models agree. 479 recommendations share the top priority score, so the second and third keys decide
-    their order; the portfolio list also shows the best one per action so one action cannot fill it."""
+    """The stored recommendations (data/outputs/recommendations), ordered by priority, then by the energy at stake as a
+    share of that meter's own annual use (unit-free), then by how many models agree. With a meter filter the second key
+    is that meter's figure instead (ranked within the meter). Energy is per meter, in that meter's unit, never added or
+    compared across meters. 479 recommendations share the top priority score; the portfolio list also shows the best
+    one per action so one action cannot fill it."""
     import numpy as np
 
     from src.green_building.api import site
@@ -126,21 +129,30 @@ def recommendations(building_id: Optional[str] = None, meter: Optional[str] = No
         r = r[r["models"].apply(lambda ms: any(model in m for m in ms))]
     if meter:
         r = r[r["triggered_by"].apply(lambda ts: any((t or {}).get("meter") == meter for t in ts))]
-    from src.green_building.live.step import kwh_only
-    ok = r["triggered_by"].apply(kwh_only)
-    # the stored number is the largest piece of evidence in its own meter's unit; only electricity/solar are kWh
-    r = r.assign(energy_impact_kwh_yr=r["energy_impact_kwh_yr"].where(ok), energy_comparable=ok)
-    r = r.assign(_e=r["energy_impact_kwh_yr"].fillna(-1.0), _n=r["models"].apply(len))
-    r = r.sort_values(["priority_score", "_e", "_n"], ascending=False)
+    import json
+    if "energy_by_meter" not in r:
+        raise HTTPException(503, "the stored recommendations predate per-meter energy figures; re-run the recommendations stage")
+    ebm = r["energy_by_meter"].apply(lambda v: json.loads(v) if isinstance(v, str) else (v if isinstance(v, list) else []))
+    r = r.assign(energy_by_meter=ebm)
+    if meter:   # rank within the meter: that meter's own figure, never another meter's
+        key = ebm.apply(lambda xs: next((x["value"] for x in xs if x["meter"] == meter), -1.0))
+        order = f"priority score, then the {meter} energy at stake (ranked within {meter} only), then number of models agreeing"
+    else:
+        key = r["energy_share_of_meter_use"].fillna(-1.0)
+        order = ("priority score, then energy at stake as a share of that meter's own annual use (unit-free), "
+                 "then number of models agreeing")
+    r = r.assign(_e=key, _n=r["models"].apply(len)).sort_values(["priority_score", "_e", "_n"], ascending=False)
     top_priority = float(app.recommendations()["priority_score"].max())
     tied = int((app.recommendations()["priority_score"] == top_priority).sum())
     per_action = r.drop_duplicates("action_id") if not building_id else r.iloc[0:0]
     cols = [c for c in REC_FIELDS if c in r.columns]
     rows = r.head(int(np.clip(limit, 1, 200)))[cols]
     return app.clean({"total": len(r), "total_all": total_all, "rows": app.records(rows), "best_per_action": app.records(per_action[cols]),
-                      "order": "priority score, then energy involved (kWh/yr, electricity evidence only; not a savings estimate), then number of models agreeing",
-                      "energy_note": ("Energy involved is shown only when all the evidence is from electricity (kWh). Other meters are in "
-                                      "unconfirmed native BDG2 units, so their quantities cannot be compared or added to kWh."),
+                      "order": order,
+                      "energy_note": ("Energy at stake is shown per meter, in that meter's own unit: kWh for electricity, kWh (converted) "
+                                      "for chilled and hot water at the sites whose conversion was checked, and BDG2 native units "
+                                      "otherwise. Different meters are never added or compared; each figure is ranked only "
+                                      "against the same meter. It is the use above the expected level, not a savings estimate."),
                       "tie": {"top_priority": top_priority, "recommendations_at_top_priority": tied},
                       "facets": {"severity": r["severity"].value_counts().to_dict(),
                                  "action": r.drop_duplicates("action_id").set_index("action_id")["action"].to_dict()},
