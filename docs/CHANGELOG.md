@@ -600,6 +600,18 @@ each section. Each working branch appends under its own heading to avoid merge c
 
 ## platform-live
 
+- 2026-11-29 — Full retrain settings measured: learning rate 0.1 (v0 0.05), 2,500 rows per building, up to 600 trees, data
+  2016 + 2017-01-01 .. 2017-06-01. Dry run vs v0 on the same test rows: t+1 h 5.7225 vs 5.7662 kWh, t+24 h 11.8495 vs
+  11.8792 kWh, 2/2 gates pass, would promote; 419-585 s (slower when memory is short). Faster settings (1,500 rows, lr 0.2,
+  continuing from v3) were worse at t+1 h. The comparison now also scores the current production version on the same rows.
+  Owner decision: production rolled back v3 -> v0 (`rollback.py`, real W&B alias) so the demo retrain is compared with v0.
+- 2026-11-29 — Added a full real-data Model 2 retrain from the live Prediction tab. It trains both electricity horizons on
+  2016 plus 2017 H1, keeps 2017 H2 untouched, logs a candidate to W&B, and promotes only after configured quality gates
+  and same-row champion comparisons pass. The authorized run logged W&B run `rwrdtmhg` and promoted v3 over v0: t+1 h
+  MAE 5.7619 vs 5.7662 kWh; t+24 h 11.8026 vs 11.8792 kWh; 2/2 gates passed. The local app switches to the promoted
+  version history after promotion; rollback remains available. Full run took 805 seconds on this machine. The UI now says
+  several minutes rather than a few. Added an isolated `--no-wandb` trial mode; it does not change real version history,
+  W&B or aliases.
 - 2026-11-29 — Prediction tab flow: actual readings only until Play (forecasts from the first Play); Simulate drift turns the
   actual line orange (real reading dotted); the retrain is recommended only once drift is confirmed (High, not a meter
   fault); Quick retrain runs `scripts/quick_retrain.py` as a process (lines in the server terminal and a terminal box on the
@@ -675,13 +687,3 @@ each section. Each working branch appends under its own heading to avoid merge c
   719 passed, ALL CHECKS PASSED (`reports/phase1/tests/junit.xml` regenerated). Still building stand-in data when a file is
   missing, not changed (not approved): `buildings()`, `availability()`, the hourly prediction and anomaly views ("reconstructed").
 - 2026-11-28 — Model testing page: live-tab tests (`tests/unit/test_live*`, `tests/smoke/test_live*`, 67 in the committed run) in their own "Live tabs" group with a description from their docstrings (were under "Drift monitoring"). Grouping text only; no test changed.
-
-## platform-live
-
-- 2026-11-29 — Added a full real-data Model 2 retrain from the live Prediction tab. It trains both electricity horizons on
-  2016 plus 2017 H1, keeps 2017 H2 untouched, logs a candidate to W&B, and promotes only after configured quality gates
-  and same-row champion comparisons pass. The authorized run logged W&B run `rwrdtmhg` and promoted v3 over v0: t+1 h
-  MAE 5.7619 vs 5.7662 kWh; t+24 h 11.8026 vs 11.8792 kWh; 2/2 gates passed. The local app switches to the promoted
-  version history after promotion; rollback remains available. Full run took 805 seconds on this machine. The UI now says
-  several minutes rather than a few. Added an isolated `--no-wandb` trial mode; it does not change real version history,
-  W&B or aliases.

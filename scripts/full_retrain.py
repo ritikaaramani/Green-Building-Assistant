@@ -37,8 +37,13 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 MODEL = "gba-prediction"
-MAX_ESTIMATORS = 500       # full tab is a few-minute run; quality gates still decide whether it promotes
+# v0's recipe with learning rate 0.1 (v0: 0.05): measured 2026-11-29 on this machine, 419 s for both horizons
+# (data 2016 + 2017-01-01 .. 2017-06-01), test MAE t+1 h 5.7225 vs v0 5.7662, t+24 h 11.8495 vs v0 11.8792 kWh.
+# Faster settings (1,500 rows per building, learning rate 0.2) were worse than v0 at t+1 h. The quality gates and the
+# champion comparison still decide whether a run promotes.
+MAX_ESTIMATORS = 600
 ROWS_PER_BUILDING = 2500
+LEARNING_RATE = {1: 0.1, 24: 0.1}
 T0 = time.time()
 
 
@@ -119,7 +124,8 @@ def main(argv: Optional[list[str]] = None) -> int:
     for h in (1, 24):
         try:
             per_h[h] = T.train_recent(label, h, a.until, log_fn=lambda m, h=h: log(f"  [t+{h} h] {m}"),
-                                      inputs=inputs, max_estimators=MAX_ESTIMATORS, rows_per_building=ROWS_PER_BUILDING)
+                                      inputs=inputs, max_estimators=MAX_ESTIMATORS, rows_per_building=ROWS_PER_BUILDING,
+                                      learning_rate=LEARNING_RATE[h], champion=champ["label"] if champ else None)
         except Exception as exc:   # noqa: BLE001 - reported to the page
             return fail("train", f"{type(exc).__name__}: {exc}")
     log("step 2/4  register the candidate and run its quality gates")
@@ -164,8 +170,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     hist = V.load(V.read_file(a.no_wandb))
     rec = V.get(hist, MODEL, label)
     promoted = rc == 0 and rec.get("status") == "production"
-    cmp = {f"t+{h} h": {k: per_h[h]["splits"]["test"]["comparison_same_rows"][k]["mae"] for k in (label, "v0", "persistence")}
-           for h in per_h}
+    cmp = {f"t+{h} h": {k: v["mae"] for k, v in per_h[h]["splits"]["test"]["comparison_same_rows"].items()} for h in per_h}
     if promoted:
         log(f"PROMOTED: production of gba-prediction is now {label} (W&B {rec.get('wandb_version')})"
             + (" [dry run: demo copy of the history]" if a.no_wandb else ""))

@@ -321,8 +321,42 @@ def train_scenario(label: str, h: int, scenario: str, cutoff: str) -> dict:
     return res
 
 
+def _model_file(label: str, h: int, cfg: dict, name: str = "xgb") -> Path:
+    """A registered version's model file (v0: the Phase 1 model; vN: its committed folder, even when dirs() is redirected)."""
+    folder = path("models", cfg) / "prediction" if label == "v0" else ROOT / "artifacts" / "models" / "phase3" / "prediction" / label
+    return folder / f"{name}_h{h}.json"
+
+
+def _continue_fit(d0, tr, va, params: dict, seed: int, base_label: str, h: int, cfg: dict, log):
+    """XGBoost continued training (`xgb_model=`): the trees `base_label` predicts with are kept, up to
+    params['n_estimators'] trees are added on the training sample, early stopping on `va` (train.fit_xgb otherwise)."""
+    from xgboost import XGBRegressor
+    base = XGBRegressor()
+    base.load_model(_model_file(base_label, h, cfg))
+    best = getattr(base, "best_iteration", None)
+    booster = base.get_booster()[: best + 1] if best is not None else base.get_booster()
+    booster.set_attr(best_iteration=None, best_score=None)
+    n_base = booster.num_boosted_rounds()
+    Xtr, ytr = d0.rows(*tr), d0.target(*tr)
+    cap = float(np.nanquantile(ytr, 0.999))
+    Xva, yva = d0.rows(*va), np.clip(d0.target(*va), 0, cap)
+    p = dict(params)
+    esr = p.pop("early_stopping_rounds")
+    log(f"continuing from {base_label} ({n_base} trees): adding up to {p.get('n_estimators')} trees (learning rate "
+        f"{p.get('learning_rate')}), stops after {esr} without improvement")
+    model = XGBRegressor(objective="reg:squarederror", random_state=seed, n_jobs=-1, early_stopping_rounds=esr, **p)
+    model.fit(Xtr, np.clip(ytr, 0, cap), eval_set=[(Xva, yva)], xgb_model=booster, verbose=False)
+    model.set_params(early_stopping_rounds=None)
+    model.target_clip_ = cap
+    model.continued_from_ = {"label": base_label, "base_trees": int(n_base),
+                             "added_trees": int(model.best_iteration) + 1 - int(n_base)}
+    log(f"added {model.continued_from_['added_trees']} trees to {base_label}'s {n_base}")
+    return model
+
+
 def train_recent(label: str, h: int, until: str = "2017-06-01", log_fn=None, inputs=None,
-                 max_estimators: Optional[int] = None, rows_per_building: Optional[int] = None) -> dict:
+                 max_estimators: Optional[int] = None, rows_per_building: Optional[int] = None,
+                 learning_rate: Optional[float] = None, champion: Optional[str] = None, continue_from: Optional[str] = None) -> dict:
     """v0's base design and recipe on real data, with the newer weeks of 2017 H1 added to training (see module doc)."""
     cfg = load_config()
     pc = cfg["prediction"]
@@ -366,8 +400,13 @@ def train_recent(label: str, h: int, until: str = "2017-06-01", log_fn=None, inp
     xgb_params = dict(pc["xgb"])
     if max_estimators is not None:
         xgb_params["n_estimators"] = min(int(xgb_params.get("n_estimators", max_estimators)), int(max_estimators))
-    log(f"fitting XGBoost (up to {xgb_params.get('n_estimators', '?')} trees, stops after {xgb_params.get('early_stopping_rounds')} without improvement)")
-    model = m2.fit_xgb(d0, tr, va, xgb_params, pc["seed"])
+    if learning_rate is not None:      # a larger step needs fewer trees: the same fit in less time
+        xgb_params["learning_rate"] = float(learning_rate)
+    if continue_from:   # keep that version's trees and add new ones fitted on this (newer) sample
+        model = _continue_fit(d0, tr, va, xgb_params, pc["seed"], continue_from, h, cfg, log)
+    else:
+        log(f"fitting XGBoost (learning rate {xgb_params.get('learning_rate')}, up to {xgb_params.get('n_estimators', '?')} trees, stops after {xgb_params.get('early_stopping_rounds')} without improvement)")
+        model = m2.fit_xgb(d0, tr, va, xgb_params, pc["seed"])
     model.save_model(model_dir / f"xgb_h{h}.json")
     with open(model_dir / f"features_h{h}.json", "w", encoding="utf-8", newline="\n") as fh:
         fh.write(json.dumps(d0.feature_names))
@@ -379,7 +418,8 @@ def train_recent(label: str, h: int, until: str = "2017-06-01", log_fn=None, inp
            "train_sample_rows": int(len(tr[0])), "train_sample_rows_2017": new_rows,
            "max_estimators": xgb_params.get("n_estimators"), "rows_per_building_cap": row_cap,
            "train_buildings": int(len(np.unique(tr[1]))), "best_iteration": int(model.best_iteration),
-           "target_clip_ratio": model.target_clip_, "features": d0.feature_names, "n_features": len(d0.feature_names), "splits": {}}
+           "target_clip_ratio": model.target_clip_, "features": d0.feature_names, "n_features": len(d0.feature_names), "splits": {},
+           "continued_from": getattr(model, "continued_from_", None)}
     from xgboost import XGBRegressor
     v0 = XGBRegressor()
     v0.load_model(path("models", cfg) / "prediction" / f"xgb_h{h}.json")
@@ -398,8 +438,17 @@ def train_recent(label: str, h: int, until: str = "2017-06-01", log_fn=None, inp
         if name == "test":
             f["v0"] = m2.predict_kwh(v0, d0, ti, bi).astype("float32")
             split_res["comparison_same_rows"] = {label: _summ(f, "xgboost"), "v0": _summ(f, "v0"), "persistence": _summ(f, "persistence")}
+            if champion and champion not in ("v0", label):   # the current production version, on the same rows
+                if json.loads(_model_file(champion, h, cfg, "features").read_text()) != d0.feature_names:
+                    raise RuntimeError(f"{champion} feature names differ from v0's base design; cannot score it on the same rows")
+                cm = XGBRegressor()
+                cm.load_model(_model_file(champion, h, cfg))
+                f[champion] = m2.predict_kwh(cm, d0, ti, bi).astype("float32")
+                split_res["comparison_same_rows"][champion] = _summ(f, champion)
             c = split_res["comparison_same_rows"]
-            log(f"test MAE on the same {c['v0']['rows']:,} rows (kWh): {label} {c[label]['mae']:.3f}, v0 {c['v0']['mae']:.3f}, "
+            log(f"test MAE on the same {c['v0']['rows']:,} rows (kWh): {label} {c[label]['mae']:.4f}, "
+                + (f"production {champion} {c[champion]['mae']:.4f}, " if champion in c and champion != label else "")
+                + f"v0 {c['v0']['mae']:.4f}, "
                 f"persistence {c['persistence']['mae']:.3f}")
         res["splits"][name] = split_res
         del f, pb

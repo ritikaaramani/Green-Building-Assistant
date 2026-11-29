@@ -58,7 +58,8 @@ def test_mlops_versioning_integration(client):
     data = r.json()
     assert data["active_production"]["gba-prediction"] == "v0"
     assert data["active_production"]["gba-efficiency"] == "v1"
-    assert len(data["versions"]) == 25
+    from src.green_building import versioning
+    assert len(data["versions"]) == len(versioning.load()["versions"]) >= 25   # every registered version (retrains add more)
     assert len(data["audit_events"]) > 0
     assert data["rollback_guard"]["gba-efficiency"]["eligible"] is True
     assert data["rollback_guard"]["gba-efficiency"]["target"] == "v0"

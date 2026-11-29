@@ -441,7 +441,7 @@ async function fullRetrain(btn) {
   const lines = [];
   const show = (command, more) => { lines.push(...more); term.hidden = false; term.textContent = `$ ${command}\n${lines.join("\n")}`; term.scrollTop = term.scrollHeight; };
   stopLive(); btn.disabled = true; btn.textContent = "Training and checking gates…";
-  result.innerHTML = `<p class="small muted">This can take several minutes on this machine. The 2017 H2 test period stays out of training; the run checks W&amp;B access before it starts.</p>`;
+  result.innerHTML = `<p class="small muted">This takes about 7–10 minutes on this laptop (longer when little memory is free). The 2017 H2 test period stays out of training; the run checks W&amp;B access before it starts.</p>`;
   try {
     let job = await api("/api/v1/live/full-retrain", post({ until: "2017-06-01", by: "live Prediction tab" }));
     show(job.command, job.log || []);
@@ -466,7 +466,8 @@ async function fullRetrain(btn) {
 function fullRetrainSummary(r, job) {
   if (!r) return `<p class="notice">The worker finished without a result record. Check the run log above.</p>`;
   const mae = r.test_mae_kwh_same_rows || {};
-  const maeRows = Object.entries(mae).map(([h, vals]) => `<tr><td>${esc(h)}</td><td class="num">${nf(vals[r.label], 3)} kWh</td><td class="num">${nf(vals.v0, 3)} kWh</td><td class="num">${nf(vals.persistence, 3)} kWh</td></tr>`).join("");
+  const champ = r.champion || "v0";
+  const maeRows = Object.entries(mae).map(([h, vals]) => `<tr><td>${esc(h)}</td><td class="num">${nf(vals[r.label], 4)} kWh</td><td class="num">${nf(vals[champ], 4)} kWh</td>${champ !== "v0" ? `<td class="num">${nf(vals.v0, 4)} kWh</td>` : ""}<td class="num">${nf(vals.persistence, 3)} kWh</td></tr>`).join("");
   const gates = (r.gate_results || []).map(g => `<tr><td>${esc(g.gate)}</td><td>${g.passed ? pipeStatus(true, "passed") : pipeStatus(false, "failed")}</td><td class="num">${g.value == null ? "pending" : nf(g.value, 3)}</td></tr>`).join("");
   const cc = r.champion_challenger || {};
   const outcome = r.promoted && !r.dry_run
@@ -475,7 +476,7 @@ function fullRetrainSummary(r, job) {
   const wandb = r.wandb_run_url ? `<p><a href="${esc(r.wandb_run_url)}" target="_blank" rel="noopener">Open the W&amp;B training run ↗</a> · ${esc(r.wandb_version || r.wandb_run_id || "version link")}</p>` : `<p class="small">W&amp;B version: ${esc(r.wandb_version || "pending")}</p>`;
   return `<h3>Full retrain result · ${esc(r.label || "candidate")}</h3>${outcome}${wandb}
     <p>Training time: ${nf(r.seconds, 0)} seconds. Trained on real data through ${esc(r.trained_on?.date_range?.[1] || "2017-06-01")} across all electricity buildings. Test rows: ${Object.values(r.test_rows || {}).map(x => nf(x, 0)).join(" / ") || "pending"}.</p>
-    <h4>Test MAE on the same held-out rows (lower is better)</h4>${pipeTable(["Forecast horizon", "Candidate", "Current production v0", "Repeat-last-hour baseline"], maeRows)}
+    <h4>Test MAE on the same held-out rows (lower is better)</h4>${pipeTable(["Forecast horizon", `New version ${r.label || ""}`, `Current production ${champ}`, ...(champ !== "v0" ? ["v0 (Phase 1)"] : []), "Repeat-last-hour baseline"], maeRows)}
     <h4>Promotion gates</h4>${pipeTable(["Gate", "Result", "Measured value"], gates)}
     <p class="small">Champion comparison: <b>${esc(cc.status || "pending")}</b>${cc.reason ? ` · ${esc(cc.reason)}` : ""}. ${job.serving ? esc(job.serving) : job.serving_error ? esc(job.serving_error) : ""}</p>
     <p class="small">Rollback command: <code>${esc(r.rollback || "python scripts/rollback.py --model gba-prediction")}</code></p>`;
