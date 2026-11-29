@@ -117,9 +117,9 @@ jobs:
           git config user.name "${GITHUB_ACTOR}"
           git config user.email "${GITHUB_ACTOR_ID}+${GITHUB_ACTOR}@users.noreply.github.com"
           msg=$(python - <<'EOF'
-          import json
+          import json, os
           r = json.load(open("result.json"))
-          name = {"gba-prediction": "Model 2", "gba-anomaly": "Model 3"}[r["model"]]
+          name = {"m2": "Model 2", "m3": "Model 3"}[os.environ["MODEL"]]   # from the tag; result files differ per model
           outcome = (f"promoted to production (was {r.get('champion')})" if r.get("promoted")
                      else f"not promoted: production stays {r.get('champion')}")
           print(f"Full retrain from the site (GitHub Actions): {name} {r['label']} logged to W&B {r.get('wandb_version')}, {outcome}")
@@ -143,6 +143,9 @@ jobs:
           path: |
             result.json
             retrain.log
+            reports/phase3/model_versions.json
+            reports/phase3/versions/
+            artifacts/models/phase3/prediction/*.dvc
           if-no-files-found: warn
           retention-days: 30
 
