@@ -44,6 +44,8 @@ from src.green_building.models.anomaly.detector import FEATURES, score, suppress
 MODEL = "gba-anomaly"
 M3_NAME = "iforest_residual (Model 3)"
 TRAIN_SPLITS = ("train_crossfit", "validation")      # 2016 (cross-fitted residuals) + real 2017 H1
+M_NULL = ("the version metrics field holds Model 2's MAE per horizon; this Model 3 version's injected-anomaly F1 (and v0's on "
+          "the same hours) is in sources.metrics and its gates")
 
 
 def dirs(label: str) -> tuple[Path, Path]:
@@ -219,7 +221,6 @@ def finalize(label: str, notes: str, by: str = "scripts/train_m3_version.py") ->
     except promote.GateFailure as exc:
         gates = {"status": "fail", "passed": 0, "total": 2, "failed": [str(exc).splitlines()[0]], "reason": None}
     data = V.load()
-    c = r3["comparison_same_rows"]
     rec = {f: None for f in V.FIELDS}
     rec.update(model=MODEL, component="anomaly", meter="electricity", label=label, aliases=[], status="candidate",
                trained_on={"dataset": f"BDG2 Model 2 residuals (real data): 2016 cross-fitted + 2017 H1 "
@@ -228,11 +229,12 @@ def finalize(label: str, notes: str, by: str = "scripts/train_m3_version.py") ->
                            "buildings": r3["detectors"]},
                data_md5={"model_files": dir_md5(model_dir)}, git_sha=r3.get("git_sha"), created_at=r3["generated"], gates=gates,
                dry_run=False, origin="train_m3_version",
-               metrics={"injection_hour_f1": c[label]["f1"], "v0_injection_hour_f1_same_rows": c["v0"]["f1"],
-                        "precision": c[label]["precision"], "recall": c[label]["recall"]},
-               metrics_test_set={k: r3["test_set"][k] for k in ("split", "date_range", "buildings", "hours", "description")},
+               metrics=None,
+               metrics_test_set={"split": "test", "date_range": r3["test_set"]["date_range"],
+                                 "rows": {"injection": r3["test_set"]["hours"]}, "buildings": {"injection": r3["test_set"]["buildings"]},
+                                 "description": r3["test_set"]["description"]},
                notes=notes, nulls={"wandb_version": "not logged yet", "wandb_run_id": "not logged yet",
-                                   "previous_version": "never promoted"},
+                                   "previous_version": "never promoted", "metrics": M_NULL},
                sources={"metrics": f"reports/phase3/versions/{MODEL}/{label}/m3_electricity.json",
                         "gates": f"scripts/promote.py check_gates on reports/phase3/versions/{MODEL}/{label}"})
     V.upsert(data, rec)

@@ -600,6 +600,10 @@ each section. Each working branch appends under its own heading to avoid merge c
 
 ## platform-live
 
+- 2026-11-29 — gba-anomaly production rolled back v1 -> v0 after the rehearsal (W&B alias and history), so the demo's
+  Full retrain can promote; v0's W&B version (v0, run vnlnaz5s) recorded from a read-only W&B lookup (also in
+  `backfill_versions.py` RECORDED). Model 3 version records keep `metrics` null (the API schema holds Model 2's MAE);
+  F1 is in `m3_electricity.json` and the gates. v1's reports committed in reports/phase3/versions/gba-anomaly/v1.
 - 2026-11-29 — `.gitignore`: Model 3 version detector folders (`artifacts/models/phase3/anomaly/`) are really ignored (the
   pattern had a trailing comment, which git treats as part of the pattern). Real Model 3 full-retrain rehearsal: v1
   promoted over v0 (F1 0.3111 vs 0.3035, same 622,855 hours), W&B gba-anomaly v1 (1,516 files, 1,119 MB), 929 s in total.

@@ -6,7 +6,7 @@
    "component": "anomaly",
    "meter": "electricity",
    "label": "v0",
-   "wandb_version": null,
+   "wandb_version": "v0",
    "aliases": [
     "production"
    ],
@@ -45,7 +45,6 @@
    "notes": "Phase 1 model, trained on real data; the committed metrics and DVC outputs are this version's.",
    "origin": "backfill",
    "nulls": {
-    "wandb_version": "not recorded in the repo: reports/phase1/tracking.json records only the alias (wandb-registry-model/gba-anomaly:production); to be filled from a read-only W&B API call once W&B access works",
     "trained_on.buildings": "no single training-building count in this model's committed metrics",
     "metrics": "the version metrics field is defined for Model 2 (MAE / median nMAE vs persistence); this model's quality checks are in `gates`",
     "metrics_test_set": "the version metrics field is defined for Model 2 (MAE / median nMAE vs persistence); this model's quality checks are in `gates`",
@@ -62,7 +61,74 @@
     "gates": "configs/quality_gates.yaml on the committed metrics",
     "trained_on": "configs/phase1.yaml splits.train",
     "status": "reports/phase1/tracking.json runs.anomaly.registry",
-    "aliases": "reports/phase1/tracking.json runs.anomaly.registry"
+    "aliases": "reports/phase1/tracking.json runs.anomaly.registry",
+    "wandb_version": "W&B API, read-only (2026-11-29): the wandb-registry-model/gba-anomaly version logged by run vnlnaz5s"
+   }
+  },
+  {
+   "model": "gba-anomaly",
+   "component": "anomaly",
+   "meter": "electricity",
+   "label": "v1",
+   "wandb_version": "v1",
+   "aliases": [],
+   "status": "rolled_back",
+   "trained_on": {
+    "dataset": "BDG2 Model 2 residuals (real data): 2016 cross-fitted + 2017 H1 (2017-01-01 .. 2017-07-01)",
+    "scenario": null,
+    "date_range": [
+     "2016-01-01",
+     "2017-07-01"
+    ],
+    "buildings": 1514
+   },
+   "data_md5": {
+    "model_files": "ff673887fc67bc5b302ceab7df484d40.dir"
+   },
+   "git_sha": "7c1f9f82e83f0169d4fd012e14a3f7b7dd0c20f1",
+   "wandb_run_id": "5vbmi4uw",
+   "created_at": "2026-11-29T10:49:38+00:00",
+   "promoted_at": "2026-11-29T10:52:17+00:00",
+   "promoted_by": "live Anomalies tab (rehearsal)",
+   "promotion_reason": "full retrain on newer real data (2016 + 2017 H1); passed the gates and champion vs challenger",
+   "rollback_reason": "reset to v0 after the rehearsal, so the Anomalies tab's Full retrain can show a promotion in the demo",
+   "previous_version": "v0",
+   "metrics": null,
+   "metrics_test_set": {
+    "split": "test",
+    "date_range": [
+     "2017-07-01",
+     "2018-01-01"
+    ],
+    "rows": {
+     "injection": 622855
+    },
+    "buildings": {
+     "injection": 150
+    },
+    "description": "Phase 1 injection test (seed and sample of configs/phase1.yaml anomaly, v0's injection scale) on the 2017 H2 test split; v0 and this version scored on identical hours"
+   },
+   "gates": {
+    "status": "pass",
+    "passed": 2,
+    "total": 2,
+    "failed": [],
+    "reason": null
+   },
+   "dry_run": false,
+   "notes": "Full retrain from the live Anomalies tab: Phase 1 detector recipe on real Model 2 residuals of 2016 + 2017 H1; tested on the Phase 1 injected 2017 H2 hours (v0 scored on the same hours)",
+   "origin": "train_m3_version",
+   "nulls": {
+    "metrics": "the version metrics field holds Model 2's MAE per horizon; this Model 3 version's injected-anomaly F1 (and v0's on the same hours) is in sources.metrics and its gates"
+   },
+   "sources": {
+    "metrics": "reports/phase3/versions/gba-anomaly/v1/m3_electricity.json",
+    "gates": "scripts/promote.py check_gates()",
+    "wandb_version": "scripts/log_version_to_wandb.py (W&B API, read-only)",
+    "wandb_run_id": "scripts/log_version_to_wandb.py",
+    "promoted_at": "scripts/promote.py",
+    "promoted_by": "scripts/promote.py --by",
+    "promotion_reason": "scripts/promote.py --reason"
    }
   },
   {
@@ -2584,6 +2650,112 @@
     "dry_run": false
    },
    "git_sha": "0640d53c4d037e3ca86382b14e63de41928ee968"
+  },
+  {
+   "at": "2026-11-29T10:49:46+00:00",
+   "action": "register",
+   "model": "gba-anomaly",
+   "label": "v1",
+   "wandb_version": null,
+   "by": "live Anomalies tab (rehearsal)",
+   "reason": "Full retrain from the live Anomalies tab: Phase 1 detector recipe on real Model 2 residuals of 2016 + 2017 H1; tested on the Phase 1 injected 2017 H2 hours (v0 scored on the same hours)",
+   "dry_run": false,
+   "gates": {
+    "status": "pass",
+    "passed": 2,
+    "total": 2,
+    "failed": [],
+    "reason": null
+   },
+   "git_sha": "7c1f9f82e83f0169d4fd012e14a3f7b7dd0c20f1"
+  },
+  {
+   "at": "2026-11-29T10:52:12+00:00",
+   "action": "log",
+   "model": "gba-anomaly",
+   "label": "v1",
+   "wandb_version": "v1",
+   "wandb_run_id": "5vbmi4uw",
+   "by": "live Anomalies tab (rehearsal)",
+   "reason": "logged to W&B and linked into the Registry without an alias",
+   "dry_run": false,
+   "registry": "wandb-registry-model/gba-anomaly",
+   "git_sha": "7c1f9f82e83f0169d4fd012e14a3f7b7dd0c20f1"
+  },
+  {
+   "at": "2026-11-29T10:52:17+00:00",
+   "action": "promote",
+   "model": "gba-anomaly",
+   "label": "v1",
+   "wandb_version": "v1",
+   "from_label": "v0",
+   "from_wandb_version": null,
+   "by": "live Anomalies tab (rehearsal)",
+   "reason": "full retrain on newer real data (2016 + 2017 H1); passed the gates and champion vs challenger",
+   "dry_run": false,
+   "gates": {
+    "status": "pass",
+    "passed": 2,
+    "total": 2,
+    "failed": [],
+    "reason": null
+   },
+   "wandb": {
+    "model": "gba-anomaly",
+    "alias": "production",
+    "from_version": "v0",
+    "to_version": "v1",
+    "dry_run": false
+   },
+   "git_sha": "7c1f9f82e83f0169d4fd012e14a3f7b7dd0c20f1",
+   "promotion_type": "normal",
+   "champion_challenger": {
+    "status": "pass",
+    "champion": "v0",
+    "challenger": "v1",
+    "rule": "the challenger may not be worse than the champion on any gate metric, on the same rows",
+    "checks": [
+     {
+      "gate": "m3_injection_f1_vs_time_of_week",
+      "metric": "injected-anomaly hour F1",
+      "rows": "same hours (m3_electricity.json, 622855 hours)",
+      "challenger": 0.3111404757064444,
+      "champion": 0.303500336073626,
+      "direction": "higher_is_better",
+      "worse": false
+     },
+     {
+      "gate": "m3_injection_f1_vs_zscore_raw",
+      "metric": "injected-anomaly hour F1",
+      "rows": "same hours (m3_electricity.json, 622855 hours)",
+      "challenger": 0.3111404757064444,
+      "champion": 0.303500336073626,
+      "direction": "higher_is_better",
+      "worse": false
+     }
+    ],
+    "failed": []
+   }
+  },
+  {
+   "at": "2026-11-29T10:54:21+00:00",
+   "action": "rollback",
+   "model": "gba-anomaly",
+   "label": "v0",
+   "wandb_version": "v0",
+   "from_label": "v1",
+   "from_wandb_version": "v1",
+   "by": "owner",
+   "reason": "reset to v0 after the rehearsal, so the Anomalies tab's Full retrain can show a promotion in the demo",
+   "dry_run": false,
+   "wandb": {
+    "model": "gba-anomaly",
+    "alias": "production",
+    "from_version": "v1",
+    "to_version": "v0",
+    "dry_run": false
+   },
+   "git_sha": "d286b7c083d33134fc3de57d4f2d949b8236bada"
   }
  ]
 }

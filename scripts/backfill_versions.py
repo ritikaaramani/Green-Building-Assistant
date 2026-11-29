@@ -48,6 +48,7 @@ RECORDED = {
     ("gba-efficiency", "v0"): {"wandb_version": "v0", "source": "CLAUDE.md change log 2026-11-27: W&B Registry read-only "
                                "check, gba-efficiency has one version v0 (run krintimk), its peer_distributions.parquet md5 = "
                                "the model files of dvc.lock at V0_COMMIT"},
+    ("gba-anomaly", "v0"): {"wandb_version": "v0", "source": "W&B API, read-only (2026-11-29): the wandb-registry-model/gba-anomaly version logged by run vnlnaz5s"},
 }
 # Models whose committed state moved on to a registered later version: their v0 record is built from the commit before
 # that change (dvc.lock md5s, metrics folder reports/phase3/versions/<model>/v0 written by scripts/register_m1_version.py).
