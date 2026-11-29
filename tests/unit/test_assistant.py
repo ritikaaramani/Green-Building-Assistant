@@ -328,7 +328,8 @@ def test_missing_key_gives_unavailable_and_keeps_facts(tree, monkeypatch, caplog
     TimeoutError("timed out"),
     urllib.error.URLError(socket.timeout("timed out")),
     urllib.error.URLError("no route"),
-])
+], ids=["http-500", "http-401", "socket-timeout", "timeout", "url-timeout", "url-no-route"])  # explicit ids: on Python 3.9
+# pytest's automatic id reads HTTPError.__name__, and an HTTPError without a body raises KeyError instead of AttributeError
 def test_groq_error_or_timeout_gives_unavailable(tree, key, error, caplog):
     with caplog.at_level(logging.DEBUG, logger="gba.assistant"):
         r = ask("How efficient is Bear_assembly_Angel?", FakeGroq(error=error))

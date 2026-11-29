@@ -600,6 +600,9 @@ each section. Each working branch appends under its own heading to avoid merge c
 
 ## platform-live
 
+- 2026-11-29 — PR #30 (Assistant chatbot) merged into platform-live. `tests/unit/test_assistant.py`: explicit ids for the
+  Groq error cases, because on Python 3.9 (this machine) pytest's automatic id of an `HTTPError` without a body raised
+  KeyError and the whole file failed to collect (CI's 3.12 was not affected).
 - 2026-11-29 — Vercel "data still loading": Vercel's Python runtime installs the dependencies into /tmp (`_vc_deps`,
   529 MB of 537 MB), leaving no room for the 85 MB of runtime files (ENOSPC). Cold start now deletes the libraries' test
   suites and pyarrow headers there (about 79 MB) first; quick-retrain candidates capped at 6 (11 MB each).
