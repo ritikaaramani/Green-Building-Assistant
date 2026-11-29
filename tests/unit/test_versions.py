@@ -112,7 +112,7 @@ def test_versions_endpoint_all_and_one(client, committed):
     assert r.status_code == 200
     j = r.json()
     assert j["model"] is None and len(j["versions"]) == len(committed["versions"])
-    assert j["production"]["gba-prediction"] == "v0" and j["production"]["gba-prediction-hotwater"] is None
+    assert j["production"]["gba-prediction"] == V.production(committed, "gba-prediction")["label"] and j["production"]["gba-prediction-hotwater"] is None
     one = client.get("/api/v1/versions", params={"model": "gba-prediction-water"}).json()
     assert [v["label"] for v in one["versions"]] == ["v0", "v1", "v2"] and list(one["production"]) == ["gba-prediction-water"]
     assert client.get("/api/v1/versions", params={"model": "gba-nope"}).status_code == 404

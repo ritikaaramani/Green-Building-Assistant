@@ -52,6 +52,7 @@ def _write_results(rep_dir: Path, mae1: float, pers1: float) -> None:
 def test_finalize_writes_gate_layout_and_candidate_record(setup):
     hist, model_dir, rep_dir = setup
     _write_results(rep_dir, 5.7, 7.0)
+    prod = V.production(V.load(), "gba-prediction")["label"]
     assert T.finalize("v9", "test candidate") == 0
     assert {r.id for r in promote.check_gates("gba-prediction", rep_dir)} == {"m2_h1_test_mae_vs_persistence", "m2_h24_test_mae_vs_persistence"}
     for rel in ("phase1/anomaly/metrics.json", "model1/models/final_metrics.json"):   # other models: byte copies
@@ -61,7 +62,7 @@ def test_finalize_writes_gate_layout_and_candidate_record(setup):
     assert r["nulls"]["wandb_version"] == "not logged yet: W&B access pending"
     assert r["gates"]["status"] == "pass" and r["metrics"]["1"]["mae"] == 5.7
     assert set(r["data_md5"]) >= {"unified.meter_readings", "unified.weather_hourly", "unified.buildings", "model_files"}
-    assert V.production(V.load(), "gba-prediction")["label"] == "v0"            # production untouched
+    assert V.production(V.load(), "gba-prediction")["label"] == prod            # production untouched
     ev = V.load()["events"][-1]
     assert (ev["action"], ev["dry_run"], ev["wandb_version"]) == ("register", False, None)
 

@@ -600,6 +600,10 @@ each section. Each working branch appends under its own heading to avoid merge c
 
 ## platform-live
 
+- 2026-11-29 — gba-prediction v4 committed as production: the live tab's Full retrain (W&B v4) passed both gates and
+  beat v0 on the same test rows (MAE t+1 h 5.7225 vs 5.7662, t+24 h 11.8495 vs 11.8792 kWh); v0 archived. Tests no longer
+  assume production is v0: API tests read it from the history, promotion/rollback tests pin v0 in their temporary copy
+  (`pin_v0_production` in `tests/unit/test_promote_rollback.py`).
 - 2026-11-29 — Grafana drift mail as soon as High or Critical is reached: two rules (`gba-drift-high`, level 3;
   `gba-drift-critical`, level 4) checked every 10 s, so High -> Critical sends a second mail; the policy sends without a
   grouping wait (`group_wait 0s`) and groups per model, building and meter; `gba-drift-confirmed` is removed (`deleteRules`).

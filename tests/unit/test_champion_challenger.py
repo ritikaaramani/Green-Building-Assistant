@@ -12,6 +12,7 @@ import pytest
 
 from scripts import promote
 from src.green_building import versioning as V
+from tests.unit.test_promote_rollback import pin_v0_production
 
 REPO = Path(__file__).resolve().parents[2]
 VERS = REPO / "reports" / "phase3" / "versions"
@@ -21,6 +22,7 @@ VERS = REPO / "reports" / "phase3" / "versions"
 def hist(monkeypatch, tmp_path):
     h = tmp_path / "model_versions.json"
     shutil.copy(REPO / "reports" / "phase3" / "model_versions.json", h)
+    pin_v0_production(h)               # the champion these tests compare against
     monkeypatch.setenv(V.ENV_FILE, str(h))
     monkeypatch.setenv("WANDB_MODE", "disabled")
     monkeypatch.setattr(promote, "move_alias", lambda m, v, a, d: {"model": m, "alias": a, "from_version": "v0",

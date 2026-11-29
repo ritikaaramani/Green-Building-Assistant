@@ -61,7 +61,9 @@ def test_registry_shows_the_real_retrains_with_their_runs_promotion_and_rollback
     assert ("promote", "v2") in actions and ("rollback", "v0") in actions
     promo = next(e for e in d["models"]["gba-prediction"]["events"] if e["action"] == "promote")
     assert promo["champion_challenger"]["checks"] and promo["retrain_gates"]["gates"]
-    assert d["production"]["gba-prediction"] == "v0" and d["production"]["gba-efficiency"] == "v1"
+    from src.green_building import versioning as V
+    assert d["production"]["gba-prediction"] == V.production(V.load(), "gba-prediction")["label"]
+    assert d["production"]["gba-efficiency"] == "v1"
     assert "git_sha" not in json.dumps(d) and str(ROOT) not in json.dumps(d)
 
 

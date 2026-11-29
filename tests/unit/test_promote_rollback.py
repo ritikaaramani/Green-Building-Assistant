@@ -21,11 +21,26 @@ COMMITTED = REPO / "reports" / "phase3" / "model_versions.json"
 COMMITTED_AT_IMPORT = COMMITTED.read_bytes()   # the tests below must leave it byte-identical
 
 
+def pin_v0_production(path: Path) -> None:
+    """In a TEMPORARY history copy: gba-prediction production back on v0 (the scenario these promotion and rollback
+    tests are written for), whichever version the committed history currently has in production."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    for r in data["versions"]:
+        if r["model"] == "gba-prediction":
+            if r["label"] == "v0":
+                r.update(status="production", aliases=["production"])
+            elif r["status"] == "production":
+                r.update(status="archived", aliases=[])
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(data, fh, indent=2)
+
+
 def history_with_candidate(monkeypatch, tmp_path: Path, model: str, label: str) -> Path:
     """A temporary copy of the committed history (GBA_VERSIONS_FILE) plus a registered candidate `label` of `model`
     (a copy of its v0 record, so every field is filled)."""
     p = tmp_path / "history.json"
     shutil.copy(COMMITTED, p)
+    pin_v0_production(p)
     monkeypatch.setenv(V.ENV_FILE, str(p))
     data = V.load()
     rec = copy.deepcopy(V.get(data, model, "v0"))

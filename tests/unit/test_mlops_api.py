@@ -15,6 +15,12 @@ def client():
     return TestClient(app)
 
 
+
+def _m2_production() -> str:
+    """gba-prediction's production label in the committed history (v0, or a later full retrain)."""
+    from src.green_building import versioning
+    return versioning.production(versioning.load(), "gba-prediction")["label"]
+
 def test_mlops_overview(client):
     r = client.get("/api/v1/mlops/overview")
     assert r.status_code == 200
@@ -22,7 +28,7 @@ def test_mlops_overview(client):
     assert data["status"] == "operational"
     assert data["pipeline_health"] == "healthy"
     assert data["models_in_production"] >= 1
-    assert data["production_prediction_version"] == "v0"
+    assert data["production_prediction_version"] == _m2_production()
     assert data["production_efficiency_version"] == "v1"
     assert data["process_memory_mb"] is None or data["process_memory_mb"] > 0
 
@@ -56,15 +62,15 @@ def test_mlops_versioning_integration(client):
     r = client.get("/api/v1/mlops/versioning")
     assert r.status_code == 200
     data = r.json()
-    assert data["active_production"]["gba-prediction"] == "v0"
+    assert data["active_production"]["gba-prediction"] == _m2_production()
     assert data["active_production"]["gba-efficiency"] == "v1"
     from src.green_building import versioning
     assert len(data["versions"]) == len(versioning.load()["versions"]) >= 25   # every registered version (retrains add more)
     assert len(data["audit_events"]) > 0
     assert data["rollback_guard"]["gba-efficiency"]["eligible"] is True
     assert data["rollback_guard"]["gba-efficiency"]["target"] == "v0"
-    # gba-prediction already rests on v0 (rollback already completed)
-    assert data["rollback_guard"]["gba-prediction"]["eligible"] is False
+    # gba-prediction on v0: nothing to roll back to; on a later version (a full retrain): eligible
+    assert data["rollback_guard"]["gba-prediction"]["eligible"] is (_m2_production() != "v0")
 
 
 def test_mlops_safe_dry_run_rollback(client, monkeypatch):
@@ -87,10 +93,10 @@ def test_mlops_safe_dry_run_rollback(client, monkeypatch):
     assert data["rolled_back_version"] == "v1"
     assert data["restored_version"] == "v0"
 
-    # Test gba-prediction safeguard (already on v0)
+    # gba-prediction: already on v0 -> safeguard; on a later version -> a dry-run rollback (history unchanged)
     r2 = client.post("/api/v1/mlops/rollback", json={"model": "gba-prediction", "reason": "Test", "dry_run": True})
     assert r2.status_code == 200
-    assert r2.json()["status"] == "already_restored"
+    assert r2.json()["status"] == ("already_restored" if _m2_production() == "v0" else "success")
     assert history.read_bytes() == before
     assert "demo copy" in data["saved_to"] and "/" not in data["saved_to"] and "\\" not in data["saved_to"]
 
@@ -115,7 +121,7 @@ def test_mlops_lifecycle_lists_every_stage(client):
     gates = next(s for s in stages if s["id"] == "quality_gates")
     assert gates["status"] == "ok" and " gates pass on the committed metrics" in gates["facts"][0]
     reg = next(s for s in stages if s["id"] == "registry")
-    assert "gba-prediction v0" in reg["facts"][1] and "gba-efficiency v1" in reg["facts"][1]
+    assert f"gba-prediction {_m2_production()}" in reg["facts"][1] and "gba-efficiency v1" in reg["facts"][1]
 
 
 def test_mlops_drift_start_comes_from_the_results(client):

@@ -21,7 +21,7 @@ recommendations, all 8 meters. One site (`dashboard/`) served by the FastAPI app
   confirms.
 - Never print or write the DagsHub token, W&B key or `GBA_API_KEY` (only in the git-ignored `.env`, `~/_netrc`,
   `.dvc/config.local`). Never set `GBA_MODEL_ALIAS=latest`. Tests never touch real W&B (`tests/conftest.py` guard).
-  gba-prediction production may move only when all configured quality gates pass and the same-row champion comparison is not worse; simulated-drift candidates never promote. Production is v0 (v3 rolled back 2026-11-29 for the demo); the live tab's Full retrain (`scripts/full_retrain.py`, 7-10 min) promotes only if it beats it. Don't touch or run the DVC `track` stage.
+  gba-prediction production may move only when all configured quality gates pass and the same-row champion comparison is not worse; simulated-drift candidates never promote. Production is v4 (live tab's Full retrain, 2026-11-29; v0 archived); a Full retrain (`scripts/full_retrain.py`, 7-10 min) promotes only if it beats it. Don't touch or run the DVC `track` stage.
 - LF line endings: write files with `newline="\n"`; after `dvc commit` run `sed -i 's/\r$//' dvc.lock`;
   `git ls-files --eol | grep -c w/crlf` must be 0.
 
