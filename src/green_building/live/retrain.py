@@ -41,6 +41,18 @@ GRID = [(0.03, 4), (0.03, 6), (0.1, 4), (0.1, 6), (0.2, 4), (0.2, 6)]   # (learn
 PARAMS = {"subsample": 0.9, "colsample_bytree": 0.9, "min_child_weight": 3}
 SEED = 42
 STORE = Path(tempfile.gettempdir()) / "gba_live_candidates"
+KEEP_CANDIDATES = 6     # on Vercel /tmp is small (dependencies + runtime files leave little room); older ones are removed
+
+
+def prune_store(keep: int = KEEP_CANDIDATES) -> None:
+    """Remove all but the newest `keep` candidate folders (a removed candidate is simply 'not found' afterwards)."""
+    import shutil
+    try:
+        folders = sorted((d for d in STORE.iterdir() if d.is_dir()), key=lambda d: d.stat().st_mtime, reverse=True)
+    except OSError:
+        return
+    for d in folders[keep:]:
+        shutil.rmtree(d, ignore_errors=True)
 Log = Callable[[str], None]
 
 
@@ -195,6 +207,7 @@ def quick_retrain(building_id: str, meter: str, latest: str, drift: Optional[dic
               "The retrained candidate is not better here, so there would be no reason to promote it.")
     key = json.dumps({"b": building_id, "m": meter, "t": f"{tl:%Y-%m-%dT%H}", "d": drift or {}}, sort_keys=True)
     cid = "live-" + hashlib.sha1(key.encode()).hexdigest()[:12]
+    prune_store(KEEP_CANDIDATES - 1)
     folder = STORE / cid
     folder.mkdir(parents=True, exist_ok=True)
     cand.save_model(folder / "xgb_h1.json")

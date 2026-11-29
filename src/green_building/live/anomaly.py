@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import json
 from functools import lru_cache
-from pathlib import Path
 from typing import Any, Optional
 
 import numpy as np
@@ -199,7 +198,6 @@ def quick_retrain(building_id: str, meter: str, latest: str, drift: Optional[dic
     catches a planted 3-hour spike. The result is a candidate in temporary storage only."""
     import hashlib
     import pickle
-    import tempfile
     import time
 
     from src.green_building.live import data as D
@@ -296,7 +294,9 @@ def quick_retrain(building_id: str, meter: str, latest: str, drift: Optional[dic
                   "change such as new equipment, wrong for a fault that should be fixed.")
     key = f"m3|{building_id}|{meter}|{tl:%Y-%m-%dT%H}|{json.dumps(drift or {}, sort_keys=True)}"
     cid = "live-m3-" + hashlib.sha1(key.encode()).hexdigest()[:12]
-    folder = Path(tempfile.gettempdir()) / "gba_live_candidates" / cid
+    from src.green_building.live import retrain as R
+    R.prune_store(R.KEEP_CANDIDATES - 1)
+    folder = R.STORE / cid
     folder.mkdir(parents=True, exist_ok=True)
     with open(folder / "detector.pkl", "wb") as fh:
         pickle.dump(cand, fh)

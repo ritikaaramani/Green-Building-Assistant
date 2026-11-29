@@ -194,8 +194,35 @@ _error: list[BaseException] = []
 _result: dict = {}
 
 
+VC_DEPS = "_vc_deps"                 # where Vercel's Python runtime installs the dependencies, inside /tmp
+PRUNE_PACKAGES = ("pandas", "numpy", "scipy", "sklearn", "pyarrow")
+
+
+def free_dependency_space(base: Optional[Path] = None) -> int:
+    """Vercel installs the dependencies into /tmp/_vc_deps at cold start (529 MB of the 537 MB disk, measured
+    2026-11-29), which leaves no room for the 85 MB of runtime files. Remove what is never imported while serving: the
+    libraries' own test suites (`tests` folders) and pyarrow's C headers (about 79 MB). Only there, never elsewhere.
+    Returns the bytes freed."""
+    import shutil
+    deps = (base or Path(tempfile.gettempdir())) / VC_DEPS
+    if not deps.is_dir():
+        return 0
+    freed = 0
+    targets = [d for pkg in PRUNE_PACKAGES if (deps / pkg).is_dir() for d in (deps / pkg).rglob("tests") if d.is_dir()]
+    targets += [deps / "pyarrow" / "include"]
+    for d in targets:
+        if not d.is_dir():
+            continue
+        n = sum(f.stat().st_size for f in d.rglob("*") if f.is_file())
+        shutil.rmtree(d, ignore_errors=True)
+        freed += n if not d.exists() else 0
+    log.warning("freed %.0f MB of library test suites in %s for the runtime files", freed / 1e6, deps)
+    return freed
+
+
 def _run() -> None:
     try:
+        free_dependency_space()
         _result.update(download_all())
         log.info("runtime files ready: %s", _result)
     except BaseException as exc:  # reported to the request that waits; the next one retries
