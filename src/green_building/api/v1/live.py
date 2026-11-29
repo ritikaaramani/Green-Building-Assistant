@@ -18,7 +18,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from src.green_building.api.auth import require_api_key
-from src.green_building.api.metrics import Gauge
+from src.green_building.api.metrics import Gauge, record_ml_error, record_ml_prediction
 
 router = APIRouter(prefix="/api/v1/live", tags=["live"])
 LIVE_MODELS = ("m1", "m2", "m3", "m4")
@@ -92,6 +92,7 @@ def factors() -> dict:
 
 
 URGENCY = ["OK", "Watch", "Medium", "High", "Critical"]
+METRIC_NAME = {"m1": "m1_efficiency", "m2": "m2_prediction", "m3": "m3_anomaly", "m4": "m4_performance"}   # Grafana board labels
 # The latest verdict each live tab has seen, for Prometheus/Grafana alerts (deployment/monitoring/grafana/provisioning/alerting)
 LIVE_DRIFT_LEVEL = Gauge("gba_live_drift_level", "Latest live-tab verdict: 0 OK, 1 Watch, 2 Medium, 3 High, 4 Critical",
                          ["model", "building_id", "meter", "simulated"])
@@ -114,8 +115,15 @@ def live_step(body: StepIn) -> dict:
     if body.model not in LIVE_MODELS:
         raise HTTPException(422, f"model must be one of {', '.join(LIVE_MODELS)}")
     t0 = time.perf_counter()
-    out = _run(S.step, body.building_id, body.meter, body.sim_time, body.hours, body.drift.model_dump() if body.drift else None,
-               body.model, body.candidate, body.candidate_from)
+    name = METRIC_NAME[body.model]
+    try:   # every live-tab model run counts on the Grafana "ML Application & Model Inference" board (horizon "live")
+        out = _run(S.step, body.building_id, body.meter, body.sim_time, body.hours, body.drift.model_dump() if body.drift else None,
+                   body.model, body.candidate, body.candidate_from)
+    except Exception as exc:
+        record_ml_prediction(name, "live", time.perf_counter() - t0, success=False)
+        record_ml_error(name, type(exc).__name__)
+        raise
+    record_ml_prediction(name, "live", time.perf_counter() - t0, success=True)
     out["seconds"] = round(time.perf_counter() - t0, 2)
     _publish_verdict(body, out)
     return out

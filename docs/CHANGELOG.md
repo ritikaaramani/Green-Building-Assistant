@@ -600,6 +600,9 @@ each section. Each working branch appends under its own heading to avoid merge c
 
 ## platform-live
 
+- 2026-11-29 — Live-tab model runs count as inference on the Grafana "ML Application & Model Inference" board:
+  `POST /api/v1/live/step` records `ml_prediction_requests_total` / `ml_prediction_duration_seconds` (horizon `live`,
+  models `m1_efficiency` .. `m4_performance`) and `ml_prediction_errors_total` on failure (requested by the pipeline session).
 - 2026-11-29 — Grafana mail alerts: `deployment/monitoring/grafana/provisioning/alerting/` (email contact point, policy, 4 rules: drift
   confirmed on a live tab, API down, 5xx rate above 5%, p95 latency above 10 s). SMTP settings and the recipient come from the
   local `.env` (`GBA_SMTP_USER`, `GBA_SMTP_PASSWORD`, `GBA_ALERT_EMAIL`) through `docker-compose.yml`; none in the repo.

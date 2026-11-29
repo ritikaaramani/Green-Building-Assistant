@@ -47,3 +47,26 @@ def test_alert_files_mail_through_the_environment_only():
     assert "gba_live_drift_level" in drift["data"][0]["model"]["expr"]
     compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
     assert "GF_SMTP_PASSWORD=${GBA_SMTP_PASSWORD:-}" in compose and "GBA_ALERT_EMAIL=${GBA_ALERT_EMAIL" in compose
+
+
+def _count(text: str, model: str, status: str) -> float:
+    pre = "ml_prediction_requests_total{"
+    return sum(float(x.rsplit(" ", 1)[1]) for x in text.splitlines()
+               if x.startswith(pre) and f'model="{model}"' in x and 'horizon="live"' in x and f'status="{status}"' in x)
+
+
+def test_live_runs_count_as_model_inference(client, monkeypatch):
+    pytest.importorskip("prometheus_client")
+    from src.green_building.live import step as S
+    body = {"model": "m3", "building_id": "Test_building_Y", "meter": "electricity", "sim_time": "2017-07-10T00:00", "hours": 1}
+    before = client.get("/metrics").text
+    monkeypatch.setattr(S, "step", lambda *a, **k: {"verdict": {"urgency": "OK"}, "series": []})
+    assert client.post("/api/v1/live/step", json=body, headers=KEY).status_code == 200
+
+    def broken(*a, **k):
+        raise S.StepError(422, "not enough readings")
+    monkeypatch.setattr(S, "step", broken)
+    assert client.post("/api/v1/live/step", json=body, headers=KEY).status_code == 422
+    after = client.get("/metrics").text
+    assert _count(after, "m3_anomaly", "success") == _count(before, "m3_anomaly", "success") + 1
+    assert _count(after, "m3_anomaly", "failure") == _count(before, "m3_anomaly", "failure") + 1
