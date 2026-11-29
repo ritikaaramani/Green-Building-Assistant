@@ -14,6 +14,11 @@ scrape_configs:
         labels:
           service: "fastapi-backend"
           environment: "production"
+      # the same API run on the laptop with uvicorn (port 8000), seen from the containers; one of the two is up
+      - targets: ["host.docker.internal:8000"]
+        labels:
+          service: "fastapi-backend"
+          environment: "local"
 
   - job_name: "node-exporter"
     static_configs:

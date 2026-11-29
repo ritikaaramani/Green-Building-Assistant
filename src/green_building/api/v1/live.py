@@ -18,6 +18,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from src.green_building.api.auth import require_api_key
+from src.green_building.api.metrics import Gauge
 
 router = APIRouter(prefix="/api/v1/live", tags=["live"])
 LIVE_MODELS = ("m1", "m2", "m3", "m4")
@@ -90,6 +91,22 @@ def factors() -> dict:
                         {"level": "Critical", "when": "the meter itself is failing (stuck, zeros, missing, dead), or error at least 3x the threshold"}]}
 
 
+URGENCY = ["OK", "Watch", "Medium", "High", "Critical"]
+# The latest verdict each live tab has seen, for Prometheus/Grafana alerts (deployment/monitoring/grafana/provisioning/alerting)
+LIVE_DRIFT_LEVEL = Gauge("gba_live_drift_level", "Latest live-tab verdict: 0 OK, 1 Watch, 2 Medium, 3 High, 4 Critical",
+                         ["model", "building_id", "meter", "simulated"])
+
+
+def _publish_verdict(body: "StepIn", out: dict) -> None:
+    v = out.get("verdict") or {}
+    level = v.get("level")
+    if level is None and v.get("urgency") in URGENCY:
+        level = URGENCY.index(v["urgency"])
+    if level is not None:
+        sim = "yes" if body.drift and body.drift.factors else "no"
+        LIVE_DRIFT_LEVEL.labels(body.model, body.building_id, body.meter, sim).set(level)
+
+
 @router.post("/step", dependencies=[Depends(require_api_key)])
 def live_step(body: StepIn) -> dict:
     """The next replay window for one of the four models, including its model-specific inference and verdict."""
@@ -100,6 +117,7 @@ def live_step(body: StepIn) -> dict:
     out = _run(S.step, body.building_id, body.meter, body.sim_time, body.hours, body.drift.model_dump() if body.drift else None,
                body.model, body.candidate, body.candidate_from)
     out["seconds"] = round(time.perf_counter() - t0, 2)
+    _publish_verdict(body, out)
     return out
 
 

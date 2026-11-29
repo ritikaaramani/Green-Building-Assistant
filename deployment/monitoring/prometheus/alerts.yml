@@ -2,7 +2,7 @@ groups:
   - name: green_building_alerts
     rules:
       - alert: APIDown
-        expr: up{job="green-building-api"} == 0
+        expr: max(up{job=~"green-building-api.*"}) == 0
         for: 30s
         labels:
           severity: critical

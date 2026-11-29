@@ -1,0 +1,118 @@
+# Grafana-managed alert rules, mailed to the gba-email contact point (contact-points.yml).
+# Drift confirmed reads gba_live_drift_level, which POST /api/v1/live/step sets from each live-tab verdict.
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: gba-alerts
+    folder: Green Building Assistant
+    interval: 30s
+    rules:
+      - uid: gba-drift-confirmed
+        title: Drift confirmed on a live tab
+        condition: C
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: warning
+        annotations:
+          summary: "Drift confirmed: {{ $labels.model }} for {{ $labels.building_id }} / {{ $labels.meter }}"
+          description: "The live tab verdict is High or Critical (level {{ $values.A }}; 3 = High, 4 = Critical). Simulated drift: {{ $labels.simulated }}. A retrain is recommended on the Prediction tab."
+        data:
+          - refId: A
+            relativeTimeRange: {from: 600, to: 0}
+            datasourceUid: Prometheus
+            model:
+              refId: A
+              instant: true
+              expr: 'max by (model, building_id, meter, simulated) (gba_live_drift_level)'
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: {type: gt, params: [2.5]}
+      - uid: gba-api-down
+        title: API down
+        condition: C
+        for: 1m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: critical
+        annotations:
+          summary: "Green Building Assistant API is down"
+          description: "Prometheus has not reached the API /metrics endpoint for more than 1 minute."
+        data:
+          - refId: A
+            relativeTimeRange: {from: 600, to: 0}
+            datasourceUid: Prometheus
+            model:
+              refId: A
+              instant: true
+              expr: 'max(up{job=~"green-building-api.*"})'
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: {type: lt, params: [1]}
+      - uid: gba-api-5xx
+        title: API 5xx error rate above 5%
+        condition: C
+        for: 2m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: warning
+        annotations:
+          summary: "API errors: {{ $values.A }}% of requests failed"
+          description: "More than 5% of API requests returned a 5xx status over the last 5 minutes."
+        data:
+          - refId: A
+            relativeTimeRange: {from: 600, to: 0}
+            datasourceUid: Prometheus
+            model:
+              refId: A
+              instant: true
+              expr: '100 * sum(rate(http_requests_total{status_code=~"5.."}[5m])) / sum(rate(http_requests_total[5m]))'
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: {type: gt, params: [5]}
+      - uid: gba-api-slow
+        title: API p95 latency above 10 s
+        condition: C
+        for: 5m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: warning
+        annotations:
+          summary: "API slow: p95 latency {{ $values.A }} s"
+          description: "The slowest 5% of API requests took more than 10 seconds over the last 5 minutes."
+        data:
+          - refId: A
+            relativeTimeRange: {from: 600, to: 0}
+            datasourceUid: Prometheus
+            model:
+              refId: A
+              instant: true
+              expr: 'histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))'
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: {type: gt, params: [10]}

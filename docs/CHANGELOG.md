@@ -600,6 +600,11 @@ each section. Each working branch appends under its own heading to avoid merge c
 
 ## platform-live
 
+- 2026-11-29 — Grafana mail alerts: `deployment/monitoring/grafana/provisioning/alerting/` (email contact point, policy, 4 rules: drift
+  confirmed on a live tab, API down, 5xx rate above 5%, p95 latency above 10 s). SMTP settings and the recipient come from the
+  local `.env` (`GBA_SMTP_USER`, `GBA_SMTP_PASSWORD`, `GBA_ALERT_EMAIL`) through `docker-compose.yml`; none in the repo.
+  `POST /api/v1/live/step` sets `gba_live_drift_level` (0 OK .. 4 Critical); Prometheus also scrapes the laptop API
+  (`host.docker.internal:8000`, job `green-building-api`); the datasource gets uid `Prometheus`, which the dashboards use.
 - 2026-11-29 — Full retrain settings measured: learning rate 0.1 (v0 0.05), 2,500 rows per building, up to 600 trees, data
   2016 + 2017-01-01 .. 2017-06-01. Dry run vs v0 on the same test rows: t+1 h 5.7225 vs 5.7662 kWh, t+24 h 11.8495 vs
   11.8792 kWh, 2/2 gates pass, would promote; 419-585 s (slower when memory is short). Faster settings (1,500 rows, lr 0.2,

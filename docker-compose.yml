@@ -130,6 +130,15 @@ services:
       - GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer
       - GF_SECURITY_ALLOW_EMBEDDING=true
       - GF_USERS_ALLOW_SIGN_UP=false
+      # Alert mail (deployment/monitoring/grafana/provisioning/alerting). Set these in your local .env, never in the repo:
+      # GBA_SMTP_USER, GBA_SMTP_PASSWORD (for Gmail an app password), GBA_ALERT_EMAIL (who receives the alerts).
+      - GF_SMTP_ENABLED=true
+      - GF_SMTP_HOST=${GBA_SMTP_HOST:-smtp.gmail.com:587}
+      - GF_SMTP_USER=${GBA_SMTP_USER:-}
+      - GF_SMTP_PASSWORD=${GBA_SMTP_PASSWORD:-}
+      - GF_SMTP_FROM_ADDRESS=${GBA_SMTP_USER:-alerts@example.com}
+      - GF_SMTP_FROM_NAME=Green Building Assistant
+      - GBA_ALERT_EMAIL=${GBA_ALERT_EMAIL:-alerts@example.invalid}
     volumes:
       - grafana-data:/var/lib/grafana
       - ./deployment/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro

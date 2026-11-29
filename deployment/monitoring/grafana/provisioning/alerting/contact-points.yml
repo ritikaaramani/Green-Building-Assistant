@@ -1,0 +1,14 @@
+# Grafana sends alert mail through the SMTP settings in docker-compose.yml (GF_SMTP_*, from your local .env).
+# The recipient is GBA_ALERT_EMAIL from .env; no address or password is stored in the repository.
+apiVersion: 1
+
+contactPoints:
+  - orgId: 1
+    name: gba-email
+    receivers:
+      - uid: gba-email
+        type: email
+        settings:
+          addresses: ${GBA_ALERT_EMAIL}
+          singleEmail: true
+        disableResolveMessage: false
