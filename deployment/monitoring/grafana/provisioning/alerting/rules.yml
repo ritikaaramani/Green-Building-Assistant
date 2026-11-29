@@ -79,8 +79,8 @@ groups:
         labels:
           severity: critical
         annotations:
-          summary: "Green Building Assistant API is down"
-          description: "Prometheus has not reached the API /metrics endpoint for more than 1 minute."
+          summary: "Green Building Assistant API is down ({{ $labels.job }})"
+          description: "Prometheus has not reached the /metrics endpoint of {{ $labels.job }} for more than 1 minute (green-building-api = the local API, green-building-api-vercel = the deployed site)."
         data:
           - refId: A
             relativeTimeRange: {from: 600, to: 0}
@@ -88,7 +88,7 @@ groups:
             model:
               refId: A
               instant: true
-              expr: 'max(up{job=~"green-building-api.*"})'
+              expr: 'max by (job) (up{job=~"green-building-api.*"})'
           - refId: C
             datasourceUid: __expr__
             model:
