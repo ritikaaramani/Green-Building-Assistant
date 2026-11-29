@@ -107,6 +107,9 @@ pipeline session's. Report with a preview URL after (1) and (2).
   Recommendation energy is per meter in its own unit (`energy_by_meter`, `rank_in_meter`; DRIFT.md §13.1).
   `phase3-monitoring` was restored by the owner to before PR #28 (a revert commit): **no merges there until the owner says**,
   and bringing that work back needs a revert of the revert first.
+- **main / production (2026-11-29):** `platform-live` merged into `main` (PRs #31, #32, CI green); Vercel production =
+  https://green-building-assistant-ten.vercel.app (public; Prometheus job `green-building-api-vercel`). A Full retrain from
+  production tags and commits to `main`. `phase3-monitoring` still holds the owner's revert (untouched).
 - **pipeline session:** pipeline tab (13 steps) reviewed and fixed; Building dropdown limited to the 1,437 buildings with all four
   model outputs (`/api/v1/platform/coverage`). Merged into `platform-live`; both sessions push only `platform-live` (the pipeline
   session works on a temporary local branch, merged after each step).
