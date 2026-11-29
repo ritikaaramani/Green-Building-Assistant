@@ -1,24 +1,26 @@
 # Grafana-managed alert rules, mailed to the gba-email contact point (contact-points.yml).
-# Drift confirmed reads gba_live_drift_level, which POST /api/v1/live/step sets from each live-tab verdict.
+# The drift rules read gba_live_drift_level, which POST /api/v1/live/step sets from each live-tab verdict.
 apiVersion: 1
 
 groups:
+  # live-tab urgency: checked every 10 s (Grafana's minimum), each level mailed on its own as soon as it is reached
   - orgId: 1
-    name: gba-alerts
+    name: gba-live-urgency
     folder: Green Building Assistant
-    interval: 30s
+    interval: 10s
     rules:
-      - uid: gba-drift-confirmed
-        title: Drift confirmed on a live tab
+      - uid: gba-drift-high
+        title: High urgency on a live tab
         condition: C
         for: 0s
         noDataState: OK
         execErrState: Error
         labels:
           severity: warning
+          urgency: High
         annotations:
-          summary: "Drift confirmed: {{ $labels.model }} for {{ $labels.building_id }} / {{ $labels.meter }}"
-          description: "The live tab verdict is High or Critical (level {{ $values.A }}; 3 = High, 4 = Critical). Simulated drift: {{ $labels.simulated }}. A retrain is recommended on the Prediction tab."
+          summary: "High urgency: {{ $labels.model }} for {{ $labels.building_id }} / {{ $labels.meter }}"
+          description: "The live tab verdict reached High: above the alert line at all four daily checks, or at twice the line. Simulated drift: {{ $labels.simulated }}. Open the live tab to see the verdict; a retrain is offered on the Prediction tab unless the meter itself is faulty."
         data:
           - refId: A
             relativeTimeRange: {from: 600, to: 0}
@@ -34,7 +36,40 @@ groups:
               type: threshold
               expression: A
               conditions:
-                - evaluator: {type: gt, params: [2.5]}
+                - evaluator: {type: within_range, params: [2.5, 3.5]}
+      - uid: gba-drift-critical
+        title: Critical urgency on a live tab
+        condition: C
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: critical
+          urgency: Critical
+        annotations:
+          summary: "Critical urgency: {{ $labels.model }} for {{ $labels.building_id }} / {{ $labels.meter }}"
+          description: "The live tab verdict reached Critical: a meter fault, or at least three times the alert line. Simulated drift: {{ $labels.simulated }}. Open the live tab to see the verdict; a retrain is offered on the Prediction tab unless the meter itself is faulty."
+        data:
+          - refId: A
+            relativeTimeRange: {from: 600, to: 0}
+            datasourceUid: Prometheus
+            model:
+              refId: A
+              instant: true
+              expr: 'max by (model, building_id, meter, simulated) (gba_live_drift_level)'
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: {type: gt, params: [3.5]}
+  - orgId: 1
+    name: gba-alerts
+    folder: Green Building Assistant
+    interval: 30s
+    rules:
       - uid: gba-api-down
         title: API down
         condition: C
@@ -71,7 +106,7 @@ groups:
         labels:
           severity: warning
         annotations:
-          summary: "API errors: {{ $values.A }}% of requests failed"
+          summary: "API errors: {{ $values.A.Value }}% of requests failed"
           description: "More than 5% of API requests returned a 5xx status over the last 5 minutes."
         data:
           - refId: A
@@ -98,7 +133,7 @@ groups:
         labels:
           severity: warning
         annotations:
-          summary: "API slow: p95 latency {{ $values.A }} s"
+          summary: "API slow: p95 latency {{ $values.A.Value }} s"
           description: "The slowest 5% of API requests took more than 10 seconds over the last 5 minutes."
         data:
           - refId: A
@@ -116,3 +151,8 @@ groups:
               expression: A
               conditions:
                 - evaluator: {type: gt, params: [10]}
+
+# replaced by gba-drift-high and gba-drift-critical (2026-11-29)
+deleteRules:
+  - orgId: 1
+    uid: gba-drift-confirmed

@@ -600,6 +600,9 @@ each section. Each working branch appends under its own heading to avoid merge c
 
 ## platform-live
 
+- 2026-11-29 — Grafana drift mail as soon as High or Critical is reached: two rules (`gba-drift-high`, level 3;
+  `gba-drift-critical`, level 4) checked every 10 s, so High -> Critical sends a second mail; the policy sends without a
+  grouping wait (`group_wait 0s`) and groups per model, building and meter; `gba-drift-confirmed` is removed (`deleteRules`).
 - 2026-11-29 — Prediction tab: the full retrain has its own card, always visible below the drift check (it was shown only
   after a quick retrain, so a meter-fault verdict, which offers no quick retrain, hid it).
 - 2026-11-29 — Live-tab model runs count as inference on the Grafana "ML Application & Model Inference" board:

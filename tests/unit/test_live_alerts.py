@@ -41,10 +41,18 @@ def test_alert_files_mail_through_the_environment_only():
         yaml.safe_load(text)
         assert "@" not in text.replace("${GBA_ALERT_EMAIL}", "")      # no address written in the repository
         assert "$$" not in text                                       # Grafana alerting does not unescape $$
-    rules = yaml.safe_load(files["rules.yml"])["groups"][0]["rules"]
-    assert {r["uid"] for r in rules} == {"gba-drift-confirmed", "gba-api-down", "gba-api-5xx", "gba-api-slow"}
-    drift = next(r for r in rules if r["uid"] == "gba-drift-confirmed")
-    assert "gba_live_drift_level" in drift["data"][0]["model"]["expr"]
+    doc = yaml.safe_load(files["rules.yml"])
+    rules = [r for g in doc["groups"] for r in g["rules"]]
+    assert {r["uid"] for r in rules} == {"gba-drift-high", "gba-drift-critical", "gba-api-down", "gba-api-5xx", "gba-api-slow"}
+    assert doc["deleteRules"] == [{"orgId": 1, "uid": "gba-drift-confirmed"}]
+    cond = {r["uid"]: r["data"][1]["model"]["conditions"][0]["evaluator"] for r in rules}
+    # level 3 = High only, level 4 = Critical only (each its own mail)
+    assert cond["gba-drift-high"] == {"type": "within_range", "params": [2.5, 3.5]}
+    assert cond["gba-drift-critical"] == {"type": "gt", "params": [3.5]}
+    urgency = next(g for g in doc["groups"] if g["name"] == "gba-live-urgency")
+    assert urgency["interval"] == "10s" and all(r["for"] == "0s" for r in urgency["rules"])
+    policy = yaml.safe_load(files["policies.yml"])["policies"][0]
+    assert policy["group_wait"] == "0s" and "building_id" in policy["group_by"]
     compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
     assert "GF_SMTP_PASSWORD=${GBA_SMTP_PASSWORD:-}" in compose and "GBA_ALERT_EMAIL=${GBA_ALERT_EMAIL" in compose
 
