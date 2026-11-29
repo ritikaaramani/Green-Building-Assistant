@@ -600,6 +600,8 @@ each section. Each working branch appends under its own heading to avoid merge c
 
 ## platform-live
 
+- 2026-11-29 — gba-prediction production rolled back v4 -> v0 (W&B alias and history, `scripts/rollback.py`) at the
+  owner's request, so the live tab's Full retrain can show a promotion in the demo; v4 stays registered (rolled_back).
 - 2026-11-29 — gba-prediction v4 committed as production: the live tab's Full retrain (W&B v4) passed both gates and
   beat v0 on the same test rows (MAE t+1 h 5.7225 vs 5.7662, t+24 h 11.8495 vs 11.8792 kWh); v0 archived. Tests no longer
   assume production is v0: API tests read it from the history, promotion/rollback tests pin v0 in their temporary copy

@@ -729,8 +729,10 @@
    "meter": "electricity",
    "label": "v0",
    "wandb_version": "v0",
-   "aliases": [],
-   "status": "archived",
+   "aliases": [
+    "production"
+   ],
+   "status": "production",
    "trained_on": {
     "dataset": "BDG2 unified tables (real data)",
     "scenario": null,
@@ -1091,10 +1093,8 @@
    "meter": "electricity",
    "label": "v4",
    "wandb_version": "v4",
-   "aliases": [
-    "production"
-   ],
-   "status": "production",
+   "aliases": [],
+   "status": "rolled_back",
    "trained_on": {
     "dataset": "BDG2 unified tables (real data): 2016 + 2017-01-01 .. 2017-06-01; early stopping on 2017-06-01 .. 2017-07-01",
     "scenario": null,
@@ -1119,7 +1119,7 @@
    "promoted_at": "2026-11-29T08:07:00+00:00",
    "promoted_by": "live Prediction tab",
    "promotion_reason": "full retrain on newer real data (2016 + 2017 up to 2017-06-01); passed the gates and champion vs challenger",
-   "rollback_reason": null,
+   "rollback_reason": "reset to v0 before the demo, so the live tab's Full retrain can show a promotion",
    "previous_version": "v0",
    "metrics": {
     "1": {
@@ -2564,6 +2564,26 @@
     ],
     "failed": []
    }
+  },
+  {
+   "at": "2026-11-29T09:06:12+00:00",
+   "action": "rollback",
+   "model": "gba-prediction",
+   "label": "v0",
+   "wandb_version": "v0",
+   "from_label": "v4",
+   "from_wandb_version": "v4",
+   "by": "owner",
+   "reason": "reset to v0 before the demo, so the live tab's Full retrain can show a promotion",
+   "dry_run": false,
+   "wandb": {
+    "model": "gba-prediction",
+    "alias": "production",
+    "from_version": "v4",
+    "to_version": "v0",
+    "dry_run": false
+   },
+   "git_sha": "0640d53c4d037e3ca86382b14e63de41928ee968"
   }
  ]
 }
