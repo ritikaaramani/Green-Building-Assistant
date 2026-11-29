@@ -68,6 +68,7 @@ class FullRetrainIn(BaseModel):
     model: Literal["m2", "m3"] = Field("m2", description="m2: scripts/full_retrain.py (Prediction); m3: scripts/full_retrain_m3.py (Anomalies)")
     until: str = Field("2017-06-01", pattern=r"^2017-0[1-6]-\d{2}$", description="last day boundary included in the real-data training window")
     by: str = Field("live Prediction tab", min_length=1, max_length=120)
+    dry_run: bool = Field(False, description="GitHub Actions worker only: --no-wandb trial; no W&B run, alias move or commit")
 
 
 def _run(fn, *a):
@@ -237,9 +238,14 @@ def live_retrain_job(job_id: str, since: int = 0) -> dict:
 
 @router.post("/full-retrain", dependencies=[Depends(require_api_key)])
 def live_full_retrain(body: FullRetrainIn) -> dict:
-    """Retrain Model 2 or Model 3 on real recent data, log a candidate to W&B, and promote only after gates pass."""
-    if os.environ.get("VERCEL"):
-        raise HTTPException(501, "Full retraining needs a persistent local worker; it is not available on Vercel.")
+    """Retrain Model 2 or Model 3 on real recent data, log a candidate to W&B, and promote only after gates pass.
+    Locally: a separate process on this server. On Vercel: a GitHub Actions run (live/remote_retrain.py)."""
+    from src.green_building.live import remote_retrain as RR
+    if RR.enabled():
+        try:
+            return RR.start(body.model, dry_run=body.dry_run)
+        except RR.RemoteError as exc:
+            raise HTTPException(exc.status, exc.detail) from None
     with FULL_JOB_LOCK:
         if any(j.get("kind") == "full" and j["status"] == "running" for j in JOBS.values()):
             raise HTTPException(409, "A full retrain is already running on this server.")
@@ -266,6 +272,12 @@ def live_full_retrain(body: FullRetrainIn) -> dict:
 
 @router.get("/full-retrain/{job_id}")
 def live_full_retrain_job(job_id: str, since: int = 0) -> dict:
+    from src.green_building.live import remote_retrain as RR
+    if job_id.startswith("gh-"):                   # a GitHub Actions run started from the deployed site
+        try:
+            return RR.status(job_id)
+        except RR.RemoteError as exc:
+            raise HTTPException(exc.status, exc.detail) from None
     job = JOBS.get(job_id)
     if job is None or job.get("kind") != "full":
         raise HTTPException(404, "no such full-retrain job on this server")

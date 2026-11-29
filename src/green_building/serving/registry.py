@@ -134,11 +134,32 @@ def _history_source(comp: str) -> "ModelSource":
     label = rec["label"]
     if not re.fullmatch(r"v\d+", label or ""):
         raise HistorySourceError(f"GBA_MODEL_SOURCE=history: production label {label!r} of {model} is not vN")
-    root = _local_root(comp) if label == "v0" else VERSIONS_ROOT / label
+    root = _local_root(comp) if label == "v0" else _versions_root() / label
     if not root.is_dir():
         raise HistorySourceError(f"GBA_MODEL_SOURCE=history: model folder of {model} {label} is missing; not falling back to v0")
     log.warning("%s model served from the version history: %s %s", comp, model, label)
     return ModelSource(comp, HISTORY_SOURCE, f"history:{model}:{label}", rec["wandb_version"], str(root), rec.get("git_sha"))
+
+
+def _versions_root() -> Path:
+    """VERSIONS_ROOT; on Vercel the runtime download of it (runtime_files), where fetch_data.py put the served vN."""
+    from src.green_building import runtime_files
+    if runtime_files.active():
+        return runtime_files.data_root() / VERSIONS_ROOT.relative_to(ROOT)
+    return VERSIONS_ROOT
+
+
+def deployed_version(comp: str) -> Optional[str]:
+    """On Vercel: the vN of a HISTORY_COMPONENTS component that the build put in the runtime manifest (the production
+    version of the deployed commit's history, DVC-tracked). Then it is served from the history, since Vercel has no W&B
+    client. None elsewhere, or when the deployment serves v0."""
+    from src.green_building import runtime_files
+    if comp not in HISTORY_COMPONENTS or not runtime_files.active():
+        return None
+    try:
+        return runtime_files.manifest().get("served_versions", {}).get(HISTORY_COMPONENTS[comp])
+    except (OSError, ValueError):
+        return None
 
 
 def _local_root(comp: str) -> Path:
@@ -182,7 +203,7 @@ def source(component: str) -> ModelSource:
         except AliasNotAllowedError as exc:   # refuse instead of falling back to production or local files
             log.error("%s model not served: %s", component, exc)
             raise
-        if history_mode() and component in HISTORY_COMPONENTS:   # opt-in; raises instead of falling back
+        if (history_mode() or deployed_version(component)) and component in HISTORY_COMPONENTS:   # raises, never falls back
             _sources[component] = src = _history_source(component)
             return src
         reason: Optional[str]

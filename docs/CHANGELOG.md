@@ -600,6 +600,9 @@ each section. Each working branch appends under its own heading to avoid merge c
 
 ## platform-live
 
+- 2026-11-29 — Full retrain works on the deployed site: on Vercel the button creates a `full-retrain/...` tag that runs
+  `.github/workflows/full-retrain.yml` (same scripts, W&B, gates, promotion; commits the version record); the page shows
+  the run's steps and result. The Vercel build serves a DVC-tracked production Model 2 vN (`served_versions`).
 - 2026-11-29 — gba-anomaly production rolled back v1 -> v0 after the rehearsal (W&B alias and history), so the demo's
   Full retrain can promote; v0's W&B version (v0, run vnlnaz5s) recorded from a read-only W&B lookup (also in
   `backfill_versions.py` RECORDED). Model 3 version records keep `metrics` null (the API schema holds Model 2's MAE);

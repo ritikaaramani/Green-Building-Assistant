@@ -439,8 +439,22 @@ and after (md5 `f3a6ab9e7a1dafcf08bec46af4b6a7d8`).
 * History mode is resolved once per API process: restart the API after a promotion or rollback.
 * `/api/v1/models` reports history-mode files as `source: "history"` with `version` = the record's W&B version (`null`
   for v2 until it is logged); the label is in the request log (`model_label`) and in `/api/v1/versions`.
-* History mode is not for Vercel: the `artifacts/models/phase3` folders are not fetched there, and `GBA_MODEL_SOURCE` is
-  not set in `vercel.json` (Render sets it to `local`).
+* On Vercel `GBA_MODEL_SOURCE` is not set. Instead the build (`deployment/vercel/fetch_data.py`) looks up the production
+  gba-prediction label of the deployed commit's history: when it is a DVC-tracked vN (`artifacts/models/phase3/prediction/vN.dvc`),
+  that folder goes into the runtime manifest (`served_versions`) and the API serves it from the history
+  (`registry.deployed_version`). v0, or a git-tracked version such as v3/v4, serves v0 as before.
+
+### Full retrain from the deployed site (GitHub Actions)
+
+A Vercel function cannot train (minutes of work, gigabytes of data, no W&B client), so on Vercel `POST
+/api/v1/live/full-retrain` creates the tag `full-retrain/<m2|m3>/<real|dry>/<job id>/<branch>` (GitHub API, Vercel env
+`GBA_GITHUB_TOKEN`: fine-grained, this repository, Contents read/write + Actions read). The tag starts
+`.github/workflows/full-retrain.yml`, which pulls the data from DagsHub, runs the same `scripts/full_retrain.py` /
+`full_retrain_m3.py` (W&B, gates, champion vs challenger, promotion), stores a new Model 2 folder on DagsHub with `dvc
+add`/`dvc push`, commits the version record to the branch under the account that pressed the button (Vercel redeploys
+and then serves the new production version), and deletes the tag. The site polls `GET /api/v1/live/full-retrain/<job id>`,
+which reads the run's steps and its `full-retrain-result` artifact. Repository secrets: `WANDB_API_KEY`,
+`DAGSHUB_USER`, `DAGSHUB_TOKEN`. One run at a time (409 otherwise). Code: `src/green_building/live/remote_retrain.py`.
 
 ### Real run (with W&B; to be run by Ritika with her own login)
 

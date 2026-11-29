@@ -31,8 +31,9 @@ def client():
 
 def test_the_endpoint_takes_m2_or_m3_only(client, monkeypatch):
     assert client.post("/api/v1/live/full-retrain", json={"model": "m9"}, headers=KEY).status_code == 422
-    monkeypatch.setenv("VERCEL", "1")
-    assert client.post("/api/v1/live/full-retrain", json={"model": "m3"}, headers=KEY).status_code == 501
+    monkeypatch.setenv("VERCEL", "1")                       # Vercel: a GitHub Actions run, which needs the token
+    monkeypatch.delenv("GBA_GITHUB_TOKEN", raising=False)
+    assert client.post("/api/v1/live/full-retrain", json={"model": "m3"}, headers=KEY).status_code == 503
 
 
 def test_m3_versions_have_their_own_folders_and_labels(monkeypatch, tmp_path):

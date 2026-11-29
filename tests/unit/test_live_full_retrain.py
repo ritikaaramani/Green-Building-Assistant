@@ -25,10 +25,11 @@ def test_full_retrain_needs_the_api_key_and_a_2017_h1_date(client):
     assert client.get("/api/v1/live/full-retrain/nope").status_code == 404
 
 
-def test_full_retrain_is_refused_on_vercel(client, monkeypatch):
-    monkeypatch.setenv("VERCEL", "1")
+def test_on_vercel_full_retrain_goes_to_github_actions(client, monkeypatch):
+    monkeypatch.setenv("VERCEL", "1")                 # no local process; without the GitHub token it says what is missing
+    monkeypatch.delenv("GBA_GITHUB_TOKEN", raising=False)
     r = client.post("/api/v1/live/full-retrain", json={"until": "2017-06-01"}, headers=KEY)
-    assert r.status_code == 501
+    assert r.status_code == 503 and "GitHub" in r.json()["detail"]
 
 
 def test_next_label_is_one_above_the_highest_registered_version(monkeypatch, tmp_path):

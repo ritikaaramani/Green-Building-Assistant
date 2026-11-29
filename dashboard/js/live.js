@@ -449,17 +449,18 @@ const fullRetrainCard = (model = "m2") => `<section class="lv-full-retrain"><h2>
 async function fullRetrain(btn) {
   const term = document.getElementById("lv-full-term"), result = document.getElementById("lv-full-result");
   const lines = [];
-  const show = (command, more) => { lines.push(...more); term.hidden = false; term.textContent = `$ ${command}\n${lines.join("\n")}`; term.scrollTop = term.scrollHeight; };
+  const show = (command, more, replace) => { if (replace) lines.length = 0; lines.push(...more); term.hidden = false; term.textContent = `$ ${command}\n${lines.join("\n")}`; term.scrollTop = term.scrollHeight; };
   const model = live.currentModel === "m3" ? "m3" : "m2";
   stopLive(); btn.disabled = true; btn.textContent = "Training and checking gates…";
   result.innerHTML = `<p class="small muted">${model === "m3" ? "This takes about 10–20 minutes on this laptop, most of it uploading about 1 GB of detector files to W&amp;B." : "This takes about 7–10 minutes on this laptop (longer when little memory is free)."} The 2017 H2 test period stays out of training; the run checks W&amp;B access before it starts.</p>`;
   try {
     let job = await api("/api/v1/live/full-retrain", post({ model, until: "2017-06-01", by: model === "m3" ? "live Anomalies tab" : "live Prediction tab" }));
-    show(job.command, job.log || []);
+    show(job.command, job.log || [], job.replace_log);
+    if (job.worker === "github-actions") result.innerHTML = `<p class="small muted">The deployed site cannot train (a Vercel function stops after a few minutes and has no training data), so this run goes to a GitHub Actions runner: it pulls the data from DagsHub, runs the same script as the laptop button, and commits the version record. Expect 20–45 minutes; you can leave this page open.</p>`;
     while (job.status === "running") {
-      await new Promise(r => setTimeout(r, 1000));
+      await new Promise(r => setTimeout(r, 1000 * (job.poll_seconds || 1)));
       const update = await api(`/api/v1/live/full-retrain/${job.job_id}?since=${lines.length}`);
-      show(job.command, update.log || []);
+      show(job.command, update.log || [], update.replace_log);
       job = { ...job, ...update };
     }
     if (job.status !== "done") throw new Error(job.error || "The full retrain did not finish.");
@@ -490,8 +491,9 @@ function fullRetrainSummaryM3(r) {
     <h4>Finding the planted anomalies, same hours (F1: higher is better)</h4>${pipeTable(["Detector", "Hour F1", "Precision", "Recall"], row(`New version ${r.label}`, same[r.label]) + row(`Current production ${champ}`, same[champ]) + base)}
     <h4>Promotion gates</h4>${pipeTable(["Gate", "Result", "Measured value"], gates)}
     <p class="small">Champion comparison: <b>${esc(cc.status || "pending")}</b>${cc.reason ? ` · ${esc(cc.reason)}` : ""}. The replay on this tab keeps using the detector files on this server.</p>
-    <p class="small">Rollback command: <code>${esc(r.rollback)}</code></p>`;
+    ${workerLine(r)}<p class="small">Rollback command: <code>${esc(r.rollback)}</code></p>`;
 }
+const workerLine = r => r.run_url ? `<p class="small">Ran on ${esc(r.worker || "GitHub Actions")}: <a href="${esc(r.run_url)}" target="_blank" rel="noopener">open the run and its full log ↗</a></p>` : "";
 
 function fullRetrainSummary(r, job) {
   if (!r) return `<p class="notice">The worker finished without a result record. Check the run log above.</p>`;
@@ -509,7 +511,7 @@ function fullRetrainSummary(r, job) {
     <h4>Test MAE on the same held-out rows (lower is better)</h4>${pipeTable(["Forecast horizon", `New version ${r.label || ""}`, `Current production ${champ}`, ...(champ !== "v0" ? ["v0 (Phase 1)"] : []), "Repeat-last-hour baseline"], maeRows)}
     <h4>Promotion gates</h4>${pipeTable(["Gate", "Result", "Measured value"], gates)}
     <p class="small">Champion comparison: <b>${esc(cc.status || "pending")}</b>${cc.reason ? ` · ${esc(cc.reason)}` : ""}. ${job.serving ? esc(job.serving) : job.serving_error ? esc(job.serving_error) : ""}</p>
-    <p class="small">Rollback command: <code>${esc(r.rollback || "python scripts/rollback.py --model gba-prediction")}</code></p>`;
+    ${workerLine(r)}<p class="small">Rollback command: <code>${esc(r.rollback || "python scripts/rollback.py --model gba-prediction")}</code></p>`;
 }
 
 function renderM3Retrain(box, r) {

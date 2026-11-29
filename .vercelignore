@@ -9,7 +9,16 @@
 __pycache__/
 *.egg-info/
 /data/
-/artifacts/
+# artifacts/ is not uploaded, except the small DVC pointer files of the Model 2 versions: the build reads the production
+# one (deployment/vercel/fetch_data.py) so the runtime downloads that version from DagsHub.
+/artifacts/*
+!/artifacts/models/
+/artifacts/models/*
+!/artifacts/models/phase3/
+/artifacts/models/phase3/*
+!/artifacts/models/phase3/prediction/
+/artifacts/models/phase3/prediction/*
+!/artifacts/models/phase3/prediction/*.dvc
 /mlruns/
 /wandb/
 /dvclive/

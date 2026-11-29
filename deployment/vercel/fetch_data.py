@@ -115,10 +115,32 @@ def gzip_in_place(target: Path) -> int:
     return gz.stat().st_size
 
 
-def manifest_dvc(remote: "Remote", md5s: dict[str, str]) -> list[dict]:
-    """Every file of OUTPUTS with its md5 (directory outputs expanded through their .dir listing)."""
+VERSIONS_DIR = "artifacts/models/phase3/prediction"   # Model 2 vN folders; a DVC-tracked one has vN.dvc next to it
+
+
+def served_version() -> tuple[str, str, str] | None:
+    """(label, folder, md5) of the production gba-prediction version in the committed history when it is a DVC-tracked
+    vN (artifacts/models/phase3/prediction/vN.dvc, e.g. a Full retrain run on GitHub Actions); None for v0 or a version
+    without a .dvc file (then the API serves v0, artifacts/models/phase1/prediction, as before)."""
+    hist_file = ROOT / "reports" / "phase3" / "model_versions.json"
+    if not hist_file.exists():
+        return None
+    hist = json.loads(hist_file.read_text(encoding="utf-8"))
+    rec = next((r for r in hist["versions"] if r["model"] == "gba-prediction" and r["status"] == "production"), None)
+    label = (rec or {}).get("label", "v0")
+    pointer = ROOT / VERSIONS_DIR / f"{label}.dvc"
+    if label == "v0" or not re.fullmatch(r"v\d+", label) or not pointer.exists():
+        return None
+    m = re.search(r"md5:\s*([0-9a-f]{32}\.dir)", pointer.read_text(encoding="utf-8"))
+    if not m:
+        sys.exit(f"[fetch] {pointer.relative_to(ROOT)}: no directory md5")
+    return label, f"{VERSIONS_DIR}/{label}", m.group(1)
+
+
+def manifest_dvc(remote: "Remote", md5s: dict[str, str], extra: list[tuple[str, None]] = ()) -> list[dict]:
+    """Every file of OUTPUTS (+ `extra`) with its md5 (directory outputs expanded through their .dir listing)."""
     files = []
-    for out, keep in OUTPUTS:
+    for out, keep in list(OUTPUTS) + list(extra):
         md5 = md5s.get(out)
         if md5 is None:
             sys.exit(f"[fetch] {out} not found in dvc.lock")
@@ -149,7 +171,14 @@ def write_runtime_manifest(remote: "Remote", md5s: dict[str, str], commit: str |
     """Runtime mode (default on Vercel): nothing is downloaded at build; the API fetches the files at cold start
     (src/green_building/runtime_files.py). The git files are removed from the build directory, so they are not
     bundled, only when the deployed commit is known (the runtime fetches them from DagsHub's mirror at that commit)."""
-    man = {"commit": commit, "ref": ref, "dvc": manifest_dvc(remote, md5s), "git": manifest_git() if commit else []}
+    sv = served_version()
+    extra = []
+    if sv:
+        md5s = {**md5s, sv[1]: sv[2]}
+        extra = [(sv[1], None)]
+    man = {"commit": commit, "ref": ref, "dvc": manifest_dvc(remote, md5s, extra), "git": manifest_git() if commit else [],
+           "served_versions": {"gba-prediction": sv[0]} if sv else {}}
+    print(f"[fetch] Model 2 served: {sv[0] + ' (' + sv[1] + ', DVC)' if sv else 'v0 (artifacts/models/phase1/prediction)'}")
     with open(MANIFEST, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(json.dumps(man, indent=1) + "\n")
     for e in man["git"]:

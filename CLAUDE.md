@@ -23,7 +23,9 @@ recommendations, all 8 meters. One site (`dashboard/`) served by the FastAPI app
   `.dvc/config.local`). Never set `GBA_MODEL_ALIAS=latest`. Tests never touch real W&B (`tests/conftest.py` guard).
   gba-prediction production may move only when all configured quality gates pass and the same-row champion comparison is not worse; simulated-drift candidates never promote. Production is v0 (v4, the Full retrain that beat it, rolled back 2026-11-29 so the demo retrain can promote); a Full retrain (`scripts/full_retrain.py`, 7-10 min) promotes only if it beats it. gba-anomaly: v0 in production; the
   Anomalies tab's Full retrain (`scripts/full_retrain_m3.py`, about 14 min + about 1 GB W&B upload) promotes only if the gates pass and
-  its injected-anomaly F1 is not worse on the same hours; detector files in git-ignored `artifacts/models/phase3/anomaly/`. Don't touch or run the DVC `track` stage.
+  its injected-anomaly F1 is not worse on the same hours; detector files in git-ignored `artifacts/models/phase3/anomaly/`.
+  On Vercel both Full retrain buttons run on GitHub Actions (`.github/workflows/full-retrain.yml`, started by a
+  `full-retrain/...` tag; docs/MODEL_VERSIONING.md "Full retrain from the deployed site"); new M2 versions are DVC-tracked. Don't touch or run the DVC `track` stage.
 - LF line endings: write files with `newline="\n"`; after `dvc commit` run `sed -i 's/\r$//' dvc.lock`;
   `git ls-files --eol | grep -c w/crlf` must be 0.
 
