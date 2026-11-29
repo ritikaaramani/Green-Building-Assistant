@@ -600,6 +600,10 @@ each section. Each working branch appends under its own heading to avoid merge c
 
 ## platform-live
 
+- 2026-11-29 — Prometheus also scrapes the deployed site (job `green-building-api-vercel`, https://green-building-assistant-ten.vercel.app,
+  public); the API-down alert is per job. Caveat: Vercel may run several function copies with separate counters.
+- 2026-11-29 — Merged into `main` (PR #31, CI green); Vercel production deployed from `main`. Docker image (CD) fixed:
+  `Dockerfile.api` builds the legacy React app from `legacy/frontend` (moved there 2026-11-28; the build looked for `frontend/`).
 - 2026-11-29 — PR #30 (Assistant chatbot) merged into platform-live. `tests/unit/test_assistant.py`: explicit ids for the
   Groq error cases, because on Python 3.9 (this machine) pytest's automatic id of an `HTTPError` without a body raised
   KeyError and the whole file failed to collect (CI's 3.12 was not affected).
