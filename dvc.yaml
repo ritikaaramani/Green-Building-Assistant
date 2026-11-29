@@ -65,7 +65,10 @@ stages:
     cmd: python -m src.green_building.models.efficiency.benchmark
     deps:
       - src/green_building/models/efficiency/benchmark.py
+      - src/green_building/monitoring/compute.py
+      - src/green_building/monitoring/drift.py
       - data/processed/unified/building_daily.parquet
+      - data/processed/unified/meter_readings
       - data/processed/unified/buildings.parquet
     params:
       - configs/phase1.yaml:
@@ -107,6 +110,46 @@ stages:
     metrics:
       - reports/phase1/anomaly/metrics.json:
           cache: false
+  prediction_meters:
+    # Model 2 for the seven other meters (+ the electricity feature ablation, which writes only reports).
+    # One process per meter keeps memory low; electricity's prediction stage is not touched.
+    cmd: >-
+      python -m src.green_building.models.prediction.train_meters --meter solar && python -m src.green_building.models.prediction.train_meters --meter irrigation && python -m src.green_building.models.prediction.train_meters --meter water && python -m src.green_building.models.prediction.train_meters --meter gas && python -m src.green_building.models.prediction.train_meters --meter hotwater && python -m src.green_building.models.prediction.train_meters --meter steam && python -m src.green_building.models.prediction.train_meters --meter chilledwater && python -m src.green_building.models.prediction.train_meters --meter electricity
+    deps:
+      - src/green_building/models/prediction/train_meters.py
+      - src/green_building/models/prediction/train.py
+      - src/green_building/features/timeseries.py
+      - reports/phase1/data/units_check_kaggle.csv
+      - data/processed/unified/panel_hourly
+      - data/processed/unified/buildings.parquet
+      - data/processed/unified/weather_hourly.parquet
+    params:
+      - configs/phase1.yaml:
+          - prediction
+          - meters
+    outs:
+      - data/outputs/prediction_meters
+      - artifacts/models/phase1/prediction_meters
+      - reports/phase1/prediction_meters:
+          cache: false
+  anomaly_meters:
+    # Model 3 per meter on the residuals of prediction_meters (same detector, protocol and injection test).
+    cmd: >-
+      python -m src.green_building.models.anomaly.train --meter chilledwater && python -m src.green_building.models.anomaly.train --meter steam && python -m src.green_building.models.anomaly.train --meter hotwater && python -m src.green_building.models.anomaly.train --meter gas && python -m src.green_building.models.anomaly.train --meter water && python -m src.green_building.models.anomaly.train --meter irrigation && python -m src.green_building.models.anomaly.train --meter solar
+    deps:
+      - src/green_building/models/anomaly/detector.py
+      - src/green_building/models/anomaly/train.py
+      - src/green_building/models/prediction/train_meters.py
+      - data/outputs/prediction_meters
+      - artifacts/models/phase1/prediction_meters
+    params:
+      - configs/phase1.yaml:
+          - anomaly
+    outs:
+      - data/outputs/anomaly_meters
+      - artifacts/models/phase1/anomaly_meters
+      - reports/phase1/anomaly_meters:
+          cache: false
   performance:
     cmd: python -m src.green_building.models.performance.analysis
     deps:
@@ -131,6 +174,9 @@ stages:
       - data/outputs/prediction
       - data/outputs/anomaly
       - data/outputs/performance
+      - data/outputs/prediction_meters
+      - data/outputs/anomaly_meters
+      - reports/phase1/data/units_check_kaggle.csv
     outs:
       - data/outputs/recommendations
     metrics:
@@ -149,3 +195,53 @@ stages:
       - reports/phase1/tracking.json:
           cache: false
     always_changed: true
+
+  # ---------------------------------------------------------------- Phase 3 Part A: drift monitoring
+  drift_scenarios:
+    # Induced drift on COPIES of the 2017 H2 data (real tables only read) + Model 2 t+1 h re-run on each copy.
+    cmd: python scripts/induce_drift.py
+    deps:
+      - scripts/induce_drift.py
+      - src/green_building/models/prediction/train.py
+      - src/green_building/models/prediction/train_meters.py
+      - src/green_building/features/timeseries.py
+      - data/processed/unified/meter_readings
+      - data/processed/unified/weather_hourly.parquet
+      - data/processed/unified/buildings.parquet
+      - artifacts/models/phase1/prediction
+      - artifacts/models/phase1/prediction_meters
+      - data/outputs/prediction
+      - data/outputs/prediction_meters
+    outs:
+      - data/monitoring/scenarios
+  drift:
+    # One pass: all detector values for "none" (real 2017) and the four scenarios, thresholds from the 25 normal
+    # 2017 H1 weeks under rules A and B (compared), the chosen rule (--rule) written to the generated
+    # configs/monitoring.yaml and data/monitoring/drift_results.json (served by /api/v1/monitoring).
+    cmd: python -m src.green_building.monitoring.run --rule A
+    deps:
+      - src/green_building/monitoring/drift.py
+      - src/green_building/monitoring/compute.py
+      - src/green_building/monitoring/run.py
+      - data/monitoring/scenarios
+      - data/processed/unified/meter_readings
+      - data/processed/unified/weather_hourly.parquet
+      - data/processed/unified/buildings.parquet
+      - data/outputs/prediction
+      - data/outputs/prediction_meters
+    outs:
+      - data/monitoring/drift_results.json
+      - configs/monitoring.yaml:
+          cache: false
+      - reports/phase3/calibration.json:
+          cache: false
+      - reports/phase3/building_thresholds.json:
+          cache: false
+      - reports/phase3/drift_summary.json:
+          cache: false
+      - reports/phase3/site_thresholds.json:
+          cache: false
+      - reports/phase3/live_reference.json:
+          cache: false
+      - reports/phase3/dead_meters.csv:
+          cache: false

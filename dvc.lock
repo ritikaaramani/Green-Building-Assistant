@@ -10,8 +10,8 @@ stages:
       nfiles: 19
     - path: src/green_building/config.py
       hash: md5
-      md5: d6cc5010d32ebb431613329a652bdadc
-      size: 1609
+      md5: b04cfdb9f1e98aab454af9728ead6b43
+      size: 1840
     - path: src/green_building/data/unified.py
       hash: md5
       md5: 90abe60f386b7b8e3b9d7b496b466bd9
@@ -188,10 +188,23 @@ stages:
       hash: md5
       md5: ac44c5bb5ba26cebc8112b14b0ba689a
       size: 81950
+    - path: data/processed/unified/meter_readings
+      hash: md5
+      md5: 9a3976ce2d06e28618c212109342f2b6.dir
+      size: 266534011
+      nfiles: 8
     - path: src/green_building/models/efficiency/benchmark.py
       hash: md5
-      md5: 44a28302b8f9da857b72c58c90789df5
-      size: 11753
+      md5: 71fc0b8225761434765d36dd35842311
+      size: 16763
+    - path: src/green_building/monitoring/compute.py
+      hash: md5
+      md5: 5c1ea2c4e5dec08f8c98a258f4c24a65
+      size: 18823
+    - path: src/green_building/monitoring/drift.py
+      hash: md5
+      md5: 4b54d87d486d9aca407a5e8618f7ab48
+      size: 7456
     params:
       configs/phase1.yaml:
         efficiency:
@@ -199,23 +212,24 @@ stages:
           - 33.333
           - 66.667
           min_peer_group: 10
+          check_data_ratio: 5.0
           bootstrap: 200
           seed: 42
     outs:
     - path: artifacts/models/phase1/efficiency
       hash: md5
-      md5: 08fb536ffcdd28eb588de6af70161ae6.dir
-      size: 6859
+      md5: 47af8151278a669bf523be99867c03bf.dir
+      size: 6751
       nfiles: 1
     - path: data/outputs/efficiency
       hash: md5
-      md5: 2662ee7fa5060886d187f24a4ec7c5c4.dir
-      size: 187994
+      md5: 7f105109d0ed89772d7f7cea152c8a8d.dir
+      size: 188583
       nfiles: 1
     - path: reports/phase1/efficiency/metrics.json
       hash: md5
-      md5: 354196f54519a90dca20b4f3c1eb0caa
-      size: 4060
+      md5: 2916eb77c1ea595e7476f92c122df96d
+      size: 6244
   prediction:
     cmd: python -m src.green_building.models.prediction.train
     deps:
@@ -234,8 +248,8 @@ stages:
       size: 5495
     - path: src/green_building/models/prediction/train.py
       hash: md5
-      md5: aae766566684c757bf139fcca16dc323
-      size: 15855
+      md5: 4c2941456dedc021e7b147aefecb725b
+      size: 15834
     params:
       configs/phase1.yaml:
         prediction:
@@ -278,12 +292,12 @@ stages:
       nfiles: 2
     - path: src/green_building/models/anomaly/detector.py
       hash: md5
-      md5: 8e8edeb36556508a52d8fb52a019b5e1
-      size: 6770
+      md5: 3520df72c7a9b8c75c519c7b3266336b
+      size: 9512
     - path: src/green_building/models/anomaly/train.py
       hash: md5
-      md5: 52bcb9b875e4af659d0c57b403c7e3bb
-      size: 13305
+      md5: b87b3767947d7ce5c8bc1d5b4d9bf583
+      size: 18239
     params:
       configs/phase1.yaml:
         anomaly:
@@ -296,18 +310,18 @@ stages:
     outs:
     - path: artifacts/models/phase1/anomaly
       hash: md5
-      md5: 6e92cb2abe244fc17703b55c7ecf17ee.dir
-      size: 1129708794
-      nfiles: 1515
+      md5: f70db2a22c6111c330e35102db94d83e.dir
+      size: 1129765964
+      nfiles: 1516
     - path: data/outputs/anomaly
       hash: md5
-      md5: 1b35b13dd26778d6bcbce2ec61eeade1.dir
-      size: 327844501
+      md5: f6ed433b4ec68f944055e4d49a0ab2fd.dir
+      size: 326802914
       nfiles: 2
     - path: reports/phase1/anomaly/metrics.json
       hash: md5
-      md5: b11edd426c72779ef9baefe201883618
-      size: 4575
+      md5: f6ae35fde7da7da0c216c1ee7e43550d
+      size: 5561
   performance:
     cmd: python -m src.green_building.models.performance.analysis
     deps:
@@ -326,8 +340,8 @@ stages:
       size: 5495
     - path: src/green_building/models/performance/analysis.py
       hash: md5
-      md5: 15f91846c798e6f982c8bfc34a2236ce
-      size: 14914
+      md5: cb48645615bee9dc0d3995e99885a5d6
+      size: 15683
     params:
       configs/phase1.yaml:
         performance:
@@ -347,81 +361,368 @@ stages:
       nfiles: 1
     - path: data/outputs/performance
       hash: md5
-      md5: 8fd0ef1293b4041af3be738560b6bafb.dir
-      size: 750250
+      md5: 53a55c9d5e4660e3904043142e0825a7.dir
+      size: 751688
       nfiles: 1
     - path: reports/phase1/performance/metrics.json
       hash: md5
-      md5: fa89a1a2fb98f9599139a120d3246bc5
-      size: 6403
+      md5: 8978eb7e61185402eda660c6a1b54430
+      size: 7284
   recommendations:
     cmd: python -m src.green_building.recommendations.integrated
     deps:
     - path: data/outputs/anomaly
       hash: md5
-      md5: 1b35b13dd26778d6bcbce2ec61eeade1.dir
-      size: 327844501
+      md5: f6ed433b4ec68f944055e4d49a0ab2fd.dir
+      size: 326802914
       nfiles: 2
+    - path: data/outputs/anomaly_meters
+      hash: md5
+      md5: 79d4b0f557d8be418256dd18005012b5.dir
+      size: 266994521
+      nfiles: 14
     - path: data/outputs/efficiency
       hash: md5
-      md5: 2662ee7fa5060886d187f24a4ec7c5c4.dir
-      size: 187994
+      md5: 7f105109d0ed89772d7f7cea152c8a8d.dir
+      size: 188583
       nfiles: 1
     - path: data/outputs/performance
       hash: md5
-      md5: 8fd0ef1293b4041af3be738560b6bafb.dir
-      size: 750250
+      md5: 53a55c9d5e4660e3904043142e0825a7.dir
+      size: 751688
       nfiles: 1
     - path: data/outputs/prediction
       hash: md5
       md5: 51b125cacb80b99f8f6cafb36d9e95f4.dir
       size: 770064954
       nfiles: 2
+    - path: data/outputs/prediction_meters
+      hash: md5
+      md5: 10844a455491c483de5bdd99616b19a1.dir
+      size: 646327197
+      nfiles: 14
+    - path: reports/phase1/data/units_check_kaggle.csv
+      hash: md5
+      md5: 6bb48592e8b1bd4e517d7587ea2a02b4
+      size: 1746
     - path: src/green_building/recommendations
       hash: md5
-      md5: 7e7eefa11ba6cbee195e0edd3cbf16ab.dir
-      size: 32454
+      md5: 304316cee501c8e52389802a1a7be771.dir
+      size: 48731
       nfiles: 8
     outs:
     - path: data/outputs/recommendations
       hash: md5
-      md5: 2fd07e87d62c5ec61ea6ace3cc196db6.dir
-      size: 395192
+      md5: 627029ecc642f93d81f8187e00450c27.dir
+      size: 841089
       nfiles: 3
     - path: reports/phase1/recommendations/summary.json
       hash: md5
-      md5: 48046713b560a2af7d9a361cbe4a3932
-      size: 1410
+      md5: 4872ad11b6022e0603d6ab51556a1c36
+      size: 3130
   track:
     cmd: python -m src.green_building.tracking.track_phase1
     deps:
     - path: reports/phase1/anomaly/metrics.json
       hash: md5
-      md5: b11edd426c72779ef9baefe201883618
-      size: 4575
+      md5: f6ae35fde7da7da0c216c1ee7e43550d
+      size: 5561
     - path: reports/phase1/efficiency/metrics.json
       hash: md5
-      md5: 354196f54519a90dca20b4f3c1eb0caa
-      size: 4060
+      md5: d1b5b704d3fb8d96e2046e992317ddea
+      size: 4590
     - path: reports/phase1/performance/metrics.json
       hash: md5
-      md5: fa89a1a2fb98f9599139a120d3246bc5
-      size: 6403
+      md5: 8978eb7e61185402eda660c6a1b54430
+      size: 7284
     - path: reports/phase1/prediction/metrics.json
       hash: md5
       md5: 28ff5ba1fce3d035986a5f235799cbd2
       size: 9127
     - path: reports/phase1/recommendations/summary.json
       hash: md5
-      md5: 48046713b560a2af7d9a361cbe4a3932
-      size: 1410
+      md5: 884901e74a8740438b84d826d23c70ac
+      size: 2189
     - path: src/green_building/tracking
       hash: md5
-      md5: 4b1fbc950c152cc1d9f77b96fbc0c6ea.dir
-      size: 27687
-      nfiles: 6
+      md5: 1fe315e7e0eb1428c49131a10e929727.dir
+      size: 55271
+      nfiles: 9
     outs:
     - path: reports/phase1/tracking.json
       hash: md5
-      md5: 1d81db0a4dda605522bf97793b9a2495
-      size: 2065
+      md5: cb6916c2f5f033dc556b0c6294d63ccb
+      size: 2256
+  prediction_meters:
+    cmd: python -m src.green_building.models.prediction.train_meters --meter 
+      solar && python -m src.green_building.models.prediction.train_meters 
+      --meter irrigation && python -m 
+      src.green_building.models.prediction.train_meters --meter water && python 
+      -m src.green_building.models.prediction.train_meters --meter gas && python
+      -m src.green_building.models.prediction.train_meters --meter hotwater && 
+      python -m src.green_building.models.prediction.train_meters --meter steam 
+      && python -m src.green_building.models.prediction.train_meters --meter 
+      chilledwater && python -m 
+      src.green_building.models.prediction.train_meters --meter electricity
+    deps:
+    - path: data/processed/unified/buildings.parquet
+      hash: md5
+      md5: ac44c5bb5ba26cebc8112b14b0ba689a
+      size: 81950
+    - path: data/processed/unified/panel_hourly
+      hash: md5
+      md5: 02ba63d09b9ca7130f9ce6d5d928f371.dir
+      size: 138193789
+      nfiles: 19
+    - path: data/processed/unified/weather_hourly.parquet
+      hash: md5
+      md5: 49a9504636362bdd7fb811f599b2a657
+      size: 2542132
+    - path: reports/phase1/data/units_check_kaggle.csv
+      hash: md5
+      md5: 6bb48592e8b1bd4e517d7587ea2a02b4
+      size: 1746
+    - path: src/green_building/features/timeseries.py
+      hash: md5
+      md5: 98b585caa2930d8dc911a05eb3cf7a33
+      size: 5495
+    - path: src/green_building/models/prediction/train.py
+      hash: md5
+      md5: 4c2941456dedc021e7b147aefecb725b
+      size: 15834
+    - path: src/green_building/models/prediction/train_meters.py
+      hash: md5
+      md5: 085e91427a4e52e6d5f0f0fd25ba8330
+      size: 16603
+    params:
+      configs/phase1.yaml:
+        meters:
+        - electricity
+        - chilledwater
+        - steam
+        - hotwater
+        - gas
+        - water
+        - irrigation
+        - solar
+        prediction:
+          horizons:
+          - 1
+          - 24
+          rows_per_building: 2500
+          xgb:
+            n_estimators: 600
+            max_depth: 8
+            learning_rate: 0.05
+            subsample: 0.8
+            colsample_bytree: 0.8
+            min_child_weight: 5
+            tree_method: hist
+            early_stopping_rounds: 30
+          seed: 42
+    outs:
+    - path: artifacts/models/phase1/prediction_meters
+      hash: md5
+      md5: ae55e1d1936c454a65ace1cf3a4b5ed1.dir
+      size: 29726287
+      nfiles: 28
+    - path: data/outputs/prediction_meters
+      hash: md5
+      md5: 10844a455491c483de5bdd99616b19a1.dir
+      size: 646327197
+      nfiles: 14
+    - path: reports/phase1/prediction_meters
+      hash: md5
+      md5: f99065faff1381146f1c8166db183eb7.dir
+      size: 1462989
+      nfiles: 43
+  anomaly_meters:
+    cmd: python -m src.green_building.models.anomaly.train --meter chilledwater 
+      && python -m src.green_building.models.anomaly.train --meter steam && 
+      python -m src.green_building.models.anomaly.train --meter hotwater && 
+      python -m src.green_building.models.anomaly.train --meter gas && python -m
+      src.green_building.models.anomaly.train --meter water && python -m 
+      src.green_building.models.anomaly.train --meter irrigation && python -m 
+      src.green_building.models.anomaly.train --meter solar
+    deps:
+    - path: artifacts/models/phase1/prediction_meters
+      hash: md5
+      md5: ae55e1d1936c454a65ace1cf3a4b5ed1.dir
+      size: 29726287
+      nfiles: 28
+    - path: data/outputs/prediction_meters
+      hash: md5
+      md5: 10844a455491c483de5bdd99616b19a1.dir
+      size: 646327197
+      nfiles: 14
+    - path: src/green_building/models/anomaly/detector.py
+      hash: md5
+      md5: 3520df72c7a9b8c75c519c7b3266336b
+      size: 9512
+    - path: src/green_building/models/anomaly/train.py
+      hash: md5
+      md5: b87b3767947d7ce5c8bc1d5b4d9bf583
+      size: 18239
+    - path: src/green_building/models/prediction/train_meters.py
+      hash: md5
+      md5: 085e91427a4e52e6d5f0f0fd25ba8330
+      size: 16603
+    params:
+      configs/phase1.yaml:
+        anomaly:
+          n_estimators: 200
+          contamination: 0.02
+          zscore_threshold: 3.5
+          episode_gap_hours: 1
+          injection_buildings: 150
+          seed: 42
+    outs:
+    - path: artifacts/models/phase1/anomaly_meters
+      hash: md5
+      md5: 938385dddc88795eccbdcb3773aebc4e.dir
+      size: 951771393
+      nfiles: 1296
+    - path: data/outputs/anomaly_meters
+      hash: md5
+      md5: 79d4b0f557d8be418256dd18005012b5.dir
+      size: 266994521
+      nfiles: 14
+    - path: reports/phase1/anomaly_meters
+      hash: md5
+      md5: 8baefa1193e762f19c74cf9a50c8e744.dir
+      size: 81456
+      nfiles: 8
+  drift_scenarios:
+    cmd: python scripts/induce_drift.py
+    deps:
+    - path: artifacts/models/phase1/prediction
+      hash: md5
+      md5: f8a39e1ce290cc3e77b432402144aa27.dir
+      size: 14361023
+      nfiles: 2
+    - path: artifacts/models/phase1/prediction_meters
+      hash: md5
+      md5: ae55e1d1936c454a65ace1cf3a4b5ed1.dir
+      size: 29726287
+      nfiles: 28
+    - path: data/outputs/prediction
+      hash: md5
+      md5: 51b125cacb80b99f8f6cafb36d9e95f4.dir
+      size: 770064954
+      nfiles: 2
+    - path: data/outputs/prediction_meters
+      hash: md5
+      md5: 10844a455491c483de5bdd99616b19a1.dir
+      size: 646327197
+      nfiles: 14
+    - path: data/processed/unified/buildings.parquet
+      hash: md5
+      md5: ac44c5bb5ba26cebc8112b14b0ba689a
+      size: 81950
+    - path: data/processed/unified/meter_readings
+      hash: md5
+      md5: 9a3976ce2d06e28618c212109342f2b6.dir
+      size: 266534011
+      nfiles: 8
+    - path: data/processed/unified/weather_hourly.parquet
+      hash: md5
+      md5: 49a9504636362bdd7fb811f599b2a657
+      size: 2542132
+    - path: scripts/induce_drift.py
+      hash: md5
+      md5: 282adcf040190a11d8e6e65470476cba
+      size: 17885
+    - path: src/green_building/features/timeseries.py
+      hash: md5
+      md5: 98b585caa2930d8dc911a05eb3cf7a33
+      size: 5495
+    - path: src/green_building/models/prediction/train.py
+      hash: md5
+      md5: 4c2941456dedc021e7b147aefecb725b
+      size: 15834
+    - path: src/green_building/models/prediction/train_meters.py
+      hash: md5
+      md5: 085e91427a4e52e6d5f0f0fd25ba8330
+      size: 16603
+    outs:
+    - path: data/monitoring/scenarios
+      hash: md5
+      md5: 89424e9458daccfa04574a6c930d5581.dir
+      size: 165608743
+      nfiles: 16
+  drift:
+    cmd: python -m src.green_building.monitoring.run --rule A
+    deps:
+    - path: data/monitoring/scenarios
+      hash: md5
+      md5: 89424e9458daccfa04574a6c930d5581.dir
+      size: 165608743
+      nfiles: 16
+    - path: data/outputs/prediction
+      hash: md5
+      md5: 51b125cacb80b99f8f6cafb36d9e95f4.dir
+      size: 770064954
+      nfiles: 2
+    - path: data/outputs/prediction_meters
+      hash: md5
+      md5: 10844a455491c483de5bdd99616b19a1.dir
+      size: 646327197
+      nfiles: 14
+    - path: data/processed/unified/buildings.parquet
+      hash: md5
+      md5: ac44c5bb5ba26cebc8112b14b0ba689a
+      size: 81950
+    - path: data/processed/unified/meter_readings
+      hash: md5
+      md5: 9a3976ce2d06e28618c212109342f2b6.dir
+      size: 266534011
+      nfiles: 8
+    - path: data/processed/unified/weather_hourly.parquet
+      hash: md5
+      md5: 49a9504636362bdd7fb811f599b2a657
+      size: 2542132
+    - path: src/green_building/monitoring/compute.py
+      hash: md5
+      md5: 5c1ea2c4e5dec08f8c98a258f4c24a65
+      size: 18823
+    - path: src/green_building/monitoring/drift.py
+      hash: md5
+      md5: 4b54d87d486d9aca407a5e8618f7ab48
+      size: 7456
+    - path: src/green_building/monitoring/run.py
+      hash: md5
+      md5: d2e1c5eb64a83f8840c3a5b2e2f2f4c4
+      size: 53941
+    outs:
+    - path: configs/monitoring.yaml
+      hash: md5
+      md5: ec71ad57d4ac4b90b4971eff73a9d01a
+      size: 13614
+    - path: data/monitoring/drift_results.json
+      hash: md5
+      md5: 3a3af94e7c494f50b3c1ec9f67a9cb54
+      size: 19752990
+    - path: reports/phase3/building_thresholds.json
+      hash: md5
+      md5: 6a3da3dcc82771e4421a8907a312f1ed
+      size: 1026617
+    - path: reports/phase3/calibration.json
+      hash: md5
+      md5: cb29d1c0f7cbbc152fd154eed130895e
+      size: 48497
+    - path: reports/phase3/dead_meters.csv
+      hash: md5
+      md5: a75ff1b34a9becdccd527ab58005ec21
+      size: 181040
+    - path: reports/phase3/drift_summary.json
+      hash: md5
+      md5: 29ae951f38311cf0497deac60a8deb10
+      size: 268200
+    - path: reports/phase3/live_reference.json
+      hash: md5
+      md5: 8be4ddfd54290b868eb45eb8214dd6c9
+      size: 95020
+    - path: reports/phase3/site_thresholds.json
+      hash: md5
+      md5: 5dfcf7dee9cd72a317b259e0bb8ea7c1
+      size: 4813

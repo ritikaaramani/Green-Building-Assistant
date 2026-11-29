@@ -12,6 +12,7 @@ import pytest
 
 from scripts import promote
 from src.green_building import quality_gates as qg
+from tests.unit.test_promote_rollback import history_with_candidate
 
 REPO = Path(__file__).resolve().parents[2]
 EXPECTED_GATES = {
@@ -34,8 +35,9 @@ def _worsened_copy(tmp_path: Path) -> Path:
 
 
 @pytest.fixture(autouse=True)
-def no_wandb(monkeypatch):
+def no_wandb(monkeypatch, tmp_path):
     monkeypatch.delenv(qg.ENV_ROOT, raising=False)
+    history_with_candidate(monkeypatch, tmp_path, "gba-prediction", "v1")   # never the committed history file
     monkeypatch.setattr(promote, "move_alias", lambda *a, **k: pytest.fail("W&B must not be touched in this test"))
 
 
@@ -82,3 +84,22 @@ def test_argument_errors():
         promote.main(["--model", "not-a-model", "--version", "v1"])
     with pytest.raises(FileNotFoundError):
         promote.main(["--model", "gba-anomaly", "--version", "v1", "--metrics-root", "does/not/exist"])
+
+
+def test_per_meter_models_use_only_their_meters_gates():
+    """gba-prediction-<meter>: that meter's generated gates only; the electricity gates stay with gba-prediction."""
+    res = promote.check_gates("gba-prediction-steam")
+    assert {r.id for r in res} == {"m2_steam_h1_test_nmae_vs_persistence", "m2_steam_h24_test_nmae_vs_persistence"}
+    assert {r.id for r in promote.check_gates("gba-prediction")} == EXPECTED_GATES["gba-prediction"]
+
+
+@pytest.mark.parametrize("model", ["gba-prediction-hotwater", "gba-prediction-irrigation", "gba-prediction-solar"])
+def test_per_meter_model_with_a_known_exception_is_refused(model):
+    """A meter that does not beat persistence at some horizon is never promoted."""
+    with pytest.raises(promote.GateFailure, match="test_nmae_vs_persistence"):
+        promote.check_gates(model)
+
+
+def test_unknown_per_meter_collection_is_refused():
+    with pytest.raises(promote.GateFailure, match="no quality gates"):
+        promote.check_gates("gba-prediction-electricity")

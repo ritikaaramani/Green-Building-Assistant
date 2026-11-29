@@ -1,0 +1,41 @@
+/* Styles of the pipeline tabs. Owner: platform-pipeline session. Shared tokens and components stay in site.css. */
+.pipe-nav { display:flex; flex-wrap:wrap; gap:5px; margin:0 0 16px; padding:5px; border:1px solid var(--line); border-radius:10px; background:var(--panel); }
+.pipe-nav a { max-width:100%; padding:6px 10px; border-radius:7px; color:var(--ink-2); text-decoration:none; font-size:12px; font-weight:600; overflow-wrap:anywhere; }
+.pipe-nav a:hover, .pipe-nav a[aria-current="page"] { color:var(--accent); background:var(--accent-soft); }
+.pipe-card { min-width:0; overflow-wrap:anywhere; }
+.pipe-card h2 { margin-top:0; }
+.pipe-card iframe { width:100%; }
+.pipe-meaning { border-left:4px solid var(--accent); }
+.pipe-meaning h2 { font-size:17px; }
+.pipe-meaning p { margin-bottom:0; max-width:78ch; }
+.pipe-pending { padding:10px 12px; border:1px solid var(--line-strong); border-radius:8px; background:var(--surface); overflow-wrap:anywhere; }
+.pipe-checks { display:grid; gap:7px; }
+.pipe-check { padding:9px 11px; border:1px solid var(--line); border-radius:8px; background:var(--panel); }
+.pipe-check summary { cursor:pointer; display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; }
+.pipe-check summary > span:last-child { margin-left:auto; color:var(--ink-2); font-size:12px; }
+.pipe-check p { margin-bottom:4px; }
+.pipe-check ul { margin:6px 0; padding-left:20px; overflow-wrap:anywhere; }
+.pipe-flow { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px; padding:16px 0; }
+.pipe-flow span { flex:1 1 120px; min-width:0; padding:12px 8px; border:1px solid var(--line-strong); border-radius:9px; background:var(--accent-soft); text-align:center; font-weight:700; overflow-wrap:anywhere; }
+.pipe-flow b { color:var(--accent); }
+.pipe-frame { display:block; min-height:420px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+.pipe-card .tablewrap { max-width:100%; }
+.pipe-card table { min-width:520px; }
+@media (max-width:560px) {
+  .pipe-nav { gap:3px; }
+  .pipe-nav a { padding:6px 7px; font-size:11px; }
+  .pipe-frame { min-height:360px; }
+  .pipe-flow { align-items:stretch; }
+  .pipe-flow span { flex-basis:100%; }
+  .pipe-flow b { text-align:center; transform:rotate(90deg); }
+  .pipe-check summary > span:last-child { margin-left:0; }
+}
+.pipe-nav a .pipe-n { display:inline-block; min-width:1.5em; margin-right:2px; color:var(--muted); font-variant-numeric:tabular-nums; }
+.pipe-nav a[aria-current="page"] .pipe-n { color:var(--accent); }
+.pipe-promo { margin:10px 0 14px; padding:10px 12px; border:1px solid var(--line); border-radius:8px; }
+.pipe-promo p { margin:4px 0 8px; }
+.pipe-card iframe.pipe-frame { min-height:240px; height:420px; background:transparent; }
+
+/* Phase 1 / 2 / 3 step navigation (js/pipeline.js phaseNav) */
+.phase-nav { align-items:center; }
+.phase-nav .phase-title { flex-basis:100%; padding:2px 8px 4px; font-size:12px; font-weight:700; color:var(--ink); }

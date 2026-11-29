@@ -1,0 +1,129 @@
+{
+ "set": "dead (>= 152 of 168 h zero or missing) in every 2016 week, some reading in 2016, zero in most hours of every dead week (reports/phase3/dead_meters.csv)",
+ "by_meter": {
+  "chilledwater": 15,
+  "gas": 7,
+  "hotwater": 10,
+  "irrigation": 13,
+  "steam": 5,
+  "water": 16
+ },
+ "model1": {
+  "assessed": 0,
+  "of": 66,
+  "check_data_no_valid_readings": 66,
+  "bands": {},
+  "peer_groups_with_one": 0,
+  "other_building_meters_ranked_in_those_groups": 0
+ },
+ "model2": {
+  "chilledwater": {
+   "h1": {
+    "dead_buildings": 15,
+    "dead_buildings_in_training": 1,
+    "dead_rows_sampled": 620,
+    "all_rows_sampled": 1252103,
+    "dead_share_of_training_rows": 0.0005,
+    "buildings_in_training": 506
+   },
+   "h24": {
+    "dead_buildings": 15,
+    "dead_buildings_in_training": 1,
+    "dead_rows_sampled": 620,
+    "all_rows_sampled": 1251965,
+    "dead_share_of_training_rows": 0.0005,
+    "buildings_in_training": 506
+   }
+  },
+  "gas": {
+   "h1": {
+    "dead_buildings": 7,
+    "dead_buildings_in_training": 1,
+    "dead_rows_sampled": 2121,
+    "all_rows_sampled": 406309,
+    "dead_share_of_training_rows": 0.0052,
+    "buildings_in_training": 164
+   },
+   "h24": {
+    "dead_buildings": 7,
+    "dead_buildings_in_training": 1,
+    "dead_rows_sampled": 2102,
+    "all_rows_sampled": 406256,
+    "dead_share_of_training_rows": 0.0052,
+    "buildings_in_training": 164
+   }
+  },
+  "hotwater": {
+   "h1": {
+    "dead_buildings": 10,
+    "dead_buildings_in_training": 3,
+    "dead_rows_sampled": 2785,
+    "all_rows_sampled": 385946,
+    "dead_share_of_training_rows": 0.0072,
+    "buildings_in_training": 160
+   },
+   "h24": {
+    "dead_buildings": 10,
+    "dead_buildings_in_training": 3,
+    "dead_rows_sampled": 2762,
+    "all_rows_sampled": 385916,
+    "dead_share_of_training_rows": 0.0072,
+    "buildings_in_training": 160
+   }
+  },
+  "irrigation": {
+   "h1": {
+    "dead_buildings": 13,
+    "dead_buildings_in_training": 2,
+    "dead_rows_sampled": 4635,
+    "all_rows_sampled": 51004,
+    "dead_share_of_training_rows": 0.0909,
+    "buildings_in_training": 22
+   },
+   "h24": {
+    "dead_buildings": 13,
+    "dead_buildings_in_training": 2,
+    "dead_rows_sampled": 4530,
+    "all_rows_sampled": 50771,
+    "dead_share_of_training_rows": 0.0892,
+    "buildings_in_training": 22
+   }
+  },
+  "steam": {
+   "h1": {
+    "dead_buildings": 5,
+    "dead_buildings_in_training": 0,
+    "dead_rows_sampled": 0,
+    "all_rows_sampled": 818723,
+    "dead_share_of_training_rows": 0.0,
+    "buildings_in_training": 332
+   },
+   "h24": {
+    "dead_buildings": 5,
+    "dead_buildings_in_training": 0,
+    "dead_rows_sampled": 0,
+    "all_rows_sampled": 818406,
+    "dead_share_of_training_rows": 0.0,
+    "buildings_in_training": 332
+   }
+  },
+  "water": {
+   "h1": {
+    "dead_buildings": 16,
+    "dead_buildings_in_training": 0,
+    "dead_rows_sampled": 0,
+    "all_rows_sampled": 308808,
+    "dead_share_of_training_rows": 0.0,
+    "buildings_in_training": 126
+   },
+   "h24": {
+    "dead_buildings": 16,
+    "dead_buildings_in_training": 0,
+    "dead_rows_sampled": 0,
+    "all_rows_sampled": 308790,
+    "dead_share_of_training_rows": 0.0,
+    "buildings_in_training": 126
+   }
+  }
+ }
+}

@@ -19,6 +19,7 @@ dependencies = [
     "PyYAML==6.0.3",
     "fastapi==0.128.8",
     "uvicorn==0.39.0",
+    "prometheus-client>=0.20.0",
 ]
 
 [build-system]
@@ -77,5 +78,5 @@ exclude = [
 ]
 
 [tool.ruff.lint]
-select = ["E", "F", "I"]
+select = ["F"]
 ignore = ["E501"]

@@ -20,7 +20,7 @@ import xgboost as xgb
 from src.green_building.config import splits
 from src.green_building.features import timeseries as fts
 from src.green_building.models.anomaly import train as m3
-from src.green_building.models.anomaly.detector import FEATURES, BuildingDetector, score
+from src.green_building.models.anomaly.detector import BuildingDetector, FEATURES, postprocess, score
 from src.green_building.models.performance import analysis as m4
 from src.green_building.models.prediction import train as m2
 
@@ -190,10 +190,13 @@ def test_m3_loads(pipeline, m3_index, anomaly_scores):
     preds = pd.read_parquet(pipeline["root"] / "data/outputs/prediction/predictions_h1.parquet",
                             columns=["building_id", "timestamp", "split", "actual", "xgboost"])
     evalrows = preds[preds["split"].isin(["validation", "test"])]
+    rule = json.loads((model_dir / "transition_hours.json").read_text())  # the published post-processing rule
+    assert isinstance(rule["applied"], bool) and set(rule["hours"]) == set(m3_index["buildings"])
     for bid in m3_index["buildings"]:
         det = m3.load_detector(model_dir, bid)
         assert isinstance(det, BuildingDetector) and det.building_id == bid
-        again = score(det, evalrows[evalrows["building_id"] == bid], pipeline["cfg"]).reset_index(drop=True)
+        again = score(det, evalrows[evalrows["building_id"] == bid], pipeline["cfg"])
+        again = postprocess(again, rule, pipeline["cfg"]["anomaly"]["episode_gap_hours"]).reset_index(drop=True)
         stored = anomaly_scores[anomaly_scores["building_id"] == bid].sort_values("timestamp").reset_index(drop=True)
         assert len(again) == len(stored) > 0
         np.testing.assert_array_equal(again["timestamp"].to_numpy(), stored["timestamp"].to_numpy())

@@ -40,4 +40,9 @@ if [ "$missing" = "1" ] && [ "${GBA_SKIP_DVC_PULL:-0}" != "1" ]; then
   fi
 fi
 
-exec uvicorn src.green_building.api.app:app --host "${HOST:-0.0.0.0}" --port "${PORT:-8000}"
+RELOAD_ARGS=""
+if [ "${UVICORN_RELOAD:-0}" = "1" ] || [ "${DEBUG:-0}" = "1" ]; then
+  RELOAD_ARGS="--reload --reload-dir src"
+fi
+
+exec uvicorn src.green_building.api.app:app --host "${HOST:-0.0.0.0}" --port "${PORT:-8000}" $RELOAD_ARGS

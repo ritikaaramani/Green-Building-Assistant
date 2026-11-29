@@ -1,426 +1,112 @@
-# AI-Based Green Building Assistant — project context
+# AI-Based Green Building Assistant: project context
 
-> **Maintenance rule:** Whenever Claude changes code, data, configs, DVC/W&B setup, branches or plans
-> in this repo, it updates the relevant section of this file in the same change and adds a line
-> to the Change log at the bottom (date, what, why). Keep it factual; numbers must be measured,
-> not estimated.
-
-Full audit + target architecture (team doc):
-https://claude.ai/artifact/RDHLq9PSZMPSiDz6Emnhvv (2026-11-09)
+> **Maintenance rule.** Keep this file short; it is loaded into every session. After any change, update the relevant
+> line here (only if it changes what a future session must know) and add one dated line to `docs/CHANGELOG.md` under your
+> branch's heading. Keep **Now** current. Numbers must be measured, never estimated. Full history: `docs/CHANGELOG.md`.
 
 ## Goal
 
-One integrated assistant on the **Building Data Genome Project 2 (BDG2)** dataset with four
-components feeding a recommendation engine and a dashboard:
+One MLOps platform for the Building Data Genome Project 2 (BDG2): M1 efficiency (peer benchmark), M2 prediction (XGBoost
+t+1 h / t+24 h), M3 anomaly (IsolationForest on M2 residuals), M4 performance (change-point weather models),
+recommendations, all 8 meters. One site (`dashboard/`) served by the FastAPI app, deployed on Vercel.
 
-1. Energy efficiency assessment
-2. Energy anomaly detection
-3. Energy consumption prediction (XGBoost)
-4. Building performance analysis
+## Hard rules (project owner)
 
-## Hard rules (from the project owner)
+- Don't delete files: move superseded code to `legacy/`.
+- Don't retrain, modify datasets or overwrite evaluation reports unless asked. Never invent statistics, results or labels.
+  Never sum meters with different units; never treat missing readings as zero.
+- Commits: **no `Co-Authored-By` line** (Vercel Hobby blocks the deploy). PR bodies end with
+  "🤖 Generated with [Claude Code](https://claude.com/claude-code)". Report pushes by commit message, not hash.
+- Merge stage by stage into `phase3-monitoring` with normal merge commits once CI is green; `main` only after the owner
+  confirms.
+- Never print or write the DagsHub token, W&B key or `GBA_API_KEY` (only in the git-ignored `.env`, `~/_netrc`,
+  `.dvc/config.local`). Never set `GBA_MODEL_ALIAS=latest`. Tests never touch real W&B (`tests/conftest.py` guard).
+  gba-prediction production may move only when all configured quality gates pass and the same-row champion comparison is not worse; simulated-drift candidates never promote. Production is v0 (v4, the Full retrain that beat it, rolled back 2026-11-29 so the demo retrain can promote); a Full retrain (`scripts/full_retrain.py`, 7-10 min) promotes only if it beats it. gba-anomaly: v0 in production; the
+  Anomalies tab's Full retrain (`scripts/full_retrain_m3.py`, about 14 min + about 1 GB W&B upload) promotes only if the gates pass and
+  its injected-anomaly F1 is not worse on the same hours; detector files in git-ignored `artifacts/models/phase3/anomaly/`.
+  On Vercel both Full retrain buttons run on GitHub Actions (`.github/workflows/full-retrain.yml`, started by a
+  `full-retrain/...` tag; docs/MODEL_VERSIONING.md "Full retrain from the deployed site"); new M2 versions are DVC-tracked. Don't touch or run the DVC `track` stage.
+- LF line endings: write files with `newline="\n"`; after `dvc commit` run `sed -i 's/\r$//' dvc.lock`;
+  `git ls-files --eol | grep -c w/crlf` must be 0.
 
-- Do not delete existing files (move superseded code to `legacy/` instead).
-- Do not retrain models, modify datasets or overwrite evaluation reports unless explicitly asked.
-- Do not invent dataset statistics, model results or efficiency labels.
-- Never sum meters with different units; never treat missing readings as zero.
-- Work is phased: Phase 1 = foundation only. Do not start Phase 2/3 until asked.
+## Environment and commands (Windows, this machine)
 
-## Team / branches
+- Python: `.venv/Scripts/python.exe` (3.9; CI uses 3.12). DVC: `.venv/Scripts/dvc.exe`. GitHub CLI:
+  `"/c/Program Files/GitHub CLI/gh.exe"`. W&B login in `~/_netrc`.
+- Site + API: `.venv/Scripts/python.exe -m uvicorn src.green_building.api.app:app --port 8000 --env-file .env`, then
+  http://127.0.0.1:8000/ (POST inference needs `GBA_API_KEY`; the site asks once per session).
+- All tests + quality gates: `.venv/Scripts/python.exe scripts/run_quality_checks.py` (must end ALL CHECKS PASSED).
+  Lint as CI: `.venv/Scripts/python.exe -m ruff check src tests scripts --select F`. Test counts live in
+  `reports/phase1/tests/junit.xml` and CI logs, never hardcoded here.
+- Data: `dvc pull dvc.yaml data/raw/bdg2.dvc data/processed/bdg2_integrated.parquet.dvc` (DagsHub remote `dagshub`).
+- Monitoring (local): uvicorn with `--host 0.0.0.0`, then `docker compose -f docker-compose.yml -f
+  deployment/monitoring/docker-compose.host-api.yml up -d prometheus node-exporter grafana` (Grafana :3000, Prometheus :9090).
+- Vercel: `vercel.json` build = `deployment/vercel/fetch_data.py`; data/models/reports are downloaded at cold start
+  (`runtime_files.py`, `remote_data.py`); bundle 427 MB of 500 MB: nothing new goes into the function bundle. /tmp is the hard limit: Vercel installs the
+  dependencies into /tmp/_vc_deps (529 of 537 MB, 2026-11-29); `runtime_files` deletes the libraries' test suites there
+  first (~79 MB), which is what the 85 MB of runtime files fit into. Adding runtime files or dependencies can break cold start.
 
-| Branch | Owner | Content |
+## Data facts (measured)
+
+BDG2: 1,636 buildings, 19 sites, hourly 2016-01-01 → 2017-12-31 (17,544 h), site-local time. Meters (buildings): electricity
+1,578 · chilledwater 555 · steam 370 · hotwater 185 · gas 177 · water 146 · irrigation 37 · solar 5. Units: electricity and
+solar kWh; chilled/hot water kWh at the checked Kaggle sites, native elsewhere; steam, gas, water, irrigation native.
+Split: train 2016 / validation 2017 H1 / test 2017 H2 (`configs/phase1.yaml` `splits`). License CC BY-SA 4.0
+(`docs/DATA_CARD.md`; dataset approval date/approver still TODO for the owner). 16 data checks:
+`reports/phase1/data/validation.json`.
+
+## Where things are
+
+| Area | Code / files | Docs |
 |---|---|---|
-| `phase1-integration` (working branch, pushed 2026-11-10, CI green) | Ritika | Integrated pipeline M1–M4, recommendations, API/dashboard, `/present` page + interactive demo, W&B tracking; branched from `ritika_model2`. PR into `main` drafted (`docs/PR_phase1_into_main.md`, kept on this branch only), never opened; superseded by PR #5 (`phase2-inference` → `main`, which contains this branch) |
-| `phase2-inference` (branched 2026-11-10 from `phase1-integration` at `84cfe71`) | Ritika | Phase 2 Part 2: model loader (W&B Registry + local fallback), `/api/v1` inference service, `scripts/promote.py`. All Phase 2 work goes here; Part 4 (CI/CD + Docker) merged in via PRs #2–#4 (2026-11-11). PR #5 into `main` merged 2026-11-12; later commits (Render entrypoint, Vercel) merged via PR #7. Backup tag of the pre-split head: `backup/phase1-integration-before-split` |
-| `part1-model-testing` (from `phase1-integration` `84cfe71`; pushed and merged into `phase2-inference` 2026-11-10) | Saakshi | Part 1: legacy tests moved, model-level tests, quality gates, model cards, `scripts/run_quality_checks.py`. PR into `phase1-integration` drafted (`docs/PR_part1_model_testing.md`), not opened |
-| `ritika_model2` | Ritika | Model 2 (prediction), dashboard, tracking; all other branches merged in on 2026-11-09 |
-| `model1-building-efficiency` | Saakshi | Model 1 on CBECS 2018 |
-| `feature/model3-energy-anomaly` | — | Model 3 anomaly prototype |
-| `feature/intervention-recommendation` | Saawan | Integrated parquet, feature splits, recommendation engine |
-| `feature/docker-containerization`, `feature/part4-cicd` | — | Phase 2 Part 4: Docker (`deployment/docker/Dockerfile.api`, `docker-compose.yml`, `docs/DOCKER_DEMO.md`), GHCR publish (`cd.yml`), Ruff lint in CI. Merged into `phase2-inference` (PRs #2, #3, #4) |
-| `main` | shared | Production branch on Vercel. PR #5 (`phase2-inference`, merged 2026-11-12 06:16), PR #6 (Saawan, `fix/render-dvc-data`: `deployment/docker/start.sh`), then `phase2-inference` again via PR #7 (Render entrypoint + Vercel) |
+| Pipeline | `dvc.yaml` (15 stages), `configs/phase1.yaml` | `docs/DVC_STATUS.md` |
+| M1–M4 | `src/green_building/models/{efficiency,prediction,anomaly,performance}/` (`model.py`, `train.py`, `test.py`) | `docs/model_cards/` |
+| Recommendations | `src/green_building/recommendations/integrated.py` | model card |
+| Serving | `api/app.py`, `api/v1/{routes,schemas,monitoring,mlops,pipeline_map}.py`, `serving/{registry,inference}.py` | README |
+| Drift | `monitoring/{drift,compute,run,live,simulate}.py`, `reports/phase3/*thresholds.json` | `docs/DRIFT.md` |
+| Versioning | `versioning.py`, `scripts/{promote,rollback,log_version_to_wandb}.py`, `reports/phase3/model_versions.json` | `docs/MODEL_VERSIONING.md` |
+| Gates / tests | `configs/quality_gates.yaml` (36 gates), `quality_gates.py`, `tests/` | `docs/TESTING.md` |
+| Tracking | `tracking/`, W&B Registry `gba-*` | `docs/TRACKING.md` |
+| Governance | | `docs/GOVERNANCE.md`, `docs/INCIDENTS.md` |
+| Site | see "Site modules" below; `/present` = Phase 1 page (`dashboard/present.*`, `demo.js`) | |
+| Assistant (chatbot) | `assistant/{router,data,facts,llm,service}.py`, `api/v1/assistant.py`, `dashboard/js/assistant.js`; env `GROQ_API_KEY` (never logged/returned), `GROQ_MODEL` | `tests/unit/test_assistant.py` |
+| Legacy | `legacy/` (React MLOps app in `legacy/frontend/`, old tests, old dashboard) | |
 
-Remotes: Git → GitHub `ritikaaramani/Green-Building-Assistant`; DVC → DagsHub
-`https://dagshub.com/ritikaaramani/Green-Building-Assistant.dvc` (remote `dagshub`, default).
-The model3 branch had switched DVC to DagsHub's S3 endpoint; the HTTPS URL was kept on merge.
+## Site modules (two sessions work in parallel; stay inside your files)
 
-## Environment
+`dashboard/index.html` loads `site.js` (core: helpers, state, picker, charts, `registerTab`/`registerView`), then
+`js/models.js`, `js/live.js`, `js/pipeline.js`, `js/mlops.js`, and `js/boot.js` (routing, footer) last. A module adds a
+tab with `registerTab(key, label, order[, href])` and `registerView(key, fn, {top, picker})`; no core edit needed.
 
-- Since PRs #3/#4 (2026-11-11) `pyproject.toml` requires Python `>=3.10,<3.13` and `wandb==0.31.0`; CI uses 3.12. The
-  Windows `.venv` below is still Python 3.9 + wandb 0.26.1 and must be rebuilt on 3.10–3.12 to install `.[dev]`.
-  `[tool.ruff] target-version` is still `py39` (mismatch, not fixed).
-- Windows, PowerShell. Python venv at `.venv` (Python 3.9). `dvc` is only in the venv:
-  use `.venv\Scripts\dvc.exe` or activate with `.\.venv\Scripts\Activate.ps1`.
-- `.venv` now has `xgboost`, `pytest`, `wandb` 0.26.1 (checked 2026-11-10). Run with `.venv/Scripts/python.exe`,
-  not the system Python 3.9.2. W&B login is in `~/_netrc`.
-- macOS (Saakshi, branch `part1-model-testing`, 2026-11-10): `uv venv --python 3.11 .venv && source .venv/bin/activate
-  && uv pip install ".[dev]"` → Python 3.11.15, xgboost 2.1.4 imports without `brew install libomp`. Without DVC data:
-  `WANDB_MODE=disabled python -m pytest -rs` → 76 passed, 58 skipped, 0 failed before Part 1 Phase 1 (skips: 35 Model 3
-  prototype, 15 ENB2012, 7 `test_phase1_smoke` + 1 `test_model2_inference` that need DVC outputs); after it: 76 passed,
-  9 skipped, 0 failed, and all 9 skips are `data`-marked "needs DVC data" (`-m "not data"` → 76 passed, 9 deselected).
-  After Part 1 Phase 2: 94 passed, 14 skipped (all `data`), 0 failed, ~8 s wall time.
-  After Part 1 Phase 3: 147 passed, 14 skipped (all `data`), 0 failed, ~16 s wall time.
-  After Part 1 Phase 4: 161 passed, 14 skipped (all `data`), 0 failed.
-- Shared synthetic fixture: `tests/conftest.py` (`phase1_pipeline`, session scope, builds once in 6.0–7.4 s on this Mac;
-  `pipeline`, module scope, sets `GBA_ROOT` per module). Model-level tests: `tests/models/test_model_level.py` (CI-safe) and
-  `tests/models/test_real_artifacts.py` (`data`; streams the real parquet files). Measured values are written with
-  `record_property`, so `--junitxml` captures them.
-- Legacy tests: 50 tests that could only skip live in `legacy/tests/` (not collected; `testpaths = ["tests"]`), see
-  `legacy/tests/README.md`. Run explicitly with `python -m pytest legacy/tests` (→ 50 skipped without their data).
-- `pyproject.toml` added; legacy `requirements-mlflow.txt`, `requirements-model1.txt` kept. Since 2026-11-12 the base
-  dependencies are serving-only (what Vercel installs); `matplotlib`, `wandb`, `dvc` are the `pipeline` extra, which `dev`
-  includes (`pip install ".[dev]"` unchanged) and Docker installs (`.[pipeline]`). On Linux xgboost is `xgboost-cpu==2.1.4`
-  (no CUDA/nccl); macOS/Windows keep `xgboost==2.1.4`.
-- Integrated pipeline: `dvc.yaml` (11 stages, params in `configs/phase1.yaml`), all locked in `dvc.lock`.
-  Model 3 needs ~15 min and is memory-bound (N_JOBS=4); close other apps if free RAM < 2 GB.
-- **Tests: one command** (Part 1, 2026-11-10): `python scripts/run_quality_checks.py` (Windows: `.venv\Scripts\python.exe
-  scripts\run_quality_checks.py`; Mac/Linux also `make check`). It sets `WANDB_MODE=disabled`, runs the full pytest suite,
-  prints the gate table, ends with `ALL CHECKS PASSED` / `FAILED: …` and exits non-zero on any failure. Options:
-  `--metrics-root <folder>` (= `GBA_METRICS_ROOT`), `--junitxml <path>` (written with `hostname` and absolute paths
-  stripped). CI runs it. Explained in `docs/TESTING.md`.
-- **Test counts: do not hardcode them here or in the docs.** The source of truth is `reports/phase1/tests/junit.xml`
-  (the last committed run with `--junitxml`; `/present` reads it) and the last line of the latest CI log. Regenerate the
-  file with `python scripts/run_quality_checks.py --junitxml reports/phase1/tests/junit.xml` (sanitized automatically) and
-  commit it together with any change that adds or removes tests. Last measured 2026-11-11 on `phase2-inference`: this
-  Windows machine, Python 3.9, DVC data pulled → 232 passed, 0 skipped, 14/14 gates PASS (that run wrote the committed
-  `junit.xml`); CI (ubuntu-24.04, Python 3.9, no DVC data) → 218 passed, 14 skipped; same counts on Python 3.12 after
-  PR #4 (run 43087290707, 2026-11-11) (all `data`: 5 real-artifact, 7 Phase 1
-  smoke, 2 legacy Model 2 inference). The 7 v1 parity tests run in CI from `tests/fixtures/v1_parity/`. Older counts in the
-  change log are historical. `phase1-integration` has no Part 1 tests: its CI shows 79 passed, 58 skipped (2026-11-11).
-- Line endings: `.gitattributes` forces LF and `dvc.lock` hashes depend on it. When writing files from Python use
-  `open(..., "w", newline="
-")` (Windows text mode writes CRLF); `dvc commit` writes `dvc.lock` with CRLF, so run
-  `sed -i 's/
-$//' dvc.lock` after it. Check: `git ls-files --eol | grep -c w/crlf` must be 0.
-- GitHub CLI installed 2026-11-10 at `C:\Program Files\GitHub CLI\gh.exe` (may not be on PATH in old shells), logged in.
-  CI: `gh run list --branch phase1-integration`, `gh run view <id> --log-failed`.
-- Model loading for serving (`serving/registry.py`): W&B Registry `gba-*:production` first (per-file download into
-  git-ignored `artifacts/models/registry/`), local `artifacts/models/phase1/` otherwise. Env: `WANDB_MODE=disabled|offline`
-  or `GBA_MODEL_SOURCE=local` forces local; `GBA_MODEL_ALIAS` picks another alias. Live check 2026-11-10: alias resolves in
-  ~8 s, `xgb_h24.json` (3.3 MB) in ~6 s, one detector + index from the 1.1 GB anomaly bundle in ~6 s.
-- `dvc pull` fails on two objects in no reachable cache: the two ENB2012 files (Rvk1110; legacy, out of Phase 1
-  scope). The four CBECS Model 1 pointers were pushed by Saakshi on 2026-11-10 and are now on DagsHub. Details + md5s:
-  `docs/DVC_STATUS.md`. DagsHub push needs credentials in the git-ignored `.dvc/config.local`
-  (`dvc remote modify dagshub --local auth basic|user|password`, password = the DagsHub access token). Pull targets explicitly. Phase 1 (verified from a fresh clone 2026-11-10; `dvc status` then shows
-  only `track: always changed`):
-
-```powershell
-.venv\Scripts\dvc.exe pull dvc.yaml data/raw/bdg2.dvc data/processed/bdg2_integrated.parquet.dvc
-```
-
-Older BDG2 feature sets (not Phase 1 inputs):
-
-```powershell
-.venv\Scripts\dvc.exe pull data/raw/bdg2.dvc data/processed/bdg2.dvc data/processed/bdg2_integrated.parquet.dvc data/processed/features/electricity_features_rolling.parquet.dvc data/processed/features/train.parquet.dvc data/processed/features/validation.parquet.dvc data/processed/features/test.parquet.dvc
-```
-
-## Data (measured 2026-11-09)
-
-BDG2: 1,636 buildings, 19 sites, hourly 2016-01-01 00:00 → 2017-12-31 23:00 (17,544 h),
-site-local timestamps, 6 timezones. Wide CSVs: `timestamp` + one column per building.
-No duplicate timestamps, duplicate rows or negatives in any meter file.
-
-| Meter | Buildings | Sites | Missing % cleaned (raw) | Unit |
+| Owner | Branch (worktree) | Frontend | Backend | Tests |
 |---|---|---|---|---|
-| electricity | 1,578 | 19 | 8.93 (4.74) | kWh |
-| chilledwater | 555 | 11 | 7.77 (6.95) | unconfirmed |
-| steam | 370 | 6 | 12.18 (11.26) | unconfirmed |
-| hotwater | 185 | 8 | 7.42 (6.20) | unconfirmed |
-| gas | 177 | 5 | 4.77 (3.34) | unconfirmed |
-| water | 146 | 3 | 6.94 (5.78) | unconfirmed |
-| irrigation | 37 | 1 | 11.89 | unconfirmed |
-| solar | 5 | 1 | 21.72 | kWh |
+| live session | `platform-live` (main tree) | `js/models.js`, `js/live.js`, `js/recommendations.js`, `css/live.css` | `api/v1/live.py`, `src/green_building/live/`, `monitoring/simulate.py`, `api/demo.py` | `tests/unit/test_live*.py`, `tests/smoke/test_live*.py` |
+| pipeline session | `platform-pipeline` (`../gba-pipeline`) | `js/pipeline.js`, `js/mlops.js`, `css/pipeline.css`, `dashboard/present.*` | `api/v1/platform.py`, `api/phase1_summary.py`, `api/v1/{mlops,pipeline_map}.py` | `tests/unit/test_platform*.py`, `test_mlops_api.py`, `test_pipeline_map.py` |
+| shared (ask first) | | `site.js`, `site.css`, `js/boot.js`, `index.html` | `api/app.py`, `api/site.py` | `conftest.py` |
 
-- BDG2 "cleaned" electricity turned all zeros into NaN (zero % 4.19 → 0.00).
-- Locations: raw `data/raw/bdg2/meters/{raw,cleaned,kaggle}/`, `data/raw/bdg2/{metadata,weather}/`;
-  project-cleaned copy `data/processed/bdg2/` (identical shape to BDG2-cleaned).
-- Weather: 331,166 × 10, 19 sites (16,860–17,544 h per site); cloudCoverage 51.6% and
-  precipDepth6HR 94.5% missing; precipitation `-1` is a sentinel (12,313 values).
-- Metadata: 1,636 × 32. Efficiency-like fields are sparse and site-confined:
-  `energystarscore` 163 (Hog only), `rating` A–G 184 (Lamb, Robin, Shrew, Mouse, Wolf),
-  `eui` 299 (Hog, Panther), `leed_level` 16 (Panther). **No usable efficiency label for BDG2.**
-- `data/processed/bdg2_integrated.parquet`: long format, 53,561,832 × 43
-  (= 3,053 building-meter series × 17,544), `consumption` mixes units — always use `meter_type`.
-  Generating code is not in the repo.
-- `data/processed/features/{train,validation,test}.parquet` (split B, Saawan): 28 cols, lags
-  1/24/168, rolling 24/168; train 2016, val 2017-01..06, test 2017-07..12.
-- `data/processed/bdg2/features/{features,target}.parquet` (feature set A, Model 2): 25,211,315 rows,
-  target `target_electricity_t_plus_1h`. A and B duplicate each other.
-- Non-BDG2: CBECS 2018 (Model 1, DVC dirs `model1*`), ENB2012 (UCI, `src/data/`, `tests/test_data.py`).
+Tab order numbers: building 10, m1–m4 20–50, live tabs 55–69 (Recommendations 56), Phase 1/2/3 tabs 70/74/78 (`js/pipeline.js`
+`PHASES`: every pipeline, MLOps and review page belongs to one phase's step list; no separate Pipeline/MLOps/Phase 1 tabs).
 
-## Existing components
+## Open questions / owner TODOs
 
-| Component | Code | Status / results |
-|---|---|---|
-| BDG2 cleaning / EDA / features | `src/green_building/{data/bdg2_cleaning.py,eda_bdg2.py,feature_engineering_bdg2.py}` | Reports in `reports/bdg2_*_report.txt` |
-| Model 1 efficiency (legacy) | `src/green_building/models/efficiency/model1_*` | CBECS, LR+XGB soft vote: test acc 0.808, macro-F1 0.793; 0.873 acc at 77.6% coverage. Cannot score BDG2 (needs survey features) |
-| Model 2 prediction (legacy) | `src/green_building/models/energy_prediction/` | XGBoost t+1h test MAE 23.79 / RMSE 152.93 / R² 0.695 vs Dummy MAE 149.42. Trained on first 1M rows = 156 of 1,578 buildings |
-| Model 3 anomaly (legacy prototype) | `src/models/train_anomaly_detector_v3.py`, `configs/anomaly_detection.yaml` | Only 5 Robin buildings |
-| **M1 efficiency (integrated)** | `models/efficiency/benchmark.py` | Peer benchmark, no invented labels. Electricity: 1,371 assessed, Spearman 2016 vs 2017 0.958, band agreement 0.887 |
-| **M2 prediction (integrated)** | `models/prediction/train.py` | Trained on 1,528 buildings. Test t+1h MAE 5.77 / RMSE 19.88 / R² 0.994 (persistence MAE 7.08, seasonal-naive 17.23, dummy 144.99). t+24h MAE 11.88 / R² 0.958 (persistence 15.13) |
-| **M3 anomaly (integrated)** | `models/anomaly/{detector,train}.py` | 1,514 detectors on M2 residuals. Synthetic injection (150 bldgs, 489 windows): hour-F1 0.294 vs raw z-score 0.162 / time-of-week 0.185; window detection spike 0.94, level shift 0.83, baseload 0.88, weekend 0.77. Real test flag rate 3.74%, 73,737 episodes (10,850 high) |
-| **M4 performance (integrated)** | `models/performance/analysis.py` | Change-point cards: electricity 1,491 cards, median test CV(RMSE) 0.186 |
-| **Recommendations (integrated)** | `recommendations/integrated.py` | 4,453 recs for 1,414 of 1,636 buildings (1,988 high / 2,396 medium / 69 low); 293 combine ≥2 models. Priority scores are catalogue assumptions, not measured savings |
-| API / Dashboard | `api/app.py`, `dashboard/index.html` | Read-only over `data/outputs`. `models/energy_prediction/inference_api.py` (:8002, mounted at `/model2-legacy`) is **deprecated** since 2026-11-10 in favour of `/api/v1/predict/energy`; kept for `dashboard/model2_phase1.html`, to move to `legacy/` later |
-| Phase 1 presentation | `/present` (`dashboard/present.{html,css,js}`, vendored Chart.js 4.4.1 in `dashboard/vendor/`) + `/api/phase1/summary` (`api/phase1_summary.py`) | Renders only from repo files (reports, metrics, docs, git, `dvc.yaml/lock`, `tracking.json`, `reports/phase1/tests/junit.xml`); no hardcoded numbers; missing values listed as "not available"/"Pending". Limitations text in `docs/MODEL_LIMITATIONS.md`. Start `.venv\Scripts\python.exe -m uvicorn src.green_building.api.app:app --port 8000`, open http://127.0.0.1:8000/present (`?building=<id>#demo` opens a building in the demo) |
-| Interactive demo ("Try the models" on `/present`) | `api/demo.py` (`/api/demo/{buildings,config,predict,whatif,anomaly,changepoint}`), `dashboard/demo.js` | Read-only. Live M2 inference rebuilds the feature row with the pipeline's own code and saved `xgb_h*.json` (SHAP contributions limited to `best_iteration`); M3/M1 controls re-threshold stored outputs; M4 evaluates stored change-point params. Checked on 25 random buildings: M2 48/48 equal stored predictions, M3 defaults 48/48 reproduce published flags+episodes, M4 24/24 reproduce test CV(RMSE) |
-| **Inference service `/api/v1`** (Phase 2 Part 2) | `api/v1/{schemas,routes}.py`, `serving/{registry,inference}.py` | `POST /predict/energy` (M2 t+1h/t+24h from caller-supplied readings + weather; builds the row with `m2.build_design`, same `eligible` rule), `POST /score/anomaly` (M3 scores/flags/episodes for a window, forecasts computed with M2 or supplied), `GET /models` (per model: `name`, Registry `version`, `source` registry/local, `gates` status on the committed metrics; no paths or env details, the local-fallback reason is logged). Parity test vs stored outputs: predictions at 3 test hours × 2 horizons within 1e-3, 72-h anomaly window: scores within 1e-3, flags and severities identical; runs in CI from the committed fixture `tests/fixtures/v1_parity/` (Bear_assembly_Angel, 4.9 MB, regenerate with `python -m tests.fixtures.v1_parity.make_fixture`) when the DVC data is absent. Errors: 422 message, 404 unknown building / no detector, 503 model or `buildings.parquet` missing. Promotion: `scripts/promote.py --model gba-* --version vN [--metrics-root] [--dry-run]` runs that model's gates from `configs/quality_gates.yaml` (M1→efficiency, M2→prediction, M3→anomaly, M4→performance) and refuses (exit 2, before W&B) on any failure |
-| Tracking | `tracking/{wandb_utils,track_phase1}.py` → W&B; entity/project from `configs/phase1.yaml` `tracking.wandb` (entity TODO for the team; `WANDB_ENTITY` overrides). See `docs/TRACKING.md` | 5 runs + 2 backfills logged 2026-11-10; models in Registry `gba-*:production`. IDs in `reports/phase1/tracking.json`. MLflow/DVCLive = read-only history |
-| Quality gates (Part 1) | `configs/quality_gates.yaml`, `src/green_building/quality_gates.py`, `tests/gates/` | 14 gates over committed metrics only (M2 MAE < persistence h1/h24; M3 injected F1 > time-of-week and raw z-score; M4 median test CV(RMSE) < 1P for electricity, chilledwater, steam, hotwater, gas; M1 electricity Spearman ≥ 0.90, band agreement ≥ 0.85, ENERGY STAR peer > global; legacy CBECS final > LogReg > majority macro-F1) + regression guard (5% relative vs references at `a15aaf9`). Known exceptions: M4 water, irrigation; M1 rating letter. `GBA_METRICS_ROOT` points the loader at another folder |
-| CI | `.github/workflows/ci.yml` | ubuntu-24.04, Python 3.12 (since PR #4), `pip install ".[dev]"`, `ruff check src tests scripts --select F`, then `python scripts/run_quality_checks.py` with `WANDB_MODE=disabled` (pytest + quality gates), no DVC data (data/model tests skip). Push branches: main, phase1-integration, phase2-inference, part1-model-testing, feature/part4-cicd |
-| CD / Docker (Part 4) | `.github/workflows/cd.yml`, `deployment/docker/Dockerfile.api`, `docker-compose.yml`, `.env.example`, `docs/DOCKER_DEMO.md` | API image published to GHCR; Phase 1 model artifacts mounted into the container. Added by PRs #2–#4. Render (2026-11-12): `render.yaml` Blueprint + `deployment/docker/entrypoint.sh` (pulls `dvc pull dvc.yaml` from DagsHub with `DAGSHUB_USER`/`DAGSHUB_TOKEN` when the outputs are missing, then Uvicorn on `$PORT`); image installs `.[pipeline]` (dvc for the pull) without the dev extra. Image not built locally (Docker not running); DVC pull without Git checked in a scratch dir. Memory measured locally: ~175 MB idle, ~1.0 GB peak after the live demo → needs ≥1 GB plan (`standard`). Vercel (2026-11-12, reduced data): `vercel.json` (build command only; a custom install command caps the function at 225 MB), `deployment/vercel/fetch_data.py`, `.vercelignore`; native install from `pyproject.toml` base deps; README §10 lists which endpoints work there and which return 503 |
+- Dataset approval date + approver (`docs/DATA_CARD.md`); formal approvals in `docs/GOVERNANCE.md` are "pending".
+- Units across sites for chilled/hot water (team decision). Ruff `target-version` py39 vs Python ≥3.10 (not fixed).
+- 479 recommendations tie at the max priority, so the portfolio top 50 are one action (diversification not done).
 
-## Agreed target architecture (pending team sign-off)
+## Now (2026-11-28; presentation Monday; feature freeze Sunday 16:00)
 
-- Unified tables: `buildings`, `meter_availability`, `meter_readings` (long), `weather_hourly`,
-  `panel_hourly` (building×hour, meters wide + `has_*`/`obs_*` flags), `building_daily`.
-- One split in `configs/splits.yaml`: train 2016 / val 2017 H1 / test 2017 H2. Lags/rolling `shift(1)`;
-  all fitting on train only.
-- Model 1 → peer-relative intensity benchmark (no invented labels); Model 2 → XGBoost on all
-  buildings + persistence/seasonal-naive baselines; Model 3 → IsolationForest on Model 2 residuals,
-  evaluated with synthetic injection; Model 4 → change-point weather models + RF for drivers only.
-- Git = code/config, DVC/DagsHub = data, W&B = runs, model artifacts, Registry
-  (`gba-efficiency|prediction|anomaly|performance`). MLflow/DVCLive code moves to `legacy/`.
-- Phase 1 roadmap: (1) reproducible env (2) contracts + splits + unit table (3) integration DVC stages
-  (4) W&B utils + backfill (5) shared eval + baselines, no retraining (6) CI (7) team sign-off.
+Owner's scope, in order: (1) M2 live tab: replay 2017 hour by hour, inference panel (pred_contribs reasons, accuracy in
+words, likely range, recommendations), gradual multi-factor drift, rolling detection, verdict card with urgency
+OK/Watch/Medium/High/Critical, quick retrain as candidate; (2) same for M3, M4, M1 (quick retrain M3 only);
+(3) Recommendations tab; (4) versioning tab shows the real v1/v2 retrains as full-retrain evidence (no GitHub Actions
+retrain). Pipeline tabs (A, reduced: `/present?section=`, data-validation + model-testing pages, "What this means") are the
+pipeline session's. Report with a preview URL after (1) and (2).
 
-## Open questions
-
-- Units: `raw/` = Kaggle × BDG2-wiki factor exactly at the 16 Kaggle sites (`reports/phase1/data/units_check_kaggle.csv`):
-  chilledwater/hotwater are kWh there; steam is volume (lbs×0.305 → "litres") at Bull, Cockatoo, Eagle, Hog, Peacock,
-  unknown at Moose. Gas, water, irrigation, solar and Mouse/Shrew/Swan unverifiable. Default unchanged (native, within-site).
-  Team decides whether to allow cross-site chilledwater/hotwater comparison.
-- `rating`: BDG2 says only "Other building energy ratings"; DEC-consistent but unconfirmed. External check only.
-- Coverage thresholds: `min_train_coverage` is used only by M1 (share of 2016 days with a valid daily total);
-  20/24 h feeds M1 and M4. M1 sensitivity (`reports/phase1/sensitivity/coverage_m1.json`): electricity assessed
-  1,363–1,372, band agreement 0.886–0.890 across 40–70% and 20–24 h → proposal: keep.
-- W&B team entity and CI secrets; fate of CBECS Model 1 and ENB2012 pipeline; owner of the recovered integration code.
-- Owner/team TODOs (not for Claude): DATA_CARD approval date, approver, license confirmation (the only "Open" item on
-  `/present`); Rvk1110 pushes the two ENB2012 DVC objects (Saakshi's four CBECS objects pushed 2026-11-10); team sign-off on the architecture; review and merge PR #5 (`phase2-inference` → `main`, opened 2026-11-12).
-- Architecture text above says `configs/splits.yaml`; the implemented split lives in `configs/phase1.yaml` (`splits:`).
-- `/api/v1` trusts whatever the `production` alias points at; `scripts/promote.py` moves the alias only after the model's Part 1
-  gates pass (`check_gates()`, `docs/TRACKING.md` "Promoting a version"). Part 3 scope not recorded in the repo. Part 4 notes
-  (`docs/TRACKING.md`): authentication on the `/api/v1` endpoints, which are open today.
-
-## Change log
-
-- 2026-11-09 — Pulled new BDG2 integrated parquet + feature splits from DagsHub (pointers copied
-  from `feature/intervention-recommendation`).
-- 2026-11-09 — Committed local Model 2 work (`f96bf9a`); merged intervention-recommendation,
-  model3-energy-anomaly and model1-building-efficiency into `ritika_model2` (not pushed).
-  Conflicts: `.gitignore` files unioned; `.dvc/config` kept HTTPS DagsHub URL.
-- 2026-11-09 — Read-only audit + architecture written to the team doc (link above). No repo files changed.
-- 2026-11-09 — Created this CLAUDE.md.
-- 2026-11-10 — Finished the integrated pipeline on branch `phase1-integration` (the user called this "Phase 3").
-  The anomaly stage had died partway (964 detectors, no outputs), so it was re-run: 1,514 detectors in 905 s.
-  Then recommendations and W&B tracking ran (all runs logged). `dvc commit -f` wrote `dvc.lock` for all 11
-  stages. It errored only on the unrelated, never-pulled `artifacts/models/model1`.
-  Fixed `tests/smoke/test_phase1_smoke.py` client fixture: it now reloads `api.app`, because the integration
-  test leaked `GBA_ROOT` paths into it. Nothing committed or pushed to Git or DVC.
-- 2026-11-10 — Committed the integrated pipeline (`4cdb11f`) and pushed new branch `phase1-integration` to GitHub.
-  DVC data/model outputs NOT pushed to DagsHub yet (`dvc.lock` points at local cache only).
-- 2026-11-10 — `dvc push dvc.yaml` to DagsHub done (first attempts hit a DNS drop and low-RAM kills; final pass
-  pushed 1,258 files). `dvc status -c dvc.yaml` → cache and remote in sync. Teammates: `dvc pull dvc.yaml`.
-  Implementation report (team doc): https://claude.ai/artifact/BbdBmVwRyP2AkkAM1hpVt2
-- 2026-11-10 — Phase 1 checklist gaps: `docs/DVC_STATUS.md` (remote status, 6 missing objects), W&B entity/project
-  moved to `configs/phase1.yaml` `tracking.wandb` (entity null = TODO team; `WANDB_ENTITY` overrides) +
-  `docs/TRACKING.md`, `docs/DATA_CARD.md` (approval/license TODOs for owner), README docs links, CI workflow
-  (`pyproject.toml` now has a deps-only build section; legacy inference test skips without data).
-  Tests: 83 passed / 50 skipped locally; clean CI simulation 76 passed / 56 skipped.
-- 2026-11-10 — Units verified against BDG2 wiki via `analysis/units_check_kaggle.py`; M1 coverage sensitivity via
-  `analysis/coverage_sensitivity.py` (scratch reruns, bootstrap 20, published M1 outputs untouched; baseline scenario
-  reproduces 1,371 / 0.887 exactly). DATA_CARD units + limitations updated; config comment for
-  `min_train_coverage` corrected (M1 only, days not hours). `dvc status`: `track` dep changed by the task-2 code
-  edit; track not re-run (would create new W&B runs).
-- 2026-11-10 — PR description draft (into `main`, not opened) saved at `docs/PR_phase1_into_main.md`; notes that
-  irrigation's threshold sensitivity is immaterial (32 M1 series, 0 of 35 M4 models reliable).
-- 2026-11-10 — Added the Phase 1 presentation page `/present` + read-only `/api/phase1/summary`, organised by the Phase 1
-  checklist. Smoke test added; suite 84 passed / 50 skipped. Start: `.venv\Scripts\python.exe -m uvicorn src.green_building.api.app:app --port 8000`.
-- 2026-11-10 — Presentation page reviewed in headless Chrome (light + dark): light is now the default regardless of OS theme,
-  `#section` links work, DVC remote URL read with configparser (git can't parse `.dvc/config`), DVC checklist detail
-  states the real reason, commit/registry cells no longer wrap.
-- 2026-11-10 — Fresh-clone check (`dvc pull dvc.yaml data/raw/bdg2.dvc data/processed/bdg2_integrated.parquet.dvc`) pulls
-  everything, but `dvc status` reports stages changed: `dvc.lock` hashed this machine's mixed working copy (177 tracked
-  files are CRLF, incl. 2 stage sources and 9 report outs), while a clone checks out uniformly.
-- 2026-11-10 — `/present`: Model 3 baselines labelled "Time-of-week MAD baseline" and "Raw z-score baseline" (display names
-  for the metric keys `time_of_week (baseline)` / `zscore_raw (baseline)`; values unchanged).
-- 2026-11-10 — Line endings normalised (owner-approved): `.gitattributes` (`* text=auto eol=lf`, binaries marked incl.
-  `models/energy_prediction/xgboost_model.json`); 177 CRLF working files re-checked-out as LF; `git add --renormalize .`
-  changed nothing (index was already LF). Parsed values of all 177 files compared before/after: identical (all 25
-  `reports/phase1/` files). `dvc commit` (no reruns) updated 18 md5/size entries in `dvc.lock`; this also records the
-  task-2 edit of `src/green_building/tracking` (track not re-run). `dvc status dvc.yaml` → only `track: always changed`.
-- 2026-11-10 — CI had failed on every push since it was added: `setup-python` found no Python 3.9 for Ubuntu 26.04
-  (`ubuntu-latest`). Runner pinned to `ubuntu-24.04`; no test changes.
-- 2026-11-10 — Added the interactive "Try the models" part of `/present` (8 sections: building picker, live feature
-  engineering with SHAP contributions, what-if, forecast explorer, anomaly thresholds, efficiency band cut-offs, M4
-  change-point at a chosen temperature, recommendations). No retraining; smoke test asserts the live outputs reproduce
-  the stored ones. Suite: 85 passed / 50 skipped.
-- 2026-11-10 — Fresh-clone test after the LF fix still showed `recommendations`/`track` deps changed: the directory deps
-  `src/green_building/{recommendations,tracking}` had been hashed with local `__pycache__/*.pyc` (15 and 9 files vs 8 and 6
-  in Git). `.dvcignore` now ignores `__pycache__/` and `*.pyc`; `dvc commit -f recommendations track` (no rerun).
-- 2026-11-10 — Fresh-clone test passes: clean Windows clone (autocrlf=true, empty cache) → `dvc pull` 1,591 files →
-  `dvc status` only `track: always changed` (declared `always_changed`). `docs/DVC_STATUS.md` split into "Phase 1 pipeline:
-  fully pushed and reproducible" and "Legacy artifacts (out of Phase 1 scope)"; PR draft DVC row, CI line and
-  before-merge checklist updated.
-- 2026-11-10 — Removed the gitlink `data/raw/building-data-genome-project-2` from Git (owner-approved; `git rm --cached`,
-  local folder kept, now in `.gitignore`). It had no `.gitmodules`, so CI's checkout cleanup warned. Its 19 data files are
-  md5-identical to DVC-tracked `data/raw/bdg2/`; upstream commit `9b97ccbe…` recorded in `docs/DATA_CARD.md`.
-- 2026-11-10 — CLAUDE.md completed: LF writing rule, `gh` location, verified Phase 1 pull command, CI counts, owner TODOs,
-  presentation start/URL.
-- 2026-11-10 — Phase 2 Part 2 (owner-requested; Part 1 gates not done): model loader `serving/registry.py` with W&B Registry
-  alias + local fallback and in-process caching; unit tests stub W&B (no network). `.gitignore`: `artifacts/models/registry/`.
-- 2026-11-10 — Pydantic v2 schemas for `/api/v1` (`api/v1/schemas.py`): units in every description; validation of ranges,
-  hourly naive timestamps, duplicates, leakage (readings after the issue time) and history (84 of 168 h observed, 168-h lags).
-- 2026-11-10 — `/api/v1/predict/energy`, `/api/v1/score/anomaly`, `/api/v1/models` added to the FastAPI app (`api/v1/routes.py`,
-  `serving/inference.py`); the Phase 1 feature code is called, not reimplemented. Existing read-only `/api/*` unchanged.
-- 2026-11-10 — `scripts/promote.py` (move the Registry `production` alias to a version) with the gate hook `check_gates(model_name,
-  metrics)`, which raises NotImplementedError until Part 1 exists; `main()` exits 2 with that message before touching W&B.
-- 2026-11-10 — Parity/smoke tests `tests/smoke/test_v1_inference.py` (data-marked, skip without files): `/predict/energy` vs
-  `predictions_h{1,24}.parquet`, `/score/anomaly` vs `anomaly_scores.parquet`, forecasts-supplied path equal. Suite: 132 passed, 50 skipped, 20 warnings in 43.93s.
-- 2026-11-10 — `inference_api.py` (port 8002) marked deprecated in README, CLAUDE.md and its docstring; not deleted (legacy page
-  still uses `/model2-legacy`). README "Running the Services" now has the real start command and the `/api/v1` routes.
-- 2026-11-10 — Phase 2 work moved off `phase1-integration` (owner-requested): tag `backup/phase1-integration-before-split`, new branch
-  `phase2-inference` at the old head, `phase1-integration` reset to `84cfe71` with `--force-with-lease` (remote was identical to local;
-  nothing lost). CI workflow on this branch now also triggers on pushes to `phase2-inference`.
-- 2026-11-10 — Parity tests now run in CI: committed fixture `tests/fixtures/v1_parity/` (4.9 MB: Bear_assembly_Angel's
-  readings/weather for the test ranges, stored M2 predictions + M3 scores, gzipped `xgb_h{1,24}.json`, its detector + reduced
-  index; md5s of all sources recorded and re-checked on unpack; generator `make_fixture.py`). `test_v1_inference.py` reads the
-  DVC data when present and the fixture otherwise. Local: 133 passed, 50 skipped (7/7 with data and 7/7 with the data hidden).
-- 2026-11-10 — `docs/TRACKING.md`: "Phase 2 parts (status)" table added (Part 1 gates not done, Part 2 done, Part 3 not recorded,
-  Part 4 notes: authentication on the `/api/v1` endpoints); the "Serving from the Registry" section had been committed twice,
-  one copy removed. No Part 4 notes existed before, so the table is where they live now.
-- 2026-11-10 — Part 1 (model testing), branch `part1-model-testing`, Phase 0: macOS `.venv` recreated with uv + Python 3.11
-  (the previous `.venv` was Python 3.14.3, outside `requires-python`; moved out of the repo, not deleted). `*.egg-info/` added
-  to `.gitignore` (created by the install). Baseline without
-  DVC data: 76 passed / 58 skipped / 0 failed. The committed junit's 50 skips are 35 Model 3 prototype tests
-  (22 `tests/integration/test_anomaly_pipeline.py` + 13 `tests/smoke/test_anomaly_smoke.py`) + 15 ENB2012 (`tests/test_data.py`).
-- 2026-11-10 — Part 1 Phase 1: the 50 always-skipping tests moved to `legacy/tests/` (+ `README.md` table). 35 Model 3
-  prototype tests via `git mv` (`tests/{integration/test_anomaly_pipeline,smoke/test_anomaly_smoke}.py`; repo root now
-  `parents[3]`; they import no project code and read `data/processed/anomaly/*`, which is in neither Git nor DVC). The 15
-  ENB2012 tests split out of `tests/test_data.py` into `legacy/tests/test_data.py` (bodies unchanged; their DVC object is
-  unreachable); its 13 synthetic tests stay. `test_phase1_smoke.py` (already `data`) and `test_model2_inference.py`
-  (now `data`; its code is live, mounted at `/model2-legacy` by `api/app.py`) skip with "needs DVC data … run `dvc pull …`".
-  `test_model2_inference` changed from a module-level skip to a `skipif` mark + lazy fixture, so its 2 tests are collected
-  and carry the marker. Result without DVC data: 76 passed / 9 skipped (all `data`) / 0 failed.
-- 2026-11-10 — Part 1 Phase 2: synthetic fixture moved from `tests/integration/test_phase1_pipeline.py` to `tests/conftest.py`
-  (session-scoped build + module-scoped `pipeline` that sets `GBA_ROOT`; the 7 integration test bodies are unchanged and pass).
-  Added `tests/models/test_model_level.py`: 18 tests over M1–M4 (loads + reproduces stored outputs, shape/range,
-  beats baseline). The M2 leakage test refits on rebuilt samples and matches the saved model. Fixture values: M1 Spearman
-  0.9947; M2 test MAE h1 1.2157 vs persistence 3.4401, h24 1.2300 vs 5.3907; M3 injected hour F1 0.3748 vs time-of-week
-  0.3639; M4 electricity median test CV(RMSE) 0.0219 vs 1P 0.0468. Two full runs gave identical values. Added
-  `tests/models/test_real_artifacts.py` (5 `data` tests; skip here; dry-run against the fixture via `GBA_ROOT` passes).
-  No `src/` changes. Suite: 94 passed / 14 skipped (`data`) / 0 failed.
-- 2026-11-10 — Part 1 Phase 3: quality gates. `configs/quality_gates.yaml` (14 gates; JSON paths as key lists; every
-  `reference` generated from `git show a15aaf9:<file>`, identical to HEAD; tolerance 0.05 relative; 3 `known_exceptions`
-  whose reasons cite docs/MODEL_LIMITATIONS.md and the metrics), new module `src/green_building/quality_gates.py` (loader,
-  evaluator, exception-partition check, table; no existing src/ code changed), `tests/gates/test_quality_gates.py` (19 tests)
-  and `tests/gates/test_gates_catch_regressions.py` (34 tests on copies in tmp_path; real files hashed before/after). All 14
-  gates PASS on the committed files; gate tests also pass on Python 3.9. Suite: 147 passed / 14 skipped (`data`) / 0 failed.
-- 2026-11-10 — Part 1 Phase 4: model cards in `docs/model_cards/` (M1_efficiency, M2_prediction, M3_anomaly,
-  M4_performance, recommendations, M1_legacy_cbecs + README index), all with the same 9 sections; every number copied
-  from a named repo file (metrics JSON, `configs/quality_gates.yaml`, `configs/phase1.yaml`, `docs/model1_README.md`,
-  `docs/DATA_CARD.md`, `reports/phase1/tracking.json`). Linked from README.md (Documentation). `tests/test_model_cards.py`
-  (14 tests): sections present and in order, gate ids exist, and each card lists all gates/exceptions of its model.
-  `docs/MODEL_LIMITATIONS.md` unchanged. Suite: 161 passed / 14 skipped (`data`) / 0 failed.
-- 2026-11-10 — Part 1 Phase 5: single command `scripts/run_quality_checks.py` (full pytest suite + gate table + verdict;
-  exit code = pytest's, or 1 if only the gate evaluation failed; `--metrics-root`, `--junitxml` with automatic
-  sanitizing), `Makefile` target `check`, CI step now runs the script and `part1-model-testing` was added to the push
-  branches (nothing else in ci.yml changed). `docs/TESTING.md` (command, test groups, gates, exceptions, what to do on
-  failure) + README "Testing & quality gates" section. `reports/phase1/tests/junit.xml` regenerated from the full suite on
-  macOS without DVC data (sanitized). Verified: full command on Python 3.9.6 and 3.11.15 → ALL CHECKS PASSED, exit 0;
-  `--metrics-root` on a worsened copy → FAILED, non-zero exit. `pyproject.toml`: `junit_family = "xunit1"`, because
-  `record_property` (model-level tests) is not supported by the default xunit2 and warned. `/api/phase1/summary` reads
-  the xunit1 file (175 tests, 161 passed, 14 skipped).
-- 2026-11-10 — Open item 3 (Saakshi's part) done: pushed the four legacy CBECS Model 1 DVC pointers
-  (`data/raw/model1_cbecs2018`, `data/interim/model1`, `data/processed/model1`, `artifacts/models/model1`) to DagsHub. Before:
-  `dvc status` up to date, `dvc status -c` 13 entries `new`. `dvc push` → 13 files pushed; `dvc status -c` → "Cache and
-  remote 'dagshub' are in sync." The first attempt failed 401 (DagsHub rejected the token; `/api/v1/user` 403). It succeeded
-  after a 40-hex access token was set; `/api/v1/user` 200 as Saakshi-babu, repo permissions push: true.
-  `docs/DVC_STATUS.md`: the Model 1 objects moved to their own "pushed" section, so `/present` now lists only the 2 ENB2012
-  objects (Rvk1110) as pending.
-- 2026-11-10 — Open item 4: PR text for Part 1 in `docs/PR_part1_model_testing.md` (not opened). `docs/PR_phase1_into_main.md`
-  gained a Part 1 section; its DVC row, CI line, open question 5 and checklist were updated for the CBECS Model 1 push
-  (ENB2012 still pending). Branch row for `part1-model-testing` added above.
-- 2026-11-10 — Merged `origin/part1-model-testing` (6 commits, Saakshi's Part 1) into `phase2-inference`. Conflicts: ci.yml
-  (push branches now main, phase1-integration, phase2-inference, part1-model-testing; test step = `run_quality_checks.py`),
-  `.gitignore` (both additions kept), CLAUDE.md (both sides kept), `reports/phase1/tests/junit.xml` (Part 1's file taken; to be
-  regenerated on Windows with data). `tests/test_model_cards.py` failed on Windows (`read_text()` → cp1252 on the UTF-8
-  README); fixed with `encoding="utf-8"`, nothing else changed. Merged suite: 223 passed, 0 skipped with the DVC data, 14/14 gates PASS.
-  DagsHub: `dvc pull` of the four CBECS Model 1 pointers fetched 13 files (`artifacts/models/model1/` has its 3 joblibs);
-  Phase 1 pull "Everything is up to date"; `dvc status -c` → cache and remote in sync. CI on the merge (run 42862975214):
-  209 passed, 14 skipped (`data`), ALL CHECKS PASSED.
-- 2026-11-10 — Phase 2 Part 2 finished: `scripts/promote.py` `check_gates(model_name, metrics_root=None)` now evaluates the
-  model's gates from `configs/quality_gates.yaml` via `quality_gates.evaluate_all` (+ the known-exception partition check for
-  that model) and raises `GateFailure` on any failing gate, unreadable metrics or model without gates; `main()` prints
-  `refused: …` and exits 2 before W&B, prints the gate table and moves the alias otherwise. `--metrics` (single JSON) replaced
-  by `--metrics-root` (folder laid out like `reports/`, as in `run_quality_checks.py`). `tests/unit/test_promote.py`: all four
-  collections pass on the committed metrics with the expected gate ids; a worsened copy of `reports/` is refused; W&B stubbed.
-  `GET /api/v1/models` `quality_gates` now names the config and the promotion script. Live dry-run `gba-prediction v0` → 2/2
-  PASS, alias already v0, nothing changed. `docs/TRACKING.md` "Promoting a version" + Part 1/2 rows marked done.
-  `reports/phase1/tests/junit.xml` regenerated on Windows with the DVC data (`run_quality_checks.py --junitxml`, sanitized):
-  228 passed, 0 skipped, ALL CHECKS PASSED. That option had crashed on Python 3.9 (`Path.write_text(newline=)` exists only
-  from 3.10, so the file was left with its hostname and the verdict never printed); `sanitize_junit` now uses `open(...)`.
-  CI (run 42863965969, no DVC data): 214 passed, 14 skipped (`data`), ALL CHECKS PASSED.
-- 2026-11-11 — Audit fix: `reports/phase1/tracking_log.txt` line 1 carried the local netrc path; replaced by `<netrc>` (byte change in a
-  console log, no metrics or report values changed). `tracking/track_phase1.py` now writes that log itself through a sanitizing tee
-  (`sanitize()`: any `*/_netrc` or `*/.netrc` path → `<netrc>`, home directory → `~`), with `tests/unit/test_tracking_log.py`.
-  `dvc commit -f track` refreshed the `src/green_building/tracking` dep hash in `dvc.lock` (no rerun; the stage is `always_changed`).
-- 2026-11-11 — Audit fix F7: `GET /api/v1/models` and the `model`/`forecast_model` fields of the inference responses no longer carry
-  absolute paths, git SHAs or the fallback reason. Public shape (`api/v1/schemas.py` `ModelInfo`): `name`, `version`, `source`
-  (`registry`|`local`), `gates` (`status` pass/fail/unavailable, `passed`, `total`, `failed`, `reason`) evaluated from
-  `configs/quality_gates.yaml` by `registry.gate_status()`; `registry.public_info()` builds it, `ModelSource` stays internal and
-  the local-fallback reason goes to the log. Tests updated (`test_registry.py`, `test_v1_api.py`, incl. a no-absolute-path check).
-- 2026-11-11 — Audit fix F6: `dashboard/README.md` no longer tells people to start the port-8002 API; it carries the one-process start
-  command and the `/api/v1` route table from README.md, and documents `model2_phase1.html` as the legacy page served via `/model2-legacy`.
-- 2026-11-11 — Audit fix F8: test counts are no longer hardcoded per group. `docs/TESTING.md` points to `reports/phase1/tests/junit.xml`
-  (committed run), the CI log and `pytest --collect-only`, and records where the last numbers were measured; the Environment
-  bullets above say the same. `junit.xml` regenerated on this Windows machine with the DVC data (`run_quality_checks.py --junitxml`):
-  232 passed, 0 skipped, ALL CHECKS PASSED (the four tests added by the 2026-11-11 audit fixes raised it from 228). CI on the same
-  branch: 218 passed, 14 skipped. `docs/PR_part1_model_testing.md` (161/14) describes PR #1 and was left as it is.
-- 2026-11-11 — Audit fix F9: the stale copy of the Phase 1 PR draft `docs/PR_phase1_into_main.md` removed from `phase2-inference`
-  (`git rm`; the draft lives only on `phase1-integration`). `/present` on this branch now lists the draft, its open questions and its
-  before-merge checklist as "not available" (`phase1_summary.py` already handled the missing file; checked with `build_summary()`).
-  The reference in `docs/PR_part1_model_testing.md` (PR #1's text) was left as it is.
-- 2026-11-12 — Pulled `phase2-inference` (fast-forward, 11 commits: Part 4 Docker + CI/CD, PRs #2–#4). Opened PR #5
-  `phase2-inference` → `main` (owner-requested; fast-forward of 95 commits, no conflicts; CI on the head green, run 43087290707:
-  218 passed, 14 skipped, Python 3.12). It replaces the never-opened Phase 1 PR. Branch table, CI row, environment notes
-  (Python `>=3.10` now required; local `.venv` still 3.9) and owner TODOs updated. No code changed.
-- 2026-11-12 — Render deploy fixes (owner-requested): Render ignores docker-compose and nothing is mounted, and the image had no data or
-  models (DVC on private DagsHub; anonymous object fetch → 401) and hardcoded port 8000. Added `render.yaml` and
-  `deployment/docker/entrypoint.sh` (pull if missing, remove `.dvc/config.local` and `.dvc/cache` after, `--port ${PORT:-8000}`);
-  Dockerfile copies `.dvc/config`, `.dvcignore` and the entrypoint, installs `.` instead of `.[dev]`, healthcheck on `$PORT` with a
-  600 s start period; `.dockerignore` excludes `.dvc/config.local`; README "Deploying on Render". Checked: `dvc pull efficiency`
-  in a Git-less copy with `core.no_scm` fetched 4 files; `sh -n` on the entrypoint. Measured local memory of the API process:
-  175 MB after start, 664 MB after demo predict h1, ~1.0 GB peak after h24 + anomaly + change-point. Image not built (Docker off).
-- 2026-11-12 — Vercel build failed with `FASTAPI_ENTRYPOINT_NOT_FOUND` (it found both `api/app.py` and the deprecated
-  `inference_api.py`). Added `[tool.vercel] entrypoint = "src.green_building.api.app:app"` to `pyproject.toml`.
-- 2026-11-12 — Vercel deployment (owner-requested; reduced data, because the function limit is 500 MB). Verified with a real
-  `vercel build` (CLI 65.14.0, builder `@vercel/python` 31.0.1, uv 0.11.3) in WSL Ubuntu. A first version used a custom install
-  command (`requirements-vercel.txt` + pruning); `vercel build` showed that a custom install command caps the function at 225 MB
-  (bundle 446.9 MB → `LAMBDA_SIZE_EXCEEDED`). So the install is now Vercel's native one from `pyproject.toml`, and those files were
-  removed before any commit. `pyproject.toml`: base deps serving-only, new `pipeline` extra (matplotlib, wandb, dvc), `dev` includes it;
-  `xgboost-cpu==2.1.4` on Linux, `xgboost==2.1.4` elsewhere (resolved for Linux/macOS/Windows with `uv pip compile`).
-  Dockerfile installs `.[pipeline]`. `vercel.json`: build command `python3 deployment/vercel/fetch_data.py` (10 DVC outs, 54.6 MB, md5
-  from `dvc.lock`, HTTPS with `DAGSHUB_USER`/`DAGSHUB_TOKEN`). `.vercelignore` (data, venv, `.dvc/config.local`).
-  Build result: total 488.15 MB; 225.26 MB bundled, the rest installed into `/tmp/_vc_deps` at cold start.
-  Locally the builder targets manylinux 2.17 and force-bundles pandas/pyarrow (2_28-only wheels) → 277 MB → fails. On Vercel's
-  build image it reads the image's glibc instead; for the local test, the cached builder copy was patched to glibc 2.34 (AL2023).
-  The built `fastapi.func` (1,985 files), run under Vercel's `vercel_runtime` with system Python 3.12.3: cold start 11.4 s (runtime
-  install 5.4 s), `/tmp` 316 MB. 200 on `/`, `/present`, `/docs`, dashboard, reports, overview, buildings, building, daily, efficiency,
-  performance, recommendations, evaluation, phase1 summary, demo buildings/config/changepoint, v1 models.
-  `POST /api/v1/predict/energy` = stored 490.6877 kWh (xgboost-cpu). 503 hourly/prediction/anomalies/demo predict/v1 score anomaly;
-  404 demo anomaly.
-  `app.py` maps `FileNotFoundError` to 503 "not available in this deployment" (was 500). 503 details no longer carry server paths:
-  `registry.model_file` names only the file (directory logged), `api/v1/routes._serve` only the file name.
-  Tests: `tests/unit/test_deploy_vercel.py` (4) + 2 no-path assertions in `test_v1_api.py`. `junit.xml` regenerated on this
-  Windows machine with data: 236 passed, ALL CHECKS PASSED. Not yet deployed on vercel.com itself (needs the owner's account).
-  Seen, not changed: `dvc status` shows `performance` dep `models/performance/analysis.py` changed by 9f842ee (lint, one line), no rerun.
-- 2026-11-12 — Vercel: the first Preview deploy was blocked on Hobby ("commit author doesn't have permission"); commits carrying a
-  `Co-Authored-By: Claude <noreply@anthropic.com>` line count as a second author. An empty commit without it deployed; the Preview
-  build then needed `DAGSHUB_USER`/`DAGSHUB_TOKEN` enabled for the Preview environment and works (owner-confirmed).
-  **No co-author lines on commits in this repo.**
-- 2026-11-12 — Merged `origin/main` into `phase2-inference` (owner-requested; main had PR #5 at `dfc9e4a` and Saawan's PR #6). Conflicts:
-  `deployment/docker/Dockerfile.api` kept from `phase2-inference` (owner's choice): `entrypoint.sh`, `dvc pull dvc.yaml` = all outputs and
-  models, starts without credentials, `.[pipeline]`. PR #6's version ran `start.sh`, which pulls only 5 unified tables (no models/outputs)
-  and exits without credentials. `deployment/docker/start.sh` is kept in the repo but unused. `.dockerignore` taken from main (adds
-  `.dvc/tmp/`). Then PR #7 `phase2-inference` → `main`.
+- **live session:** stage 1 + 2 built on `platform-live`: live M1–M4 tabs (`live/`, `api/v1/live.py`, `js/live.js`;
+  DRIFT.md §13, §13.1), M2 + M3 quick retrain, Recommendations tab (`js/recommendations.js`). `api/demo.py` fallbacks now 503.
+  Recommendation energy is per meter in its own unit (`energy_by_meter`, `rank_in_meter`; DRIFT.md §13.1).
+  `phase3-monitoring` was restored by the owner to before PR #28 (a revert commit): **no merges there until the owner says**,
+  and bringing that work back needs a revert of the revert first.
+- **pipeline session:** pipeline tab (13 steps) reviewed and fixed; Building dropdown limited to the 1,437 buildings with all four
+  model outputs (`/api/v1/platform/coverage`). Merged into `platform-live`; both sessions push only `platform-live` (the pipeline
+  session works on a temporary local branch, merged after each step).

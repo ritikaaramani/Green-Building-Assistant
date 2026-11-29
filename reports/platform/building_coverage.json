@@ -1,0 +1,11457 @@
+{
+ "generated": "2026-11-28T16:11:00+00:00",
+ "rule": "a building is listed when at least one of its meters has all four model outputs",
+ "outputs": {
+  "m1": "efficiency band other than check_data",
+  "m2": "test-period forecasts at t+1 h and t+24 h",
+  "m3": "trained anomaly detector",
+  "m4": "change-point performance card"
+ },
+ "missing_text": {
+  "m1": "no efficiency band (check data or too few peers)",
+  "m2": "no test-period forecasts",
+  "m3": "no anomaly detector",
+  "m4": "no performance model"
+ },
+ "buildings_total": 1636,
+ "buildings_listed": 1437,
+ "per_meter": {
+  "electricity": {
+   "meters": 1578,
+   "complete": 1271
+  },
+  "chilledwater": {
+   "meters": 555,
+   "complete": 457
+  },
+  "steam": {
+   "meters": 370,
+   "complete": 299
+  },
+  "hotwater": {
+   "meters": 185,
+   "complete": 120
+  },
+  "gas": {
+   "meters": 177,
+   "complete": 142
+  },
+  "water": {
+   "meters": 146,
+   "complete": 107
+  },
+  "irrigation": {
+   "meters": 37,
+   "complete": 10
+  },
+  "solar": {
+   "meters": 5,
+   "complete": 4
+  }
+ },
+ "buildings": {
+  "Bear_assembly_Beatrice": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_assembly_Diana": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_assembly_Genia": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_assembly_Roxy": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_assembly_Ruby": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Alfredo": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Alvaro": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Arnold": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Augusta": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Austin": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Babara": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Benita": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Bob": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Bonita": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Chad": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Chana": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Chun": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Clint": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Curtis": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Danna": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Darrell": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Deena": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Derek": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Destiny": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Elise": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Fannie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Gavin": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Herb": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Herman": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Holly": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Irene": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Iris": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Katy": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Lashanda": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Laurette": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Leonel": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Lewis": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Lidia": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Lila": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Liliana": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Lorie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Mara": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Marie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Marsha": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Marta": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Maryjane": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Millie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Nanette": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Oscar": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Owen": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Paola": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Patricia": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Pattie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Rebecca": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Sandy": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Santos": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Sharon": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Shelley": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Tara": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Thuy": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Val": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Wade": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Wilton": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Wm": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Yuri": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_education_Yvette": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_lodging_Dannie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_lodging_Erick": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_lodging_Evan": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_parking_Bruce": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_parking_Gordon": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_public_Arlean": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_public_Jocelyn": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_public_Lowell": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_public_Orville": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_public_Rayna": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_public_Valorie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_science_Alison": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_science_Eleanor": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bear_utility_Sidney": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bobcat_assembly_Adam": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1",
+     "m2",
+     "m3"
+    ],
+    "water": [
+     "m1",
+     "m2"
+    ]
+   }
+  },
+  "Bobcat_assembly_Billy": {
+   "complete": [
+    "electricity",
+    "water"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1",
+     "m3"
+    ],
+    "hotwater": [
+     "m1"
+    ]
+   }
+  },
+  "Bobcat_assembly_Camilla": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1",
+     "m2"
+    ],
+    "hotwater": [
+     "m2"
+    ],
+    "water": [
+     "m1"
+    ]
+   }
+  },
+  "Bobcat_assembly_Franklin": {
+   "complete": [
+    "electricity",
+    "water"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1",
+     "m2",
+     "m3",
+     "m4"
+    ],
+    "gas": [
+     "m1"
+    ]
+   }
+  },
+  "Bobcat_education_Alissa": {
+   "complete": [
+    "electricity",
+    "hotwater",
+    "solar"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1"
+    ],
+    "gas": [
+     "m1"
+    ],
+    "water": [
+     "m1",
+     "m2",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Bobcat_education_Angela": {
+   "complete": [
+    "electricity",
+    "water"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1"
+    ],
+    "hotwater": [
+     "m1"
+    ]
+   }
+  },
+  "Bobcat_education_Coleman": {
+   "complete": [
+    "electricity",
+    "solar"
+   ],
+   "missing": {
+    "water": [
+     "m1"
+    ]
+   }
+  },
+  "Bobcat_education_Dylan": {
+   "complete": [
+    "electricity",
+    "water",
+    "solar"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1",
+     "m3"
+    ],
+    "hotwater": [
+     "m1"
+    ]
+   }
+  },
+  "Bobcat_education_Emile": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1",
+     "m2",
+     "m4"
+    ],
+    "chilledwater": [
+     "m1",
+     "m3"
+    ],
+    "hotwater": [
+     "m2",
+     "m3"
+    ]
+   }
+  },
+  "Bobcat_education_Hollis": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bobcat_education_Jayne": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1",
+     "m2",
+     "m3"
+    ]
+   }
+  },
+  "Bobcat_education_Karin": {
+   "complete": [
+    "electricity",
+    "hotwater"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1",
+     "m3"
+    ],
+    "water": [
+     "m1",
+     "m2",
+     "m3"
+    ]
+   }
+  },
+  "Bobcat_education_Marisha": {
+   "complete": [
+    "electricity",
+    "hotwater",
+    "water"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1",
+     "m3"
+    ]
+   }
+  },
+  "Bobcat_education_Miki": {
+   "complete": [
+    "electricity",
+    "hotwater"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1"
+    ],
+    "water": [
+     "m1",
+     "m2",
+     "m3"
+    ]
+   }
+  },
+  "Bobcat_education_Monte": {
+   "complete": [
+    "electricity",
+    "hotwater",
+    "water"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1",
+     "m3"
+    ]
+   }
+  },
+  "Bobcat_education_Rosalva": {
+   "complete": [
+    "electricity",
+    "hotwater",
+    "water"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1",
+     "m3"
+    ]
+   }
+  },
+  "Bobcat_education_Toni": {
+   "complete": [
+    "electricity",
+    "hotwater",
+    "water"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1",
+     "m2",
+     "m3"
+    ]
+   }
+  },
+  "Bobcat_education_Whitney": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1",
+     "m2",
+     "m3"
+    ],
+    "water": [
+     "m1"
+    ]
+   }
+  },
+  "Bobcat_lodging_Darin": {
+   "complete": [
+    "electricity",
+    "water"
+   ],
+   "missing": {
+    "gas": [
+     "m1",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Bobcat_lodging_Melaine": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "gas": [
+     "m1",
+     "m3",
+     "m4"
+    ],
+    "water": [
+     "m1"
+    ]
+   }
+  },
+  "Bobcat_lodging_Nickolas": {
+   "complete": [
+    "electricity",
+    "water"
+   ],
+   "missing": {}
+  },
+  "Bobcat_office_Alma": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bobcat_office_Justine": {
+   "complete": [
+    "electricity",
+    "water"
+   ],
+   "missing": {
+    "gas": [
+     "m1"
+    ],
+    "solar": [
+     "m1",
+     "m2",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Bobcat_office_Kassandra": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1",
+     "m3"
+    ],
+    "water": [
+     "m1",
+     "m3"
+    ]
+   }
+  },
+  "Bobcat_office_Melody": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "water": [
+     "m1",
+     "m2",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Bobcat_office_Nikita": {
+   "complete": [
+    "electricity",
+    "water"
+   ],
+   "missing": {
+    "gas": [
+     "m1"
+    ]
+   }
+  },
+  "Bobcat_other_Howard": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ],
+    "chilledwater": [
+     "m1"
+    ]
+   }
+  },
+  "Bobcat_other_Jovita": {
+   "complete": [
+    "electricity",
+    "water"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1"
+    ]
+   }
+  },
+  "Bobcat_other_Timothy": {
+   "complete": [
+    "electricity",
+    "water",
+    "solar"
+   ],
+   "missing": {}
+  },
+  "Bobcat_science_Tammy": {
+   "complete": [
+    "hotwater"
+   ],
+   "missing": {
+    "electricity": [
+     "m1",
+     "m4"
+    ],
+    "chilledwater": [
+     "m1"
+    ],
+    "water": [
+     "m1",
+     "m2",
+     "m3"
+    ]
+   }
+  },
+  "Bull_assembly_Amalia": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_assembly_Beau": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_assembly_Brandon": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_assembly_Daryl": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bull_assembly_Dorethea": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_assembly_Freda": {
+   "complete": [
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_assembly_Freddie": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_assembly_Gerri": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_assembly_Gigi": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Bull_assembly_Goldie": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_assembly_Katia": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bull_assembly_Lance": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_assembly_Lesa": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_assembly_Maren": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_assembly_Nathanial": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_assembly_Newton": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bull_assembly_Nick": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bull_assembly_Vanessa": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Annette": {
+   "complete": [
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Bull_education_Antonia": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Arthur": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Barry": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Bernice": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Brady": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Brain": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Brandi": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Brenda": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Bryon": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Carl": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Clarice": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Clarita": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Dakota": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Dan": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Dania": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Delia": {
+   "complete": [
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {
+    "electricity": [
+     "m1",
+     "m4"
+    ]
+   }
+  },
+  "Bull_education_Dora": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Dottie": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Elva": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Fabiola": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Geneva": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Genie": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Gregory": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Hayley": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Jae": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Joseph": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Juan": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Kendra": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Krista": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Kristal": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Lenny": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Linnie": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Luke": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Lydia": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Lyn": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Magaret": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Mario": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Matilda": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Mervin": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Miquel": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Miranda": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Myra": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Nichole": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Nina": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Nolan": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Olive": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Pablo": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Pamela": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Patrina": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Racheal": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Reina": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Reynaldo": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Roland": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Roseann": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Sebastian": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Stewart": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Summer": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Tracey": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Venita": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_education_Violeta": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_lodging_Abby": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bull_lodging_Allen": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bull_lodging_Anibal": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_lodging_Caren": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_lodging_Carie": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_lodging_Charlotte": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bull_lodging_Danielle": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_lodging_Dave": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_lodging_Elena": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bull_lodging_Graciela": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bull_lodging_Hugo": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_lodging_Jeremiah": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_lodging_Leonard": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "steam": [
+     "m1",
+     "m4"
+    ]
+   }
+  },
+  "Bull_lodging_Lettie": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_lodging_Melissa": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_lodging_Perry": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_lodging_Terence": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_lodging_Travis": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_lodging_Xavier": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bull_office_Anne": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Bull_office_Chantel": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_office_Claudia": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bull_office_Debbie": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_office_Efren": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_office_Hilton": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bull_office_Ivette": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bull_office_Lilla": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Bull_office_Mai": {
+   "complete": [
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {
+    "electricity": [
+     "m2"
+    ]
+   }
+  },
+  "Bull_office_Marco": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bull_office_Myron": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_office_Nicolas": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bull_office_Rob": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_office_Sally": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Bull_office_Trevor": {
+   "complete": [
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Bull_office_Yvonne": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_public_Hyun": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_public_Jefferson": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Bull_services_Jeanmarie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bull_services_Juanita": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bull_services_Nadine": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bull_services_Rachelle": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Bull_services_Winford": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_assembly_Britt": {
+   "complete": [
+    "steam"
+   ],
+   "missing": {
+    "electricity": [
+     "m1",
+     "m2",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Cockatoo_assembly_Doyle": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_assembly_Ed": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_assembly_Emilio": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_assembly_Evelyn": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_assembly_Fernanda": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_assembly_Genoveva": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "steam": [
+     "m1"
+    ]
+   }
+  },
+  "Cockatoo_assembly_Griselda": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "steam": [
+     "m1",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Cockatoo_assembly_Heath": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_assembly_Meredith": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1",
+     "m4"
+    ]
+   }
+  },
+  "Cockatoo_assembly_Pierre": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_assembly_Rodger": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_assembly_Tabitha": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1"
+    ]
+   }
+  },
+  "Cockatoo_assembly_Valencia": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_education_Amira": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_education_Arlen": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_education_Brendan": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_education_Brigitte": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_education_Charity": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "steam": [
+     "m1",
+     "m4"
+    ]
+   }
+  },
+  "Cockatoo_education_Christi": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_education_Claudine": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "steam": [
+     "m1"
+    ]
+   }
+  },
+  "Cockatoo_education_Clifton": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_education_Collin": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_education_Deloris": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_education_Doreen": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1",
+     "m3",
+     "m4"
+    ],
+    "steam": [
+     "m1",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Cockatoo_education_Erik": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_education_Ernesto": {
+   "complete": [
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_education_Eunice": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_education_Evangeline": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1",
+     "m2",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Cockatoo_education_Flora": {
+   "complete": [
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Cockatoo_education_Helene": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1"
+    ]
+   }
+  },
+  "Cockatoo_education_Jack": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_education_Janet": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_education_Joeann": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_education_Joel": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "steam": [
+     "m1",
+     "m2",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Cockatoo_education_Jon": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_education_Julia": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_education_Julio": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "steam": [
+     "m1",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Cockatoo_education_June": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_education_Latrice": {
+   "complete": [
+    "chilledwater"
+   ],
+   "missing": {
+    "electricity": [
+     "m1",
+     "m2",
+     "m3",
+     "m4"
+    ],
+    "steam": [
+     "m1"
+    ]
+   }
+  },
+  "Cockatoo_education_Laurence": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1"
+    ]
+   }
+  },
+  "Cockatoo_education_Lionel": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_education_Magdalena": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_education_Marva": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_education_Maynard": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1",
+     "m2",
+     "m3",
+     "m4"
+    ],
+    "steam": [
+     "m1",
+     "m2",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Cockatoo_education_Mayra": {
+   "complete": [
+    "chilledwater"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ],
+    "steam": [
+     "m1",
+     "m2",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Cockatoo_education_Melanie": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_education_Minh": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_education_Nelda": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_education_Noah": {
+   "complete": [
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_education_Oliver": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_education_Orlando": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {
+    "hotwater": [
+     "m1"
+    ]
+   }
+  },
+  "Cockatoo_education_Rita": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "steam": [
+     "m1"
+    ]
+   }
+  },
+  "Cockatoo_education_Shawn": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "steam": [
+     "m1",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Cockatoo_education_Sheryl": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "steam": [
+     "m1",
+     "m2",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Cockatoo_education_Terrence": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_education_Tyler": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_education_Victoria": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_health_Ashlie": {
+   "complete": [
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_industrial_Nathaniel": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "steam": [
+     "m1",
+     "m2",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Cockatoo_industrial_Sarita": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "steam": [
+     "m1"
+    ]
+   }
+  },
+  "Cockatoo_lodging_Aimee": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "steam": [
+     "m1",
+     "m2",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Cockatoo_lodging_Albert": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "steam": [
+     "m1",
+     "m2",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Cockatoo_lodging_Alicia": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "steam": [
+     "m1",
+     "m4"
+    ]
+   }
+  },
+  "Cockatoo_lodging_Ana": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "steam": [
+     "m1",
+     "m2",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Cockatoo_lodging_Carmen": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_lodging_Cletus": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1",
+     "m3",
+     "m4"
+    ],
+    "steam": [
+     "m1",
+     "m2",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Cockatoo_lodging_Elvia": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "steam": [
+     "m1",
+     "m2",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Cockatoo_lodging_Emory": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_lodging_Eric": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "steam": [
+     "m1",
+     "m2",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Cockatoo_lodging_Fritz": {
+   "complete": [
+    "chilledwater"
+   ],
+   "missing": {
+    "steam": [
+     "m1",
+     "m2",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Cockatoo_lodging_Homer": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_lodging_Jarrod": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1",
+     "m2",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Cockatoo_lodging_Javier": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_lodging_Jim": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Cockatoo_lodging_Johnathan": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "steam": [
+     "m1",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Cockatoo_lodging_Josephine": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_lodging_Judi": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_lodging_Katharine": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_lodging_Kerri": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_lodging_Kyle": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_lodging_Lana": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_lodging_Linwood": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_lodging_Lynne": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1",
+     "m2",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Cockatoo_lodging_Mandy": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_lodging_Olga": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_lodging_Raphael": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_lodging_Tesha": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_lodging_Tessie": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "steam": [
+     "m1",
+     "m2",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Cockatoo_office_Ada": {
+   "complete": [
+    "steam"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Cockatoo_office_Alton": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "steam": [
+     "m1",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Cockatoo_office_Christy": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_office_Delores": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_office_Elbert": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_office_Gail": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_office_Georgia": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_office_Giovanni": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_office_Jimmy": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "steam": [
+     "m1"
+    ]
+   }
+  },
+  "Cockatoo_office_Jodie": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1"
+    ]
+   }
+  },
+  "Cockatoo_office_Kristin": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_office_Laila": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_office_Lorraine": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1"
+    ]
+   }
+  },
+  "Cockatoo_office_Margaret": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_office_Nola": {
+   "complete": [
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_office_Paige": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "steam": [
+     "m1",
+     "m2",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Cockatoo_office_Pansy": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_office_Rodney": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_office_Roxanna": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1"
+    ],
+    "steam": [
+     "m1",
+     "m2",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Cockatoo_public_Caleb": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_public_Chiquita": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_public_Harland": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_public_Leah": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "steam": [
+     "m1",
+     "m2",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Cockatoo_public_Shad": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_public_Valerie": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_religion_Diedre": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "steam": [
+     "m1",
+     "m2",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Cockatoo_science_Rex": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Cockatoo_utility_Sherri": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Crow_education_Kate": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1"
+    ],
+    "hotwater": [
+     "m1"
+    ]
+   }
+  },
+  "Crow_education_Keisha": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1"
+    ],
+    "hotwater": [
+     "m1"
+    ]
+   }
+  },
+  "Crow_education_Marlin": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1",
+     "m3"
+    ],
+    "hotwater": [
+     "m1"
+    ]
+   }
+  },
+  "Crow_education_Omer": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1"
+    ],
+    "hotwater": [
+     "m1"
+    ]
+   }
+  },
+  "Crow_education_Winston": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1"
+    ],
+    "hotwater": [
+     "m1"
+    ]
+   }
+  },
+  "Eagle_assembly_Benny": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Eagle_assembly_Candice": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_assembly_Estelle": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_assembly_Herbert": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Eagle_assembly_Ian": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_assembly_Josie": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_assembly_Lacy": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_assembly_Latrina": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_assembly_Margret": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_assembly_Portia": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Eagle_education_Alberto": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_education_April": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_education_Brooke": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {
+    "hotwater": [
+     "m1"
+    ]
+   }
+  },
+  "Eagle_education_Cassie": {
+   "complete": [
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ],
+    "hotwater": [
+     "m1",
+     "m3"
+    ]
+   }
+  },
+  "Eagle_education_Edith": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Eagle_education_Eileen": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Eagle_education_Jewell": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_education_Lino": {
+   "complete": [
+    "electricity",
+    "hotwater"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1",
+     "m4"
+    ]
+   }
+  },
+  "Eagle_education_Luther": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_education_Maragret": {
+   "complete": [
+    "electricity",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_education_Norah": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Eagle_education_Paul": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_education_Peter": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Eagle_education_Petra": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Eagle_education_Raul": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Eagle_education_Roman": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Eagle_education_Samantha": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_education_Shana": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Eagle_education_Shanna": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_education_Shante": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "steam": [
+     "m3"
+    ]
+   }
+  },
+  "Eagle_education_Sheena": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_education_Sherrill": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Eagle_education_Teresa": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Eagle_education_Wesley": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_education_Will": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_food_Jennifer": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_food_Kay": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Eagle_health_Amy": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_health_Athena": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_health_Gregoria": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Eagle_health_Jodi": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Eagle_health_Margo": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_health_Reba": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {
+    "hotwater": [
+     "m1",
+     "m3"
+    ]
+   }
+  },
+  "Eagle_health_Reuben": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "steam": [
+     "m1"
+    ]
+   }
+  },
+  "Eagle_health_Trisha": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Eagle_health_Vincenza": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Eagle_lodging_Andy": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_lodging_Blake": {
+   "complete": [
+    "steam"
+   ],
+   "missing": {
+    "electricity": [
+     "m2"
+    ],
+    "chilledwater": [
+     "m1",
+     "m2",
+     "m3"
+    ],
+    "hotwater": [
+     "m1",
+     "m2",
+     "m3"
+    ]
+   }
+  },
+  "Eagle_lodging_Casey": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Eagle_lodging_Dawn": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Eagle_lodging_Edgardo": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Eagle_lodging_Stephanie": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_lodging_Terri": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_lodging_Tressa": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "steam": [
+     "m1",
+     "m4"
+    ]
+   }
+  },
+  "Eagle_lodging_Trina": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Eagle_office_Amanda": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Eagle_office_Bridgett": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Eagle_office_Chantelle": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_office_Chauncey": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Eagle_office_Dallas": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Eagle_office_Damian": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_office_Demetra": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_office_Donovan": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_office_Efrain": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_office_Elia": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Eagle_office_Elias": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_office_Elvis": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_office_Flossie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Eagle_office_Francis": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_office_Freida": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Eagle_office_Henriette": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {
+    "steam": [
+     "m1",
+     "m2",
+     "m3"
+    ]
+   }
+  },
+  "Eagle_office_Isidro": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_office_Jackie": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_office_Jeff": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_office_Katheleen": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Eagle_office_Lamont": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_office_Lane": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_office_Lillian": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_office_Mable": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_office_Mandi": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_office_Marisela": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_office_Nereida": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_office_Norbert": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Eagle_office_Patrice": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Eagle_office_Phyllis": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_office_Randolph": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_office_Remedios": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_office_Ryan": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_office_Sheree": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Eagle_office_Sonya": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_office_Tia": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Eagle_office_Yadira": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_public_Alvin": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Eagle_public_Henry": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_public_Minnie": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_public_Missy": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_public_Ola": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_public_Pearle": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Eagle_public_Preston": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Fox_assembly_Adrianne": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Fox_assembly_Audrey": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Fox_assembly_Boyce": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Fox_assembly_Bradley": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Fox_assembly_Carlos": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Fox_assembly_Cathy": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Fox_assembly_Cecelia": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Fox_assembly_Christie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Fox_assembly_Cindy": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Fox_assembly_Dixie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Fox_assembly_Emma": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "hotwater": [
+     "m3"
+    ]
+   }
+  },
+  "Fox_assembly_Gary": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "hotwater": [
+     "m1"
+    ]
+   }
+  },
+  "Fox_assembly_Jerrod": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Fox_assembly_Johnnie": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Fox_assembly_Kathie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Fox_assembly_Lakeisha": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Fox_assembly_Leeanne": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Fox_assembly_Renna": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "hotwater": [
+     "m1"
+    ]
+   }
+  },
+  "Fox_assembly_Sheldon": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Fox_assembly_Terrell": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Fox_assembly_Tony": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Andre": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Ashli": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "hotwater": [
+     "m1",
+     "m3"
+    ]
+   }
+  },
+  "Fox_education_Burton": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Carleen": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Charles": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Claire": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "hotwater": [
+     "m3"
+    ]
+   }
+  },
+  "Fox_education_Claude": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "hotwater": [
+     "m1"
+    ]
+   }
+  },
+  "Fox_education_Cynthia": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Delma": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m2"
+    ],
+    "hotwater": [
+     "m2"
+    ]
+   }
+  },
+  "Fox_education_Dewayne": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Dominique": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "hotwater": [
+     "m1",
+     "m3"
+    ]
+   }
+  },
+  "Fox_education_Eddy": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Eldon": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "hotwater": [
+     "m1"
+    ]
+   }
+  },
+  "Fox_education_Elizabeth": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Elois": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Elvira": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Etta": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Gayla": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m2"
+    ],
+    "hotwater": [
+     "m2"
+    ]
+   }
+  },
+  "Fox_education_Geoffrey": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Gloria": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Henrietta": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Heriberto": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Jaclyn": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Jacqueline": {
+   "complete": [
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {
+    "electricity": [
+     "m1",
+     "m4"
+    ]
+   }
+  },
+  "Fox_education_Janina": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Fox_education_John": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "hotwater": [
+     "m1",
+     "m3"
+    ]
+   }
+  },
+  "Fox_education_Kendrick": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Kim": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Kris": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Leona": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Leota": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Lesley": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Lilly": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Long": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Louie": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Marcelina": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Maris": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Marlana": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "hotwater": [
+     "m1"
+    ]
+   }
+  },
+  "Fox_education_Melinda": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Melvin": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "hotwater": [
+     "m1"
+    ]
+   }
+  },
+  "Fox_education_Miguelina": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Nilda": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Ollie": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "hotwater": [
+     "m3"
+    ]
+   }
+  },
+  "Fox_education_Otilia": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "hotwater": [
+     "m1"
+    ]
+   }
+  },
+  "Fox_education_Ray": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Rosie": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Rudolph": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "hotwater": [
+     "m1",
+     "m2",
+     "m3"
+    ]
+   }
+  },
+  "Fox_education_Shaun": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Shawanda": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Shirley": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Stacia": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Sterling": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Suzan": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Tamika": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Theodore": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Tonya": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Virgil": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Virginia": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Wendell": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Fox_education_Yolande": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "hotwater": [
+     "m1"
+    ]
+   }
+  },
+  "Fox_food_Francesco": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "hotwater": [
+     "m1"
+    ]
+   }
+  },
+  "Fox_food_Scott": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Fox_health_Lorena": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Fox_lodging_Alana": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Fox_lodging_Angla": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Fox_lodging_Frances": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Fox_lodging_Helen": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Fox_lodging_Isabell": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "hotwater": [
+     "m2"
+    ]
+   }
+  },
+  "Fox_lodging_Jina": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Fox_lodging_Morris": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "hotwater": [
+     "m1",
+     "m3"
+    ]
+   }
+  },
+  "Fox_lodging_Stephan": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Fox_lodging_Stephen": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Fox_lodging_Warren": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Fox_lodging_Winifred": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Fox_office_Alice": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "hotwater": [
+     "m1"
+    ]
+   }
+  },
+  "Fox_office_Bernard": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Fox_office_Berniece": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Fox_office_Brandy": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Fox_office_Carson": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Fox_office_Demetrius": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Fox_office_Easter": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1",
+     "m4"
+    ]
+   }
+  },
+  "Fox_office_Edythe": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Fox_office_Essie": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Fox_office_Gaylord": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Fox_office_Israel": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Fox_office_Joy": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Fox_office_Juana": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Fox_office_Karima": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Fox_office_Margarita": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Fox_office_Molly": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Fox_office_Rowena": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "hotwater": [
+     "m1",
+     "m3"
+    ]
+   }
+  },
+  "Fox_office_Sheila": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Fox_office_Susanne": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Fox_office_Thelma": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Fox_office_Vicki": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Fox_office_Yong": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Fox_office_Zachary": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Fox_parking_Felipa": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Fox_parking_Lynelle": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Fox_parking_Tommie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Fox_public_Bart": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Fox_public_Belle": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Fox_public_Denny": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Fox_public_Lauren": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Fox_public_Martin": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Fox_public_Rhonda": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Fox_religion_Maurice": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Fox_retail_Manie": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Fox_utility_Marian": {
+   "complete": [
+    "hotwater"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ],
+    "chilledwater": [
+     "m1"
+    ]
+   }
+  },
+  "Fox_warehouse_Lorretta": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Fox_warehouse_Pearl": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_assembly_Bailey": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_assembly_Enid": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_assembly_Gene": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_assembly_Joni": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_assembly_Kayleigh": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_assembly_Kimberly": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_assembly_Lelia": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_assembly_Lilli": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_assembly_Loyce": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_assembly_Marjorie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_assembly_Maurine": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_assembly_Milton": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_assembly_Regina": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_assembly_Selma": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_assembly_Stacy": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_assembly_Virgie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_office_August": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_office_Betty": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_office_Hunter": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_office_Julie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_office_Lisa": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_office_Lucy": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_office_Merle": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_other_Cassandra": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_other_Elfriede": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_other_Gertrude": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_other_Glen": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_other_Minda": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_other_Refugio": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_other_Reginald": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_other_Russel": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_public_Alexandra": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_public_Beulah": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_public_Cheri": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_public_Clara": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_public_Dale": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_public_Dewey": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_public_Dionna": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_public_Erika": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_public_Everette": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_public_Geraldine": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_public_Janna": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_public_Jayme": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_public_Kendall": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_public_Kenny": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_public_Latasha": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_public_Leroy": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_public_Lindsey": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_public_Lona": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_public_Marcie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_public_Marissa": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_public_Maude": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_public_Natasha": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_public_Nettie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_public_Noe": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_public_Philip": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_public_Randall": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_public_Ross": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_public_Tiffany": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_warehouse_Constance": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Gator_warehouse_Stacie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Hog_assembly_Annemarie": {
+   "complete": [
+    "steam"
+   ],
+   "missing": {
+    "electricity": [
+     "m1",
+     "m3",
+     "m4"
+    ],
+    "chilledwater": [
+     "m1"
+    ]
+   }
+  },
+  "Hog_assembly_Colette": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_assembly_Dona": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Hog_assembly_Edward": {
+   "complete": [
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {
+    "electricity": [
+     "m1",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Hog_assembly_Jasmine": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Hog_assembly_Letha": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_assembly_Maribel": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Hog_assembly_Pedro": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_education_Beth": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_education_Bruno": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Hog_education_Caridad": {
+   "complete": [
+    "steam"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ],
+    "chilledwater": [
+     "m1"
+    ]
+   }
+  },
+  "Hog_education_Casandra": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Hog_education_Cathleen": {
+   "complete": [
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {
+    "electricity": [
+     "m1",
+     "m4"
+    ]
+   }
+  },
+  "Hog_education_Donnie": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Hog_education_George": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m2"
+    ]
+   }
+  },
+  "Hog_education_Hallie": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Hog_education_Haywood": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_education_Janell": {
+   "complete": [
+    "steam"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ],
+    "chilledwater": [
+     "m1"
+    ]
+   }
+  },
+  "Hog_education_Jared": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_education_Jewel": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_education_Jordan": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_education_Josh": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Hog_education_Leandro": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_education_Luvenia": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_education_Madge": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "steam": [
+     "m2"
+    ]
+   }
+  },
+  "Hog_education_Martha": {
+   "complete": [
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_education_Mathilda": {
+   "complete": [
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_education_Odell": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_education_Rachael": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Hog_education_Robert": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "steam": [
+     "m1"
+    ]
+   }
+  },
+  "Hog_education_Roberto": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Hog_education_Sonia": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_education_Wayne": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_food_Morgan": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_health_Hisako": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Hog_health_Jenny": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_health_Kesha": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_health_May": {
+   "complete": [
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_industrial_Jay": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_industrial_Jeremy": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Hog_industrial_Joanne": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_industrial_Mariah": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Hog_industrial_Quentin": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Hog_industrial_Willette": {
+   "complete": [
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_lodging_Brian": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1",
+     "m3"
+    ]
+   }
+  },
+  "Hog_lodging_Celeste": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_lodging_Edgar": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "steam": [
+     "m2"
+    ]
+   }
+  },
+  "Hog_lodging_Francisco": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_lodging_Hal": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_lodging_Mauricio": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_lodging_Nikki": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_lodging_Ora": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1",
+     "m3"
+    ]
+   }
+  },
+  "Hog_lodging_Retha": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Hog_lodging_Shanti": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_lodging_Shonda": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "steam": [
+     "m2"
+    ]
+   }
+  },
+  "Hog_office_Alexis": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Almeda": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Bessie": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Betsy": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Bill": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "steam": [
+     "m1"
+    ]
+   }
+  },
+  "Hog_office_Bryan": {
+   "complete": [
+    "chilledwater"
+   ],
+   "missing": {
+    "electricity": [
+     "m1",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Hog_office_Buford": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Byron": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Candi": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1"
+    ],
+    "steam": [
+     "m1"
+    ]
+   }
+  },
+  "Hog_office_Carri": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Catalina": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Catharine": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Charla": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Clemencia": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Cordelia": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Corey": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Corie": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Cornell": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "steam": [
+     "m1"
+    ]
+   }
+  },
+  "Hog_office_Cortney": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Darlene": {
+   "complete": [
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Denita": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Elizbeth": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Elke": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Elnora": {
+   "complete": [
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Hog_office_Eloise": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Elsy": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Emmanuel": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Ervin": {
+   "complete": [
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Eugene": {
+   "complete": [
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Garrett": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Guadalupe": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Gustavo": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Jillian": {
+   "complete": [
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Joey": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1"
+    ]
+   }
+  },
+  "Hog_office_Josefina": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Lanell": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Leanne": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Leon": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Lizzie": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Mack": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Man": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Mari": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Marilyn": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Marlena": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Marlene": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m3"
+    ]
+   }
+  },
+  "Hog_office_Mary": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Merilyn": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Migdalia": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Mike": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Miriam": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Myles": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Nancie": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Napoleon": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Nia": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "steam": [
+     "m1"
+    ]
+   }
+  },
+  "Hog_office_Patrick": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Randi": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Richelle": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Roger": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Rolando": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1"
+    ]
+   }
+  },
+  "Hog_office_Sarah": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Shawna": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Shawnna": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Sherrie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Shon": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Simon": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "steam": [
+     "m1",
+     "m2",
+     "m3"
+    ]
+   }
+  },
+  "Hog_office_Sonny": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Sung": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Sydney": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Terry": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Thomas": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Valda": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Hog_office_Vera": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_other_Lynette": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_other_Noma": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_other_Tobias": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Hog_parking_Antoinette": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Hog_parking_Bernardo": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_parking_Cliff": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Hog_parking_Jean": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Hog_parking_Jeana": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Hog_parking_Marcus": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Hog_parking_Shannon": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_public_Brad": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1"
+    ]
+   }
+  },
+  "Hog_public_Crystal": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_public_Gerard": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Hog_public_Kevin": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_public_Octavia": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "steam": [
+     "m1"
+    ]
+   }
+  },
+  "Hog_science_Max": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "steam": [
+     "m1",
+     "m3"
+    ]
+   }
+  },
+  "Hog_services_Adrianna": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "steam": [
+     "m1"
+    ]
+   }
+  },
+  "Hog_services_Danny": {
+   "complete": [
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_services_Joe": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Hog_services_Kerrie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Hog_services_Marshall": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Hog_warehouse_Kaye": {
+   "complete": [
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Hog_warehouse_Louise": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Hog_warehouse_Porsha": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Hog_warehouse_Rosanna": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Lamb_assembly_Bertie": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_assembly_Cesar": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_assembly_Cherie": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_assembly_Corliss": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_assembly_Delilah": {
+   "complete": [
+    "gas"
+   ],
+   "missing": {
+    "electricity": [
+     "m2"
+    ]
+   }
+  },
+  "Lamb_assembly_Dillon": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_assembly_Dorathy": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_assembly_Dorothy": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_assembly_Dudley": {
+   "complete": [
+    "gas"
+   ],
+   "missing": {
+    "electricity": [
+     "m2"
+    ]
+   }
+  },
+  "Lamb_assembly_Elinor": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "gas": [
+     "m2"
+    ]
+   }
+  },
+  "Lamb_assembly_Isa": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_assembly_Jerry": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_assembly_Katelyn": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_assembly_Kurt": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_assembly_Librada": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Lamb_assembly_Louis": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_assembly_Nicole": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_assembly_Ossie": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_assembly_Rosa": {
+   "complete": [
+    "gas"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Lamb_assembly_Steven": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_assembly_Tasha": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Lamb_assembly_Tawana": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Lamb_assembly_Theresa": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Lamb_assembly_Walter": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Aldo": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Alina": {
+   "complete": [
+    "gas"
+   ],
+   "missing": {
+    "electricity": [
+     "m2"
+    ]
+   }
+  },
+  "Lamb_education_Antonio": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Armando": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Augustine": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Bert": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Bettye": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Camille": {
+   "complete": [
+    "gas"
+   ],
+   "missing": {
+    "electricity": [
+     "m2"
+    ]
+   }
+  },
+  "Lamb_education_Carlton": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Chet": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Daniel": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Darrel": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Debby": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "gas": [
+     "m1",
+     "m2",
+     "m3"
+    ]
+   }
+  },
+  "Lamb_education_Dolly": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Domitila": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Dwayne": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Ellen": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Emery": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Emilie": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Eula": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Faith": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Felicia": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Felipe": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Fred": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Freddy": {
+   "complete": [
+    "gas"
+   ],
+   "missing": {
+    "electricity": [
+     "m2"
+    ]
+   }
+  },
+  "Lamb_education_Gabriel": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Gabrielle": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Garry": {
+   "complete": [
+    "gas"
+   ],
+   "missing": {
+    "electricity": [
+     "m2"
+    ]
+   }
+  },
+  "Lamb_education_Harold": {
+   "complete": [
+    "gas"
+   ],
+   "missing": {
+    "electricity": [
+     "m2"
+    ]
+   }
+  },
+  "Lamb_education_Heidi": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Hellen": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Hilary": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Hillary": {
+   "complete": [
+    "gas"
+   ],
+   "missing": {
+    "electricity": [
+     "m2"
+    ]
+   }
+  },
+  "Lamb_education_Hubert": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Hui": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Ira": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Isabelle": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Jane": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Junior": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Kasha": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Kayla": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Larissa": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Lawrence": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Lazaro": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Lemuel": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Leopoldo": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Logan": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Lucas": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Luz": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Mae": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Manuel": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Marc": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Maritza": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Marty": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Maxwell": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Mckenzie": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Moses": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Nathan": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Nichol": {
+   "complete": [
+    "gas"
+   ],
+   "missing": {
+    "electricity": [
+     "m2"
+    ]
+   }
+  },
+  "Lamb_education_Norris": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Patsy": {
+   "complete": [
+    "gas"
+   ],
+   "missing": {
+    "electricity": [
+     "m2"
+    ]
+   }
+  },
+  "Lamb_education_Phil": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Philomena": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Princess": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Randal": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Rick": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Robin": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Rodrigo": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Ruben": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Sabrina": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Salvador": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Sara": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "gas": [
+     "m1",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Lamb_education_Stefan": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Sunny": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Sylvester": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Terina": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Traci": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Vaughn": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Wanda": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Wilbert": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_education_Willetta": {
+   "complete": [
+    "gas"
+   ],
+   "missing": {
+    "electricity": [
+     "m2",
+     "m3"
+    ]
+   }
+  },
+  "Lamb_education_Williams": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_food_Sylvia": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Lamb_health_Ken": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_industrial_Carla": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_industrial_Venessa": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "gas": [
+     "m1"
+    ]
+   }
+  },
+  "Lamb_industrial_Willard": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_lodging_Burt": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_lodging_Harley": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "gas": [
+     "m2"
+    ]
+   }
+  },
+  "Lamb_office_Anthony": {
+   "complete": [
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_office_Bertha": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "gas": [
+     "m1",
+     "m2",
+     "m3"
+    ]
+   }
+  },
+  "Lamb_office_Caitlin": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_office_Callie": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_office_Donita": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Lamb_office_Gerardo": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "gas": [
+     "m1",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Lamb_office_Kent": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Lamb_office_Kerry": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Lamb_office_Maggie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Lamb_office_Peggy": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Lamb_office_Raymond": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_office_Stefani": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_office_Vasiliki": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_office_Velma": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_office_William": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Lamb_other_Katharina": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_other_Minerva": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Lamb_public_Angeline": {
+   "complete": [
+    "gas"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Lamb_public_Grace": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "gas": [
+     "m1",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Lamb_public_Gracie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Lamb_public_Nyla": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Lamb_public_Vania": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Lamb_warehouse_Allan": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Moose_education_Abbie": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Moose_education_Clark": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Moose_education_Dennis": {
+   "complete": [
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Moose_education_Diane": {
+   "complete": [
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Moose_education_Florence": {
+   "complete": [
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {
+    "electricity": [
+     "m1",
+     "m4"
+    ]
+   }
+  },
+  "Moose_education_Gladys": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "hotwater": [
+     "m1"
+    ]
+   }
+  },
+  "Moose_education_Leland": {
+   "complete": [
+    "chilledwater"
+   ],
+   "missing": {
+    "electricity": [
+     "m1",
+     "m4"
+    ],
+    "steam": [
+     "m2"
+    ]
+   }
+  },
+  "Moose_education_Lori": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "hotwater": [
+     "m1"
+    ]
+   }
+  },
+  "Moose_education_Maria": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "hotwater": [
+     "m1"
+    ]
+   }
+  },
+  "Moose_education_Marina": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Moose_education_Marlon": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Moose_education_Omar": {
+   "complete": [
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Moose_education_Rene": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Moose_education_Ricardo": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Moose_education_Sasha": {
+   "complete": [
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {
+    "electricity": [
+     "m2"
+    ]
+   }
+  },
+  "Mouse_health_Estela": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Mouse_health_Ileana": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Mouse_health_Justin": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Mouse_health_Modesto": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Mouse_lodging_Vicente": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Panther_assembly_Carrol": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_assembly_David": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_assembly_Denice": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_assembly_Gwyneth": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_education_Alecia": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ],
+    "gas": [
+     "m1",
+     "m2",
+     "m3"
+    ]
+   }
+  },
+  "Panther_education_Annetta": {
+   "complete": [
+    "chilledwater",
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_education_Aurora": {
+   "complete": [
+    "chilledwater"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ],
+    "water": [
+     "m1",
+     "m3"
+    ],
+    "irrigation": [
+     "m1",
+     "m2",
+     "m3"
+    ]
+   }
+  },
+  "Panther_education_Cleopatra": {
+   "complete": [
+    "chilledwater",
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_education_Diann": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_education_Edna": {
+   "complete": [
+    "gas",
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_education_Emily": {
+   "complete": [
+    "chilledwater",
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_education_Enriqueta": {
+   "complete": [
+    "chilledwater"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_education_Genevieve": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_education_Gina": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ],
+    "gas": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_education_Guillermina": {
+   "complete": [
+    "water"
+   ],
+   "missing": {}
+  },
+  "Panther_education_Hugh": {
+   "complete": [
+    "gas",
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_education_Ivan": {
+   "complete": [
+    "chilledwater",
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ],
+    "gas": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_education_Jarrett": {
+   "complete": [
+    "water"
+   ],
+   "missing": {}
+  },
+  "Panther_education_Jerome": {
+   "complete": [
+    "chilledwater",
+    "gas",
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_education_Joyce": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "gas": [
+     "m1",
+     "m2",
+     "m3"
+    ]
+   }
+  },
+  "Panther_education_Mattie": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_education_Mohammad": {
+   "complete": [
+    "gas",
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_education_Neal": {
+   "complete": [
+    "chilledwater",
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_education_Quintin": {
+   "complete": [
+    "chilledwater",
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1",
+     "m4"
+    ]
+   }
+  },
+  "Panther_education_Rosalie": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_education_Scarlett": {
+   "complete": [
+    "gas"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_education_Sophia": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ],
+    "gas": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_education_Teofila": {
+   "complete": [
+    "chilledwater",
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ],
+    "gas": [
+     "m1",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Panther_education_Vincent": {
+   "complete": [
+    "chilledwater",
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_education_Violet": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_education_Zelda": {
+   "complete": [
+    "chilledwater",
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_lodging_Aaron": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "irrigation": [
+     "m1",
+     "m2",
+     "m3"
+    ]
+   }
+  },
+  "Panther_lodging_Alita": {
+   "complete": [
+    "gas"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ],
+    "water": [
+     "m1",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Panther_lodging_Amos": {
+   "complete": [
+    "gas",
+    "water"
+   ],
+   "missing": {}
+  },
+  "Panther_lodging_Anastasia": {
+   "complete": [
+    "gas",
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_lodging_Arlene": {
+   "complete": [
+    "irrigation"
+   ],
+   "missing": {}
+  },
+  "Panther_lodging_Awilda": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_lodging_Blaine": {
+   "complete": [
+    "gas"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ],
+    "water": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_lodging_Cora": {
+   "complete": [
+    "chilledwater",
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ],
+    "irrigation": [
+     "m2"
+    ]
+   }
+  },
+  "Panther_lodging_Cornelia": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_lodging_Dean": {
+   "complete": [
+    "gas",
+    "irrigation"
+   ],
+   "missing": {}
+  },
+  "Panther_lodging_Dianna": {
+   "complete": [
+    "water",
+    "irrigation"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_lodging_Drew": {
+   "complete": [
+    "irrigation"
+   ],
+   "missing": {}
+  },
+  "Panther_lodging_Edison": {
+   "complete": [
+    "gas"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ],
+    "water": [
+     "m1",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Panther_lodging_Edmond": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_lodging_Else": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_lodging_Fausto": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_lodging_Floyd": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_lodging_Gale": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_lodging_Georgie": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "irrigation": [
+     "m1",
+     "m2",
+     "m3"
+    ]
+   }
+  },
+  "Panther_lodging_Hattie": {
+   "complete": [
+    "gas"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ],
+    "water": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_lodging_Heather": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "irrigation": [
+     "m1",
+     "m2",
+     "m3"
+    ]
+   }
+  },
+  "Panther_lodging_Jana": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_lodging_Janice": {
+   "complete": [
+    "water",
+    "irrigation"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_lodging_Jorge": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_lodging_Juliet": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "irrigation": [
+     "m1",
+     "m2",
+     "m3"
+    ]
+   }
+  },
+  "Panther_lodging_Kaitlin": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_lodging_Kara": {
+   "complete": [
+    "chilledwater"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ],
+    "irrigation": [
+     "m1",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Panther_lodging_Kirk": {
+   "complete": [
+    "chilledwater"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_lodging_Marlyn": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "irrigation": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_lodging_Myrtle": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_lodging_Ricky": {
+   "complete": [
+    "gas"
+   ],
+   "missing": {
+    "irrigation": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_lodging_Russell": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_lodging_Sonja": {
+   "complete": [
+    "gas"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ],
+    "water": [
+     "m1",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Panther_lodging_Teresita": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_lodging_Tracie": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_lodging_Willa": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_office_Antonette": {
+   "complete": [
+    "irrigation"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_office_Brent": {
+   "complete": [
+    "chilledwater"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_office_Catherine": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ],
+    "irrigation": [
+     "m3"
+    ]
+   }
+  },
+  "Panther_office_Christian": {
+   "complete": [
+    "chilledwater",
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_office_Clementine": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ],
+    "chilledwater": [
+     "m1",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Panther_office_Daina": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "irrigation": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_office_Garth": {
+   "complete": [
+    "chilledwater"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_office_Graham": {
+   "complete": [
+    "chilledwater",
+    "gas",
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_office_Hannah": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_office_Karla": {
+   "complete": [
+    "chilledwater",
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_office_Larry": {
+   "complete": [
+    "water",
+    "irrigation"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_office_Lauretta": {
+   "complete": [
+    "gas",
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_office_Lavinia": {
+   "complete": [
+    "chilledwater"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_office_Patti": {
+   "complete": [
+    "gas",
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_office_Ruthie": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_office_Shauna": {
+   "complete": [
+    "gas",
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_office_Taryn": {
+   "complete": [
+    "gas"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_office_Woodrow": {
+   "complete": [
+    "water",
+    "irrigation"
+   ],
+   "missing": {}
+  },
+  "Panther_other_Bettie": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ],
+    "chilledwater": [
+     "m1"
+    ],
+    "gas": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_other_Ismael": {
+   "complete": [
+    "water"
+   ],
+   "missing": {}
+  },
+  "Panther_other_Iva": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "irrigation": [
+     "m1",
+     "m3"
+    ]
+   }
+  },
+  "Panther_other_Lucina": {
+   "complete": [
+    "gas",
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_other_Luis": {
+   "complete": [
+    "water"
+   ],
+   "missing": {}
+  },
+  "Panther_other_Tyrone": {
+   "complete": [
+    "gas"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ],
+    "water": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_parking_Adela": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ],
+    "irrigation": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_parking_Jody": {
+   "complete": [
+    "irrigation"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_parking_Lorriane": {
+   "complete": [
+    "irrigation"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_parking_Stanley": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ],
+    "irrigation": [
+     "m3"
+    ]
+   }
+  },
+  "Panther_retail_Felix": {
+   "complete": [
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_retail_Kristina": {
+   "complete": [
+    "chilledwater",
+    "gas"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Panther_retail_Lester": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Panther_retail_Romeo": {
+   "complete": [
+    "gas",
+    "water"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Peacock_assembly_Dena": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1",
+     "m3"
+    ],
+    "steam": [
+     "m1",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Peacock_assembly_Russ": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Peacock_assembly_Socorro": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Peacock_education_Anita": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1",
+     "m4"
+    ],
+    "steam": [
+     "m1",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Peacock_education_Bianca": {
+   "complete": [
+    "steam"
+   ],
+   "missing": {
+    "electricity": [
+     "m1",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Peacock_education_Dustin": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Peacock_education_Forest": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Peacock_education_Gilberto": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Peacock_education_Karyn": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Peacock_education_Lyle": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1",
+     "m3",
+     "m4"
+    ],
+    "steam": [
+     "m1"
+    ]
+   }
+  },
+  "Peacock_education_Ophelia": {
+   "complete": [
+    "chilledwater"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Peacock_education_Pasquale": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1"
+    ],
+    "steam": [
+     "m1"
+    ]
+   }
+  },
+  "Peacock_education_Patience": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Peacock_education_Robbie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "steam": [
+     "m1"
+    ]
+   }
+  },
+  "Peacock_education_Shelly": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "steam": [
+     "m3"
+    ]
+   }
+  },
+  "Peacock_education_Yolanda": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Peacock_lodging_Chloe": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "steam": [
+     "m1",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Peacock_lodging_Erica": {
+   "complete": [
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Peacock_lodging_Francesca": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "steam": [
+     "m1",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Peacock_lodging_Jamaal": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Peacock_lodging_James": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Peacock_lodging_Lou": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Peacock_lodging_Mathew": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "steam": [
+     "m1",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Peacock_lodging_Matthew": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Peacock_lodging_Nova": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Peacock_lodging_Sergio": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1",
+     "m3",
+     "m4"
+    ],
+    "steam": [
+     "m1",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Peacock_lodging_Terrie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "steam": [
+     "m3"
+    ]
+   }
+  },
+  "Peacock_lodging_Wes": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "steam": [
+     "m1",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Peacock_office_Annie": {
+   "complete": [
+    "electricity",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Peacock_office_Burl": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Peacock_office_Dara": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1",
+     "m2",
+     "m3",
+     "m4"
+    ],
+    "steam": [
+     "m1",
+     "m2",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Peacock_office_Effie": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Peacock_office_Elton": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Peacock_office_Jonathon": {
+   "complete": [
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {
+    "electricity": [
+     "m1",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Peacock_office_Julian": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {}
+  },
+  "Peacock_office_Major": {
+   "complete": [
+    "electricity",
+    "chilledwater",
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Peacock_office_Naomi": {
+   "complete": [
+    "chilledwater"
+   ],
+   "missing": {
+    "electricity": [
+     "m1",
+     "m3",
+     "m4"
+    ],
+    "steam": [
+     "m1",
+     "m2",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Peacock_office_Norman": {
+   "complete": [
+    "electricity",
+    "chilledwater"
+   ],
+   "missing": {
+    "steam": [
+     "m1",
+     "m3"
+    ]
+   }
+  },
+  "Peacock_office_Ronda": {
+   "complete": [
+    "steam"
+   ],
+   "missing": {}
+  },
+  "Peacock_public_Kelvin": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "chilledwater": [
+     "m1",
+     "m3",
+     "m4"
+    ],
+    "steam": [
+     "m1",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Peacock_public_Linda": {
+   "complete": [
+    "chilledwater"
+   ],
+   "missing": {
+    "electricity": [
+     "m1",
+     "m3",
+     "m4"
+    ]
+   }
+  },
+  "Rat_assembly_Adolfo": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_assembly_Aisha": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_assembly_Alex": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_assembly_Archie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_assembly_Aubrey": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_assembly_Cristina": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_assembly_Damaris": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_assembly_Deandre": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_assembly_Donny": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_assembly_Dovie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_assembly_Erwin": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_assembly_Ezequiel": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_assembly_Francine": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_assembly_Frieda": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_assembly_Gerald": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_assembly_Gwen": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_assembly_Horace": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_assembly_Ida": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_assembly_Jamie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_assembly_Jannie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_assembly_Jennie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_assembly_Kaitlyn": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_assembly_Kelley": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_assembly_Kenya": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_assembly_Kimberley": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_assembly_Kristine": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_assembly_Kristy": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_assembly_Michel": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_assembly_Mirta": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_assembly_Monica": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_assembly_Pam": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_assembly_Pauline": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_assembly_Rolland": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_assembly_Rosemarie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_assembly_Ruth": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_assembly_Silvia": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_assembly_Suzanne": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_assembly_Teddy": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_assembly_Teodoro": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_assembly_Trent": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_assembly_Trudy": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_assembly_Victorina": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_assembly_Viola": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Adell": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Adrian": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Alfonso": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Alfred": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Barbara": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Barney": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Beverly": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Brett": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Bryant": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Calvin": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Candida": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Carmela": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Cecil": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Cedric": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Colin": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Conrad": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Dana": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Dann": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Davis": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Deanna": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Debra": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Dreama": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Earl": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Earnest": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Edmund": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Elisa": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Elsie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Esther": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Everett": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Fernando": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Francisca": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Guillermo": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Humberto": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Imelda": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Irma": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Jacob": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Jame": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Jena": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Jesse": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Kandice": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Kathryn": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Keith": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Kelsey": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Lee": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Leonardo": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Lincoln": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Liz": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Lonnie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Lynn": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Marcos": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Marianna": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Maricela": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Marvin": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Meghan": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Milagros": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Mona": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Morton": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Mose": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Nellie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Nona": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Nydia": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Pat": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Patty": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Paula": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Renee": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Robyn": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Rogelio": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Rosalyn": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Royal": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Salvatore": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Shellie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Sherwood": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Sina": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Stuart": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Tania": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Terese": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Theo": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Tim": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Tristan": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Ulrike": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Verna": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Vicky": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Willie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Willy": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Wilmer": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Winnie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Yu": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Zina": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_education_Zoe": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_health_Gaye": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_health_Guy": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_health_Mildred": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_health_Rosaria": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_health_Shane": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_health_Tanya": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_lodging_Ardell": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_lodging_Ben": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_lodging_Christine": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_lodging_Dwight": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_lodging_Jeannette": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_lodging_Lakisha": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_lodging_Lorenzo": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_lodging_Marguerite": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_lodging_Marion": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_lodging_Ted": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_office_Adele": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_office_Annis": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_office_Arron": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_office_Avis": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_office_Chris": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_office_Colby": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_office_Craig": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_office_Jamal": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_office_Jeannie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_office_Jessica": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_office_Jill": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_office_Kasey": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_office_Lora": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_office_Loyd": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_office_Mei": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_office_Olivia": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_office_Ramiro": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_office_Randy": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_office_Ronald": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_office_Rosemary": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_office_Sammy": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_office_Tracy": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_other_Al": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_other_Daphne": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_other_Lan": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Alanna": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Allie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Allyson": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Amber": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Angelina": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Becky": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Berry": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Bronwyn": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Carole": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Caroline": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Chrissy": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Clyde": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Corinne": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Courtney": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Dalia": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Damon": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Darren": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Deidre": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Desiree": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Dexter": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Duane": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Emilee": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Faye": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Fern": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Frank": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Frederick": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Fredrick": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Grover": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Helena": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Hortencia": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Isabel": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Jason": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Joann": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Johnna": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Johnny": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Josiah": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Julieann": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Kathleen": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Kelle": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Kelly": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Kermit": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Kimber": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Laura": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Laurie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Laverne": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Lea": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Leo": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Leta": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Lloyd": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Loretta": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Lynda": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Mabel": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Marcellus": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Margart": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Michael": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Michelle": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Muriel": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Nancy": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Neil": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Nell": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Nelson": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Norene": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Ramon": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Ramona": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Roberta": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Roma": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Sade": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Sana": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Sean": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Shanta": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Sharonda": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Sharron": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Stacey": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Stella": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Sue": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Tammara": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Tamra": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Tommy": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Toya": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Tricia": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Vickie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Wilma": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_public_Yessenia": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_religion_Kathy": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_retail_Jeffrey": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_warehouse_Breanna": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_warehouse_Doretta": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_warehouse_Eloisa": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_warehouse_Maegan": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Rat_warehouse_Shari": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Robin_assembly_Colleen": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Robin_education_Billi": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Robin_education_Cecilia": {
+   "complete": [
+    "electricity",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Robin_education_Della": {
+   "complete": [
+    "electricity",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Robin_education_Derick": {
+   "complete": [
+    "electricity",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Robin_education_Derrick": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Robin_education_Jasper": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Robin_education_Julius": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Robin_education_Karyl": {
+   "complete": [
+    "electricity",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Robin_education_Kiera": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Robin_education_Kristopher": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Robin_education_Lashandra": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Robin_education_Leslie": {
+   "complete": [
+    "hotwater"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Robin_education_Madeline": {
+   "complete": [
+    "electricity",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Robin_education_Margarito": {
+   "complete": [
+    "hotwater"
+   ],
+   "missing": {
+    "electricity": [
+     "m1"
+    ]
+   }
+  },
+  "Robin_education_Megan": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Robin_education_Mercedes": {
+   "complete": [
+    "electricity",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Robin_education_So": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Robin_education_Terrance": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Robin_education_Zenia": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Robin_lodging_Armand": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Robin_lodging_Celia": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Robin_lodging_Donna": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Robin_lodging_Dorthy": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Robin_lodging_Elmer": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Robin_lodging_Janie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Robin_lodging_Oliva": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Robin_lodging_Phillip": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Robin_lodging_Pricilla": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Robin_lodging_Renea": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Robin_office_Addie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Robin_office_Adolph": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "hotwater": [
+     "m1"
+    ]
+   }
+  },
+  "Robin_office_Dina": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Robin_office_Donald": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Robin_office_Gayle": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Robin_office_Lindsay": {
+   "complete": [
+    "electricity",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Robin_office_Sammie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Robin_office_Saul": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Robin_office_Serena": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Robin_office_Shirlene": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Robin_office_Soledad": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Robin_office_Victor": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Robin_office_Wai": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "hotwater": [
+     "m2",
+     "m3"
+    ]
+   }
+  },
+  "Robin_office_Zelma": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "hotwater": [
+     "m2"
+    ]
+   }
+  },
+  "Robin_public_Cami": {
+   "complete": [
+    "electricity",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Robin_public_Carolina": {
+   "complete": [
+    "electricity",
+    "hotwater"
+   ],
+   "missing": {}
+  },
+  "Wolf_assembly_Elaine": {
+   "complete": [
+    "electricity",
+    "water"
+   ],
+   "missing": {}
+  },
+  "Wolf_assembly_Sallie": {
+   "complete": [
+    "electricity",
+    "water"
+   ],
+   "missing": {
+    "gas": [
+     "m1"
+    ]
+   }
+  },
+  "Wolf_education_Anisa": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Wolf_education_Arnulfo": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Wolf_education_Bobby": {
+   "complete": [
+    "electricity",
+    "gas",
+    "water"
+   ],
+   "missing": {}
+  },
+  "Wolf_education_Cheryl": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Wolf_education_Clarissa": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Wolf_education_Cody": {
+   "complete": [
+    "electricity",
+    "gas",
+    "water"
+   ],
+   "missing": {}
+  },
+  "Wolf_education_Dolores": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Wolf_education_Dorris": {
+   "complete": [
+    "electricity",
+    "gas",
+    "water"
+   ],
+   "missing": {}
+  },
+  "Wolf_education_Eulalia": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Wolf_education_Joaquin": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {
+    "gas": [
+     "m1"
+    ]
+   }
+  },
+  "Wolf_education_Josefa": {
+   "complete": [
+    "electricity",
+    "water"
+   ],
+   "missing": {}
+  },
+  "Wolf_education_Katie": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Wolf_education_Laurinda": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Wolf_education_Loren": {
+   "complete": [
+    "electricity",
+    "gas",
+    "water"
+   ],
+   "missing": {}
+  },
+  "Wolf_education_Miguel": {
+   "complete": [
+    "electricity",
+    "water"
+   ],
+   "missing": {}
+  },
+  "Wolf_education_Roderick": {
+   "complete": [
+    "electricity",
+    "gas",
+    "water"
+   ],
+   "missing": {}
+  },
+  "Wolf_education_Tammie": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Wolf_education_Tori": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Wolf_education_Ursula": {
+   "complete": [
+    "electricity",
+    "gas",
+    "water"
+   ],
+   "missing": {}
+  },
+  "Wolf_education_Vivian": {
+   "complete": [
+    "electricity",
+    "water"
+   ],
+   "missing": {}
+  },
+  "Wolf_office_Bobbie": {
+   "complete": [
+    "electricity",
+    "water"
+   ],
+   "missing": {}
+  },
+  "Wolf_office_Cary": {
+   "complete": [
+    "electricity",
+    "water"
+   ],
+   "missing": {}
+  },
+  "Wolf_office_Darleen": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Wolf_office_Elisabeth": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Wolf_office_Emanuel": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Wolf_office_Haydee": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Wolf_office_Joana": {
+   "complete": [
+    "electricity",
+    "gas"
+   ],
+   "missing": {}
+  },
+  "Wolf_office_Nadia": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Wolf_office_Rochelle": {
+   "complete": [
+    "electricity",
+    "gas",
+    "water"
+   ],
+   "missing": {}
+  },
+  "Wolf_public_Norma": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Wolf_retail_Harriett": {
+   "complete": [
+    "electricity",
+    "water"
+   ],
+   "missing": {}
+  },
+  "Wolf_retail_Marcella": {
+   "complete": [
+    "electricity"
+   ],
+   "missing": {}
+  },
+  "Wolf_retail_Toshia": {
+   "complete": [
+    "electricity",
+    "gas",
+    "water"
+   ],
+   "missing": {}
+  }
+ },
+ "not_listed": [
+  "Bear_assembly_Angel",
+  "Bear_assembly_Danial",
+  "Bear_assembly_Harry",
+  "Bear_assembly_Jose",
+  "Bear_education_Benjamin",
+  "Bear_education_Bulah",
+  "Bear_education_Carlo",
+  "Bear_education_Deborah",
+  "Bear_education_Merrill",
+  "Bear_education_Zandra",
+  "Bear_lodging_Esperanza",
+  "Bear_parking_Bridget",
+  "Bobcat_education_Barbra",
+  "Bobcat_education_Rafael",
+  "Bobcat_education_Rodrick",
+  "Bobcat_education_Seth",
+  "Bobcat_public_Angie",
+  "Bobcat_warehouse_Charlie",
+  "Bull_education_Jeffery",
+  "Bull_education_Shona",
+  "Bull_office_Ella",
+  "Cockatoo_assembly_Mimi",
+  "Cockatoo_assembly_Ralph",
+  "Cockatoo_education_Gussie",
+  "Cockatoo_education_Priscilla",
+  "Cockatoo_industrial_Elina",
+  "Cockatoo_lodging_Jimmie",
+  "Cockatoo_utility_Kimiko",
+  "Eagle_assembly_Noel",
+  "Eagle_education_Brianne",
+  "Eagle_health_Lucinda",
+  "Eagle_lodging_Garland",
+  "Eagle_office_Amie",
+  "Eagle_office_Joette",
+  "Eagle_office_Michele",
+  "Fox_education_Maureen",
+  "Fox_education_Vernon",
+  "Fox_education_Willis",
+  "Fox_lodging_Wallace",
+  "Fox_office_Clayton",
+  "Gator_assembly_Alexa",
+  "Gator_assembly_Beryl",
+  "Gator_assembly_Blanca",
+  "Gator_assembly_Daisy",
+  "Gator_assembly_Elliot",
+  "Gator_assembly_Erich",
+  "Gator_assembly_Hue",
+  "Gator_assembly_Lera",
+  "Gator_assembly_Lucia",
+  "Gator_assembly_Roy",
+  "Gator_office_Carrie",
+  "Gator_other_Samuel",
+  "Gator_public_Jolene",
+  "Hog_assembly_Arlie",
+  "Hog_assembly_Marilynn",
+  "Hog_assembly_Una",
+  "Hog_education_Darryl",
+  "Hog_office_Alisha",
+  "Hog_office_Concetta",
+  "Hog_office_Darline",
+  "Hog_office_Judith",
+  "Hog_office_Lavon",
+  "Hog_parking_Joan",
+  "Hog_services_Cory",
+  "Lamb_assembly_Alden",
+  "Lamb_assembly_Ethel",
+  "Lamb_assembly_Eugenia",
+  "Lamb_assembly_Queen",
+  "Lamb_assembly_Zita",
+  "Lamb_education_Renae",
+  "Lamb_industrial_Enrique",
+  "Lamb_office_Corine",
+  "Lamb_office_Jo",
+  "Lamb_office_Joanna",
+  "Lamb_public_Bradly",
+  "Mouse_health_Buddy",
+  "Mouse_science_Micheal",
+  "Panther_assembly_Pamella",
+  "Panther_education_Janis",
+  "Panther_education_Jonathan",
+  "Panther_education_Karri",
+  "Panther_education_Lacey",
+  "Panther_education_Misty",
+  "Panther_education_Richard",
+  "Panther_education_Shelton",
+  "Panther_education_Tina",
+  "Panther_lodging_Alyssa",
+  "Panther_lodging_Bonnie",
+  "Panther_lodging_Carroll",
+  "Panther_lodging_Jacquelyn",
+  "Panther_lodging_Marisol",
+  "Panther_lodging_Otis",
+  "Panther_lodging_Paulette",
+  "Panther_lodging_Shelia",
+  "Panther_office_Bryce",
+  "Panther_office_Christin",
+  "Panther_office_Danica",
+  "Panther_office_Gino",
+  "Panther_office_Jeane",
+  "Panther_office_Jesus",
+  "Panther_office_Kristen",
+  "Panther_office_Lois",
+  "Panther_office_Otto",
+  "Panther_office_Valarie",
+  "Panther_other_Bethel",
+  "Panther_other_Lula",
+  "Panther_parking_Alaina",
+  "Panther_parking_Asia",
+  "Panther_parking_Charlene",
+  "Panther_parking_Clarence",
+  "Panther_parking_Mellissa",
+  "Panther_retail_Gilbert",
+  "Panther_retail_Jeanette",
+  "Panther_retail_Rachel",
+  "Peacock_assembly_Mamie",
+  "Peacock_education_Joshua",
+  "Peacock_education_Karl",
+  "Peacock_education_Lucie",
+  "Peacock_education_Weldon",
+  "Peacock_office_Glenn",
+  "Rat_assembly_Don",
+  "Rat_assembly_Karen",
+  "Rat_assembly_Lillie",
+  "Rat_assembly_Myrna",
+  "Rat_education_Abigail",
+  "Rat_education_Alonzo",
+  "Rat_education_Alyson",
+  "Rat_education_Angelica",
+  "Rat_education_Chance",
+  "Rat_education_Cinthia",
+  "Rat_education_Denise",
+  "Rat_education_Dianne",
+  "Rat_education_Donnell",
+  "Rat_education_Eleonora",
+  "Rat_education_Gricelda",
+  "Rat_education_Jeanne",
+  "Rat_education_Kristie",
+  "Rat_education_Mac",
+  "Rat_education_Matt",
+  "Rat_education_Mavis",
+  "Rat_education_Moises",
+  "Rat_education_Penny",
+  "Rat_education_Romana",
+  "Rat_education_Roxanne",
+  "Rat_education_Susana",
+  "Rat_education_Veronica",
+  "Rat_health_Ann",
+  "Rat_lodging_Lucille",
+  "Rat_office_Ashlee",
+  "Rat_office_Jacinta",
+  "Rat_other_Hazel",
+  "Rat_parking_Ronnie",
+  "Rat_public_Alexander",
+  "Rat_public_Andrea",
+  "Rat_public_Angle",
+  "Rat_public_Elmira",
+  "Rat_public_Mark",
+  "Rat_public_Maxine",
+  "Rat_public_Percy",
+  "Rat_public_Ulysses",
+  "Rat_public_Wilbur",
+  "Rat_public_Yetta",
+  "Robin_education_Audrea",
+  "Robin_education_Lizbeth",
+  "Robin_education_Takako",
+  "Robin_office_Antonina",
+  "Robin_office_Erma",
+  "Robin_office_Maryann",
+  "Shrew_office_Doris",
+  "Shrew_office_Doug",
+  "Shrew_office_Ila",
+  "Shrew_office_Katherine",
+  "Shrew_office_Kenneth",
+  "Shrew_office_Lin",
+  "Shrew_office_Nora",
+  "Shrew_office_Rose",
+  "Shrew_office_Sherill",
+  "Swan_unknown_Allison",
+  "Swan_unknown_Andres",
+  "Swan_unknown_Bette",
+  "Swan_unknown_Christoper",
+  "Swan_unknown_Darrin",
+  "Swan_unknown_Douglas",
+  "Swan_unknown_Esteban",
+  "Swan_unknown_Fabian",
+  "Swan_unknown_Ike",
+  "Swan_unknown_Isaiah",
+  "Swan_unknown_Jan",
+  "Swan_unknown_Jerold",
+  "Swan_unknown_Noelia",
+  "Swan_unknown_Raquel",
+  "Swan_unknown_Reyna",
+  "Swan_unknown_Rocco",
+  "Swan_unknown_Rudy",
+  "Swan_unknown_Tom",
+  "Swan_unknown_Valeria",
+  "Swan_unknown_Wendy",
+  "Swan_unknown_Yoshiko",
+  "Wolf_science_Alfreda"
+ ]
+}

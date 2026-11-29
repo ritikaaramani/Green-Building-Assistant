@@ -1,0 +1,438 @@
+{
+  "generated": "2026-11-26T23:30:53+00:00",
+  "params": {
+    "n_estimators": 600,
+    "max_depth": 8,
+    "learning_rate": 0.05,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "min_child_weight": 5,
+    "tree_method": "hist",
+    "early_stopping_rounds": 30
+  },
+  "rows_per_building": 2500,
+  "version": "v1",
+  "horizons": {
+    "1": {
+      "train_sample_rows": 3799355,
+      "train_buildings": 1528,
+      "best_iteration": 327,
+      "target_clip_ratio": 4.104399681091309,
+      "splits": {
+        "validation": {
+          "xgboost": {
+            "rows": 6144197,
+            "mae": 5.552888018522753,
+            "rmse": 17.972339436815115,
+            "r2": 0.9948792195123021
+          },
+          "persistence": {
+            "rows": 6144197,
+            "mae": 6.817907005473885,
+            "rmse": 24.692381205711428,
+            "r2": 0.9903338644558356
+          },
+          "seasonal_naive": {
+            "rows": 6144197,
+            "mae": 16.0441426040098,
+            "rmse": 88.73563417683584,
+            "r2": 0.8751688275410991
+          },
+          "dummy": {
+            "rows": 6144197,
+            "mae": 144.5613794481604,
+            "rmse": 251.15538259176546,
+            "r2": -2.7435305722578462e-05
+          },
+          "buildings": 1525,
+          "per_building": {
+            "median_cvrmse": {
+              "xgboost": 0.08171725273132324,
+              "persistence": 0.10965357720851898,
+              "seasonal_naive": 0.22156256437301636
+            },
+            "median_nmae": {
+              "xgboost": 0.05180373415350914,
+              "persistence": 0.06571029126644135,
+              "seasonal_naive": 0.13945253193378448
+            },
+            "share_buildings_xgb_beats_persistence_mae": 0.7678688524590164,
+            "share_buildings_xgb_beats_seasonal_mae": 0.9921311475409836
+          }
+        },
+        "test": {
+          "xgboost": {
+            "rows": 6158601,
+            "mae": 5.804565746001989,
+            "rmse": 20.13140396548295,
+            "r2": 0.9941225480853194
+          },
+          "persistence": {
+            "rows": 6158601,
+            "mae": 7.076504039618965,
+            "rmse": 40.675697204162496,
+            "r2": 0.9760055406456044
+          },
+          "seasonal_naive": {
+            "rows": 6158601,
+            "mae": 17.23155253225266,
+            "rmse": 120.91537866784887,
+            "r2": 0.7879667169196565
+          },
+          "dummy": {
+            "rows": 6158601,
+            "mae": 144.9855705692647,
+            "rmse": 262.5962017856313,
+            "r2": -4.1073474837727275e-05
+          },
+          "buildings": 1493,
+          "per_building": {
+            "median_cvrmse": {
+              "xgboost": 0.08028578758239746,
+              "persistence": 0.10971852391958237,
+              "seasonal_naive": 0.22378835082054138
+            },
+            "median_nmae": {
+              "xgboost": 0.05099143087863922,
+              "persistence": 0.06464877724647522,
+              "seasonal_naive": 0.14225159585475922
+            },
+            "share_buildings_xgb_beats_persistence_mae": 0.8352310783657066,
+            "share_buildings_xgb_beats_seasonal_mae": 0.9939718687206965
+          },
+          "comparison_same_rows": {
+            "v1": {
+              "rows": 6158601,
+              "mae": 5.804565746001989,
+              "rmse": 20.13140396548295,
+              "r2": 0.9941225480853194,
+              "median_nmae": 0.05099143087863922,
+              "mean_nmae": 0.06361754983663559,
+              "median_cvrmse": 0.08028578758239746,
+              "buildings": 1493
+            },
+            "v0": {
+              "rows": 6158601,
+              "mae": 5.766229121110321,
+              "rmse": 19.876162308611647,
+              "r2": 0.9942706411244941,
+              "median_nmae": 0.05070876702666283,
+              "mean_nmae": 0.06328427791595459,
+              "median_cvrmse": 0.07973702996969223,
+              "buildings": 1493
+            },
+            "persistence": {
+              "rows": 6158601,
+              "mae": 7.076504039618965,
+              "rmse": 40.675697204162496,
+              "r2": 0.9760055406456044,
+              "median_nmae": 0.06464877724647522,
+              "mean_nmae": 0.07659497112035751,
+              "median_cvrmse": 0.10971852391958237,
+              "buildings": 1493
+            }
+          },
+          "v0_recomputed_vs_stored": {
+            "rows_compared": 6158601,
+            "rows_only_recomputed": 0,
+            "rows_only_stored": 0,
+            "max_abs_diff_kwh": 0.0
+          }
+        }
+      },
+      "top_features": {
+        "lag_1h": 0.5482000112533569,
+        "lag_168h": 0.04780000075697899,
+        "lag_2h": 0.047600001096725464,
+        "lag_24h": 0.039400000125169754,
+        "roll_max_24h": 0.029400000348687172,
+        "lag_3h": 0.01860000006854534,
+        "is_weekend": 0.017899999395012856,
+        "hour_cos": 0.013199999928474426,
+        "roll_mean_24h": 0.013100000098347664,
+        "missing_lat": 0.011099999770522118
+      },
+      "seconds": 10100.7,
+      "feature_names": [
+        "lag_1h",
+        "lag_2h",
+        "lag_3h",
+        "lag_24h",
+        "lag_168h",
+        "roll_mean_24h",
+        "roll_std_24h",
+        "roll_max_24h",
+        "airTemperature",
+        "dewTemperature",
+        "cloudCoverage",
+        "windSpeed",
+        "seaLvlPressure",
+        "temp_roll_mean_24h",
+        "precipDepth1HR",
+        "precipDepth6HR",
+        "precip_trace",
+        "wind_dir_sin",
+        "wind_dir_cos",
+        "x_chilledwater_lag",
+        "x_chilledwater_roll24",
+        "x_steam_lag",
+        "x_steam_roll24",
+        "x_hotwater_lag",
+        "x_hotwater_roll24",
+        "x_gas_lag",
+        "x_gas_roll24",
+        "x_water_lag",
+        "x_water_roll24",
+        "x_irrigation_lag",
+        "x_irrigation_roll24",
+        "x_solar_lag",
+        "x_solar_roll24",
+        "log_scale",
+        "hour",
+        "day_of_week",
+        "month",
+        "is_weekend",
+        "hour_sin",
+        "hour_cos",
+        "dow_sin",
+        "dow_cos",
+        "doy_sin",
+        "doy_cos",
+        "log_sqm",
+        "usage_code",
+        "site_code",
+        "yearbuilt",
+        "numberoffloors",
+        "lat",
+        "lng",
+        "sub_primaryspaceusage_code",
+        "industry_code",
+        "heatingtype_code",
+        "occupants_per_100sqm",
+        "missing_yearbuilt",
+        "missing_numberoffloors",
+        "missing_occupants",
+        "missing_heatingtype",
+        "missing_lat",
+        "has_electricity",
+        "has_chilledwater",
+        "has_steam",
+        "has_hotwater",
+        "has_gas",
+        "has_water",
+        "has_irrigation",
+        "has_solar"
+      ]
+    },
+    "24": {
+      "train_sample_rows": 3797829,
+      "train_buildings": 1528,
+      "best_iteration": 93,
+      "target_clip_ratio": 4.760769367218018,
+      "splits": {
+        "validation": {
+          "xgboost": {
+            "rows": 6122740,
+            "mae": 11.295175236585306,
+            "rmse": 39.51395763511238,
+            "r2": 0.9753391280284964
+          },
+          "persistence": {
+            "rows": 6122740,
+            "mae": 14.299808825431102,
+            "rmse": 51.914347963122346,
+            "r2": 0.9574321048517863
+          },
+          "seasonal_naive": {
+            "rows": 6122740,
+            "mae": 16.057513122501902,
+            "rmse": 89.1609309126047,
+            "r2": 0.8744384820989093
+          },
+          "dummy": {
+            "rows": 6122740,
+            "mae": 144.73917379126755,
+            "rmse": 251.62419717004104,
+            "r2": -2.8030338476980887e-05
+          },
+          "buildings": 1525,
+          "per_building": {
+            "median_cvrmse": {
+              "xgboost": 0.15678580105304718,
+              "persistence": 0.2116934359073639,
+              "seasonal_naive": 0.22269204258918762
+            },
+            "median_nmae": {
+              "xgboost": 0.10064014792442322,
+              "persistence": 0.1292741596698761,
+              "seasonal_naive": 0.13966716825962067
+            },
+            "share_buildings_xgb_beats_persistence_mae": 0.8,
+            "share_buildings_xgb_beats_seasonal_mae": 0.9626229508196721
+          }
+        },
+        "test": {
+          "xgboost": {
+            "rows": 6135514,
+            "mae": 11.891644661654997,
+            "rmse": 54.07052086902615,
+            "r2": 0.9581736572581807
+          },
+          "persistence": {
+            "rows": 6135514,
+            "mae": 15.125744728261523,
+            "rmse": 71.85643516261327,
+            "r2": 0.9261313569654503
+          },
+          "seasonal_naive": {
+            "rows": 6135514,
+            "mae": 17.34917613052218,
+            "rmse": 124.19638249745145,
+            "r2": 0.7793282811069151
+          },
+          "dummy": {
+            "rows": 6135514,
+            "mae": 145.18267161911632,
+            "rmse": 264.3899333277431,
+            "r2": -4.2866149460252245e-05
+          },
+          "buildings": 1492,
+          "per_building": {
+            "median_cvrmse": {
+              "xgboost": 0.15383461117744446,
+              "persistence": 0.20999620854854584,
+              "seasonal_naive": 0.22484827041625977
+            },
+            "median_nmae": {
+              "xgboost": 0.09755782783031464,
+              "persistence": 0.12517040967941284,
+              "seasonal_naive": 0.14205224812030792
+            },
+            "share_buildings_xgb_beats_persistence_mae": 0.886058981233244,
+            "share_buildings_xgb_beats_seasonal_mae": 0.9698391420911529
+          },
+          "comparison_same_rows": {
+            "v1": {
+              "rows": 6135514,
+              "mae": 11.891644661654997,
+              "rmse": 54.07052086902615,
+              "r2": 0.9581736572581807,
+              "median_nmae": 0.09755782783031464,
+              "mean_nmae": 0.11843595653772354,
+              "median_cvrmse": 0.15383461117744446,
+              "buildings": 1492
+            },
+            "v0": {
+              "rows": 6135514,
+              "mae": 11.87917485975286,
+              "rmse": 54.159619594600954,
+              "r2": 0.9580356987467438,
+              "median_nmae": 0.09750549495220184,
+              "mean_nmae": 0.11852575093507767,
+              "median_cvrmse": 0.15388071537017822,
+              "buildings": 1492
+            },
+            "persistence": {
+              "rows": 6135514,
+              "mae": 15.125744728261523,
+              "rmse": 71.85643516261327,
+              "r2": 0.9261313569654503,
+              "median_nmae": 0.12517040967941284,
+              "mean_nmae": 0.1514439880847931,
+              "median_cvrmse": 0.20999620854854584,
+              "buildings": 1492
+            }
+          },
+          "v0_recomputed_vs_stored": {
+            "rows_compared": 6135514,
+            "rows_only_recomputed": 0,
+            "rows_only_stored": 0,
+            "max_abs_diff_kwh": 0.0
+          }
+        }
+      },
+      "top_features": {
+        "lag_24h": 0.25929999351501465,
+        "lag_168h": 0.12240000069141388,
+        "is_weekend": 0.09529999643564224,
+        "dow_sin": 0.06080000102519989,
+        "day_of_week": 0.028999999165534973,
+        "lag_25h": 0.026399999856948853,
+        "has_gas": 0.025499999523162842,
+        "heatingtype_code": 0.02500000037252903,
+        "dow_cos": 0.019500000402331352,
+        "hour_cos": 0.016499999910593033
+      },
+      "seconds": 4202.5,
+      "feature_names": [
+        "lag_24h",
+        "lag_25h",
+        "lag_48h",
+        "lag_168h",
+        "roll_mean_24h",
+        "roll_std_24h",
+        "roll_max_24h",
+        "airTemperature",
+        "dewTemperature",
+        "cloudCoverage",
+        "windSpeed",
+        "seaLvlPressure",
+        "temp_roll_mean_24h",
+        "precipDepth1HR",
+        "precipDepth6HR",
+        "precip_trace",
+        "wind_dir_sin",
+        "wind_dir_cos",
+        "x_chilledwater_lag",
+        "x_chilledwater_roll24",
+        "x_steam_lag",
+        "x_steam_roll24",
+        "x_hotwater_lag",
+        "x_hotwater_roll24",
+        "x_gas_lag",
+        "x_gas_roll24",
+        "x_water_lag",
+        "x_water_roll24",
+        "x_irrigation_lag",
+        "x_irrigation_roll24",
+        "x_solar_lag",
+        "x_solar_roll24",
+        "log_scale",
+        "hour",
+        "day_of_week",
+        "month",
+        "is_weekend",
+        "hour_sin",
+        "hour_cos",
+        "dow_sin",
+        "dow_cos",
+        "doy_sin",
+        "doy_cos",
+        "log_sqm",
+        "usage_code",
+        "site_code",
+        "yearbuilt",
+        "numberoffloors",
+        "lat",
+        "lng",
+        "sub_primaryspaceusage_code",
+        "industry_code",
+        "heatingtype_code",
+        "occupants_per_100sqm",
+        "missing_yearbuilt",
+        "missing_numberoffloors",
+        "missing_occupants",
+        "missing_heatingtype",
+        "missing_lat",
+        "has_electricity",
+        "has_chilledwater",
+        "has_steam",
+        "has_hotwater",
+        "has_gas",
+        "has_water",
+        "has_irrigation",
+        "has_solar"
+      ]
+    }
+  }
+}

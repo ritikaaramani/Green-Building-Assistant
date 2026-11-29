@@ -1,0 +1,231 @@
+/* Pipeline & Checkpoints styling - Minimalist Editorial White & Green
+   Linear/Stripe-inspired clean tabs, structured checkpoint cards, and clear human explanations. */
+
+.pipe-nav {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 12px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.pipe-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-2);
+  text-decoration: none;
+  background: var(--page-alt);
+  border: 1px solid var(--line);
+  white-space: nowrap;
+  transition: all 0.12s;
+}
+.pipe-nav a:hover {
+  background: #ffffff;
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+.pipe-nav a.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent-border);
+  font-weight: 600;
+}
+.pipe-nav .badge {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+}
+
+/* Checkpoint Grid & Cards */
+.checkpoint-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.checkpoint-card {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.checkpoint-card:hover {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-sm);
+}
+.checkpoint-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.checkpoint-num {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+.checkpoint-card h3 {
+  font-size: 15px;
+  margin: 4px 0 2px;
+  color: var(--ink);
+}
+.checkpoint-summary {
+  font-size: 12.5px;
+  color: var(--ink-2);
+  line-height: 1.45;
+}
+.checkpoint-means {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  margin-top: 4px;
+}
+.checkpoint-means .lbl {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+  display: block;
+  margin-bottom: 2px;
+}
+.checkpoint-means p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-2);
+  line-height: 1.45;
+}
+
+/* DAG Diagram Flow */
+.dag-lanes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin: 16px 0;
+}
+.dag-lane {
+  background: var(--page-alt);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 14px;
+}
+.dag-lane h3 {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-3);
+  margin: 0 0 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.dag-node {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: all 0.12s;
+}
+.dag-node:hover {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-sm);
+}
+.dag-node.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.dag-node-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.dag-node-header code {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.dag-node p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--ink-2);
+  line-height: 1.4;
+}
+
+/* Details Box */
+.stage-inspect {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 16px 20px;
+  margin-top: 16px;
+}
+.stage-inspect code {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  background: var(--page-alt);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+/* Plain Explanation Callout */
+.what-means {
+  background: #fbfcfb;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  padding: 14px 16px;
+  margin: 16px 0;
+}
+.what-means h4 {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  margin: 0 0 4px;
+}
+.what-means p {
+  font-size: 13px;
+  color: var(--ink-2);
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* Quality Gates Filter Pills */
+.filter-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.filter-btn {
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.filter-btn:hover { background: var(--page-alt); color: var(--ink); }
+.filter-btn.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}

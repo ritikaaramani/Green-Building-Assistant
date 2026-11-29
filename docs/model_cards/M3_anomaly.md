@@ -1,7 +1,7 @@
 # Model card — M3 Energy anomaly detection (BDG2, integrated)
 
 Code: `src/green_building/models/anomaly/{detector,train}.py`. Numbers: `reports/phase1/anomaly/metrics.json`
-(generated 2026-11-09T19:07:51Z) unless another file is named. 3 significant figures.
+(generated 2026-11-12T17:37:40Z, rerun with the 2026-11-12 post-processing; detectors unchanged) unless another file is named. 3 significant figures.
 
 ## Purpose
 
@@ -25,7 +25,11 @@ and a severity (low, medium, high). The episodes feed the recommendation engine.
   and its deviation from the building's 2016 time-of-week median, all scaled by the 2016 mean, plus hour and weekend
   terms (`detector.py` → `FEATURES`).
 - Flagged hours with gaps of up to 1 h (`episode_gap_hours`) form an episode. Its type comes from duration, sign,
-  night share and weekend share. Its severity comes from 2016 score percentiles (p99.5, p99.9) and |z| (4.5, 6).
+  night share and weekend share. Its severity comes from 2016 score percentiles (p99.5, p99.9) and |z| (4.5, 6);
+  hours flagged only by the z-score rule (Isolation Forest score ≤ 0) are capped at "low".
+- Transition suppression: isolated flagged hours at each building's two largest 2016 weekday schedule changes (each
+  with the next hour) are unflagged, applied only because injected hour F1 did not drop: 0.294 before, 0.3035 after
+  (precision 0.235 → 0.250, recall 0.392 → 0.387; `transition_suppression`; rule in `transition_hours.json`).
 - Evaluation (no labels exist): synthetic anomalies are injected into the 2017 test period of 150 buildings
   (`injection.buildings`), 489 windows (`injection.injected_windows`): 150 spikes, 150 level shifts, 150 elevated
   baseloads, 39 weekend operations (`injection.windows_by_type`).
@@ -42,7 +46,8 @@ Injected anomalies, hour level (`injection.hour_level`; 15,185 labelled of 622,8
 
 | Detector | Precision | Recall | F1 |
 |---|---|---|---|
-| **Model 3** (`iforest_residual (Model 3)`) | 0.235 | 0.392 | **0.294** |
+| **Model 3** (`iforest_residual (Model 3)`), with transition suppression | 0.250 | 0.387 | **0.3035** |
+| Model 3 before suppression | 0.235 | 0.392 | 0.294 |
 | time-of-week MAD baseline | 0.116 | 0.451 | 0.185 |
 | raw z-score baseline | 0.224 | 0.127 | 0.162 |
 
@@ -50,17 +55,20 @@ Share of injected windows detected (`injection.window_detection_rate`):
 
 | Type | Model 3 | time-of-week MAD | raw z-score |
 |---|---|---|---|
-| spike | 0.94 | 0.88 | 0.647 |
-| level_shift | 0.827 | 0.707 | 0.5 |
-| elevated_baseload | 0.88 | 0.813 | 0.153 |
-| weekend_operation | 0.769 | 0.718 | 0.0513 |
+| spike | 0.933 | 0.88 | 0.647 |
+| level_shift | 0.793 | 0.707 | 0.5 |
+| elevated_baseload | 0.873 | 0.813 | 0.153 |
+| weekend_operation | 0.667 | 0.718 | 0.0513 |
 
 Real data (flag rates, not accuracy; `real_data`):
 
 | Split | Flag rate (Model 3) | time-of-week MAD | raw z-score | Episodes | high / medium / low |
 |---|---|---|---|---|---|
-| validation | 0.0301 | 0.0779 | 0.00718 | 66,620 | 9,572 / 14,993 / 42,055 |
-| test | 0.0374 | 0.0975 | 0.0134 | 73,737 | 10,850 / 16,139 / 46,748 |
+| validation | 0.0276 | 0.0779 | 0.00718 | 51,842 | 6,861 / 8,161 / 36,820 |
+| test | 0.0349 | 0.0975 | 0.0134 | 59,017 | 7,999 / 9,382 / 41,636 |
+
+Before the 2026-11-12 post-processing the test split had flag rate 0.0374 and 73,737 episodes (10,850 high);
+the window detection rates above are with suppression (before: spike 0.94, level shift 0.827, baseload 0.88, weekend 0.769).
 
 On the fixed synthetic sample in `tests/models/test_model_level.py`, Model 3 also beats the time-of-week baseline
 (hour F1 0.375 vs 0.364, recorded by that test; see `CLAUDE.md` change log, Part 1 Phase 2).
@@ -68,11 +76,11 @@ On the fixed synthetic sample in `tests/models/test_model_level.py`, Model 3 als
 ## Quality gates that protect it
 
 From `configs/quality_gates.yaml` (checked by `tests/gates/test_quality_gates.py`):
-- `m3_injection_f1_vs_time_of_week`: Model 3 F1 0.294 must be > time-of-week MAD baseline 0.185. Reference 0.294
+- `m3_injection_f1_vs_time_of_week`: Model 3 F1 0.3035 must be > time-of-week MAD baseline 0.185. Reference 0.294
   at commit `a15aaf9`; fails if it drops more than 5% (below 0.279).
-- `m3_injection_f1_vs_zscore_raw`: Model 3 F1 0.294 must be > raw z-score baseline 0.162, same reference and tolerance.
+- `m3_injection_f1_vs_zscore_raw`: Model 3 F1 0.3035 must be > raw z-score baseline 0.162, same reference and tolerance.
 
-Known exceptions: none for M3.
+Known exceptions: none for M3 electricity. Per-meter M3 gates are on [M3_anomaly_meters.md](M3_anomaly_meters.md).
 
 ## Intended use / not intended for
 

@@ -1,0 +1,1970 @@
+{
+ "electricity": {
+  "seasonal": {
+   "ks_airTemperature": {
+    "weeks": 25,
+    "max_normal": 0.2466,
+    "week_of_max": "2017-02-20",
+    "second_normal": 0.2268,
+    "week_of_second": "2017-01-16",
+    "median_normal": 0.1198,
+    "threshold_A": 0.259,
+    "threshold_B": 0.2381
+   },
+   "ks_dewTemperature": {
+    "weeks": 25,
+    "max_normal": 0.3641,
+    "week_of_max": "2017-01-16",
+    "second_normal": 0.288,
+    "week_of_second": "2017-02-20",
+    "median_normal": 0.1649,
+    "threshold_A": 0.3823,
+    "threshold_B": 0.3024
+   },
+   "ks_windSpeed": {
+    "weeks": 25,
+    "max_normal": 0.2041,
+    "week_of_max": "2017-01-16",
+    "second_normal": 0.1519,
+    "week_of_second": "2017-05-01",
+    "median_normal": 0.06,
+    "threshold_A": 0.2143,
+    "threshold_B": 0.1595
+   },
+   "ks_cloudCoverage": {
+    "weeks": 25,
+    "max_normal": 0.2008,
+    "week_of_max": "2017-03-06",
+    "second_normal": 0.1387,
+    "week_of_second": "2017-01-16",
+    "median_normal": 0.0693,
+    "threshold_A": 0.2109,
+    "threshold_B": 0.1456
+   },
+   "ks_consumption": {
+    "weeks": 25,
+    "max_normal": 0.0997,
+    "week_of_max": "2017-01-23",
+    "second_normal": 0.0987,
+    "week_of_second": "2017-03-27",
+    "median_normal": 0.0621,
+    "threshold_A": 0.1047,
+    "threshold_B": 0.1037
+   },
+   "ks_lag_1h": {
+    "weeks": 25,
+    "max_normal": 0.0999,
+    "week_of_max": "2017-01-23",
+    "second_normal": 0.0995,
+    "week_of_second": "2017-03-27",
+    "median_normal": 0.0623,
+    "threshold_A": 0.1049,
+    "threshold_B": 0.1045
+   },
+   "ks_lag_24h": {
+    "weeks": 25,
+    "max_normal": 0.101,
+    "week_of_max": "2017-01-23",
+    "second_normal": 0.1009,
+    "week_of_second": "2017-03-27",
+    "median_normal": 0.0634,
+    "threshold_A": 0.106,
+    "threshold_B": 0.1059
+   },
+   "ks_lag_168h": {
+    "weeks": 25,
+    "max_normal": 0.1619,
+    "week_of_max": "2017-01-02",
+    "second_normal": 0.0997,
+    "week_of_second": "2017-04-03",
+    "median_normal": 0.0644,
+    "threshold_A": 0.1699,
+    "threshold_B": 0.1047
+   },
+   "ks_hour": {
+    "weeks": 25,
+    "max_normal": 0.0044,
+    "week_of_max": "2017-02-13",
+    "second_normal": 0.0035,
+    "week_of_second": "2017-03-06",
+    "median_normal": 0.002,
+    "threshold_A": 0.0046,
+    "threshold_B": 0.0037
+   },
+   "ks_day_of_week": {
+    "weeks": 25,
+    "max_normal": 0.0754,
+    "week_of_max": "2017-01-02",
+    "second_normal": 0.055,
+    "week_of_second": "2017-01-09",
+    "median_normal": 0.0036,
+    "threshold_A": 0.0792,
+    "threshold_B": 0.0578
+   },
+   "prediction_psi": {
+    "weeks": 25,
+    "max_normal": 0.089,
+    "week_of_max": "2017-01-16",
+    "second_normal": 0.0811,
+    "week_of_second": "2017-01-23",
+    "median_normal": 0.012,
+    "threshold_A": 0.0934,
+    "threshold_B": 0.0851
+   },
+   "error_ratio": {
+    "weeks": 25,
+    "max_normal": 1.028,
+    "week_of_max": "2017-03-13",
+    "second_normal": 1.0112,
+    "week_of_second": "2017-04-03",
+    "median_normal": 0.9559,
+    "threshold_A": 1.0794,
+    "threshold_B": 1.0618
+   }
+  },
+  "full_year": {
+   "ks_airTemperature": {
+    "weeks": 25,
+    "max_normal": 0.4487,
+    "week_of_max": "2017-01-02",
+    "second_normal": 0.4425,
+    "week_of_second": "2017-01-23",
+    "median_normal": 0.2702,
+    "threshold_A": 0.4712,
+    "threshold_B": 0.4646
+   },
+   "ks_dewTemperature": {
+    "weeks": 25,
+    "max_normal": 0.4558,
+    "week_of_max": "2017-01-23",
+    "second_normal": 0.3933,
+    "week_of_second": "2017-06-19",
+    "median_normal": 0.2664,
+    "threshold_A": 0.4786,
+    "threshold_B": 0.4129
+   },
+   "ks_windSpeed": {
+    "weeks": 25,
+    "max_normal": 0.1701,
+    "week_of_max": "2017-05-01",
+    "second_normal": 0.1688,
+    "week_of_second": "2017-02-27",
+    "median_normal": 0.0795,
+    "threshold_A": 0.1786,
+    "threshold_B": 0.1772
+   },
+   "ks_cloudCoverage": {
+    "weeks": 25,
+    "max_normal": 0.1688,
+    "week_of_max": "2017-03-06",
+    "second_normal": 0.1599,
+    "week_of_second": "2017-01-16",
+    "median_normal": 0.056,
+    "threshold_A": 0.1772,
+    "threshold_B": 0.1679
+   },
+   "ks_consumption": {
+    "weeks": 25,
+    "max_normal": 0.1083,
+    "week_of_max": "2017-05-22",
+    "second_normal": 0.1,
+    "week_of_second": "2017-03-27",
+    "median_normal": 0.0687,
+    "threshold_A": 0.1138,
+    "threshold_B": 0.105
+   },
+   "ks_lag_1h": {
+    "weeks": 25,
+    "max_normal": 0.1067,
+    "week_of_max": "2017-05-22",
+    "second_normal": 0.1001,
+    "week_of_second": "2017-03-27",
+    "median_normal": 0.0699,
+    "threshold_A": 0.112,
+    "threshold_B": 0.1051
+   },
+   "ks_lag_24h": {
+    "weeks": 25,
+    "max_normal": 0.1094,
+    "week_of_max": "2017-01-02",
+    "second_normal": 0.104,
+    "week_of_second": "2017-05-29",
+    "median_normal": 0.0675,
+    "threshold_A": 0.1148,
+    "threshold_B": 0.1092
+   },
+   "ks_lag_168h": {
+    "weeks": 25,
+    "max_normal": 0.2294,
+    "week_of_max": "2017-01-02",
+    "second_normal": 0.1108,
+    "week_of_second": "2017-05-29",
+    "median_normal": 0.0711,
+    "threshold_A": 0.2408,
+    "threshold_B": 0.1163
+   },
+   "ks_hour": {
+    "weeks": 25,
+    "max_normal": 0.0044,
+    "week_of_max": "2017-03-27",
+    "second_normal": 0.0034,
+    "week_of_second": "2017-02-13",
+    "median_normal": 0.0024,
+    "threshold_A": 0.0046,
+    "threshold_B": 0.0035
+   },
+   "ks_day_of_week": {
+    "weeks": 25,
+    "max_normal": 0.0108,
+    "week_of_max": "2017-02-13",
+    "second_normal": 0.01,
+    "week_of_second": "2017-02-20",
+    "median_normal": 0.0027,
+    "threshold_A": 0.0114,
+    "threshold_B": 0.0105
+   },
+   "prediction_psi": {
+    "weeks": 25,
+    "max_normal": 0.0751,
+    "week_of_max": "2017-05-22",
+    "second_normal": 0.0597,
+    "week_of_second": "2017-05-29",
+    "median_normal": 0.0345,
+    "threshold_A": 0.0788,
+    "threshold_B": 0.0627
+   },
+   "error_ratio": {
+    "weeks": 25,
+    "max_normal": 1.028,
+    "week_of_max": "2017-03-13",
+    "second_normal": 1.0112,
+    "week_of_second": "2017-04-03",
+    "median_normal": 0.9559,
+    "threshold_A": 1.0794,
+    "threshold_B": 1.0618
+   }
+  }
+ },
+ "chilledwater": {
+  "seasonal": {
+   "ks_airTemperature": {
+    "weeks": 25,
+    "max_normal": 0.2751,
+    "week_of_max": "2017-01-16",
+    "second_normal": 0.2585,
+    "week_of_second": "2017-03-13",
+    "median_normal": 0.1021,
+    "threshold_A": 0.2889,
+    "threshold_B": 0.2715
+   },
+   "ks_dewTemperature": {
+    "weeks": 25,
+    "max_normal": 0.4746,
+    "week_of_max": "2017-01-16",
+    "second_normal": 0.3595,
+    "week_of_second": "2017-02-06",
+    "median_normal": 0.1399,
+    "threshold_A": 0.4983,
+    "threshold_B": 0.3775
+   },
+   "ks_windSpeed": {
+    "weeks": 25,
+    "max_normal": 0.174,
+    "week_of_max": "2017-05-15",
+    "second_normal": 0.1673,
+    "week_of_second": "2017-04-24",
+    "median_normal": 0.0623,
+    "threshold_A": 0.1827,
+    "threshold_B": 0.1756
+   },
+   "ks_cloudCoverage": {
+    "weeks": 25,
+    "max_normal": 0.176,
+    "week_of_max": "2017-03-27",
+    "second_normal": 0.1692,
+    "week_of_second": "2017-03-06",
+    "median_normal": 0.0501,
+    "threshold_A": 0.1848,
+    "threshold_B": 0.1777
+   },
+   "ks_consumption": {
+    "weeks": 25,
+    "max_normal": 0.1121,
+    "week_of_max": "2017-04-10",
+    "second_normal": 0.097,
+    "week_of_second": "2017-03-13",
+    "median_normal": 0.0584,
+    "threshold_A": 0.1177,
+    "threshold_B": 0.1019
+   },
+   "ks_lag_1h": {
+    "weeks": 25,
+    "max_normal": 0.113,
+    "week_of_max": "2017-04-10",
+    "second_normal": 0.0987,
+    "week_of_second": "2017-03-13",
+    "median_normal": 0.0584,
+    "threshold_A": 0.1187,
+    "threshold_B": 0.1036
+   },
+   "ks_lag_24h": {
+    "weeks": 25,
+    "max_normal": 0.1187,
+    "week_of_max": "2017-03-13",
+    "second_normal": 0.1047,
+    "week_of_second": "2017-04-17",
+    "median_normal": 0.0542,
+    "threshold_A": 0.1247,
+    "threshold_B": 0.1099
+   },
+   "ks_lag_168h": {
+    "weeks": 25,
+    "max_normal": 0.1135,
+    "week_of_max": "2017-04-17",
+    "second_normal": 0.1064,
+    "week_of_second": "2017-02-13",
+    "median_normal": 0.0692,
+    "threshold_A": 0.1191,
+    "threshold_B": 0.1117
+   },
+   "ks_hour": {
+    "weeks": 25,
+    "max_normal": 0.0042,
+    "week_of_max": "2017-02-06",
+    "second_normal": 0.0039,
+    "week_of_second": "2017-06-12",
+    "median_normal": 0.0015,
+    "threshold_A": 0.0045,
+    "threshold_B": 0.0041
+   },
+   "ks_day_of_week": {
+    "weeks": 25,
+    "max_normal": 0.0704,
+    "week_of_max": "2017-01-02",
+    "second_normal": 0.0564,
+    "week_of_second": "2017-01-09",
+    "median_normal": 0.0035,
+    "threshold_A": 0.0739,
+    "threshold_B": 0.0592
+   },
+   "prediction_psi": {
+    "weeks": 25,
+    "max_normal": 0.0815,
+    "week_of_max": "2017-04-10",
+    "second_normal": 0.0681,
+    "week_of_second": "2017-02-27",
+    "median_normal": 0.0272,
+    "threshold_A": 0.0856,
+    "threshold_B": 0.0715
+   },
+   "error_ratio": {
+    "weeks": 25,
+    "max_normal": 1.4658,
+    "week_of_max": "2017-01-23",
+    "second_normal": 1.4543,
+    "week_of_second": "2017-01-02",
+    "median_normal": 1.1791,
+    "threshold_A": 1.5391,
+    "threshold_B": 1.527
+   }
+  },
+  "full_year": {
+   "ks_airTemperature": {
+    "weeks": 25,
+    "max_normal": 0.4776,
+    "week_of_max": "2017-01-23",
+    "second_normal": 0.4666,
+    "week_of_second": "2017-01-02",
+    "median_normal": 0.2732,
+    "threshold_A": 0.5015,
+    "threshold_B": 0.4899
+   },
+   "ks_dewTemperature": {
+    "weeks": 25,
+    "max_normal": 0.4711,
+    "week_of_max": "2017-01-23",
+    "second_normal": 0.4452,
+    "week_of_second": "2017-01-30",
+    "median_normal": 0.2488,
+    "threshold_A": 0.4947,
+    "threshold_B": 0.4675
+   },
+   "ks_windSpeed": {
+    "weeks": 25,
+    "max_normal": 0.2115,
+    "week_of_max": "2017-04-24",
+    "second_normal": 0.1735,
+    "week_of_second": "2017-05-01",
+    "median_normal": 0.0765,
+    "threshold_A": 0.2221,
+    "threshold_B": 0.1822
+   },
+   "ks_cloudCoverage": {
+    "weeks": 25,
+    "max_normal": 0.1696,
+    "week_of_max": "2017-02-13",
+    "second_normal": 0.1357,
+    "week_of_second": "2017-03-27",
+    "median_normal": 0.0546,
+    "threshold_A": 0.1781,
+    "threshold_B": 0.1424
+   },
+   "ks_consumption": {
+    "weeks": 25,
+    "max_normal": 0.4102,
+    "week_of_max": "2017-01-02",
+    "second_normal": 0.3921,
+    "week_of_second": "2017-01-23",
+    "median_normal": 0.2654,
+    "threshold_A": 0.4307,
+    "threshold_B": 0.4117
+   },
+   "ks_lag_1h": {
+    "weeks": 25,
+    "max_normal": 0.4096,
+    "week_of_max": "2017-01-02",
+    "second_normal": 0.3916,
+    "week_of_second": "2017-01-23",
+    "median_normal": 0.2657,
+    "threshold_A": 0.43,
+    "threshold_B": 0.4111
+   },
+   "ks_lag_24h": {
+    "weeks": 25,
+    "max_normal": 0.4041,
+    "week_of_max": "2017-01-02",
+    "second_normal": 0.3888,
+    "week_of_second": "2017-01-23",
+    "median_normal": 0.2567,
+    "threshold_A": 0.4243,
+    "threshold_B": 0.4083
+   },
+   "ks_lag_168h": {
+    "weeks": 25,
+    "max_normal": 0.4141,
+    "week_of_max": "2017-01-09",
+    "second_normal": 0.3956,
+    "week_of_second": "2017-01-30",
+    "median_normal": 0.2581,
+    "threshold_A": 0.4348,
+    "threshold_B": 0.4154
+   },
+   "ks_hour": {
+    "weeks": 25,
+    "max_normal": 0.0066,
+    "week_of_max": "2017-06-12",
+    "second_normal": 0.0042,
+    "week_of_second": "2017-03-06",
+    "median_normal": 0.0019,
+    "threshold_A": 0.007,
+    "threshold_B": 0.0044
+   },
+   "ks_day_of_week": {
+    "weeks": 25,
+    "max_normal": 0.028,
+    "week_of_max": "2017-02-06",
+    "second_normal": 0.0259,
+    "week_of_second": "2017-02-13",
+    "median_normal": 0.0038,
+    "threshold_A": 0.0294,
+    "threshold_B": 0.0272
+   },
+   "prediction_psi": {
+    "weeks": 25,
+    "max_normal": 1.6947,
+    "week_of_max": "2017-01-23",
+    "second_normal": 1.5977,
+    "week_of_second": "2017-01-02",
+    "median_normal": 0.5363,
+    "threshold_A": 1.7794,
+    "threshold_B": 1.6776
+   },
+   "error_ratio": {
+    "weeks": 25,
+    "max_normal": 1.4658,
+    "week_of_max": "2017-01-23",
+    "second_normal": 1.4543,
+    "week_of_second": "2017-01-02",
+    "median_normal": 1.1791,
+    "threshold_A": 1.5391,
+    "threshold_B": 1.527
+   }
+  }
+ },
+ "steam": {
+  "seasonal": {
+   "ks_airTemperature": {
+    "weeks": 25,
+    "max_normal": 0.3672,
+    "week_of_max": "2017-03-13",
+    "second_normal": 0.3651,
+    "week_of_second": "2017-01-16",
+    "median_normal": 0.1309,
+    "threshold_A": 0.3856,
+    "threshold_B": 0.3834
+   },
+   "ks_dewTemperature": {
+    "weeks": 25,
+    "max_normal": 0.4714,
+    "week_of_max": "2017-01-16",
+    "second_normal": 0.3773,
+    "week_of_second": "2017-03-13",
+    "median_normal": 0.1588,
+    "threshold_A": 0.495,
+    "threshold_B": 0.3962
+   },
+   "ks_windSpeed": {
+    "weeks": 25,
+    "max_normal": 0.2232,
+    "week_of_max": "2017-05-15",
+    "second_normal": 0.1955,
+    "week_of_second": "2017-01-16",
+    "median_normal": 0.0729,
+    "threshold_A": 0.2344,
+    "threshold_B": 0.2053
+   },
+   "ks_cloudCoverage": {
+    "weeks": 25,
+    "max_normal": 0.1778,
+    "week_of_max": "2017-03-06",
+    "second_normal": 0.174,
+    "week_of_second": "2017-03-27",
+    "median_normal": 0.0604,
+    "threshold_A": 0.1866,
+    "threshold_B": 0.1827
+   },
+   "ks_consumption": {
+    "weeks": 25,
+    "max_normal": 0.2695,
+    "week_of_max": "2017-03-13",
+    "second_normal": 0.1959,
+    "week_of_second": "2017-01-16",
+    "median_normal": 0.053,
+    "threshold_A": 0.2829,
+    "threshold_B": 0.2056
+   },
+   "ks_lag_1h": {
+    "weeks": 25,
+    "max_normal": 0.2714,
+    "week_of_max": "2017-03-13",
+    "second_normal": 0.1913,
+    "week_of_second": "2017-01-16",
+    "median_normal": 0.0525,
+    "threshold_A": 0.285,
+    "threshold_B": 0.2009
+   },
+   "ks_lag_24h": {
+    "weeks": 25,
+    "max_normal": 0.3236,
+    "week_of_max": "2017-03-13",
+    "second_normal": 0.1572,
+    "week_of_second": "2017-02-20",
+    "median_normal": 0.0498,
+    "threshold_A": 0.3397,
+    "threshold_B": 0.1651
+   },
+   "ks_lag_168h": {
+    "weeks": 25,
+    "max_normal": 0.2705,
+    "week_of_max": "2017-03-20",
+    "second_normal": 0.198,
+    "week_of_second": "2017-01-23",
+    "median_normal": 0.0534,
+    "threshold_A": 0.284,
+    "threshold_B": 0.208
+   },
+   "ks_hour": {
+    "weeks": 25,
+    "max_normal": 0.0098,
+    "week_of_max": "2017-01-16",
+    "second_normal": 0.0061,
+    "week_of_second": "2017-01-02",
+    "median_normal": 0.0015,
+    "threshold_A": 0.0103,
+    "threshold_B": 0.0064
+   },
+   "ks_day_of_week": {
+    "weeks": 25,
+    "max_normal": 0.108,
+    "week_of_max": "2017-01-02",
+    "second_normal": 0.0557,
+    "week_of_second": "2017-01-09",
+    "median_normal": 0.005,
+    "threshold_A": 0.1134,
+    "threshold_B": 0.0585
+   },
+   "prediction_psi": {
+    "weeks": 25,
+    "max_normal": 0.4657,
+    "week_of_max": "2017-03-13",
+    "second_normal": 0.2857,
+    "week_of_second": "2017-01-16",
+    "median_normal": 0.0641,
+    "threshold_A": 0.489,
+    "threshold_B": 0.3
+   },
+   "error_ratio": {
+    "weeks": 25,
+    "max_normal": 1.677,
+    "week_of_max": "2017-05-29",
+    "second_normal": 1.4786,
+    "week_of_second": "2017-06-05",
+    "median_normal": 1.0207,
+    "threshold_A": 1.7608,
+    "threshold_B": 1.5525
+   }
+  },
+  "full_year": {
+   "ks_airTemperature": {
+    "weeks": 25,
+    "max_normal": 0.5709,
+    "week_of_max": "2017-01-02",
+    "second_normal": 0.4793,
+    "week_of_second": "2017-06-12",
+    "median_normal": 0.3122,
+    "threshold_A": 0.5995,
+    "threshold_B": 0.5032
+   },
+   "ks_dewTemperature": {
+    "weeks": 25,
+    "max_normal": 0.5784,
+    "week_of_max": "2017-01-23",
+    "second_normal": 0.5376,
+    "week_of_second": "2017-01-30",
+    "median_normal": 0.3692,
+    "threshold_A": 0.6073,
+    "threshold_B": 0.5645
+   },
+   "ks_windSpeed": {
+    "weeks": 25,
+    "max_normal": 0.2241,
+    "week_of_max": "2017-03-06",
+    "second_normal": 0.1976,
+    "week_of_second": "2017-04-24",
+    "median_normal": 0.1204,
+    "threshold_A": 0.2353,
+    "threshold_B": 0.2075
+   },
+   "ks_cloudCoverage": {
+    "weeks": 25,
+    "max_normal": 0.1922,
+    "week_of_max": "2017-02-13",
+    "second_normal": 0.1463,
+    "week_of_second": "2017-05-22",
+    "median_normal": 0.0714,
+    "threshold_A": 0.2018,
+    "threshold_B": 0.1536
+   },
+   "ks_consumption": {
+    "weeks": 25,
+    "max_normal": 0.4991,
+    "week_of_max": "2017-01-02",
+    "second_normal": 0.4559,
+    "week_of_second": "2017-01-30",
+    "median_normal": 0.2496,
+    "threshold_A": 0.5241,
+    "threshold_B": 0.4787
+   },
+   "ks_lag_1h": {
+    "weeks": 25,
+    "max_normal": 0.4961,
+    "week_of_max": "2017-01-02",
+    "second_normal": 0.4564,
+    "week_of_second": "2017-01-30",
+    "median_normal": 0.2508,
+    "threshold_A": 0.5209,
+    "threshold_B": 0.4793
+   },
+   "ks_lag_24h": {
+    "weeks": 25,
+    "max_normal": 0.4662,
+    "week_of_max": "2017-01-30",
+    "second_normal": 0.4648,
+    "week_of_second": "2017-01-02",
+    "median_normal": 0.2584,
+    "threshold_A": 0.4895,
+    "threshold_B": 0.488
+   },
+   "ks_lag_168h": {
+    "weeks": 25,
+    "max_normal": 0.515,
+    "week_of_max": "2017-01-09",
+    "second_normal": 0.4707,
+    "week_of_second": "2017-02-06",
+    "median_normal": 0.2644,
+    "threshold_A": 0.5408,
+    "threshold_B": 0.4943
+   },
+   "ks_hour": {
+    "weeks": 25,
+    "max_normal": 0.007,
+    "week_of_max": "2017-01-09",
+    "second_normal": 0.0064,
+    "week_of_second": "2017-01-02",
+    "median_normal": 0.0033,
+    "threshold_A": 0.0073,
+    "threshold_B": 0.0067
+   },
+   "ks_day_of_week": {
+    "weeks": 25,
+    "max_normal": 0.0341,
+    "week_of_max": "2017-01-02",
+    "second_normal": 0.0182,
+    "week_of_second": "2017-01-23",
+    "median_normal": 0.0044,
+    "threshold_A": 0.0358,
+    "threshold_B": 0.0191
+   },
+   "prediction_psi": {
+    "weeks": 25,
+    "max_normal": 1.5195,
+    "week_of_max": "2017-01-02",
+    "second_normal": 1.363,
+    "week_of_second": "2017-01-30",
+    "median_normal": 0.4872,
+    "threshold_A": 1.5954,
+    "threshold_B": 1.4311
+   },
+   "error_ratio": {
+    "weeks": 25,
+    "max_normal": 1.677,
+    "week_of_max": "2017-05-29",
+    "second_normal": 1.4786,
+    "week_of_second": "2017-06-05",
+    "median_normal": 1.0207,
+    "threshold_A": 1.7608,
+    "threshold_B": 1.5525
+   }
+  }
+ },
+ "hotwater": {
+  "seasonal": {
+   "ks_airTemperature": {
+    "weeks": 25,
+    "max_normal": 0.1829,
+    "week_of_max": "2017-03-13",
+    "second_normal": 0.1638,
+    "week_of_second": "2017-04-10",
+    "median_normal": 0.1036,
+    "threshold_A": 0.192,
+    "threshold_B": 0.172
+   },
+   "ks_dewTemperature": {
+    "weeks": 25,
+    "max_normal": 0.4816,
+    "week_of_max": "2017-02-06",
+    "second_normal": 0.4372,
+    "week_of_second": "2017-01-16",
+    "median_normal": 0.187,
+    "threshold_A": 0.5056,
+    "threshold_B": 0.459
+   },
+   "ks_windSpeed": {
+    "weeks": 25,
+    "max_normal": 0.1813,
+    "week_of_max": "2017-04-24",
+    "second_normal": 0.1504,
+    "week_of_second": "2017-05-01",
+    "median_normal": 0.0668,
+    "threshold_A": 0.1904,
+    "threshold_B": 0.1579
+   },
+   "ks_cloudCoverage": {
+    "weeks": 25,
+    "max_normal": 0.235,
+    "week_of_max": "2017-04-10",
+    "second_normal": 0.231,
+    "week_of_second": "2017-02-06",
+    "median_normal": 0.0952,
+    "threshold_A": 0.2467,
+    "threshold_B": 0.2425
+   },
+   "ks_consumption": {
+    "weeks": 25,
+    "max_normal": 0.202,
+    "week_of_max": "2017-02-06",
+    "second_normal": 0.1831,
+    "week_of_second": "2017-01-16",
+    "median_normal": 0.0792,
+    "threshold_A": 0.2121,
+    "threshold_B": 0.1923
+   },
+   "ks_lag_1h": {
+    "weeks": 25,
+    "max_normal": 0.2009,
+    "week_of_max": "2017-02-06",
+    "second_normal": 0.1797,
+    "week_of_second": "2017-01-16",
+    "median_normal": 0.0793,
+    "threshold_A": 0.2109,
+    "threshold_B": 0.1887
+   },
+   "ks_lag_24h": {
+    "weeks": 25,
+    "max_normal": 0.1835,
+    "week_of_max": "2017-02-06",
+    "second_normal": 0.1663,
+    "week_of_second": "2017-01-23",
+    "median_normal": 0.0813,
+    "threshold_A": 0.1927,
+    "threshold_B": 0.1747
+   },
+   "ks_lag_168h": {
+    "weeks": 25,
+    "max_normal": 0.1973,
+    "week_of_max": "2017-02-13",
+    "second_normal": 0.1842,
+    "week_of_second": "2017-01-23",
+    "median_normal": 0.084,
+    "threshold_A": 0.2072,
+    "threshold_B": 0.1934
+   },
+   "ks_hour": {
+    "weeks": 25,
+    "max_normal": 0.0082,
+    "week_of_max": "2017-01-09",
+    "second_normal": 0.0077,
+    "week_of_second": "2017-01-16",
+    "median_normal": 0.0012,
+    "threshold_A": 0.0086,
+    "threshold_B": 0.0081
+   },
+   "ks_day_of_week": {
+    "weeks": 25,
+    "max_normal": 0.0765,
+    "week_of_max": "2017-01-02",
+    "second_normal": 0.0561,
+    "week_of_second": "2017-01-09",
+    "median_normal": 0.0013,
+    "threshold_A": 0.0803,
+    "threshold_B": 0.0589
+   },
+   "prediction_psi": {
+    "weeks": 25,
+    "max_normal": 0.215,
+    "week_of_max": "2017-02-06",
+    "second_normal": 0.1658,
+    "week_of_second": "2017-02-20",
+    "median_normal": 0.0676,
+    "threshold_A": 0.2258,
+    "threshold_B": 0.174
+   },
+   "error_ratio": {
+    "weeks": 25,
+    "max_normal": 1.7462,
+    "week_of_max": "2017-06-19",
+    "second_normal": 1.6509,
+    "week_of_second": "2017-06-12",
+    "median_normal": 1.1132,
+    "threshold_A": 1.8335,
+    "threshold_B": 1.7334
+   }
+  },
+  "full_year": {
+   "ks_airTemperature": {
+    "weeks": 25,
+    "max_normal": 0.541,
+    "week_of_max": "2017-01-23",
+    "second_normal": 0.5402,
+    "week_of_second": "2017-01-16",
+    "median_normal": 0.2879,
+    "threshold_A": 0.568,
+    "threshold_B": 0.5672
+   },
+   "ks_dewTemperature": {
+    "weeks": 25,
+    "max_normal": 0.4045,
+    "week_of_max": "2017-01-23",
+    "second_normal": 0.3789,
+    "week_of_second": "2017-01-30",
+    "median_normal": 0.2433,
+    "threshold_A": 0.4247,
+    "threshold_B": 0.3978
+   },
+   "ks_windSpeed": {
+    "weeks": 25,
+    "max_normal": 0.2016,
+    "week_of_max": "2017-04-24",
+    "second_normal": 0.1897,
+    "week_of_second": "2017-05-01",
+    "median_normal": 0.084,
+    "threshold_A": 0.2117,
+    "threshold_B": 0.1992
+   },
+   "ks_cloudCoverage": {
+    "weeks": 25,
+    "max_normal": 0.2163,
+    "week_of_max": "2017-01-02",
+    "second_normal": 0.2021,
+    "week_of_second": "2017-04-10",
+    "median_normal": 0.0882,
+    "threshold_A": 0.2271,
+    "threshold_B": 0.2122
+   },
+   "ks_consumption": {
+    "weeks": 25,
+    "max_normal": 0.3073,
+    "week_of_max": "2017-01-02",
+    "second_normal": 0.2858,
+    "week_of_second": "2017-01-09",
+    "median_normal": 0.1677,
+    "threshold_A": 0.3227,
+    "threshold_B": 0.3001
+   },
+   "ks_lag_1h": {
+    "weeks": 25,
+    "max_normal": 0.3074,
+    "week_of_max": "2017-01-02",
+    "second_normal": 0.2876,
+    "week_of_second": "2017-01-09",
+    "median_normal": 0.1694,
+    "threshold_A": 0.3228,
+    "threshold_B": 0.302
+   },
+   "ks_lag_24h": {
+    "weeks": 25,
+    "max_normal": 0.3116,
+    "week_of_max": "2017-01-02",
+    "second_normal": 0.2876,
+    "week_of_second": "2017-01-09",
+    "median_normal": 0.1708,
+    "threshold_A": 0.3271,
+    "threshold_B": 0.302
+   },
+   "ks_lag_168h": {
+    "weeks": 25,
+    "max_normal": 0.3171,
+    "week_of_max": "2017-01-09",
+    "second_normal": 0.3041,
+    "week_of_second": "2017-01-02",
+    "median_normal": 0.1789,
+    "threshold_A": 0.333,
+    "threshold_B": 0.3193
+   },
+   "ks_hour": {
+    "weeks": 25,
+    "max_normal": 0.004,
+    "week_of_max": "2017-01-09",
+    "second_normal": 0.0031,
+    "week_of_second": "2017-01-16",
+    "median_normal": 0.0021,
+    "threshold_A": 0.0042,
+    "threshold_B": 0.0033
+   },
+   "ks_day_of_week": {
+    "weeks": 25,
+    "max_normal": 0.0093,
+    "week_of_max": "2017-02-20",
+    "second_normal": 0.0078,
+    "week_of_second": "2017-02-06",
+    "median_normal": 0.0053,
+    "threshold_A": 0.0098,
+    "threshold_B": 0.0082
+   },
+   "prediction_psi": {
+    "weeks": 25,
+    "max_normal": 0.7738,
+    "week_of_max": "2017-01-09",
+    "second_normal": 0.7129,
+    "week_of_second": "2017-01-02",
+    "median_normal": 0.2277,
+    "threshold_A": 0.8125,
+    "threshold_B": 0.7485
+   },
+   "error_ratio": {
+    "weeks": 25,
+    "max_normal": 1.7462,
+    "week_of_max": "2017-06-19",
+    "second_normal": 1.6509,
+    "week_of_second": "2017-06-12",
+    "median_normal": 1.1132,
+    "threshold_A": 1.8335,
+    "threshold_B": 1.7334
+   }
+  }
+ },
+ "gas": {
+  "seasonal": {
+   "ks_airTemperature": {
+    "weeks": 25,
+    "max_normal": 0.4735,
+    "week_of_max": "2017-02-20",
+    "second_normal": 0.3735,
+    "week_of_second": "2017-02-06",
+    "median_normal": 0.185,
+    "threshold_A": 0.4972,
+    "threshold_B": 0.3921
+   },
+   "ks_dewTemperature": {
+    "weeks": 25,
+    "max_normal": 0.5097,
+    "week_of_max": "2017-02-20",
+    "second_normal": 0.4958,
+    "week_of_second": "2017-03-06",
+    "median_normal": 0.1895,
+    "threshold_A": 0.5352,
+    "threshold_B": 0.5206
+   },
+   "ks_windSpeed": {
+    "weeks": 25,
+    "max_normal": 0.3999,
+    "week_of_max": "2017-01-16",
+    "second_normal": 0.3279,
+    "week_of_second": "2017-06-05",
+    "median_normal": 0.1654,
+    "threshold_A": 0.4199,
+    "threshold_B": 0.3443
+   },
+   "ks_cloudCoverage": {
+    "weeks": 25,
+    "max_normal": 0.4142,
+    "week_of_max": "2017-02-20",
+    "second_normal": 0.3084,
+    "week_of_second": "2017-02-27",
+    "median_normal": 0.1233,
+    "threshold_A": 0.435,
+    "threshold_B": 0.3238
+   },
+   "ks_consumption": {
+    "weeks": 25,
+    "max_normal": 0.505,
+    "week_of_max": "2017-01-23",
+    "second_normal": 0.5016,
+    "week_of_second": "2017-03-13",
+    "median_normal": 0.3547,
+    "threshold_A": 0.5303,
+    "threshold_B": 0.5266
+   },
+   "ks_lag_1h": {
+    "weeks": 25,
+    "max_normal": 0.5029,
+    "week_of_max": "2017-01-23",
+    "second_normal": 0.4999,
+    "week_of_second": "2017-03-13",
+    "median_normal": 0.3557,
+    "threshold_A": 0.528,
+    "threshold_B": 0.5249
+   },
+   "ks_lag_24h": {
+    "weeks": 25,
+    "max_normal": 0.5052,
+    "week_of_max": "2017-03-13",
+    "second_normal": 0.5046,
+    "week_of_second": "2017-01-23",
+    "median_normal": 0.3623,
+    "threshold_A": 0.5305,
+    "threshold_B": 0.5298
+   },
+   "ks_lag_168h": {
+    "weeks": 25,
+    "max_normal": 0.5033,
+    "week_of_max": "2017-01-30",
+    "second_normal": 0.5019,
+    "week_of_second": "2017-03-20",
+    "median_normal": 0.3335,
+    "threshold_A": 0.5285,
+    "threshold_B": 0.527
+   },
+   "ks_hour": {
+    "weeks": 25,
+    "max_normal": 0.018,
+    "week_of_max": "2017-01-23",
+    "second_normal": 0.0169,
+    "week_of_second": "2017-01-16",
+    "median_normal": 0.0042,
+    "threshold_A": 0.0189,
+    "threshold_B": 0.0178
+   },
+   "ks_day_of_week": {
+    "weeks": 25,
+    "max_normal": 0.0786,
+    "week_of_max": "2017-01-02",
+    "second_normal": 0.0641,
+    "week_of_second": "2017-01-09",
+    "median_normal": 0.0041,
+    "threshold_A": 0.0825,
+    "threshold_B": 0.0673
+   },
+   "prediction_psi": {
+    "weeks": 25,
+    "max_normal": 1.3687,
+    "week_of_max": "2017-01-23",
+    "second_normal": 1.2721,
+    "week_of_second": "2017-03-27",
+    "median_normal": 0.551,
+    "threshold_A": 1.4371,
+    "threshold_B": 1.3358
+   },
+   "error_ratio": {
+    "weeks": 25,
+    "max_normal": 73.6102,
+    "week_of_max": "2017-01-16",
+    "second_normal": 25.1464,
+    "week_of_second": "2017-03-13",
+    "median_normal": 0.9304,
+    "threshold_A": 77.2907,
+    "threshold_B": 26.4038
+   }
+  },
+  "full_year": {
+   "ks_airTemperature": {
+    "weeks": 25,
+    "max_normal": 0.5311,
+    "week_of_max": "2017-06-19",
+    "second_normal": 0.5229,
+    "week_of_second": "2017-02-06",
+    "median_normal": 0.3746,
+    "threshold_A": 0.5576,
+    "threshold_B": 0.5491
+   },
+   "ks_dewTemperature": {
+    "weeks": 25,
+    "max_normal": 0.5332,
+    "week_of_max": "2017-06-19",
+    "second_normal": 0.4799,
+    "week_of_second": "2017-05-22",
+    "median_normal": 0.3501,
+    "threshold_A": 0.5598,
+    "threshold_B": 0.5039
+   },
+   "ks_windSpeed": {
+    "weeks": 25,
+    "max_normal": 0.335,
+    "week_of_max": "2017-02-20",
+    "second_normal": 0.3176,
+    "week_of_second": "2017-03-20",
+    "median_normal": 0.1535,
+    "threshold_A": 0.3517,
+    "threshold_B": 0.3335
+   },
+   "ks_cloudCoverage": {
+    "weeks": 25,
+    "max_normal": 0.3977,
+    "week_of_max": "2017-02-20",
+    "second_normal": 0.3088,
+    "week_of_second": "2017-03-13",
+    "median_normal": 0.1344,
+    "threshold_A": 0.4176,
+    "threshold_B": 0.3243
+   },
+   "ks_consumption": {
+    "weeks": 25,
+    "max_normal": 0.4755,
+    "week_of_max": "2017-06-12",
+    "second_normal": 0.4682,
+    "week_of_second": "2017-06-05",
+    "median_normal": 0.2933,
+    "threshold_A": 0.4993,
+    "threshold_B": 0.4916
+   },
+   "ks_lag_1h": {
+    "weeks": 25,
+    "max_normal": 0.4722,
+    "week_of_max": "2017-06-12",
+    "second_normal": 0.4649,
+    "week_of_second": "2017-06-05",
+    "median_normal": 0.2944,
+    "threshold_A": 0.4958,
+    "threshold_B": 0.4882
+   },
+   "ks_lag_24h": {
+    "weeks": 25,
+    "max_normal": 0.4689,
+    "week_of_max": "2017-06-12",
+    "second_normal": 0.468,
+    "week_of_second": "2017-06-05",
+    "median_normal": 0.3235,
+    "threshold_A": 0.4923,
+    "threshold_B": 0.4914
+   },
+   "ks_lag_168h": {
+    "weeks": 25,
+    "max_normal": 0.4776,
+    "week_of_max": "2017-06-19",
+    "second_normal": 0.4662,
+    "week_of_second": "2017-06-12",
+    "median_normal": 0.273,
+    "threshold_A": 0.5015,
+    "threshold_B": 0.4895
+   },
+   "ks_hour": {
+    "weeks": 25,
+    "max_normal": 0.0124,
+    "week_of_max": "2017-02-06",
+    "second_normal": 0.0111,
+    "week_of_second": "2017-01-02",
+    "median_normal": 0.0057,
+    "threshold_A": 0.013,
+    "threshold_B": 0.0117
+   },
+   "ks_day_of_week": {
+    "weeks": 25,
+    "max_normal": 0.0127,
+    "week_of_max": "2017-02-13",
+    "second_normal": 0.0103,
+    "week_of_second": "2017-05-29",
+    "median_normal": 0.0078,
+    "threshold_A": 0.0133,
+    "threshold_B": 0.0109
+   },
+   "prediction_psi": {
+    "weeks": 25,
+    "max_normal": 1.5327,
+    "week_of_max": "2017-01-23",
+    "second_normal": 1.3654,
+    "week_of_second": "2017-03-27",
+    "median_normal": 0.3372,
+    "threshold_A": 1.6093,
+    "threshold_B": 1.4337
+   },
+   "error_ratio": {
+    "weeks": 25,
+    "max_normal": 73.6102,
+    "week_of_max": "2017-01-16",
+    "second_normal": 25.1464,
+    "week_of_second": "2017-03-13",
+    "median_normal": 0.9304,
+    "threshold_A": 77.2907,
+    "threshold_B": 26.4038
+   }
+  }
+ },
+ "water": {
+  "seasonal": {
+   "ks_airTemperature": {
+    "weeks": 25,
+    "max_normal": 0.3663,
+    "week_of_max": "2017-06-12",
+    "second_normal": 0.311,
+    "week_of_second": "2017-01-16",
+    "median_normal": 0.1311,
+    "threshold_A": 0.3847,
+    "threshold_B": 0.3265
+   },
+   "ks_dewTemperature": {
+    "weeks": 25,
+    "max_normal": 0.4126,
+    "week_of_max": "2017-01-16",
+    "second_normal": 0.3991,
+    "week_of_second": "2017-02-20",
+    "median_normal": 0.2165,
+    "threshold_A": 0.4333,
+    "threshold_B": 0.419
+   },
+   "ks_windSpeed": {
+    "weeks": 25,
+    "max_normal": 0.2547,
+    "week_of_max": "2017-01-30",
+    "second_normal": 0.2198,
+    "week_of_second": "2017-01-16",
+    "median_normal": 0.1181,
+    "threshold_A": 0.2675,
+    "threshold_B": 0.2308
+   },
+   "ks_cloudCoverage": {
+    "weeks": 25,
+    "max_normal": 0.2749,
+    "week_of_max": "2017-03-13",
+    "second_normal": 0.1977,
+    "week_of_second": "2017-05-01",
+    "median_normal": 0.1041,
+    "threshold_A": 0.2887,
+    "threshold_B": 0.2076
+   },
+   "ks_consumption": {
+    "weeks": 25,
+    "max_normal": 0.1938,
+    "week_of_max": "2017-03-13",
+    "second_normal": 0.1485,
+    "week_of_second": "2017-01-02",
+    "median_normal": 0.0495,
+    "threshold_A": 0.2035,
+    "threshold_B": 0.1559
+   },
+   "ks_lag_1h": {
+    "weeks": 25,
+    "max_normal": 0.1947,
+    "week_of_max": "2017-03-13",
+    "second_normal": 0.1482,
+    "week_of_second": "2017-01-02",
+    "median_normal": 0.0539,
+    "threshold_A": 0.2045,
+    "threshold_B": 0.1556
+   },
+   "ks_lag_24h": {
+    "weeks": 25,
+    "max_normal": 0.2133,
+    "week_of_max": "2017-03-13",
+    "second_normal": 0.1758,
+    "week_of_second": "2017-01-02",
+    "median_normal": 0.0469,
+    "threshold_A": 0.2239,
+    "threshold_B": 0.1846
+   },
+   "ks_lag_168h": {
+    "weeks": 25,
+    "max_normal": 0.2115,
+    "week_of_max": "2017-01-02",
+    "second_normal": 0.1958,
+    "week_of_second": "2017-03-20",
+    "median_normal": 0.055,
+    "threshold_A": 0.222,
+    "threshold_B": 0.2056
+   },
+   "ks_hour": {
+    "weeks": 25,
+    "max_normal": 0.0171,
+    "week_of_max": "2017-02-13",
+    "second_normal": 0.0152,
+    "week_of_second": "2017-06-19",
+    "median_normal": 0.0024,
+    "threshold_A": 0.0179,
+    "threshold_B": 0.016
+   },
+   "ks_day_of_week": {
+    "weeks": 25,
+    "max_normal": 0.0729,
+    "week_of_max": "2017-01-02",
+    "second_normal": 0.0575,
+    "week_of_second": "2017-01-09",
+    "median_normal": 0.0026,
+    "threshold_A": 0.0766,
+    "threshold_B": 0.0604
+   },
+   "prediction_psi": {
+    "weeks": 25,
+    "max_normal": 0.4645,
+    "week_of_max": "2017-01-02",
+    "second_normal": 0.341,
+    "week_of_second": "2017-03-13",
+    "median_normal": 0.1159,
+    "threshold_A": 0.4877,
+    "threshold_B": 0.3581
+   },
+   "error_ratio": {
+    "weeks": 25,
+    "max_normal": 1.7784,
+    "week_of_max": "2017-05-08",
+    "second_normal": 1.7151,
+    "week_of_second": "2017-01-02",
+    "median_normal": 0.9252,
+    "threshold_A": 1.8674,
+    "threshold_B": 1.8009
+   }
+  },
+  "full_year": {
+   "ks_airTemperature": {
+    "weeks": 25,
+    "max_normal": 0.3933,
+    "week_of_max": "2017-01-23",
+    "second_normal": 0.3663,
+    "week_of_second": "2017-01-30",
+    "median_normal": 0.2108,
+    "threshold_A": 0.4129,
+    "threshold_B": 0.3846
+   },
+   "ks_dewTemperature": {
+    "weeks": 25,
+    "max_normal": 0.4668,
+    "week_of_max": "2017-01-30",
+    "second_normal": 0.4371,
+    "week_of_second": "2017-06-19",
+    "median_normal": 0.3268,
+    "threshold_A": 0.4901,
+    "threshold_B": 0.459
+   },
+   "ks_windSpeed": {
+    "weeks": 25,
+    "max_normal": 0.2416,
+    "week_of_max": "2017-06-12",
+    "second_normal": 0.2227,
+    "week_of_second": "2017-02-27",
+    "median_normal": 0.0961,
+    "threshold_A": 0.2537,
+    "threshold_B": 0.2338
+   },
+   "ks_cloudCoverage": {
+    "weeks": 25,
+    "max_normal": 0.2484,
+    "week_of_max": "2017-03-13",
+    "second_normal": 0.1922,
+    "week_of_second": "2017-05-01",
+    "median_normal": 0.1049,
+    "threshold_A": 0.2608,
+    "threshold_B": 0.2019
+   },
+   "ks_consumption": {
+    "weeks": 25,
+    "max_normal": 0.1901,
+    "week_of_max": "2017-05-08",
+    "second_normal": 0.1815,
+    "week_of_second": "2017-01-02",
+    "median_normal": 0.1049,
+    "threshold_A": 0.1996,
+    "threshold_B": 0.1906
+   },
+   "ks_lag_1h": {
+    "weeks": 25,
+    "max_normal": 0.188,
+    "week_of_max": "2017-05-08",
+    "second_normal": 0.1834,
+    "week_of_second": "2017-01-02",
+    "median_normal": 0.1047,
+    "threshold_A": 0.1974,
+    "threshold_B": 0.1925
+   },
+   "ks_lag_24h": {
+    "weeks": 25,
+    "max_normal": 0.2096,
+    "week_of_max": "2017-01-02",
+    "second_normal": 0.1806,
+    "week_of_second": "2017-05-08",
+    "median_normal": 0.1033,
+    "threshold_A": 0.2201,
+    "threshold_B": 0.1897
+   },
+   "ks_lag_168h": {
+    "weeks": 25,
+    "max_normal": 0.2929,
+    "week_of_max": "2017-01-02",
+    "second_normal": 0.1966,
+    "week_of_second": "2017-05-15",
+    "median_normal": 0.1011,
+    "threshold_A": 0.3075,
+    "threshold_B": 0.2064
+   },
+   "ks_hour": {
+    "weeks": 25,
+    "max_normal": 0.0167,
+    "week_of_max": "2017-02-13",
+    "second_normal": 0.0163,
+    "week_of_second": "2017-06-19",
+    "median_normal": 0.003,
+    "threshold_A": 0.0175,
+    "threshold_B": 0.0171
+   },
+   "ks_day_of_week": {
+    "weeks": 25,
+    "max_normal": 0.0192,
+    "week_of_max": "2017-06-19",
+    "second_normal": 0.0127,
+    "week_of_second": "2017-02-13",
+    "median_normal": 0.0048,
+    "threshold_A": 0.0202,
+    "threshold_B": 0.0134
+   },
+   "prediction_psi": {
+    "weeks": 25,
+    "max_normal": 0.3843,
+    "week_of_max": "2017-01-02",
+    "second_normal": 0.3751,
+    "week_of_second": "2017-05-08",
+    "median_normal": 0.0785,
+    "threshold_A": 0.4036,
+    "threshold_B": 0.3939
+   },
+   "error_ratio": {
+    "weeks": 25,
+    "max_normal": 1.7784,
+    "week_of_max": "2017-05-08",
+    "second_normal": 1.7151,
+    "week_of_second": "2017-01-02",
+    "median_normal": 0.9252,
+    "threshold_A": 1.8674,
+    "threshold_B": 1.8009
+   }
+  }
+ },
+ "irrigation": {
+  "seasonal": {
+   "ks_airTemperature": {
+    "weeks": 25,
+    "max_normal": 0.4726,
+    "week_of_max": "2017-06-12",
+    "second_normal": 0.4244,
+    "week_of_second": "2017-01-16",
+    "median_normal": 0.1852,
+    "threshold_A": 0.4962,
+    "threshold_B": 0.4457
+   },
+   "ks_dewTemperature": {
+    "weeks": 25,
+    "max_normal": 0.5754,
+    "week_of_max": "2017-01-16",
+    "second_normal": 0.5673,
+    "week_of_second": "2017-02-20",
+    "median_normal": 0.3109,
+    "threshold_A": 0.6042,
+    "threshold_B": 0.5957
+   },
+   "ks_windSpeed": {
+    "weeks": 25,
+    "max_normal": 0.3055,
+    "week_of_max": "2017-01-30",
+    "second_normal": 0.2488,
+    "week_of_second": "2017-05-15",
+    "median_normal": 0.1388,
+    "threshold_A": 0.3208,
+    "threshold_B": 0.2612
+   },
+   "ks_cloudCoverage": {
+    "weeks": 25,
+    "max_normal": 0.3691,
+    "week_of_max": "2017-03-13",
+    "second_normal": 0.3104,
+    "week_of_second": "2017-05-22",
+    "median_normal": 0.1266,
+    "threshold_A": 0.3876,
+    "threshold_B": 0.3259
+   },
+   "ks_consumption": {
+    "weeks": 25,
+    "max_normal": 0.1504,
+    "week_of_max": "2017-05-15",
+    "second_normal": 0.1239,
+    "week_of_second": "2017-04-24",
+    "median_normal": 0.0661,
+    "threshold_A": 0.1579,
+    "threshold_B": 0.1301
+   },
+   "ks_lag_1h": {
+    "weeks": 25,
+    "max_normal": 0.1413,
+    "week_of_max": "2017-05-15",
+    "second_normal": 0.1168,
+    "week_of_second": "2017-04-24",
+    "median_normal": 0.0639,
+    "threshold_A": 0.1484,
+    "threshold_B": 0.1226
+   },
+   "ks_lag_24h": {
+    "weeks": 25,
+    "max_normal": 0.1454,
+    "week_of_max": "2017-05-15",
+    "second_normal": 0.1112,
+    "week_of_second": "2017-04-24",
+    "median_normal": 0.0679,
+    "threshold_A": 0.1526,
+    "threshold_B": 0.1167
+   },
+   "ks_lag_168h": {
+    "weeks": 25,
+    "max_normal": 0.1444,
+    "week_of_max": "2017-05-22",
+    "second_normal": 0.1216,
+    "week_of_second": "2017-05-01",
+    "median_normal": 0.0686,
+    "threshold_A": 0.1516,
+    "threshold_B": 0.1276
+   },
+   "ks_hour": {
+    "weeks": 25,
+    "max_normal": 0.0221,
+    "week_of_max": "2017-06-19",
+    "second_normal": 0.0212,
+    "week_of_second": "2017-02-13",
+    "median_normal": 0.0108,
+    "threshold_A": 0.0232,
+    "threshold_B": 0.0223
+   },
+   "ks_day_of_week": {
+    "weeks": 25,
+    "max_normal": 0.0679,
+    "week_of_max": "2017-01-02",
+    "second_normal": 0.058,
+    "week_of_second": "2017-01-09",
+    "median_normal": 0.0058,
+    "threshold_A": 0.0713,
+    "threshold_B": 0.0609
+   },
+   "prediction_psi": {
+    "weeks": 25,
+    "max_normal": 0.935,
+    "week_of_max": "2017-04-03",
+    "second_normal": 0.7314,
+    "week_of_second": "2017-01-30",
+    "median_normal": 0.385,
+    "threshold_A": 0.9817,
+    "threshold_B": 0.7679
+   },
+   "error_ratio": {
+    "weeks": 25,
+    "max_normal": 1.5049,
+    "week_of_max": "2017-02-20",
+    "second_normal": 1.3925,
+    "week_of_second": "2017-06-05",
+    "median_normal": 0.9562,
+    "threshold_A": 1.5801,
+    "threshold_B": 1.4621
+   }
+  },
+  "full_year": {
+   "ks_airTemperature": {
+    "weeks": 25,
+    "max_normal": 0.4991,
+    "week_of_max": "2017-01-23",
+    "second_normal": 0.4789,
+    "week_of_second": "2017-03-13",
+    "median_normal": 0.2615,
+    "threshold_A": 0.5241,
+    "threshold_B": 0.5028
+   },
+   "ks_dewTemperature": {
+    "weeks": 25,
+    "max_normal": 0.6811,
+    "week_of_max": "2017-01-30",
+    "second_normal": 0.6242,
+    "week_of_second": "2017-06-19",
+    "median_normal": 0.4823,
+    "threshold_A": 0.7152,
+    "threshold_B": 0.6554
+   },
+   "ks_windSpeed": {
+    "weeks": 25,
+    "max_normal": 0.3577,
+    "week_of_max": "2017-06-12",
+    "second_normal": 0.2644,
+    "week_of_second": "2017-04-24",
+    "median_normal": 0.1409,
+    "threshold_A": 0.3756,
+    "threshold_B": 0.2776
+   },
+   "ks_cloudCoverage": {
+    "weeks": 25,
+    "max_normal": 0.362,
+    "week_of_max": "2017-03-13",
+    "second_normal": 0.2745,
+    "week_of_second": "2017-06-19",
+    "median_normal": 0.1816,
+    "threshold_A": 0.3801,
+    "threshold_B": 0.2883
+   },
+   "ks_consumption": {
+    "weeks": 25,
+    "max_normal": 0.1347,
+    "week_of_max": "2017-05-15",
+    "second_normal": 0.1132,
+    "week_of_second": "2017-04-24",
+    "median_normal": 0.0592,
+    "threshold_A": 0.1415,
+    "threshold_B": 0.1189
+   },
+   "ks_lag_1h": {
+    "weeks": 25,
+    "max_normal": 0.1284,
+    "week_of_max": "2017-05-15",
+    "second_normal": 0.1084,
+    "week_of_second": "2017-04-24",
+    "median_normal": 0.0611,
+    "threshold_A": 0.1349,
+    "threshold_B": 0.1138
+   },
+   "ks_lag_24h": {
+    "weeks": 25,
+    "max_normal": 0.1317,
+    "week_of_max": "2017-05-15",
+    "second_normal": 0.1033,
+    "week_of_second": "2017-04-24",
+    "median_normal": 0.059,
+    "threshold_A": 0.1383,
+    "threshold_B": 0.1084
+   },
+   "ks_lag_168h": {
+    "weeks": 25,
+    "max_normal": 0.1305,
+    "week_of_max": "2017-05-22",
+    "second_normal": 0.1124,
+    "week_of_second": "2017-05-01",
+    "median_normal": 0.0618,
+    "threshold_A": 0.137,
+    "threshold_B": 0.118
+   },
+   "ks_hour": {
+    "weeks": 25,
+    "max_normal": 0.023,
+    "week_of_max": "2017-02-13",
+    "second_normal": 0.022,
+    "week_of_second": "2017-06-19",
+    "median_normal": 0.0089,
+    "threshold_A": 0.0241,
+    "threshold_B": 0.0231
+   },
+   "ks_day_of_week": {
+    "weeks": 25,
+    "max_normal": 0.0318,
+    "week_of_max": "2017-06-19",
+    "second_normal": 0.0187,
+    "week_of_second": "2017-02-13",
+    "median_normal": 0.0053,
+    "threshold_A": 0.0334,
+    "threshold_B": 0.0196
+   },
+   "prediction_psi": {
+    "weeks": 25,
+    "max_normal": 0.7241,
+    "week_of_max": "2017-03-27",
+    "second_normal": 0.5882,
+    "week_of_second": "2017-04-03",
+    "median_normal": 0.204,
+    "threshold_A": 0.7603,
+    "threshold_B": 0.6176
+   },
+   "error_ratio": {
+    "weeks": 25,
+    "max_normal": 1.5049,
+    "week_of_max": "2017-02-20",
+    "second_normal": 1.3925,
+    "week_of_second": "2017-06-05",
+    "median_normal": 0.9562,
+    "threshold_A": 1.5801,
+    "threshold_B": 1.4621
+   }
+  }
+ },
+ "solar": {
+  "seasonal": {
+   "ks_airTemperature": {
+    "weeks": 25,
+    "max_normal": 0.51,
+    "week_of_max": "2017-02-06",
+    "second_normal": 0.4943,
+    "week_of_second": "2017-04-24",
+    "median_normal": 0.2157,
+    "threshold_A": 0.5355,
+    "threshold_B": 0.519
+   },
+   "ks_dewTemperature": {
+    "weeks": 25,
+    "max_normal": 0.5583,
+    "week_of_max": "2017-02-06",
+    "second_normal": 0.5333,
+    "week_of_second": "2017-02-27",
+    "median_normal": 0.3197,
+    "threshold_A": 0.5862,
+    "threshold_B": 0.56
+   },
+   "ks_windSpeed": {
+    "weeks": 25,
+    "max_normal": 0.3538,
+    "week_of_max": "2017-02-20",
+    "second_normal": 0.2767,
+    "week_of_second": "2017-06-19",
+    "median_normal": 0.1037,
+    "threshold_A": 0.3715,
+    "threshold_B": 0.2905
+   },
+   "ks_cloudCoverage": {
+    "weeks": 25,
+    "max_normal": 0.1838,
+    "week_of_max": "2017-01-02",
+    "second_normal": 0.169,
+    "week_of_second": "2017-01-23",
+    "median_normal": 0.072,
+    "threshold_A": 0.1929,
+    "threshold_B": 0.1774
+   },
+   "ks_consumption": {
+    "weeks": 25,
+    "max_normal": 0.759,
+    "week_of_max": "2017-01-09",
+    "second_normal": 0.7415,
+    "week_of_second": "2017-01-16",
+    "median_normal": 0.2277,
+    "threshold_A": 0.797,
+    "threshold_B": 0.7786
+   },
+   "ks_lag_1h": {
+    "weeks": 25,
+    "max_normal": 0.7574,
+    "week_of_max": "2017-01-09",
+    "second_normal": 0.7406,
+    "week_of_second": "2017-01-16",
+    "median_normal": 0.2291,
+    "threshold_A": 0.7953,
+    "threshold_B": 0.7776
+   },
+   "ks_lag_24h": {
+    "weeks": 25,
+    "max_normal": 0.7525,
+    "week_of_max": "2017-01-09",
+    "second_normal": 0.7482,
+    "week_of_second": "2017-01-16",
+    "median_normal": 0.2264,
+    "threshold_A": 0.7902,
+    "threshold_B": 0.7856
+   },
+   "ks_lag_168h": {
+    "weeks": 25,
+    "max_normal": 0.7574,
+    "week_of_max": "2017-01-16",
+    "second_normal": 0.7401,
+    "week_of_second": "2017-01-23",
+    "median_normal": 0.2232,
+    "threshold_A": 0.7953,
+    "threshold_B": 0.7771
+   },
+   "ks_hour": {
+    "weeks": 25,
+    "max_normal": 0.0183,
+    "week_of_max": "2017-04-24",
+    "second_normal": 0.0165,
+    "week_of_second": "2017-05-15",
+    "median_normal": 0.008,
+    "threshold_A": 0.0192,
+    "threshold_B": 0.0174
+   },
+   "ks_day_of_week": {
+    "weeks": 25,
+    "max_normal": 0.0592,
+    "week_of_max": "2017-01-02",
+    "second_normal": 0.0564,
+    "week_of_second": "2017-01-09",
+    "median_normal": 0.0068,
+    "threshold_A": 0.0621,
+    "threshold_B": 0.0592
+   },
+   "prediction_psi": {
+    "weeks": 23,
+    "max_normal": 7.6346,
+    "week_of_max": "2017-01-09",
+    "second_normal": 4.3269,
+    "week_of_second": "2017-03-06",
+    "median_normal": 0.3531,
+    "threshold_A": 8.0163,
+    "threshold_B": 4.5433
+   },
+   "error_ratio": {
+    "weeks": 21,
+    "max_normal": 10.7744,
+    "week_of_max": "2017-01-02",
+    "second_normal": 4.3216,
+    "week_of_second": "2017-02-27",
+    "median_normal": 1.5523,
+    "threshold_A": 11.3131,
+    "threshold_B": 4.5377
+   }
+  },
+  "full_year": {
+   "ks_airTemperature": {
+    "weeks": 25,
+    "max_normal": 0.7654,
+    "week_of_max": "2017-01-02",
+    "second_normal": 0.7596,
+    "week_of_second": "2017-01-23",
+    "median_normal": 0.4009,
+    "threshold_A": 0.8037,
+    "threshold_B": 0.7976
+   },
+   "ks_dewTemperature": {
+    "weeks": 25,
+    "max_normal": 0.6685,
+    "week_of_max": "2017-01-23",
+    "second_normal": 0.6467,
+    "week_of_second": "2017-01-02",
+    "median_normal": 0.3538,
+    "threshold_A": 0.702,
+    "threshold_B": 0.6791
+   },
+   "ks_windSpeed": {
+    "weeks": 25,
+    "max_normal": 0.332,
+    "week_of_max": "2017-01-02",
+    "second_normal": 0.289,
+    "week_of_second": "2017-02-20",
+    "median_normal": 0.1364,
+    "threshold_A": 0.3487,
+    "threshold_B": 0.3034
+   },
+   "ks_cloudCoverage": {
+    "weeks": 25,
+    "max_normal": 0.2442,
+    "week_of_max": "2017-01-02",
+    "second_normal": 0.2039,
+    "week_of_second": "2017-04-24",
+    "median_normal": 0.0626,
+    "threshold_A": 0.2564,
+    "threshold_B": 0.2141
+   },
+   "ks_consumption": {
+    "weeks": 25,
+    "max_normal": 0.6805,
+    "week_of_max": "2017-01-09",
+    "second_normal": 0.6805,
+    "week_of_second": "2017-01-16",
+    "median_normal": 0.2503,
+    "threshold_A": 0.7146,
+    "threshold_B": 0.7146
+   },
+   "ks_lag_1h": {
+    "weeks": 25,
+    "max_normal": 0.6764,
+    "week_of_max": "2017-01-09",
+    "second_normal": 0.6764,
+    "week_of_second": "2017-01-16",
+    "median_normal": 0.2521,
+    "threshold_A": 0.7102,
+    "threshold_B": 0.7102
+   },
+   "ks_lag_24h": {
+    "weeks": 25,
+    "max_normal": 0.6782,
+    "week_of_max": "2017-01-09",
+    "second_normal": 0.6782,
+    "week_of_second": "2017-01-16",
+    "median_normal": 0.282,
+    "threshold_A": 0.7121,
+    "threshold_B": 0.7121
+   },
+   "ks_lag_168h": {
+    "weeks": 25,
+    "max_normal": 0.6805,
+    "week_of_max": "2017-01-16",
+    "second_normal": 0.6805,
+    "week_of_second": "2017-01-23",
+    "median_normal": 0.2504,
+    "threshold_A": 0.7145,
+    "threshold_B": 0.7145
+   },
+   "ks_hour": {
+    "weeks": 25,
+    "max_normal": 0.0234,
+    "week_of_max": "2017-05-22",
+    "second_normal": 0.0185,
+    "week_of_second": "2017-05-01",
+    "median_normal": 0.0073,
+    "threshold_A": 0.0246,
+    "threshold_B": 0.0195
+   },
+   "ks_day_of_week": {
+    "weeks": 25,
+    "max_normal": 0.0215,
+    "week_of_max": "2017-01-02",
+    "second_normal": 0.0186,
+    "week_of_second": "2017-01-30",
+    "median_normal": 0.007,
+    "threshold_A": 0.0226,
+    "threshold_B": 0.0196
+   },
+   "prediction_psi": {
+    "weeks": 23,
+    "max_normal": 7.6388,
+    "week_of_max": "2017-01-09",
+    "second_normal": 4.543,
+    "week_of_second": "2017-03-06",
+    "median_normal": 0.4257,
+    "threshold_A": 8.0207,
+    "threshold_B": 4.7701
+   },
+   "error_ratio": {
+    "weeks": 21,
+    "max_normal": 10.7744,
+    "week_of_max": "2017-01-02",
+    "second_normal": 4.3216,
+    "week_of_second": "2017-02-27",
+    "median_normal": 1.5523,
+    "threshold_A": 11.3131,
+    "threshold_B": 4.5377
+   }
+  }
+ }
+}

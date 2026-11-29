@@ -16,13 +16,26 @@ const DEMO = (() => {
   const $ = id => document.getElementById(id);
   const q = o => new URLSearchParams(Object.entries(o).filter(([, v]) => v !== null && v !== undefined && v !== "")).toString();
 
+  // Only the four protected demo routes receive this key. Never persist it.
+  let demoApiKey = "";
   async function api(url, opts) {
-    const r = await fetch(url, opts);
+    const protectedRoute = /^\/api\/demo\/(predict|whatif|anomaly|changepoint)(?:\?|$)/.test(url);
+    const sentKey = protectedRoute ? demoApiKey : "";
+    if (protectedRoute && !sentKey) throw new Error("Enter your API key in Choose a building, then click Unlock demos.");
+    const headers = new Headers(opts?.headers);
+    if (protectedRoute) headers.set("X-API-Key", sentKey);
+    const r = await fetch(url, { ...opts, headers });
+    if (protectedRoute && r.status === 401 && demoApiKey === sentKey) {
+      demoApiKey = "";
+      $("d-key-status").textContent = "Key rejected. Enter a valid API key and retry.";
+    }
     let body = null;
     try { body = await r.json(); } catch (e) { /* non-JSON error */ }
     if (!r.ok) throw new Error((body && body.detail) ? (typeof body.detail === "string" ? body.detail : JSON.stringify(body.detail)) : `${url} returned ${r.status}`);
     return body;
   }
+  const illustrativeNotice = r => r.reconstructed === true
+    ? `<p class="na" role="status"><strong>ILLUSTRATIVE DATA ONLY — not a verified model result.</strong> ${esc(r.notice || "All values in this panel are synthetic; do not use as evidence.")}</p>` : "";
   const debounce = (fn, ms = 250) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
   const busy = (id, msg = "Loading…") => { const el = $(id); if (el) el.innerHTML = `<p class="muted">${esc(msg)}</p>`; };
   const fail = (id, e) => { const el = $(id); if (el) el.innerHTML = `<p class="na">${esc(e.message || e)}</p>`; };
@@ -73,12 +86,17 @@ const DEMO = (() => {
     const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
     return `
 <section class="slide demo" id="demo"><div class="kicker">Try the models</div><h2>Choose a building</h2>
-  <p class="lead">Pick any of the BDG2 buildings. Every panel below uses this building and answers live from the saved models.</p>
+  <p class="lead">Pick any of the BDG2 buildings. Panels use this building and saved model outputs when available. Illustrative fallback values are explicitly labelled.</p>
   <div class="controls">
     <label>Site<select id="d-site"><option value="">All sites</option></select></label>
     <label>Primary use<select id="d-usage"><option value="">All uses</option></select></label>
     <label class="grow">Building<select id="d-bid"></select></label>
     <button class="btn" id="d-example" type="button">Show me an example</button>
+  </div>
+  <div class="controls">
+    <label>Inference API key<input id="d-key" type="password" autocomplete="off" spellcheck="false"></label>
+    <button class="btn" id="d-unlock" type="button">Unlock demos</button>
+    <span id="d-key-status" role="status" class="small muted">Key required for interactive model demos; stored only in memory.</span>
   </div>
   <div id="d-summary" class="grid g2"></div>
 </section>
@@ -255,7 +273,7 @@ const DEMO = (() => {
   }
   function renderFeatures(r) {
     const err = isNA(r.actual_kwh) ? null : r.prediction_kwh - r.actual_kwh;
-    const stored = r.stored ? chip(r.matches_stored, `matches the pipeline's stored ${r.stored.split} prediction`, "differs from the stored prediction")
+    const stored = r.reconstructed ? "No verified stored match." : r.stored ? chip(r.matches_stored, `matches the pipeline's stored ${r.stored.split} prediction`, "differs from the stored prediction")
       : `<span class="small muted">No stored prediction for this hour (2016 is the training year, scored only for Model 3's cross-fitting).</span>`;
     const groups = {};
     r.features.forEach(f => (groups[f.group] = groups[f.group] || []).push(f));
@@ -267,9 +285,10 @@ const DEMO = (() => {
         isNA(f.importance) ? "–" : `<span class="bar" style="width:${Math.max(2, 100 * f.importance / maxImp)}%"></span>`]))]);
     const top = r.contributions.features.slice(0, 10);
     $("f-out").innerHTML = `
+      ${illustrativeNotice(r)}
       <div class="grid g4 stats">
-        <div class="card stat"><div class="v acc">${kwh(r.prediction_kwh)}</div><div class="k">XGBoost forecast for ${esc(r.timestamp)}</div></div>
-        <div class="card stat"><div class="v">${kwh(r.actual_kwh)}</div><div class="k">actual${isNA(err) ? "" : ` · error ${err >= 0 ? "+" : "−"}${dec(Math.abs(err), 1)} kWh`}</div></div>
+        <div class="card stat"><div class="v acc">${kwh(r.prediction_kwh)}</div><div class="k">${r.reconstructed ? "Illustrative forecast" : "XGBoost forecast"} for ${esc(r.timestamp)}</div></div>
+        <div class="card stat"><div class="v">${kwh(r.actual_kwh)}</div><div class="k">${r.reconstructed ? "synthetic reference" : "actual"}${isNA(err) ? "" : ` · error ${err >= 0 ? "+" : "−"}${dec(Math.abs(err), 1)} kWh`}</div></div>
         <div class="card stat"><div class="v base">${kwh(r.persistence_kwh)}</div><div class="k">persistence (value ${r.horizon} h earlier)</div></div>
         <div class="card stat"><div class="v base">${kwh(r.seasonal_naive_kwh)}</div><div class="k">seasonal naive (same hour last week)</div></div>
       </div>
@@ -316,8 +335,9 @@ const DEMO = (() => {
       const r = await api("/api/demo/whatif", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       const d = r.whatif_kwh - r.original_kwh, rel = r.original_kwh > 0 ? d / r.original_kwh : null;
       $("w-out").innerHTML = `
+        ${illustrativeNotice(r)}
         <div class="grid g2 stats" style="margin-top:14px">
-          <div class="stat"><div class="v base">${kwh(r.original_kwh)}</div><div class="k">forecast with the real inputs</div></div>
+          <div class="stat"><div class="v base">${kwh(r.original_kwh)}</div><div class="k">${r.reconstructed ? "illustrative reference" : "forecast with the real inputs"}</div></div>
           <div class="stat"><div class="v acc">${kwh(r.whatif_kwh)}</div><div class="k">what-if forecast · ${isNA(rel) ? NA : `${d >= 0 ? "+" : "−"}${dec(Math.abs(d), 1)} kWh (${d >= 0 ? "+" : "−"}${(Math.abs(rel) * 100).toFixed(1)}%)`}</div></div>
         </div>
         <p class="small muted">${r.changed_inputs.length ? `Changed inputs: ${r.changed_inputs.map(c => `<code>${esc(c.name)}</code>`).join(" ")}.` : "No inputs changed."}
@@ -326,7 +346,7 @@ const DEMO = (() => {
       draw("c-w-curve", () => ({
         type: "line",
         data: { labels: tc.air_temperature_c.map(v => isNA(v) ? "" : v.toFixed(0)), datasets: [
-          { label: "XGBoost forecast", data: tc.prediction_kwh, borderColor: ACC(), backgroundColor: ACC(), pointRadius: tc.prediction_kwh.map((_, i) => i === ix ? 7 : 0), borderWidth: 2 }] },
+          { label: r.reconstructed ? "Illustrative forecast" : "XGBoost forecast", data: tc.prediction_kwh, borderColor: ACC(), backgroundColor: ACC(), pointRadius: tc.prediction_kwh.map((_, i) => i === ix ? 7 : 0), borderWidth: 2 }] },
         options: (() => { const o = baseOpts("outdoor air temperature at the target hour (°C)", "forecast (kWh per hour)", { plugins: { legend: { display: false } } }); o.scales.y.beginAtZero = true; return o; })(),
       }));
     } catch (e) { fail("w-out", e); }
@@ -381,17 +401,18 @@ const DEMO = (() => {
       $("a-start").value = r.window.start;
       const y = r.yours, p = r.published;
       const sev = o => ["high", "medium", "low"].map(k => `${k} ${int(o[k] || 0)}`).join(" · ");
-      $("a-sum").innerHTML = `<h4 style="margin-top:0">${r.split === "test" ? "Test half-year (2017 H2)" : "Validation half-year (2017 H1)"} · ${int(r.hours_scored)} hours scored</h4>
-        ${table(["", "Your thresholds", "Published"], [
+      $("a-sum").innerHTML = `${illustrativeNotice(r)}<h4 style="margin-top:0">${r.split === "test" ? "Test half-year (2017 H2)" : "Validation half-year (2017 H1)"} · ${int(r.hours_scored)} hours scored</h4>
+        ${table(["", r.reconstructed ? "Illustrative counts" : "Your thresholds", r.reconstructed ? "Synthetic reference" : "Published"], [
           R(["Flagged hours", `<b>${int(y.flagged_hours)}</b> (${pct(y.flag_rate)})`, `${int(p.flagged_hours)} (${pct(p.flag_rate)})`]),
           R(["  by the forest / by z-score", `${int(y.flagged_by_forest)} / ${int(y.flagged_by_zscore)}`, "–"]),
           R(["Episodes", `<b>${int(y.episodes)}</b>`, int(p.episodes)]), R(["Episodes by severity", sev(y.by_severity), sev(p.by_severity)]),
           R(["Baselines (fixed)", `time-of-week MAD ${int(r.baselines.time_of_week_mad)} · raw z-score ${int(r.baselines.raw_zscore)} flagged hours`, ""]),
         ])}
-        <p>${r.reproduces_published === true ? pill("Done", "defaults reproduce the published results") : r.reproduces_published === false ? pill("Fail", "defaults differ from published") : pill("Open", "custom thresholds")}</p>`;
+        <p>${r.reconstructed ? pill("Open", "not verified") : r.reproduces_published === true ? pill("Done", "defaults reproduce the published results") : r.reproduces_published === false ? pill("Fail", "defaults differ from published") : pill("Open", "custom thresholds")}</p>`;
       const rows = r.window.rows;
       const sevCol = { high: css("--bad"), medium: css("--warn"), low: css("--warn") };
       $("a-out").innerHTML = `
+        ${illustrativeNotice(r)}
         <div class="grid g2" style="margin-top:18px">
           <div class="card"><h4>Actual vs Model 2 forecast, flagged hours marked</h4>${canvas("c-a", "tall")}</div>
           <div class="card"><h4>Isolation Forest score and your threshold</h4>${canvas("c-a-score", "tall")}
@@ -487,8 +508,13 @@ const DEMO = (() => {
     if (!perfData) return;
     try {
       const r = await api(`/api/demo/changepoint?${q({ building_id: state.bid, meter: perfData.meter, temp_c: $("m-t").value })}`);
-      perfData.at_temperature = r.at_temperature;
-      renderBreakdown();
+      if (r.reconstructed !== perfData.reconstructed) {
+        perfData = r;
+        renderPerformance(false);
+      } else {
+        perfData.at_temperature = r.at_temperature;
+        renderBreakdown();
+      }
     } catch (e) { fail("m-break", e); }
   }, 150);
   function renderBreakdown() {
@@ -499,10 +525,11 @@ const DEMO = (() => {
       R([k, dec(a[k].base, 0), dec(a[k].heating, 0), dec(a[k].cooling, 0), `<b>${dec(a[k].total, 0)}</b> ${esc(u)}`], k === "weekday" ? "me" : "")), { num: [1, 2, 3, 4] });
     if (live["c-m"]) live["c-m"].update("none");
   }
-  function renderPerformance() {
+  function renderPerformance(refresh = true) {
     const p = perfData, c = p.card, u = p.unit;
     const form = { "1P": "1P: flat, no weather dependence", "3PH": "3PH: heating only", "3PC": "3PC: cooling only", "5P": "5P: heating and cooling" }[c.model_form] || c.model_form;
     $("m-out").innerHTML = `
+      ${illustrativeNotice(p)}
       <div class="grid g2">
         <div class="card">${canvas("c-m", "tall")}</div>
         <div class="card"><h4>Model card · ${esc(p.meter)} (${esc(u)} per day)</h4>
@@ -530,7 +557,7 @@ const DEMO = (() => {
         ctx.save(); ctx.strokeStyle = css("--ink"); ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(px, a.top); ctx.lineTo(px, a.bottom); ctx.stroke(); ctx.restore();
       } }],
     }));
-    updatePerf();
+    if (refresh) updatePerf(); else renderBreakdown();
   }
 
   // ---------------------------------------------------------------- recommendations
@@ -588,6 +615,13 @@ const DEMO = (() => {
     $("m-meter").addEventListener("change", e => setupPerformance(e.target.value));
     $("m-t").addEventListener("input", () => { $("m-t-v").textContent = `${(+$("m-t").value).toFixed(1)} °C`; if (live["c-m"]) live["c-m"].update("none"); updatePerf(); });
 
+    $("d-unlock").addEventListener("click", () => {
+      demoApiKey = $("d-key").value;
+      $("d-key").value = "";
+      $("d-key-status").textContent = demoApiKey ? "Key supplied; checking protected demo requests." : "Enter an API key to unlock demos.";
+      perfData = null;
+      if (state.bid) { runFeatures(); runAnomaly(false); setupPerformance(); }
+    });
     const wanted = new URLSearchParams(location.search).get("building");
     const pick = state.list.find(b => b.building_id === wanted) || examples().sort((a, b) => a.building_id.localeCompare(b.building_id))[0] || state.list[0];
     selectBuilding(pick.building_id);

@@ -25,7 +25,7 @@ SP = splits(CFG)
 MODELS, OUTPUTS, REPORTS = path("models", CFG), path("outputs", CFG), path("reports", CFG)
 _REPO = Path(__file__).resolve().parents[2]
 
-BANDS = {"efficient", "typical", "inefficient", "uncertain"}
+BANDS = {"efficient", "typical", "inefficient", "uncertain", "check_data"}
 FORMS = {"1P", "3PH", "3PC", "5P"}
 EPISODE_TYPES = {"spike", "drop", "level_shift", "elevated_baseload", "weekend_operation", "abnormal_operation"}
 SEVERITIES = {"low", "medium", "high"}
@@ -56,6 +56,20 @@ PEERS = MODELS / "efficiency" / "peer_distributions.parquet"
 @needs(EFF, PEERS)
 def test_real_m1_loads_and_ranges():
     eff, peers = pd.read_parquet(EFF), pd.read_parquet(PEERS)
+    ind = eff["efficiency_band"] == "indicative"  # solar generation per m2: listed, never ranked against peers
+    assert set(eff.loc[ind, "meter_type"]) <= {"solar"} and eff.loc[ind, "efficiency_percentile"].isna().all()
+    eff = eff[~ind]
+    # no valid readings (dead all of 2016 or intensity 0): "check_data", no percentile, not a peer
+    nv = eff["check_data_reason"] == "no_valid_readings"
+    x = eff[nv]
+    assert (x["efficiency_band"] == "check_data").all() and x["efficiency_percentile"].isna().all() and x["peer_group"].isna().all()
+    assert (x["dead_all_reference_year"] | (x["intensity_per_sqm_yr"] == 0)).all()
+    assert set(eff.loc[eff["efficiency_band"] == "check_data", "check_data_reason"]) <= {"too_high", "no_valid_readings"}
+    assessed_all = eff["meter_type"].value_counts().to_dict()
+    eff = eff[~nv]
+    sizes = eff.groupby(["meter_type", "peer_group"]).size().rename("ranked").reset_index()
+    assert (sizes.merge(peers, on=["meter_type", "peer_group"])[["ranked", "n"]].diff(axis=1)["n"] == 0).all(), \
+        "peer group sizes count only ranked rows"
     assert not peers.duplicated(["meter_type", "peer_group"]).any()
     j = eff.merge(peers, on=["meter_type", "peer_group"], how="left", validate="many_to_one")
     assert j["n"].notna().all() and (j["n"] == j["peer_n"]).all()
@@ -63,8 +77,8 @@ def test_real_m1_loads_and_ranges():
     assert eff["efficiency_percentile"].between(0, 100).all()
     assert set(eff["efficiency_band"]) <= BANDS
     assert eff["confidence"].between(0, 1).all()
-    assessed = {m: v["assessed"] for m, v in _metrics("efficiency")["meters"].items()}
-    assert eff["meter_type"].value_counts().to_dict() == assessed
+    assessed = {m: v["assessed"] for m, v in _metrics("efficiency")["meters"].items() if not v.get("indicative_only")}
+    assert assessed_all == assessed
 
 
 # =============================================================================== M2

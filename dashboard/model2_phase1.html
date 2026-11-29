@@ -105,6 +105,7 @@
               <option value="72">72 Hours (3 Days)</option>
             </select>
           </div>
+          <div><label for="legacyApiKey">API key</label><input id="legacyApiKey" type="password" autocomplete="off" placeholder="Inference key"></div>
           <button id="predictButton" type="button" disabled>Load Timeline</button>
         </div>
         <p id="predictionStatus" class="prediction-status">Loading local prediction service…</p>
@@ -149,7 +150,17 @@
     const timelineAvgMae = document.getElementById('timelineAvgMae');
     const timelinePoints = document.getElementById('timelinePoints');
 
-    const predictionFetch = path => fetch(`${apiBase}${path}`).then(response => response.ok ? response.json() : response.json().then(body => Promise.reject(new Error(body.detail || 'Prediction service request failed'))));
+    const legacyApiKey = document.getElementById('legacyApiKey');
+    const predictionFetch = async path => {
+      const needsKey = /^\/predict(?:_range)?(?:\?|$)/.test(path);
+      const key = legacyApiKey.value;
+      if (needsKey && !key.trim()) throw new Error('Enter the API key and click Load Timeline.');
+      const response = await fetch(`${apiBase}${path}`, needsKey ? { headers: { 'X-API-Key': key } } : {});
+      if (response.status === 401 && needsKey) legacyApiKey.value = '';
+      const body = await response.json();
+      if (!response.ok) throw new Error(typeof body.detail === 'string' ? body.detail : 'Prediction service request failed');
+      return body;
+    };
 
     function renderTimeline(series) {
       const labels = series.map(p => p.prediction_timestamp.slice(5, 16));
@@ -269,8 +280,8 @@
         dateSelect.disabled = false;
         predictButton.disabled = false;
         predictionStatus.textContent = 'Ready. Click Load Timeline to visualize continuous predictions.';
-        // Auto-load initial multi-hour timeline
-        loadTimelineData();
+        // Do not send protected requests until the user supplies a key.
+        if (legacyApiKey.value.trim()) loadTimelineData();
       }).catch(error => {
         predictionStatus.textContent = error.message;
       });

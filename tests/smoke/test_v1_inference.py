@@ -116,7 +116,8 @@ def client(source):
         registry.reset()
         source.install(mp)
         api = importlib.reload(api)  # see test_phase1_smoke: the integration test reloads this module with a temp GBA_ROOT
-        yield TestClient(api.app)
+        mp.setenv("GBA_API_KEY", "gba-test-only-not-a-secret")
+        yield TestClient(api.app, headers={"X-API-Key": "gba-test-only-not-a-secret"})
         registry.reset()
     from src.green_building.serving import inference
     inference.buildings_table.cache_clear()

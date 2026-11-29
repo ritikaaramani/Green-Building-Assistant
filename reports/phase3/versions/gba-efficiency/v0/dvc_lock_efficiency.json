@@ -1,0 +1,62 @@
+{
+ "commit": "90823a3e9bae63728538a973e38266eccce3b449",
+ "stage": {
+  "cmd": "python -m src.green_building.models.efficiency.benchmark",
+  "deps": [
+   {
+    "path": "data/processed/unified/building_daily.parquet",
+    "hash": "md5",
+    "md5": "d3b1fb296d65573ec8b51b920ecd486a",
+    "size": 30773181
+   },
+   {
+    "path": "data/processed/unified/buildings.parquet",
+    "hash": "md5",
+    "md5": "ac44c5bb5ba26cebc8112b14b0ba689a",
+    "size": 81950
+   },
+   {
+    "path": "src/green_building/models/efficiency/benchmark.py",
+    "hash": "md5",
+    "md5": "cbbc142042ec6fb76b1369f770c0d16b",
+    "size": 14533
+   }
+  ],
+  "params": {
+   "configs/phase1.yaml": {
+    "efficiency": {
+     "bands": [
+      33.333,
+      66.667
+     ],
+     "min_peer_group": 10,
+     "check_data_ratio": 5.0,
+     "bootstrap": 200,
+     "seed": 42
+    }
+   }
+  },
+  "outs": [
+   {
+    "path": "artifacts/models/phase1/efficiency",
+    "hash": "md5",
+    "md5": "08fb536ffcdd28eb588de6af70161ae6.dir",
+    "size": 6859,
+    "nfiles": 1
+   },
+   {
+    "path": "data/outputs/efficiency",
+    "hash": "md5",
+    "md5": "760c2fd6eec33e13c32347f36e560123.dir",
+    "size": 188611,
+    "nfiles": 1
+   },
+   {
+    "path": "reports/phase1/efficiency/metrics.json",
+    "hash": "md5",
+    "md5": "d1b5b704d3fb8d96e2046e992317ddea",
+    "size": 4590
+   }
+  ]
+ }
+}

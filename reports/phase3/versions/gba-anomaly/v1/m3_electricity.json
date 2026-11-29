@@ -1,0 +1,149 @@
+{
+  "label": "v1",
+  "model": "gba-anomaly",
+  "meter": "electricity",
+  "injection": {
+    "buildings": 150,
+    "injected_windows": 489,
+    "labelled_hours": 15185,
+    "scored_hours": 622855,
+    "hour_level": {
+      "iforest_residual (Model 3)": {
+        "precision": 0.25332064385318825,
+        "recall": 0.40316101415870925,
+        "f1": 0.3111404757064444,
+        "tp": 6122,
+        "fp": 18045,
+        "fn": 9063,
+        "flag_rate_clean_hours": 0.02969539388154755
+      },
+      "zscore_raw (baseline)": {
+        "precision": 0.36641366223908917,
+        "recall": 0.12716496542640765,
+        "f1": 0.18880469322903937,
+        "tp": 1931,
+        "fp": 3339,
+        "fn": 13254,
+        "flag_rate_clean_hours": 0.00549475866835618
+      },
+      "time_of_week (baseline)": {
+        "precision": 0.14441348389935263,
+        "recall": 0.4539348040829766,
+        "f1": 0.2191175535634815,
+        "tp": 6893,
+        "fp": 40838,
+        "fn": 8292,
+        "flag_rate_clean_hours": 0.06720423914295588
+      }
+    },
+    "window_detection_rate": {
+      "iforest_residual (Model 3)": {
+        "spike": 0.94,
+        "level_shift": 0.8,
+        "elevated_baseload": 0.8533333333333334,
+        "weekend_operation": 0.717948717948718
+      },
+      "zscore_raw (baseline)": {
+        "spike": 0.6533333333333333,
+        "level_shift": 0.47333333333333333,
+        "elevated_baseload": 0.15333333333333332,
+        "weekend_operation": 0.05128205128205128
+      },
+      "time_of_week (baseline)": {
+        "spike": 0.8466666666666667,
+        "level_shift": 0.72,
+        "elevated_baseload": 0.7933333333333333,
+        "weekend_operation": 0.717948717948718
+      }
+    },
+    "hour_recall_by_type": {
+      "iforest_residual (Model 3)": {
+        "spike": 0.9575971731448764,
+        "level_shift": 0.33531510107015455,
+        "elevated_baseload": 0.5145985401459854,
+        "weekend_operation": 0.4953051643192488
+      },
+      "zscore_raw (baseline)": {
+        "spike": 0.6749116607773852,
+        "level_shift": 0.12703131193024178,
+        "elevated_baseload": 0.10241788321167883,
+        "weekend_operation": 0.02112676056338028
+      },
+      "time_of_week (baseline)": {
+        "spike": 0.8904593639575972,
+        "level_shift": 0.3711850971066191,
+        "elevated_baseload": 0.6106295620437956,
+        "weekend_operation": 0.5117370892018779
+      }
+    },
+    "windows_by_type": {
+      "spike": 150,
+      "level_shift": 150,
+      "elevated_baseload": 150,
+      "weekend_operation": 39
+    },
+    "transition_suppression": {
+      "f1_before": 0.30124163352410516,
+      "f1_after": 0.3111404757064444,
+      "precision_before": 0.23841695136463092,
+      "precision_after": 0.25332064385318825,
+      "recall_before": 0.40902206124464935,
+      "recall_after": 0.40316101415870925,
+      "suppressed_hours": 1884,
+      "kept": true,
+      "rule": "kept only if hour-level F1 on the injected test does not drop"
+    }
+  },
+  "transition_suppression": {
+    "f1_before": 0.30124163352410516,
+    "f1_after": 0.3111404757064444,
+    "precision_before": 0.23841695136463092,
+    "precision_after": 0.25332064385318825,
+    "recall_before": 0.40902206124464935,
+    "recall_after": 0.40316101415870925,
+    "suppressed_hours": 1884,
+    "kept": true,
+    "rule": "kept only if hour-level F1 on the injected test does not drop"
+  },
+  "comparison_same_rows": {
+    "v1": {
+      "precision": 0.25332064385318825,
+      "recall": 0.40316101415870925,
+      "f1": 0.3111404757064444,
+      "tp": 6122,
+      "fp": 18045,
+      "fn": 9063,
+      "flag_rate_clean_hours": 0.02969539388154755
+    },
+    "v0": {
+      "precision": 0.24981912584585267,
+      "recall": 0.38656568982548567,
+      "f1": 0.303500336073626,
+      "tp": 5870,
+      "fp": 17627,
+      "fn": 9315,
+      "flag_rate_clean_hours": 0.029007520529234616
+    }
+  },
+  "scored_hours": 622855,
+  "v0_phase1_f1": 0.303500336073626,
+  "test_set": {
+    "split": "test",
+    "date_range": [
+      "2017-07-01",
+      "2018-01-01"
+    ],
+    "buildings": 150,
+    "hours": 622855,
+    "description": "Phase 1 injection test (seed and sample of configs/phase1.yaml anomaly, v0's injection scale) on the 2017 H2 test split; v0 and this version scored on identical hours"
+  },
+  "train_splits": [
+    "train_crossfit",
+    "validation"
+  ],
+  "detectors": 1514,
+  "train_rows_2017": 6009747,
+  "seconds": 764.3,
+  "generated": "2026-11-29T10:49:38+00:00",
+  "git_sha": "7c1f9f82e83f0169d4fd012e14a3f7b7dd0c20f1"
+}

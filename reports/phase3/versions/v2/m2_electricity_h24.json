@@ -1,0 +1,342 @@
+{
+  "label": "v2",
+  "model": "gba-prediction",
+  "meter": "electricity",
+  "horizon": 24,
+  "feature_set": "base",
+  "scenario": "new_equipment",
+  "cutoff": "2017-10-30",
+  "drift_start": "2017-09-04",
+  "scenario_factor": 1.3,
+  "scenario_changed_cells": {
+    "electricity": {
+      "cells": 420106,
+      "buildings": 153,
+      "first": "2017-09-04 00:00:00"
+    },
+    "chilledwater": {
+      "cells": 110054,
+      "buildings": 52,
+      "first": "2017-09-04 00:00:00"
+    },
+    "steam": {
+      "cells": 82017,
+      "buildings": 34,
+      "first": "2017-09-04 00:00:00"
+    },
+    "hotwater": {
+      "cells": 26619,
+      "buildings": 13,
+      "first": "2017-09-04 00:00:00"
+    },
+    "gas": {
+      "cells": 32125,
+      "buildings": 16,
+      "first": "2017-09-04 00:00:00"
+    },
+    "water": {
+      "cells": 18483,
+      "buildings": 12,
+      "first": "2017-09-04 00:00:00"
+    },
+    "irrigation": {
+      "cells": 2376,
+      "buildings": 2,
+      "first": "2017-09-04 00:00:00"
+    },
+    "solar": {
+      "cells": 0,
+      "buildings": 0,
+      "first": null
+    }
+  },
+  "recipe": "train.py (stratified_sample, fit_xgb, configs/phase1.yaml prediction, v0 base features); training rows = train split + [2017-09-04, 2017-10-30) of the drifted copy; validation = 2017 H1",
+  "train_sample_rows": 3851235,
+  "train_sample_rows_drifted_weeks": 557634,
+  "train_buildings": 1565,
+  "best_iteration": 88,
+  "target_clip_ratio": 4.722665309906006,
+  "features": [
+    "lag_24h",
+    "lag_25h",
+    "lag_48h",
+    "lag_168h",
+    "roll_mean_24h",
+    "roll_std_24h",
+    "roll_max_24h",
+    "airTemperature",
+    "dewTemperature",
+    "cloudCoverage",
+    "windSpeed",
+    "seaLvlPressure",
+    "temp_roll_mean_24h",
+    "log_scale",
+    "hour",
+    "day_of_week",
+    "month",
+    "is_weekend",
+    "hour_sin",
+    "hour_cos",
+    "dow_sin",
+    "dow_cos",
+    "doy_sin",
+    "doy_cos",
+    "log_sqm",
+    "usage_code",
+    "site_code",
+    "yearbuilt",
+    "numberoffloors",
+    "lat"
+  ],
+  "n_features": 30,
+  "splits": {
+    "validation": {
+      "xgboost": {
+        "rows": 6122740,
+        "mae": 11.281255915133016,
+        "rmse": 39.35268973336478,
+        "r2": 0.9755400135715786
+      },
+      "persistence": {
+        "rows": 6122740,
+        "mae": 14.299808825431102,
+        "rmse": 51.914347963122346,
+        "r2": 0.9574321048517863
+      },
+      "seasonal_naive": {
+        "rows": 6122740,
+        "mae": 16.057513122501902,
+        "rmse": 89.1609309126047,
+        "r2": 0.8744384820989093
+      },
+      "dummy": {
+        "rows": 6122740,
+        "mae": 144.91261996584007,
+        "rmse": 251.62648029305507,
+        "r2": -4.617801580453218e-05
+      },
+      "buildings": 1525,
+      "per_building": {
+        "median_cvrmse": {
+          "xgboost": 0.15594781935214996,
+          "persistence": 0.2116934359073639,
+          "seasonal_naive": 0.22269204258918762
+        },
+        "median_nmae": {
+          "xgboost": 0.10090187191963196,
+          "persistence": 0.1292741596698761,
+          "seasonal_naive": 0.13966716825962067
+        },
+        "share_buildings_xgb_beats_persistence_mae": 0.7921311475409836,
+        "share_buildings_xgb_beats_seasonal_mae": 0.9665573770491803
+      }
+    },
+    "test": {
+      "xgboost": {
+        "rows": 2077490,
+        "mae": 10.76165839217026,
+        "rmse": 52.70767245353035,
+        "r2": 0.9544320339684901
+      },
+      "persistence": {
+        "rows": 2077490,
+        "mae": 13.799349405686659,
+        "rmse": 82.95946228707541,
+        "r2": 0.8871130279991838
+      },
+      "seasonal_naive": {
+        "rows": 2077490,
+        "mae": 16.527015790570594,
+        "rmse": 94.2214050957094,
+        "r2": 0.8543833217089501
+      },
+      "dummy": {
+        "rows": 2077490,
+        "mae": 142.60496310950597,
+        "rmse": 246.91951789978432,
+        "r2": -5.251826929564274e-05
+      },
+      "buildings": 1447,
+      "per_building": {
+        "median_cvrmse": {
+          "xgboost": 0.14992521703243256,
+          "persistence": 0.19520220160484314,
+          "seasonal_naive": 0.23311865329742432
+        },
+        "median_nmae": {
+          "xgboost": 0.09703180193901062,
+          "persistence": 0.12166138738393784,
+          "seasonal_naive": 0.14678391814231873
+        },
+        "share_buildings_xgb_beats_persistence_mae": 0.8313752591568763,
+        "share_buildings_xgb_beats_seasonal_mae": 0.9695922598479613
+      },
+      "comparison_same_rows": {
+        "v2": {
+          "rows": 2077490,
+          "mae": 10.76165839217026,
+          "rmse": 52.70767245353035,
+          "r2": 0.9544320339684901,
+          "median_nmae": 0.09703180193901062,
+          "mean_nmae": 20.22711753845215,
+          "median_cvrmse": 0.14992521703243256,
+          "buildings": 1447
+        },
+        "v0": {
+          "rows": 2077490,
+          "mae": 10.765690805897592,
+          "rmse": 52.47089247520887,
+          "r2": 0.9548405265599912,
+          "median_nmae": 0.09681890159845352,
+          "mean_nmae": 21.992143630981445,
+          "median_cvrmse": 0.1502400040626526,
+          "buildings": 1447
+        },
+        "v1": {
+          "rows": 2077490,
+          "mae": 10.787649775816927,
+          "rmse": 52.560593040625854,
+          "r2": 0.9546859916314533,
+          "median_nmae": 0.09701837599277496,
+          "mean_nmae": 21.15574836730957,
+          "median_cvrmse": 0.1502593457698822,
+          "buildings": 1447
+        },
+        "persistence": {
+          "rows": 2077490,
+          "mae": 13.799349405686659,
+          "rmse": 82.95946228707541,
+          "r2": 0.8871130279991838,
+          "median_nmae": 0.12166138738393784,
+          "mean_nmae": 0.14415816962718964,
+          "median_cvrmse": 0.19520220160484314,
+          "buildings": 1447
+        }
+      },
+      "comparison_by_group": {
+        "drifted_buildings": {
+          "rows": 210112,
+          "v2": {
+            "rows": 210112,
+            "mae": 13.430324451357562,
+            "rmse": 69.33519807708372,
+            "r2": 0.9217524312085323,
+            "median_nmae": 0.09275798499584198,
+            "mean_nmae": 0.10633616894483566,
+            "median_cvrmse": 0.14062274992465973,
+            "buildings": 146
+          },
+          "v0": {
+            "rows": 210112,
+            "mae": 13.425281632153201,
+            "rmse": 68.93993702131772,
+            "r2": 0.9226420243976372,
+            "median_nmae": 0.09254918992519379,
+            "mean_nmae": 0.10638154298067093,
+            "median_cvrmse": 0.13908234238624573,
+            "buildings": 146
+          },
+          "v1": {
+            "rows": 210112,
+            "mae": 13.440519055408975,
+            "rmse": 69.50255326058586,
+            "r2": 0.9213742411827007,
+            "median_nmae": 0.09245412796735764,
+            "mean_nmae": 0.10636402666568756,
+            "median_cvrmse": 0.13975173234939575,
+            "buildings": 146
+          },
+          "persistence": {
+            "rows": 210112,
+            "mae": 16.55899123335586,
+            "rmse": 78.2562021708577,
+            "r2": 0.9003216440475496,
+            "median_nmae": 0.1154729425907135,
+            "mean_nmae": 0.12965036928653717,
+            "median_cvrmse": 0.18607506155967712,
+            "buildings": 146
+          }
+        },
+        "other_buildings": {
+          "rows": 1867378,
+          "v2": {
+            "rows": 1867378,
+            "mae": 10.46138776510496,
+            "rmse": 50.49525725978539,
+            "r2": 0.958016895331987,
+            "median_nmae": 0.0973098874092102,
+            "mean_nmae": 22.485095977783203,
+            "median_cvrmse": 0.1515970230102539,
+            "buildings": 1301
+          },
+          "v0": {
+            "rows": 1867378,
+            "mae": 10.466441297931777,
+            "rmse": 50.28135120550692,
+            "r2": 0.9583718363484498,
+            "median_nmae": 0.09703497588634491,
+            "mean_nmae": 24.448198318481445,
+            "median_cvrmse": 0.15138977766036987,
+            "buildings": 1301
+          },
+          "v1": {
+            "rows": 1867378,
+            "mae": 10.489156556943387,
+            "rmse": 50.29842712973289,
+            "r2": 0.9583435570737554,
+            "median_nmae": 0.0976785346865654,
+            "mean_nmae": 23.517942428588867,
+            "median_cvrmse": 0.15222978591918945,
+            "buildings": 1301
+          },
+          "persistence": {
+            "rows": 1867378,
+            "mae": 13.488842446894578,
+            "rmse": 83.4720748321221,
+            "r2": 0.8852756011159607,
+            "median_nmae": 0.12181760370731354,
+            "mean_nmae": 0.14578624069690704,
+            "median_cvrmse": 0.19677099585533142,
+            "buildings": 1301
+          }
+        }
+      },
+      "v0_recomputed_vs_stored": {
+        "unchanged_series_vs_phase1": {
+          "rows_compared": 1867378,
+          "rows_without_stored": 0,
+          "max_abs_diff_kwh": 0.0
+        },
+        "drifted_series_vs_scenario_rerun": null,
+        "note": "the scenario stores re-run forecasts for t+1 h only (docs/DRIFT.md \u00a78)"
+      }
+    }
+  },
+  "top_features": {
+    "lag_24h": 0.33149999380111694,
+    "lag_168h": 0.16279999911785126,
+    "is_weekend": 0.09309999644756317,
+    "dow_sin": 0.06930000334978104,
+    "lag_25h": 0.04910000041127205,
+    "day_of_week": 0.03849999979138374,
+    "dow_cos": 0.027400000020861626,
+    "hour_cos": 0.024800000712275505,
+    "usage_code": 0.017799999564886093,
+    "roll_mean_24h": 0.01489999983459711
+  },
+  "test_set": {
+    "split": "held-out drifted weeks",
+    "date_range": [
+      "2017-10-30",
+      "2018-01-01"
+    ],
+    "scenario": "new_equipment",
+    "rows": 2077490,
+    "buildings": 1447,
+    "description": "new_equipment drifted copy, [2017-10-30, 2018-01-01), eligible rows (train.eligible) of v0's base design; never used for training or early stopping; v0, v1, this version and persistence scored on identical rows"
+  },
+  "seconds": 94.6,
+  "peak_rss_gb": 5.61,
+  "git_sha": "c8ebcdffd803180a077e5ca8ba0718de20ec6f22",
+  "generated": "2026-11-27T06:41:05+00:00"
+}

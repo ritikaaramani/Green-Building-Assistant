@@ -8,6 +8,7 @@ Layout of ``tests/fixtures/v1_parity/`` (written by ``make_fixture.py`` from the
 * ``xgb_h1.json.gz`` / ``xgb_h24.json.gz``: the exact ``artifacts/models/phase1/prediction`` files, gzipped.
 * ``detectors/<building>.joblib`` + ``detectors/index.json``: that building's Model 3 detector and the index
   reduced to that building (features and training config unchanged).
+* ``transition_hours.json``: Model 3's transition-suppression rule (``applied`` flag + that building's hours).
 
 Nothing here trains or re-derives a value; every number is copied from the pipeline outputs.
 """
@@ -101,6 +102,9 @@ def install_models(dst: Path, sample: dict[str, Any]) -> Path:
     det_dst.mkdir(parents=True, exist_ok=True)
     for p in DETECTORS.iterdir():
         shutil.copyfile(p, det_dst / p.name)
+    rule = DIR / "transition_hours.json"  # Model 3 post-processing rule (absent in fixtures made before it existed)
+    if rule.exists():
+        shutil.copyfile(rule, dst / "anomaly" / "transition_hours.json")
     bid = sample["building"]["building_id"]
     got = md5((det_dst / f"{bid}.joblib").read_bytes())
     want = sample["sources"][f"anomaly/detectors/{bid}.joblib"]

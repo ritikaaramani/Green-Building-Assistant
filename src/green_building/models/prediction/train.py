@@ -144,12 +144,36 @@ def predict_kwh(model: XGBRegressor, d: Design, ti, bi, chunk: int = 2_000_000) 
     return out
 
 
-def metrics(y: np.ndarray, yhat: np.ndarray) -> dict[str, float]:
+def nmbe_pct(y: np.ndarray, yhat: np.ndarray) -> float | None:
+    """Forecast bias in percent: positive = underprediction; negative = overprediction.
+
+    Use matched finite pairs; return None if no pairs or total actual is nonpositive.
+    This forecasting metric uses n, not a fitted-parameter degrees-of-freedom correction.
+    """
+    y, yhat = np.asarray(y, dtype="float64"), np.asarray(yhat, dtype="float64")
+    if y.shape != yhat.shape:
+        raise ValueError("actual and forecast must have the same shape")
+    valid = np.isfinite(y) & np.isfinite(yhat)
+    actual, forecast = y[valid], yhat[valid]
+    total = float(actual.sum())
+    if not np.isfinite(total) or total <= 0:
+        return None
+    bias = float((actual - forecast).sum() / total * 100)
+    return bias if np.isfinite(bias) else None
+
+
+def median_nmbe_pct(values: pd.Series) -> float | None:
+    valid = values.dropna()
+    return float(valid.median()) if len(valid) else None
+
+
+def metrics(y: np.ndarray, yhat: np.ndarray) -> dict[str, float | None]:
     y, yhat = np.asarray(y, dtype="float64"), np.asarray(yhat, dtype="float64")
     err = yhat - y
     ss_res, ss_tot = float(np.sum(err ** 2)), float(np.sum((y - y.mean()) ** 2))
     return {"rows": int(len(y)), "mae": float(np.mean(np.abs(err))), "rmse": float(np.sqrt(np.mean(err ** 2))),
-            "r2": 1 - ss_res / ss_tot if ss_tot > 0 else float("nan")}
+            "r2": 1 - ss_res / ss_tot if ss_tot > 0 else float("nan"),
+            "nmbe_pct": nmbe_pct(y, yhat)}
 
 
 def write_sorted(frame: pd.DataFrame, target: Path, row_group_size: int = 100_000) -> None:
@@ -171,6 +195,7 @@ def per_building(frame: pd.DataFrame, cols: list[str]) -> pd.DataFrame:
             r[f"{c}_mae"], r[f"{c}_rmse"] = float(e.abs().mean()), rmse
             r[f"{c}_cvrmse"] = rmse / mean if mean > 0 else np.nan
             r[f"{c}_nmae"] = float(e.abs().mean()) / mean if mean > 0 else np.nan
+            r[f"{c}_nmbe_pct"] = nmbe_pct(g["actual"].to_numpy(), g[c].to_numpy())
         rows.append(r)
     return pd.DataFrame(rows)
 
@@ -244,6 +269,7 @@ def run(cfg: dict | None = None, horizons: list[int] | None = None) -> dict:
             hres["splits"][name]["per_building"] = {
                 "median_cvrmse": {c: float(pb[f"{c}_cvrmse"].median()) for c in ["xgboost", "persistence", "seasonal_naive"]},
                 "median_nmae": {c: float(pb[f"{c}_nmae"].median()) for c in ["xgboost", "persistence", "seasonal_naive"]},
+                "median_nmbe_pct": {c: median_nmbe_pct(pb[f"{c}_nmbe_pct"]) for c in ["xgboost", "persistence", "seasonal_naive"]},
                 "share_buildings_xgb_beats_persistence_mae": float((pb["xgboost_mae"] < pb["persistence_mae"]).mean()),
                 "share_buildings_xgb_beats_seasonal_mae": float((pb["xgboost_mae"] < pb["seasonal_naive_mae"]).mean()),
             }

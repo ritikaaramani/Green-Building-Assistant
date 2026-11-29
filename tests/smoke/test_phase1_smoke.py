@@ -56,7 +56,10 @@ def test_rf_drivers_load_and_predict():
 
 def test_efficiency_and_recommendation_outputs():
     eff = pd.read_parquet(OUTPUTS / "efficiency" / "efficiency.parquet")
-    assert eff["efficiency_percentile"].between(0, 100).all()
+    eff = eff[eff["efficiency_band"] != "indicative"]  # solar generation rows have no peer percentile
+    nv = eff["check_data_reason"] == "no_valid_readings"   # dead all of 2016 / intensity 0: not ranked
+    assert eff.loc[nv, "efficiency_percentile"].isna().all()
+    assert eff.loc[~nv, "efficiency_percentile"].between(0, 100).all()
     recs = pd.read_parquet(OUTPUTS / "recommendations" / "recommendations.parquet")
     assert recs["score_basis"].eq("assumption").all()
     assert recs["building_id"].isin(pd.read_parquet(path("unified", CFG) / "buildings.parquet")["building_id"]).all()
@@ -99,8 +102,10 @@ def test_presentation_page_and_summary(client):
     assert isinstance(body["not_available"], list) and isinstance(body["pending"], list)
 
 
-def test_demo_endpoints_reproduce_pipeline_outputs(client):
+def test_demo_endpoints_reproduce_pipeline_outputs(client, monkeypatch):
     """The interactive demo must agree with the stored pipeline outputs (no retraining, same features)."""
+    monkeypatch.setenv("GBA_API_KEY", "demo-smoke-test-key")
+    headers = {"X-API-Key": "demo-smoke-test-key"}
     cfg = client.get("/api/demo/config").json()
     assert cfg["horizons"] and cfg["splits"]["test"]
     rows = client.get("/api/demo/buildings").json()["buildings"]
@@ -109,18 +114,22 @@ def test_demo_endpoints_reproduce_pipeline_outputs(client):
     bid = full[0]
     test_hour = f"{cfg['splits']['test'][0]} 13:00"
     for h in cfg["horizons"]:
-        r = client.get("/api/demo/predict", params={"building_id": bid, "timestamp": test_hour, "horizon": h})
+        r = client.get("/api/demo/predict", headers=headers, params={"building_id": bid, "timestamp": test_hour, "horizon": h})
         assert r.status_code == 200, r.text[:300]
         j = r.json()
+        assert j["reconstructed"] is False
         assert j["matches_stored"] is True
         total = j["contributions"]["base_kwh"] + sum(f["kwh"] for f in j["contributions"]["features"])
         assert abs(max(total, 0.0) - j["prediction_kwh"]) <= 1e-2 * max(1.0, j["prediction_kwh"])
-    w = client.post("/api/demo/whatif", json={"building_id": bid, "timestamp": test_hour, "temp_offset_c": 0})
+    w = client.post("/api/demo/whatif", headers=headers, json={"building_id": bid, "timestamp": test_hour, "temp_offset_c": 0})
     assert w.status_code == 200 and abs(w.json()["whatif_kwh"] - w.json()["original_kwh"]) < 1e-6
-    a = client.get("/api/demo/anomaly", params={"building_id": bid})
+    assert w.json()["reconstructed"] is False
+    a = client.get("/api/demo/anomaly", headers=headers, params={"building_id": bid})
     assert a.status_code == 200 and a.json()["reproduces_published"] is True
-    c = client.get("/api/demo/changepoint", params={"building_id": bid, "temp_c": 20})
+    assert a.json()["reconstructed"] is False
+    c = client.get("/api/demo/changepoint", headers=headers, params={"building_id": bid, "temp_c": 20})
     assert c.status_code == 200
+    assert c.json()["reconstructed"] is False
     assert c.json()["check"] is None or c.json()["check"]["matches"] is True
-    assert client.get("/api/demo/predict", params={"building_id": "does_not_exist"}).status_code == 404
+    assert client.get("/api/demo/predict", headers=headers, params={"building_id": "does_not_exist"}).status_code == 404
     assert "demo.js" in client.get("/present").text

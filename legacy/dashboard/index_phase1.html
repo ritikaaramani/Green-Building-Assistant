@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Green Building Assistant</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    :root { --ink:#17211f; --muted:#5f6d68; --paper:#f4f6f1; --panel:#fff; --line:#dce4dc; --green:#176b53; --green-soft:#dcefe7;
+            --gold:#e4a83a; --coral:#d96c4f; --blue:#2a6f97; --shadow:0 12px 34px rgba(23,33,31,.07); }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:var(--paper); font-family:Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+    header.top { position:sticky; top:0; z-index:5; background:var(--ink); color:#fff; }
+    .bar { max-width:1320px; margin:auto; padding:12px 24px; display:flex; gap:18px; align-items:center; flex-wrap:wrap; }
+    .brand { font-family:Georgia, serif; font-size:21px; margin-right:auto; }
+    .brand small { display:block; font-family:Inter, sans-serif; font-size:11px; letter-spacing:.12em; text-transform:uppercase; opacity:.65; }
+    .picker { display:flex; gap:8px; align-items:center; font-size:13px; }
+    .picker input { width:300px; max-width:60vw; padding:8px 10px; border-radius:8px; border:0; font:inherit; }
+    nav.tabs { max-width:1320px; margin:auto; padding:0 24px 10px; display:flex; gap:6px; flex-wrap:wrap; }
+    nav.tabs button { background:transparent; color:#cfe0d8; border:1px solid #3b4a45; border-radius:999px; padding:6px 13px; font:inherit; font-size:13px; cursor:pointer; }
+    nav.tabs button.on { background:var(--green-soft); color:var(--ink); border-color:var(--green-soft); font-weight:700; }
+    main { max-width:1320px; margin:auto; padding:22px 24px 60px; }
+    .view { display:none; } .view.on { display:block; }
+    .grid { display:grid; grid-template-columns:repeat(12,1fr); gap:14px; }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow); padding:18px; min-width:0; }
+    .s3 { grid-column:span 3; } .s4 { grid-column:span 4; } .s6 { grid-column:span 6; } .s8 { grid-column:span 8; } .s12 { grid-column:span 12; }
+    h2 { margin:0 0 4px; font-size:19px; letter-spacing:-.01em; } h3 { margin:0 0 10px; font-size:15px; }
+    .sub { margin:0 0 14px; color:var(--muted); font-size:13px; line-height:1.5; }
+    .kpi .label { color:var(--muted); font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; }
+    .kpi .value { font-size:28px; font-weight:800; margin-top:8px; letter-spacing:-.03em; }
+    .kpi .detail { color:var(--muted); font-size:12px; margin-top:2px; }
+    .chart { position:relative; height:300px; } .chart.tall { height:360px; } .chart.short { height:220px; }
+    .tablewrap { overflow:auto; max-height:520px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { padding:8px 9px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+    th { position:sticky; top:0; background:#fff; color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.06em; }
+    td.num, th.num { text-align:right; white-space:nowrap; }
+    .pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:#eef2ee; margin:1px 2px 1px 0; white-space:nowrap; }
+    .b-efficient { background:#dcefe7; color:#0f5a43; } .b-typical { background:#eef2ee; } .b-inefficient { background:#fbe1d8; color:#8a2f17; } .b-uncertain { background:#fff1cc; color:#6d5310; }
+    .sev-high { background:#d96c4f; color:#fff; } .sev-medium { background:#f3c46b; } .sev-low { background:#e5ece7; }
+    .controls { display:flex; gap:10px; flex-wrap:wrap; align-items:end; margin-bottom:12px; }
+    .controls label { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; font-weight:700; display:flex; flex-direction:column; gap:4px; }
+    select, input[type=date], input[type=number] { padding:7px 9px; border:1px solid var(--line); border-radius:8px; font:inherit; font-size:13px; background:#fff; }
+    button.act { padding:8px 13px; border-radius:8px; border:0; background:var(--green); color:#fff; font-weight:700; cursor:pointer; }
+    .note { padding:12px 14px; border-left:4px solid var(--gold); background:#fff8e9; color:#5c4a24; font-size:13px; line-height:1.5; border-radius:6px; }
+    .muted { color:var(--muted); } .ok { color:var(--green); font-weight:700; } .bad { color:var(--coral); font-weight:700; }
+    .rec { border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-bottom:10px; }
+    .rec .head { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    .rec .head b { font-size:14px; margin-right:auto; }
+    .rec ul { margin:8px 0 0 18px; padding:0; font-size:13px; line-height:1.5; }
+    .meta { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; font-size:13px; }
+    .meta div { background:var(--green-soft); border-radius:8px; padding:8px 10px; } .meta b { display:block; font-size:10px; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); }
+    .smallmult { display:grid; grid-template-columns:repeat(auto-fill,minmax(380px,1fr)); gap:12px; }
+    a.blink { color:var(--blue); cursor:pointer; text-decoration:underline; }
+    @media (max-width:900px) { .s3,.s4,.s6,.s8 { grid-column:span 12; } .smallmult { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <div class="brand">Green Building Assistant<small>BDG2 · 1,636 buildings · 8 meters · Phase 1</small></div>
+    <div class="picker"><span>Building</span><input id="bpick" list="blist" placeholder="Type a building id, e.g. Panther_office_Hannah"><datalist id="blist"></datalist></div>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+</header>
+<main>
+  <section class="view" id="v-overview"></section>
+  <section class="view" id="v-building"></section>
+  <section class="view" id="v-efficiency"></section>
+  <section class="view" id="v-prediction"></section>
+  <section class="view" id="v-anomaly"></section>
+  <section class="view" id="v-performance"></section>
+  <section class="view" id="v-recommendations"></section>
+  <section class="view" id="v-evaluation"></section>
+</main>
+<script>
+const VIEWS = [["overview","Portfolio"],["building","Building profile"],["efficiency","Efficiency"],["prediction","Prediction"],
+               ["anomaly","Anomalies"],["performance","Performance"],["recommendations","Recommendations"],["evaluation","Model evaluation"]];
+const COLORS = {electricity:"#2a6f97", chilledwater:"#e07a5f", steam:"#3d405b", hotwater:"#81b29a", gas:"#e4a83a", water:"#9c6644", irrigation:"#6d597a", solar:"#c9a227"};
+const nf = (v, d=1) => v == null || isNaN(v) ? "—" : Number(v).toLocaleString("en-US", {maximumFractionDigits:d, minimumFractionDigits:0});
+const pct = (v, d=0) => v == null ? "—" : `${(v*100).toFixed(d)}%`;
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const api = p => fetch(p).then(r => r.ok ? r.json() : r.json().then(b => Promise.reject(new Error(b.detail || r.statusText))));
+const charts = {};
+function chart(id, cfg) { if (charts[id]) charts[id].destroy(); const el = document.getElementById(id); if (!el) return; charts[id] = new Chart(el, cfg); return charts[id]; }
+const pill = (t, cls="") => `<span class="pill ${cls}">${esc(t)}</span>`;
+const band = b => pill(b ?? "not assessed", b ? `b-${b}` : "");
+const sev = s => pill(s, `sev-${s}`);
+let state = { building: localStorage.getItem("gba.building") || null, view: location.hash.slice(1) || "overview", loaded: {} };
+
+// ---------------------------------------------------------------- navigation
+document.getElementById("tabs").innerHTML = VIEWS.map(([k, l]) => `<button data-v="${k}">${l}</button>`).join("");
+document.getElementById("tabs").addEventListener("click", e => { if (e.target.dataset.v) show(e.target.dataset.v); });
+function show(v) {
+  state.view = v; location.hash = v;
+  document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === `v-${v}`));
+  render(v);
+}
+function setBuilding(id) {
+  state.building = id; try { localStorage.setItem("gba.building", id); } catch (e) {}
+  document.getElementById("bpick").value = id; state.loaded = {};
+  if (["overview","recommendations","evaluation","efficiency"].includes(state.view)) show("building"); else render(state.view);
+}
+document.getElementById("bpick").addEventListener("change", e => { if (e.target.value) setBuilding(e.target.value.trim()); });
+window.goB = id => setBuilding(id);
+const blink = id => `<a class="blink" onclick="goB('${esc(id)}')">${esc(id)}</a>`;
+function needB(el) { if (!state.building) { el.innerHTML = `<div class="card"><h2>Select a building</h2><p class="sub">Use the picker at the top, or open one from the Portfolio or Recommendations views.</p></div>`; return true; } return false; }
+function render(v) {
+  const el = document.getElementById(`v-${v}`);
+  const key = `${v}:${["overview","recommendations","evaluation","efficiency"].includes(v) ? "" : state.building}`;
+  if (state.loaded[key]) return; state.loaded[key] = true;
+  ({overview, building, efficiency, prediction, anomaly, performance, recommendations, evaluation})[v](el)
+    .catch(err => { el.innerHTML = `<div class="card"><h2>Could not load</h2><p class="sub">${esc(err.message)}. Is the API running (uvicorn src.green_building.api.app:app)?</p></div>`; state.loaded[key] = false; });
+}
+
+// ---------------------------------------------------------------- 1. portfolio
+async function overview(el) {
+  const [o, bl] = await Promise.all([api("/api/overview"), api("/api/buildings")]);
+  document.getElementById("blist").innerHTML = bl.map(b => `<option value="${esc(b.building_id)}">${esc(b.site_id)} · ${esc(b.usage ?? "")}</option>`).join("");
+  if (!state.building) { const first = bl.find(b => b.recommendations > 0); if (first) { state.building = first.building_id; document.getElementById("bpick").value = first.building_id; } }
+  else document.getElementById("bpick").value = state.building;
+  el.innerHTML = `
+  <div class="grid">
+    <div class="card kpi s3"><div class="label">Buildings</div><div class="value">${nf(o.buildings,0)}</div><div class="detail">${o.sites} sites · 6 time zones</div></div>
+    <div class="card kpi s3"><div class="label">Meter series</div><div class="value">${nf(o.series,0)}</div><div class="detail">8 meter types, never summed across units</div></div>
+    <div class="card kpi s3"><div class="label">Hourly readings</div><div class="value">53.6M</div><div class="detail">${o.period[0]} → ${o.period[1]} · validation ${o.validation ? '<span class="ok">passed</span>' : '<span class="bad">failed</span>'}</div></div>
+    <div class="card kpi s3"><div class="label">Recommendations</div><div class="value">${nf(o.recommendations.total,0)}</div><div class="detail">${nf(o.recommendations.buildings,0)} buildings · ${nf(o.recommendations.by_severity.high||0,0)} high severity</div></div>
+    <div class="card s6"><h3>Meter availability and data coverage</h3><div class="tablewrap"><table><thead><tr><th>Meter</th><th>Unit</th><th class="num">Buildings</th><th class="num">Sites</th><th class="num">Coverage 2016</th><th class="num">2017 H1</th><th class="num">2017 H2</th></tr></thead><tbody>
+      ${o.meters.map(m => `<tr><td>${pill(m.meter)}</td><td class="muted">${esc(m.unit)}</td><td class="num">${nf(m.buildings,0)}</td><td class="num">${m.sites}</td><td class="num">${pct(m.coverage_train,1)}</td><td class="num">${pct(m.coverage_validation,1)}</td><td class="num">${pct(m.coverage_test,1)}</td></tr>`).join("")}
+    </tbody></table></div><p class="sub" style="margin-top:10px">Coverage = observed share of hours for installed meters. Only electricity and solar have confirmed units (kWh); the others are kept in BDG2 native units.</p></div>
+    <div class="card s6"><h3>Building categories</h3><div class="chart"><canvas id="c-usage"></canvas></div></div>
+    <div class="card s12"><h3>Sites × installed meters</h3><div class="tablewrap"><table><thead><tr><th>Site</th><th>Time zone</th><th class="num">Buildings</th>${o.meters.map(m => `<th class="num">${m.meter}</th>`).join("")}</tr></thead><tbody>
+      ${o.sites_table.map(s => `<tr><td>${esc(s.site_id)}</td><td class="muted">${esc(s.timezone)}</td><td class="num">${s.buildings}</td>${o.meters.map(m => `<td class="num">${s[m.meter] || ""}</td>`).join("")}</tr>`).join("")}
+    </tbody></table></div></div>
+    <div class="card s12"><h3>Buildings</h3><div class="controls"><label>Site<select id="f-site"><option value="">All</option>${o.sites_table.map(s => `<option>${esc(s.site_id)}</option>`).join("")}</select></label>
+      <label>Usage<select id="f-usage"><option value="">All</option>${Object.keys(o.usage).map(u => `<option>${esc(u)}</option>`).join("")}</select></label></div>
+      <div class="tablewrap" id="btable"></div></div>
+  </div>`;
+  chart("c-usage", {type:"bar", data:{labels:Object.keys(o.usage), datasets:[{data:Object.values(o.usage), backgroundColor:"#2a6f97", borderRadius:4}]},
+    options:{indexAxis:"y", plugins:{legend:{display:false}}, maintainAspectRatio:false}});
+  const drawTable = () => {
+    const s = document.getElementById("f-site").value, u = document.getElementById("f-usage").value;
+    const rows = bl.filter(b => (!s || b.site_id === s) && (!u || b.usage === u)).slice(0, 400);
+    document.getElementById("btable").innerHTML = `<table><thead><tr><th>Building</th><th>Site</th><th>Usage</th><th class="num">m²</th><th>Meters</th><th>Electricity efficiency</th><th class="num">Recs</th><th>Top severity</th></tr></thead><tbody>
+      ${rows.map(b => `<tr><td>${blink(b.building_id)}</td><td>${esc(b.site_id)}</td><td>${esc(b.usage ?? "")}</td><td class="num">${nf(b.sqm,0)}</td><td>${b.meters.map(m => pill(m)).join("")}</td><td>${band(b.efficiency_band)} ${b.efficiency_percentile != null ? `<span class="muted">${nf(b.efficiency_percentile,0)}th pct</span>` : ""}</td><td class="num">${b.recommendations}</td><td>${b.top_severity ? sev(b.top_severity) : ""}</td></tr>`).join("")}
+    </tbody></table><p class="sub">${rows.length} shown${rows.length === 400 ? " (first 400; filter by site or usage)" : ""}.</p>`;
+  };
+  document.getElementById("f-site").onchange = drawTable; document.getElementById("f-usage").onchange = drawTable; drawTable();
+}
+
+// ---------------------------------------------------------------- 2. building profile
+async function building(el) {
+  if (needB(el)) return;
+  const id = state.building;
+  const [b, d] = await Promise.all([api(`/api/building/${id}`), api(`/api/building/${id}/daily`)]);
+  const m = b.metadata;
+  el.innerHTML = `<div class="grid">
+    <div class="card s12"><h2>${esc(id)}</h2><p class="sub">${esc(m.primaryspaceusage ?? "")} · site ${esc(m.site_id)} · ${esc(m.timezone)} (all times site-local)</p>
+      <div class="meta">${[["Floor area", `${nf(m.sqm,0)} m²`],["Year built", m.yearbuilt ? nf(m.yearbuilt,0) : "—"],["Floors", m.numberoffloors ? nf(m.numberoffloors,0) : "—"],["Sub-usage", m.sub_primaryspaceusage ?? "—"],
+        ["Meters", b.availability.length],["Recommendations", b.recommendations.length],["Anomaly episodes", b.episodes.length]].map(([k,v]) => `<div><b>${k}</b>${esc(v)}</div>`).join("")}</div></div>
+    <div class="card s12"><h3>Meter availability</h3><table><thead><tr><th>Meter</th><th class="num">Observed hours</th><th class="num">Coverage 2016</th><th class="num">2017 H1</th><th class="num">2017 H2</th><th class="num">Removed by BDG2 cleaning</th><th>First → last observed</th></tr></thead><tbody>
+      ${b.availability.map(a => `<tr><td>${pill(a.meter_type)}</td><td class="num">${nf(a.observed_hours,0)}</td><td class="num">${pct(a.coverage_train,1)}</td><td class="num">${pct(a.coverage_validation,1)}</td><td class="num">${pct(a.coverage_test,1)}</td><td class="num">${nf(a.removed_by_cleaning_hours,0)} h</td><td class="muted">${esc((a.first_observed||"").slice(0,10))} → ${esc((a.last_observed||"").slice(0,10))}</td></tr>`).join("")}</tbody></table></div>
+    <div class="card s12"><h3>Daily consumption by meter, with outdoor temperature</h3><p class="sub">One panel per meter in its own unit. Gaps are days with fewer than 20 observed hours (never zero-filled).</p><div class="smallmult" id="daily-panels"></div></div>
+    <div class="card s12"><h3>Hourly detail</h3><div class="controls"><label>Start<input type="date" id="h-start" value="2017-12-01" min="2016-01-01" max="2017-12-31"></label><label>Days<select id="h-days"><option>3</option><option selected>7</option><option>14</option><option>31</option></select></label><button class="act" id="h-go">Load</button></div><div class="chart tall"><canvas id="c-hourly"></canvas></div></div>
+    <div class="card s6"><h3>Efficiency</h3>${b.efficiency.length ? `<table><thead><tr><th>Meter</th><th>Band</th><th class="num">Percentile</th><th class="num">Confidence</th><th class="num">vs peer median</th></tr></thead><tbody>${b.efficiency.map(e => `<tr><td>${pill(e.meter_type)}</td><td>${band(e.efficiency_band)}</td><td class="num">${nf(e.efficiency_percentile,0)}</td><td class="num">${nf(e.confidence,2)}</td><td class="num">${nf(e.intensity_vs_peer_median,2)}×</td></tr>`).join("")}</tbody></table>` : `<p class="sub">Not assessed (insufficient 2016 coverage or peer group).</p>`}</div>
+    <div class="card s6"><h3>Top recommendations</h3>${recCards(b.recommendations.slice(0,3), false)}</div>
+  </div>`;
+  const panels = document.getElementById("daily-panels");
+  panels.innerHTML = d.meters.map(mm => `<div><b style="font-size:13px">${mm}</b> <span class="muted" style="font-size:12px">(${esc(d.units[mm])})</span><div class="chart short"><canvas id="c-d-${mm}"></canvas></div></div>`).join("");
+  const labels = d.rows.map(r => r.date);
+  d.meters.forEach(mm => chart(`c-d-${mm}`, {type:"line", data:{labels, datasets:[
+    {label:mm, data:d.rows.map(r => r[`${mm}_total`]), borderColor:COLORS[mm], borderWidth:1.2, pointRadius:0, spanGaps:false, yAxisID:"y"},
+    {label:"°C", data:d.rows.map(r => r.temp_mean_c), borderColor:"#adb5bd", borderWidth:1, pointRadius:0, yAxisID:"t"}]},
+    options:{maintainAspectRatio:false, animation:false, plugins:{legend:{display:false}}, scales:{x:{ticks:{maxTicksLimit:8}}, y:{beginAtZero:true}, t:{position:"right", grid:{display:false}, title:{display:true, text:"°C"}}}}}));
+  const loadH = async () => {
+    const h = await api(`/api/building/${id}/hourly?start=${document.getElementById("h-start").value}&days=${document.getElementById("h-days").value}`);
+    chart("c-hourly", {type:"line", data:{labels:h.rows.map(r => r.timestamp), datasets:[...h.meters.map(mm => ({label:`${mm} (${h.units[mm]})`, data:h.rows.map(r => r[mm]), borderColor:COLORS[mm], borderWidth:1.4, pointRadius:0, yAxisID:mm === "electricity" ? "y" : "y2"})),
+      {label:"Outdoor °C", data:h.rows.map(r => r.airTemperature), borderColor:"#adb5bd", borderDash:[4,3], borderWidth:1, pointRadius:0, yAxisID:"t"}]},
+      options:{maintainAspectRatio:false, animation:false, interaction:{mode:"index", intersect:false}, scales:{x:{ticks:{maxTicksLimit:12}}, y:{title:{display:true, text:"electricity kWh"}}, y2:{position:"right", title:{display:true, text:"other meters (native units)"}, grid:{display:false}}, t:{display:false}}}});
+  };
+  document.getElementById("h-go").onclick = loadH; loadH();
+}
+
+function recCards(rows, showBuilding=true) {
+  if (!rows.length) return `<p class="sub">No recommendation: none of the four models raised a condition for this building.</p>`;
+  return rows.map(r => `<div class="rec"><div class="head"><b>${showBuilding ? blink(r.building_id) + " · " : ""}${esc(r.action)}</b>${sev(r.severity)}<span class="pill">priority ${nf(r.priority_score,2)}</span>${r.confidence != null ? `<span class="pill">confidence ${nf(r.confidence,2)}</span>` : ""}</div>
+    <div class="sub" style="margin:6px 0 0">${esc(r.reason)}</div>
+    <ul>${r.evidence.map(e => `<li>${esc(e)}</li>`).join("")}</ul>
+    <div style="margin-top:6px">${r.models.map(mm => pill(mm)).join("")}<span class="muted" style="font-size:11px"> · ranking scores are assumptions, not measured savings</span></div></div>`).join("");
+}
+
+// ---------------------------------------------------------------- 3. efficiency
+async function efficiency(el) {
+  el.innerHTML = `<div class="grid"><div class="card s12"><h2>Efficiency assessment (Model 1)</h2><p class="sub">Peer-relative energy intensity per m² from 2016 data. The percentile is the share of peers that use more energy per m² (100 = least intensive). Peers: same usage across all sites for electricity; same site (and usage where ≥10 buildings) for meters with unconfirmed units. Confidence = share of 200 bootstrap resamples that keep the same band; low confidence is reported as <i>uncertain</i>. No efficiency labels were invented; the CBECS classifier is a separate module and does not score BDG2 buildings.</p>
+    <div class="controls"><label>Meter<select id="e-meter">${["electricity","chilledwater","steam","hotwater","gas","water","irrigation"].map(m => `<option>${m}</option>`).join("")}</select></label></div></div>
+    <div id="e-body" class="s12"></div></div>`;
+  const draw = async () => {
+    const meter = document.getElementById("e-meter").value;
+    const e = await api(`/api/efficiency?meter=${meter}`);
+    const met = e.metrics.meters?.[meter] || {};
+    const mine = e.rows.find(r => r.building_id === state.building);
+    const ext = e.metrics.external_validity_electricity || {};
+    document.getElementById("e-body").innerHTML = `<div class="grid">
+      ${["efficient","typical","inefficient","uncertain"].map(k => `<div class="card kpi s3"><div class="label">${k}</div><div class="value">${nf(e.bands[k]||0,0)}</div><div class="detail">${meter} buildings</div></div>`).join("")}
+      <div class="card s8"><h3>${mine ? `${esc(state.building)} among its ${mine.peer_n} peers (${esc(mine.peer_group)})` : "Intensity distribution"}</h3><div class="chart tall"><canvas id="c-eff"></canvas></div></div>
+      <div class="card s4"><h3>Evaluation</h3><table><tbody>
+        <tr><td>Assessed</td><td class="num">${nf(met.assessed,0)}</td></tr>
+        <tr><td>Rank stability 2016→2017 (Spearman)</td><td class="num">${nf(met.stability_spearman_2016_vs_2017,3)}</td></tr>
+        <tr><td>Band agreement 2017</td><td class="num">${pct(met.band_agreement_2017,1)}</td></tr>
+        <tr><td>… high-confidence only</td><td class="num">${pct(met.band_agreement_2017_high_confidence,1)}</td></tr>
+        ${meter === "electricity" ? Object.entries(ext).map(([k,v]) => `<tr><td>${esc(k)} (n=${v.n}, expect ${v.expected_sign})</td><td class="num">ρ ${nf(v.spearman_peer_percentile,2)}<br><span class="muted">no-peer baseline ${nf(v.spearman_global_baseline,2)}</span></td></tr>`).join("") : ""}
+      </tbody></table><p class="sub" style="margin-top:8px">External labels (ENERGY STAR, UK/IE letter rating) are used only as checks, never for fitting.</p></div>
+      <div class="card s12"><h3>Least efficient ${meter} buildings</h3><div class="tablewrap"><table><thead><tr><th>Building</th><th>Peer group</th><th class="num">Intensity /m²/yr</th><th class="num">Peer median</th><th class="num">Percentile</th><th>Band</th><th class="num">Confidence</th><th class="num">2017 percentile</th></tr></thead><tbody>
+        ${e.rows.slice(0,150).map(r => `<tr><td>${blink(r.building_id)}</td><td class="muted">${esc(r.peer_group)} (${r.peer_n})</td><td class="num">${nf(r.intensity_per_sqm_yr,1)}</td><td class="num">${nf(r.peer_median_intensity,1)}</td><td class="num">${nf(r.efficiency_percentile,0)}</td><td>${band(r.efficiency_band)}</td><td class="num">${nf(r.confidence,2)}</td><td class="num">${nf(r.efficiency_percentile_2017,0)}</td></tr>`).join("")}
+      </tbody></table></div></div></div>`;
+    const group = mine ? e.rows.filter(r => r.peer_group === mine.peer_group) : e.rows;
+    const sorted = [...group].sort((a,b) => a.intensity_per_sqm_yr - b.intensity_per_sqm_yr);
+    chart("c-eff", {type:"bar", data:{labels:sorted.map(r => r.building_id), datasets:[{label:`intensity (${e.unit}/m²/yr)`, data:sorted.map(r => r.intensity_per_sqm_yr),
+      backgroundColor:sorted.map(r => r.building_id === state.building ? "#d96c4f" : ({efficient:"#81b29a", typical:"#adb5bd", inefficient:"#e8a48f", uncertain:"#f2cc8f"})[r.efficiency_band])}]},
+      options:{maintainAspectRatio:false, animation:false, plugins:{legend:{display:false}, tooltip:{callbacks:{label:c => `${nf(c.raw,1)} · ${sorted[c.dataIndex].efficiency_band} · pct ${nf(sorted[c.dataIndex].efficiency_percentile,0)}`}}},
+      scales:{x:{ticks:{display:false}, title:{display:true, text:"buildings, sorted by intensity (highlighted = selected building)"}}, y:{type:"logarithmic", title:{display:true, text:`${e.unit}/m²/yr (log)`}}}}});
+  };
+  document.getElementById("e-meter").onchange = draw; await draw();
+}
+
+// ---------------------------------------------------------------- 4. prediction
+async function prediction(el) {
+  const ev = await api("/api/evaluation");
+  const P = ev.prediction;
+  const row = (h, s) => { const t = P.horizons[h].splits[s]; return ["xgboost","persistence","seasonal_naive","dummy"].map(k => `<tr><td>${k === "xgboost" ? "<b>XGBoost</b>" : k.replace("_"," ")}</td><td class="num">${nf(t[k].mae,2)}</td><td class="num">${nf(t[k].rmse,2)}</td><td class="num">${nf(t[k].r2,3)}</td></tr>`).join(""); };
+  el.innerHTML = `<div class="grid">
+    <div class="card s12"><h2>Consumption prediction (Model 2)</h2><p class="sub">XGBoost electricity forecasts at t+1 h and t+24 h, trained on a stratified 2016 sample covering ${nf(P.horizons["1"].train_buildings,0)} buildings (the original model used the first 1M rows = 156 buildings). Early stopping on 2017 H1; the 2017 H2 test split is scored once. Weather inputs are observed values, so day-ahead accuracy is optimistic versus a real weather forecast.</p></div>
+    ${["1","24"].map(h => `<div class="card s6"><h3>Test 2017 H2 · t+${h} h · ${nf(P.horizons[h].splits.test.xgboost.rows,0)} hours · ${P.horizons[h].splits.test.buildings} buildings</h3><table><thead><tr><th>Model</th><th class="num">MAE kWh</th><th class="num">RMSE kWh</th><th class="num">R²</th></tr></thead><tbody>${row(h,"test")}</tbody></table>
+      <p class="sub" style="margin-top:8px">Median per-building CV(RMSE): XGBoost ${pct(P.horizons[h].splits.test.per_building.median_cvrmse.xgboost,1)}, persistence ${pct(P.horizons[h].splits.test.per_building.median_cvrmse.persistence,1)}. XGBoost beats persistence MAE in ${pct(P.horizons[h].splits.test.per_building.share_buildings_xgb_beats_persistence_mae,0)} of buildings.</p></div>`).join("")}
+    <div class="card s12"><h3>Actual vs predicted ${state.building ? "· " + esc(state.building) : ""}</h3>
+      ${state.building ? `<div class="controls"><label>Horizon<select id="p-h"><option value="1">t+1 h</option><option value="24">t+24 h</option></select></label><label>Start<input type="date" id="p-start" value="2017-11-01" min="2017-01-08" max="2017-12-31"></label><label>Days<select id="p-days"><option>3</option><option selected>7</option><option>14</option><option>31</option></select></label><button class="act" id="p-go">Load</button><span id="p-m" class="muted" style="font-size:13px"></span></div><div class="chart tall"><canvas id="c-pred"></canvas></div>` : `<p class="sub">Select a building to see its forecasts.</p>`}</div></div>`;
+  if (!state.building) return;
+  const load = async () => {
+    const h = document.getElementById("p-h").value;
+    const r = await api(`/api/building/${state.building}/prediction?horizon=${h}&start=${document.getElementById("p-start").value}&days=${document.getElementById("p-days").value}`);
+    const m = r.test_metrics;
+    document.getElementById("p-m").innerHTML = m.building_id ? `Test (2017 H2) for this building: XGBoost MAE ${nf(m.xgboost_mae,2)} · persistence ${nf(m.persistence_mae,2)} · seasonal naive ${nf(m.seasonal_naive_mae,2)} kWh` : "No test metrics for this building.";
+    chart("c-pred", {type:"line", data:{labels:r.rows.map(x => x.timestamp), datasets:[
+      {label:"Actual", data:r.rows.map(x => x.actual), borderColor:"#17211f", borderWidth:2, pointRadius:0},
+      {label:`XGBoost t+${h}h`, data:r.rows.map(x => x.xgboost), borderColor:"#176b53", borderWidth:2, pointRadius:0},
+      {label:"Persistence", data:r.rows.map(x => x.persistence), borderColor:"#d96c4f", borderWidth:1, borderDash:[5,4], pointRadius:0},
+      {label:"Seasonal naive (t−168h)", data:r.rows.map(x => x.seasonal_naive), borderColor:"#e4a83a", borderWidth:1, borderDash:[2,3], pointRadius:0}]},
+      options:{maintainAspectRatio:false, animation:false, interaction:{mode:"index", intersect:false}, scales:{x:{ticks:{maxTicksLimit:12}}, y:{title:{display:true, text:"kWh"}}}}});
+  };
+  document.getElementById("p-go").onclick = load; await load();
+}
+
+// ---------------------------------------------------------------- 5. anomalies
+async function anomaly(el) {
+  const ev = await api("/api/evaluation");
+  const A = ev.anomaly, inj = A.injection;
+  const names = Object.keys(inj.hour_level);
+  el.innerHTML = `<div class="grid">
+    <div class="card s12"><h2>Anomaly detection (Model 3)</h2><p class="sub">Per-building Isolation Forest (plus a z-score layer) on Model 2 one-hour-ahead residuals, time-of-week deviations and short rolling residual means. ${nf(A.detectors,0)} buildings. All parameters were fitted on cross-fitted 2016 residuals. BDG2 has no anomaly labels, so accuracy is measured by synthetic injection (${inj.buildings} buildings, ${inj.injected_windows} injected windows); genuine anomalies count as false positives, so precision is a lower bound.</p></div>
+    <div class="card s6"><h3>Injection test · hour level</h3><table><thead><tr><th>Detector</th><th class="num">Precision</th><th class="num">Recall</th><th class="num">F1</th><th class="num">Flag rate (clean hours)</th></tr></thead><tbody>
+      ${names.map(n => `<tr><td>${esc(n)}</td><td class="num">${pct(inj.hour_level[n].precision,1)}</td><td class="num">${pct(inj.hour_level[n].recall,1)}</td><td class="num">${pct(inj.hour_level[n].f1,1)}</td><td class="num">${pct(inj.hour_level[n].flag_rate_clean_hours,2)}</td></tr>`).join("")}</tbody></table></div>
+    <div class="card s6"><h3>Injection test · windows detected by type</h3><table><thead><tr><th>Detector</th>${Object.keys(inj.window_detection_rate[names[0]]).map(t => `<th class="num">${t.replace("_"," ")}</th>`).join("")}</tr></thead><tbody>
+      ${names.map(n => `<tr><td>${esc(n)}</td>${Object.values(inj.window_detection_rate[n]).map(v => `<td class="num">${pct(v,0)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+    <div class="card s12"><h3>Timeline ${state.building ? "· " + esc(state.building) : ""}</h3>${state.building ? `<div class="controls"><label>Start<input type="date" id="a-start" min="2017-01-01" max="2017-12-31"></label><label>Days<select id="a-days"><option>7</option><option selected>14</option><option>31</option></select></label><button class="act" id="a-go">Load</button><span class="muted" style="font-size:12px">Defaults to the window around the strongest episode.</span></div><div class="chart tall"><canvas id="c-anom"></canvas></div><div class="tablewrap" id="a-eps" style="margin-top:12px"></div>` : `<p class="sub">Select a building.</p>`}</div></div>`;
+  if (!state.building) return;
+  const load = async (useStart) => {
+    const s = document.getElementById("a-start").value;
+    const r = await api(`/api/building/${state.building}/anomalies?days=${document.getElementById("a-days").value}${useStart && s ? `&start=${s}` : ""}`);
+    if (!useStart) document.getElementById("a-start").value = r.start.slice(0,10);
+    const pts = sv => r.rows.map(x => x.is_anomaly && x.severity === sv ? x.actual : null);
+    chart("c-anom", {type:"line", data:{labels:r.rows.map(x => x.timestamp), datasets:[
+      {label:"Actual kWh", data:r.rows.map(x => x.actual), borderColor:"#17211f", borderWidth:1.6, pointRadius:0},
+      {label:"Model 2 forecast (t+1h)", data:r.rows.map(x => x.forecast), borderColor:"#176b53", borderWidth:1, borderDash:[4,3], pointRadius:0},
+      ...[["high","#d96c4f",5],["medium","#e4a83a",4],["low","#9fb3c8",3]].map(([sv,c,rad]) => ({label:`${sv} severity`, data:pts(sv), showLine:false, pointRadius:rad, pointBackgroundColor:c, borderColor:c}))]},
+      options:{maintainAspectRatio:false, animation:false, interaction:{mode:"index", intersect:false}, scales:{x:{ticks:{maxTicksLimit:12}}, y:{title:{display:true, text:"kWh"}}}}});
+    document.getElementById("a-eps").innerHTML = r.episodes.length ? `<table><thead><tr><th>Start</th><th>End</th><th class="num">Hours</th><th>Type</th><th>Severity</th><th class="num">Peak score</th><th class="num">Excess kWh</th><th>Split</th></tr></thead><tbody>
+      ${r.episodes.slice().sort((a,b) => b.peak_score - a.peak_score).slice(0,60).map(e => `<tr><td>${esc(e.start.slice(0,16))}</td><td>${esc(e.end.slice(0,16))}</td><td class="num">${e.duration_h}</td><td>${pill(e.type)}</td><td>${sev(e.severity)}</td><td class="num">${nf(e.peak_score,3)}</td><td class="num">${nf(e.excess_kwh,0)}</td><td>${esc(e.split)}</td></tr>`).join("")}</tbody></table><p class="sub">${r.episodes.length} episodes in 2017 (strongest 60 shown).</p>` : `<p class="sub">No anomaly episodes for this building.</p>`;
+  };
+  document.getElementById("a-go").onclick = () => load(true); await load(false);
+}
+
+// ---------------------------------------------------------------- 6. performance
+async function performance(el) {
+  const pv = await api("/api/performance?meter=electricity");
+  const M = pv.metrics, rf = M.random_forest_drivers;
+  el.innerHTML = `<div class="grid">
+    <div class="card s12"><h2>Performance analysis (Model 4)</h2><p class="sub">Weather-normalised change-point models per building and meter (1P / 3P heating / 3P cooling / 5P, chosen by BIC, fitted on 2016 and checked out-of-period on 2017), plus operating-schedule KPIs. A Random Forest predicts daily electricity intensity from weather, calendar and building metadata (a measured target) to rank cross-building drivers by permutation importance.</p></div>
+    <div id="perf-b" class="s12"></div>
+    <div class="card s6"><h3>Cross-building drivers of electricity intensity (RF, validation permutation importance)</h3><div class="chart"><canvas id="c-drv"></canvas></div></div>
+    <div class="card s6"><h3>Model quality</h3><table><thead><tr><th>Meter</th><th class="num">Cards</th><th class="num">Median CV(RMSE) test</th><th class="num">1P baseline</th><th class="num">Beats baseline</th><th class="num">Reliable (val ≤30%)</th></tr></thead><tbody>
+      ${Object.entries(M.changepoint).map(([m,v]) => `<tr><td>${pill(m)}</td><td class="num">${v.cards}</td><td class="num">${pct(v.median_test_cvrmse,1)}</td><td class="num">${pct(v.median_test_baseline_cvrmse,1)}</td><td class="num">${pct(v.share_beats_baseline_test,0)}</td><td class="num">${pct(v["share_reliable_val_cvrmse_le_0.30"],0)}</td></tr>`).join("")}</tbody></table>
+      <p class="sub" style="margin-top:8px">RF daily intensity, test: R² ${nf(rf.test.rf.r2,3)} vs peer-mean baseline ${nf(rf.test.peer_mean_baseline.r2,3)}; median absolute error ${pct(rf.test.rf.median_abs_pct_error,0)} vs ${pct(rf.test.peer_mean_baseline.median_abs_pct_error,0)}.</p></div></div>`;
+  chart("c-drv", {type:"bar", data:{labels:pv.drivers.map(d => d.feature), datasets:[{data:pv.drivers.map(d => d.importance_mean), backgroundColor:"#2a6f97", borderRadius:3}]},
+    options:{indexAxis:"y", maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{title:{display:true, text:"drop in R² when shuffled"}}}}});
+  const box = document.getElementById("perf-b");
+  if (!state.building) { box.innerHTML = `<div class="card"><p class="sub">Select a building to see its performance profile.</p></div>`; return; }
+  const [b, d] = await Promise.all([api(`/api/building/${state.building}`), api(`/api/building/${state.building}/daily`)]);
+  if (!b.performance.length) { box.innerHTML = `<div class="card"><p class="sub">${esc(state.building)}: no meter has the 180 valid days of 2016 data needed for a performance profile.</p></div>`; return; }
+  box.innerHTML = `<div class="card"><h3>Performance profile · ${esc(state.building)}</h3><div class="tablewrap"><table><thead><tr><th>Meter</th><th>Model</th><th class="num">Baseload /day</th><th class="num">Heating slope /°C·day</th><th class="num">Cooling slope /°C·day</th><th class="num">Balance °C (h / c)</th><th class="num">Heating share</th><th class="num">Cooling share</th><th class="num">Night/day</th><th class="num">Weekend/weekday</th><th class="num">Load factor</th><th class="num">CV(RMSE) test</th><th>Flags</th></tr></thead><tbody>
+    ${b.performance.map(p => `<tr><td>${pill(p.meter_type)}</td><td>${esc(p.model_form)}</td><td class="num">${nf(p.baseload_daily,1)}</td><td class="num">${nf(p.heating_slope_per_c_day,2)}</td><td class="num">${nf(p.cooling_slope_per_c_day,2)}</td><td class="num">${nf(p.heating_balance_c,0)} / ${nf(p.cooling_balance_c,0)}</td><td class="num">${pct(p.heating_share,0)}</td><td class="num">${pct(p.cooling_share,0)}</td><td class="num">${nf(p.night_to_day_ratio,2)}</td><td class="num">${nf(p.weekend_to_weekday_ratio,2)}</td><td class="num">${nf(p.load_factor,2)}</td><td class="num">${pct(p.test_cvrmse,1)}</td><td>${[["flag_high_baseload","high baseload"],["flag_high_after_hours","after-hours"],["flag_weekend_operation","weekend use"],["flag_weather_sensitive","weather-sensitive"]].filter(([k]) => p[k]).map(([,l]) => pill(l,"sev-medium")).join("")}</td></tr>`).join("")}
+    </tbody></table></div><p class="sub" style="margin-top:10px">Units per meter as in the Building profile (electricity kWh; others BDG2 native). Change-point fit: daily consumption vs daily mean temperature; points = days, line = fitted model (weekday).</p><div class="smallmult" id="cp-panels"></div></div>`;
+  document.getElementById("cp-panels").innerHTML = b.performance.map(p => `<div><b style="font-size:13px">${p.meter_type}</b><div class="chart short"><canvas id="c-cp-${p.meter_type}"></canvas></div></div>`).join("");
+  b.performance.forEach(p => {
+    const pts = d.rows.filter(r => r.temp_mean_c != null && r[`${p.meter_type}_total`] != null && r.date < "2017-01-01").map(r => ({x:r.temp_mean_c, y:r[`${p.meter_type}_total`]}));
+    const line = []; for (let t = -20; t <= 35; t += 0.5) { let y = p.baseload_daily; if (p.heating_balance_c != null) y += p.heating_slope_per_c_day * Math.max(0, p.heating_balance_c - t); if (p.cooling_balance_c != null) y += p.cooling_slope_per_c_day * Math.max(0, t - p.cooling_balance_c); line.push({x:t, y}); }
+    const lo = Math.min(...pts.map(q => q.x)), hi = Math.max(...pts.map(q => q.x));
+    chart(`c-cp-${p.meter_type}`, {type:"scatter", data:{datasets:[{label:"2016 days", data:pts, pointRadius:2, backgroundColor:COLORS[p.meter_type] + "66"},
+      {label:`${p.model_form} fit`, data:line.filter(q => q.x >= lo && q.x <= hi), showLine:true, pointRadius:0, borderColor:"#17211f", borderWidth:2}]},
+      options:{maintainAspectRatio:false, animation:false, plugins:{legend:{display:false}}, scales:{x:{title:{display:true, text:"daily mean °C"}}, y:{beginAtZero:true}}}});
+  });
+}
+
+// ---------------------------------------------------------------- 7. recommendations
+async function recommendations(el) {
+  const first = await api("/api/recommendations?limit=1");
+  const S = first.summary;
+  el.innerHTML = `<div class="grid">
+    <div class="card s12"><h2>Unified recommendations</h2><p class="sub">Each action comes from conditions raised by the four models (efficiency band, forecast vs weather-normalised expectation, anomaly episodes, performance indicators) and lists the model outputs that triggered it. Priority = 0.6 × catalogue score (expert assumption) + 0.4 × evidence strength. No energy savings are claimed.</p></div>
+    <div class="card kpi s3"><div class="label">Recommendations</div><div class="value">${nf(S.recommendations,0)}</div><div class="detail">${nf(S.buildings_with_recommendations,0)} of ${nf(S.buildings,0)} buildings</div></div>
+    <div class="card kpi s3"><div class="label">Combine 2+ models</div><div class="value">${nf(S.recommendations_combining_2plus_models,0)}</div><div class="detail">actions backed by evidence from several models</div></div>
+    <div class="card kpi s3"><div class="label">High severity</div><div class="value">${nf(S.by_severity.high||0,0)}</div><div class="detail">${nf(S.by_severity.medium||0,0)} medium · ${nf(S.by_severity.low||0,0)} low</div></div>
+    <div class="card kpi s3"><div class="label">High-demand buildings</div><div class="value">${nf(S.high_energy_buildings,0)}</div><div class="detail">forecast > 1.2 × expectation (Dec 2017)</div></div>
+    <div class="card s4"><h3>Actions</h3><div class="chart"><canvas id="c-act"></canvas></div></div>
+    <div class="card s8"><h3>Ranked recommendations</h3><div class="controls"><label>Severity<select id="r-sev"><option value="">All</option><option>high</option><option>medium</option><option>low</option></select></label>
+      <label>Action<select id="r-act"><option value="">All</option>${first.actions.map(a => `<option value="${esc(a.action_id)}">${esc(a.action)}</option>`).join("")}</select></label>
+      <label>Model<select id="r-mod"><option value="">All</option><option>Model 1</option><option>Model 2</option><option>Model 3</option><option>Model 4</option></select></label></div>
+      <div id="r-list" class="tablewrap" style="max-height:900px"></div></div></div>`;
+  chart("c-act", {type:"bar", data:{labels:Object.keys(S.by_action), datasets:[{data:Object.values(S.by_action), backgroundColor:"#176b53", borderRadius:3}]}, options:{indexAxis:"y", maintainAspectRatio:false, plugins:{legend:{display:false}}}});
+  const draw = async () => {
+    const q = new URLSearchParams({limit:"100"}); const s = document.getElementById("r-sev").value, a = document.getElementById("r-act").value, m = document.getElementById("r-mod").value;
+    if (s) q.set("severity", s); if (a) q.set("action", a); if (m) q.set("model", m);
+    const r = await api(`/api/recommendations?${q}`);
+    document.getElementById("r-list").innerHTML = `<p class="sub">${nf(r.total,0)} matching · top 100 by priority</p>` + recCards(r.rows);
+  };
+  ["r-sev","r-act","r-mod"].forEach(i => document.getElementById(i).onchange = draw); await draw();
+}
+
+// ---------------------------------------------------------------- 8. evaluation
+async function evaluation(el) {
+  const e = await api("/api/evaluation");
+  const P = e.prediction, A = e.anomaly, E = e.efficiency, F = e.performance, T = e.tracking || {};
+  const checks = Object.entries(e.data_validation.checks || {});
+  el.innerHTML = `<div class="grid">
+    <div class="card s12"><h2>Model evaluation and data quality</h2><p class="sub">Chronological splits: train 2016, validation 2017 H1, test 2017 H2. All scalers, encoders, thresholds and peer statistics are fitted on 2016 only. Test results are reported once; training performance is never reported as test performance.</p></div>
+    <div class="card s6"><h3>Data validation (${checks.filter(([,v]) => v.passed).length}/${checks.length} checks passed)</h3><div class="tablewrap" style="max-height:340px"><table><tbody>${checks.map(([k,v]) => `<tr><td>${esc(k)}</td><td>${v.passed ? '<span class="ok">pass</span>' : '<span class="bad">fail</span>'}</td><td class="muted">${esc(v.rows != null ? nf(v.rows,0) + " rows" : "")}</td></tr>`).join("")}</tbody></table></div></div>
+    <div class="card s6"><h3>Model versions and tracking (Weights & Biases)</h3>${Object.keys(T).length ? `<table><thead><tr><th>Component</th><th>Run</th><th>Registry</th></tr></thead><tbody>${Object.entries(T.runs || {}).map(([k,v]) => `<tr><td>${esc(k)}</td><td>${v.url ? `<a href="${esc(v.url)}" target="_blank">${esc(v.run_id)}</a>` : esc(v.status)}</td><td class="muted">${esc(v.registry || "")}</td></tr>`).join("")}</tbody></table><p class="sub" style="margin-top:8px">Project ${esc(T.project || "")} · git ${esc((T.git_sha || "").slice(0,8))}</p>` : `<p class="sub">Tracking summary not generated yet (run the <code>track</code> DVC stage).</p>`}</div>
+    <div class="card s6"><h3>Model 1 · efficiency benchmark</h3><table><thead><tr><th>Meter</th><th class="num">Assessed</th><th class="num">Stability ρ</th><th class="num">Band agreement</th></tr></thead><tbody>${Object.entries(E.meters).map(([m,v]) => `<tr><td>${pill(m)}</td><td class="num">${v.assessed}</td><td class="num">${nf(v.stability_spearman_2016_vs_2017,3)}</td><td class="num">${pct(v.band_agreement_2017,1)}</td></tr>`).join("")}</tbody></table></div>
+    <div class="card s6"><h3>Model 2 · prediction (test, kWh)</h3><table><thead><tr><th>Horizon</th><th class="num">XGBoost MAE</th><th class="num">Persistence</th><th class="num">Seasonal naive</th><th class="num">Dummy</th><th class="num">XGBoost R²</th></tr></thead><tbody>${Object.entries(P.horizons).map(([h,v]) => { const t = v.splits.test; return `<tr><td>t+${h} h</td><td class="num"><b>${nf(t.xgboost.mae,2)}</b></td><td class="num">${nf(t.persistence.mae,2)}</td><td class="num">${nf(t.seasonal_naive.mae,2)}</td><td class="num">${nf(t.dummy.mae,2)}</td><td class="num">${nf(t.xgboost.r2,3)}</td></tr>`; }).join("")}</tbody></table>
+      <p class="sub" style="margin-top:8px">Original Phase 1 XGBoost (156-building sample, feature set A): test MAE ${nf(e.legacy.model2_original?.xgboost?.test?.mae,2)}, R² ${nf(e.legacy.model2_original?.xgboost?.test?.r2,3)} on its own row set — not directly comparable.</p></div>
+    <div class="card s6"><h3>Model 3 · anomaly (injection, hour-level F1)</h3><table><tbody>${Object.entries(A.injection.hour_level).map(([k,v]) => `<tr><td>${esc(k)}</td><td class="num">F1 ${pct(v.f1,1)}</td><td class="num">recall ${pct(v.recall,1)}</td></tr>`).join("")}</tbody></table><p class="sub" style="margin-top:8px">Real-data flag rate (test): ${pct(A.real_data.test?.flag_rate,2)} of hours; ${nf(A.real_data.test?.episodes,0)} episodes.</p></div>
+    <div class="card s6"><h3>Model 4 · performance (test CV(RMSE), median)</h3><table><tbody>${Object.entries(F.changepoint).map(([m,v]) => `<tr><td>${pill(m)}</td><td class="num">${pct(v.median_test_cvrmse,1)}</td><td class="num muted">1P ${pct(v.median_test_baseline_cvrmse,1)}</td></tr>`).join("")}</tbody></table></div>
+    <div class="card s12"><div class="note"><b>Separate module:</b> the CBECS-based efficiency classifier (Saakshi, branch model1-building-efficiency) was trained on U.S. CBECS 2018 survey data, not BDG2 — test accuracy ${nf(e.legacy.model1_cbecs?.accuracy,3)}, macro-F1 ${nf(e.legacy.model1_cbecs?.macro_f1,3)}. It needs survey features BDG2 does not record, so it does not score BDG2 buildings. <a href="/dashboard/model2_phase1.html">Original Model 2 demo page</a>.</div></div>
+  </div>`;
+}
+
+// ---------------------------------------------------------------- boot
+if (state.building) document.getElementById("bpick").value = state.building;
+api("/api/buildings").then(bl => { document.getElementById("blist").innerHTML = bl.map(b => `<option value="${esc(b.building_id)}">${esc(b.site_id)} · ${esc(b.usage ?? "")}</option>`).join(""); });
+show(VIEWS.some(([k]) => k === state.view) ? state.view : "overview");
+</script>
+</body>
+</html>

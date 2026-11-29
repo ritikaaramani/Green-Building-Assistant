@@ -1,0 +1,405 @@
+/* Building view and the four model tabs (M1-M4). Owner: platform-live session. */
+"use strict";
+
+async function viewModel(el, key, ctx) {
+  const T = TAB[key];
+  if (!T) { el.innerHTML = `<div class="card"><p class="sub">This tab is being rebuilt.</p></div>`; return; }
+  const t = await modelTab(key);
+  el.innerHTML = `<div class="card intro"><span class="tag">${esc(T.tag)}</span><h1>${esc(T.title)}</h1>
+      <h2 class="part-s">What it does</h2>${T.intro.map(p => `<p class="lead">${p}</p>`).join("")}
+      <h2 class="part-s">Input → model → output</h2>${diagram(T.boxes)}</div>
+    <h2 class="part">See it working <span class="muted small">· ${esc(ctx.b.building_id)} · ${esc(state.meter)}</span></h2>
+    <div class="stack-v" id="${key}-see"><div class="card"><p class="muted">Loading…</p></div></div>
+    <h2 class="part">How good is it</h2>
+    <div class="stack-v" id="${key}-good"></div>
+    <div class="card weak-line" id="${key}-weak"></div>
+    ${technical(t)}`;
+  try {
+    const weak = T.good(document.getElementById(`${key}-good`), t);
+    document.getElementById(`${key}-weak`).innerHTML = `<b>Weak spots:</b> ${weak}`;
+  } catch (e) { console.warn(e); document.getElementById(`${key}-good`).innerHTML = `<div class="card"><p class="sub">Accuracy summary not available (${esc(e.message)}).</p></div>`; }
+  const see = document.getElementById(`${key}-see`);
+  await T.see(see, ctx, t).catch(e => { console.warn(e); see.innerHTML = `<div class="card"><p class="sub">${esc(e.message)}.</p></div>`; });
+}
+const weakList = (ms, flags, what) => { const w = ms.filter((m, i) => flags[i]); return w.length ? `${w.map(esc).join(", ")} ${w.length === 1 ? "does" : "do"} not beat ${what}.` : `every meter beats ${what}.`; };
+
+// ================================================================== TAB 1: BUILDING
+const LAST_2_WEEKS = "2017-12-18";   // the last 14 days of the data (to 2017-12-31 23:00)
+const firstSentence = s => { const m = String(s || "").match(/^.*?[.!?](\s|$)/); return (m ? m[0] : String(s || "")).trim(); };
+
+async function viewBuilding(el, ctx) {
+  const { b, mi } = ctx, p = await portfolio(), s = p.strip;
+  const tile = (k, key, v) => `<div class="tile"><div class="k">${tip(k, key)}</div><div class="v">${nf(v, 0)}</div></div>`;
+  el.innerHTML = `
+    <div class="strip4">${tile("Buildings", "buildings", s.buildings)}${tile("Meters", "meters", s.meters)}${tile("Recommendations", "recs", s.recommendations)}${tile("Check data", "checkdata", s.check_data)}</div>
+    <div class="card"><h2>Suggested buildings</h2><p class="sub small">The highest-priority recommendations, one per action. Click one to open it.</p>
+      <ol class="sugg">${p.suggested.map(x => `<li><button class="item${x.building_id === b.building_id ? " on" : ""}" onclick="gbaSelect('${esc(x.building_id)}')">
+        <span class="id">${esc(x.building_id)}</span><span class="act">${esc(x.action)}</span><span class="why">${esc(firstSentence(x.reason))}</span></button></li>`).join("")}</ol></div>
+    <h2 class="part">${esc(b.building_id)} <span class="muted small">· ${esc(b.metadata.usage || "")} · site ${esc(b.metadata.site_id)} · ${esc(state.meter)}</span></h2>
+    <div class="stack-v">
+      <div class="card" id="b-eff"></div>
+      <div class="card" id="b-fc"><h3>Use vs forecast, last 2 weeks</h3><p class="muted">Loading…</p></div>
+      <div class="card" id="b-wx"></div>
+      <div class="card" id="b-rec"></div>
+    </div>`;
+  bEfficiency(b, mi);
+  bWeather(b, mi);
+  bRecs(b);
+  await bForecast(b, mi).catch(e => { document.getElementById("b-fc").innerHTML = `<h3>Use vs forecast, last 2 weeks</h3><p class="sub">${esc(e.message)}.</p>`; });
+}
+
+function bEfficiency(b, mi) {
+  const e = b.efficiency.find(r => r.meter_type === state.meter), u = unitPerM2(mi.unit);
+  let line;
+  if (!e) line = `Not assessed for ${esc(state.meter)}: fewer than half of the 2016 days have a valid daily total, or there are fewer than 10 similar buildings.`;
+  else if (e.efficiency_band === "check_data" && e.check_data_reason === "no_valid_readings") line = `<span class="pill check_data">check data</span> Its ${esc(state.meter)} meter sent no valid readings in 2016 (dead all year or zero use), so it is not ranked and not used as a peer.`;
+  else if (e.efficiency_band === "check_data") line = `<span class="pill check_data">check data</span> Its ${esc(state.meter)} ${tip("use per m²", "intensity")} is ${nf(e.intensity_vs_peer_median, 1)}× the median of its ${nf(e.peer_n, 0)} peers (${esc(e.peer_group)}): more likely a metering or floor-area error than a real difference.`;
+  else line = `<span class="pill ${esc(e.efficiency_band)}">${esc(BAND_LABEL[e.efficiency_band])}</span> ${tip(`${ordinal(e.efficiency_percentile)} percentile`, "percentile")}: ${nf(e.efficiency_percentile, 0)}% of its ${nf(e.peer_n, 0)} peers (${esc(e.peer_group)}) use more ${esc(state.meter)} per m² (${nf(e.intensity_per_sqm_yr, 1)} vs a peer median of ${nf(e.peer_median_intensity, 1)} ${u})${e.efficiency_band === "uncertain" ? "; the band is uncertain because it changes when the 2016 days are resampled" : ""}.`;
+  document.getElementById("b-eff").innerHTML = `<h3>${tip("Efficiency", "band")}</h3><p class="hl-s">${line}</p>`;
+}
+
+async function bForecast(b, mi) {
+  const el = document.getElementById("b-fc"), u = mi.unit || "native units", C = COLOR();
+  const s = await api(`/api/site/series/${encodeURIComponent(b.building_id)}?${new URLSearchParams({ meter: state.meter, horizon: 1, days: 14, start: LAST_2_WEEKS })}`);
+  const a = (b.accuracy[state.meter] || {}).m2_h1, has = s.prediction_available && s.rows.some(r => isNum(r.xgboost));
+  let acc = "";
+  if (!has) acc = `No Model 2 forecast for ${esc(state.meter)} here.`;
+  else if (a && mi.kwh_confirmed) acc = `Over 2017 H2 the 1-hour-ahead forecast for this building is off by ${tip(`${nf(a.xgboost_mae, 1)} kWh`, "mae")} an hour on average; ${tip("repeating the last hour", "persistence")} is off by ${nf(a.persistence_mae, 1)} kWh.`;
+  else if (a) acc = `Over 2017 H2 the 1-hour-ahead forecast for this building is off by ${tip(pct(a.xgboost_nmae, 1), "nmae")} of its normal use; ${tip("repeating the last hour", "persistence")} is off by ${pct(a.persistence_nmae, 1)}.`;
+  el.innerHTML = `<h3>Use vs forecast, last 2 weeks</h3>
+    ${legendHtml([[`Actual (${u})`, C.ink, "line"], ["Model 2 forecast, 1 hour ahead", C.model, "line"], [`Anomaly episode (Model 3)`, alpha(C.model, .25)]])}
+    <div class="chart"><canvas id="c-b-fc" role="img" aria-label="Hourly use and forecast over the last two weeks, anomaly episodes shaded"></canvas></div>
+    <p class="hl-s" style="margin-top:8px">${acc}</p>`;
+  const labels = s.rows.map(r => r.timestamp);
+  chart("c-b-fc", { type: "line", plugins: [spanPlugin],
+    data: { labels, datasets: [
+      { label: "Actual", data: s.rows.map(r => r.actual), borderColor: C.ink, borderWidth: 1.5, pointRadius: 0 },
+      ...(has ? [{ label: "Forecast", data: s.rows.map(r => r.xgboost), borderColor: C.model, borderWidth: 1.8, pointRadius: 0 }] : [])] },
+    options: { interaction: { mode: "index", intersect: false },
+      plugins: { spans: { items: episodeSpans(s.episodes, false) }, tooltip: { callbacks: { title: c => hourLabel(c[0].label), label: c => `${c.dataset.label}: ${nf(c.raw, 1)} ${u}` } } },
+      scales: { x: { ticks: tickHours(labels), grid: { display: false } }, y: { beginAtZero: true, title: { display: true, text: `${state.meter} per hour (${u})` } } } } });
+}
+
+function bWeather(b) {
+  const el = document.getElementById("b-wx"), p = b.performance.find(r => r.meter_type === state.meter);
+  if (!p) { el.innerHTML = `<h3>Weather</h3><p class="sub">No weather model for ${esc(state.meter)} in this building: it needs at least 180 valid days in 2016${state.meter === "solar" ? ", and solar is generation" : ""}.</p>`; return; }
+  const heat = isNum(p.heating_share) ? p.heating_share : 0, cool = isNum(p.cooling_share) ? p.cooling_share : 0, rest = Math.max(0, 1 - heat - cool);
+  const peers = v => `similar buildings ${tip(`≤ ${pct(v, 0)}`, "kpi")}`;
+  const kpis = [
+    p.flag_weekend_operation && `Weekend use is ${pct(p.weekend_to_weekday_ratio, 0)} of weekdays; ${peers(p.weekend_to_weekday_ratio_peer_p75)}.`,
+    p.flag_high_after_hours && `Night-time use is ${pct(p.night_to_day_ratio, 0)} of daytime use; ${peers(p.night_to_day_ratio_peer_p75)}.`,
+    p.flag_high_baseload && `Always-on use is ${pct(p.baseload_ratio, 0)} of average use; ${peers(p.baseload_ratio_peer_p75)}.`,
+    p.flag_weather_sensitive && `Heating and cooling are ${pct(p.weather_share, 0)} of modelled use: strongly weather-driven.`].filter(Boolean);
+  el.innerHTML = `<h3>${tip("Weather", "share")}</h3>
+    <div class="stack" role="img" aria-label="Baseload ${pct(rest, 0)}, heating ${pct(heat, 0)}, cooling ${pct(cool, 0)}">
+      ${[[rest, "--ink-3"], [heat, "--s2"], [cool, "--s1"]].filter(x => x[0] > 0.004).map(([v, c]) => `<div style="width:${(100 * v).toFixed(1)}%;background:var(${c})">${v >= .12 ? pct(v, 0) : ""}</div>`).join("")}</div>
+    ${legendHtml([[`Baseload (not weather-driven) ${pct(rest, 0)}`, css("--ink-3")], [`Heating ${pct(heat, 0)}`, css("--s2")], [`Cooling ${pct(cool, 0)}`, css("--s1")]])}
+    ${kpis.length ? `<ul class="kpi-list">${kpis.map(k => `<li>${k}</li>`).join("")}</ul>` : `<p class="sub">No operating habit stands out against similar buildings.</p>`}
+    ${p.model_reliable ? "" : `<p class="caveat">The temperature model is not reliable for this building and meter (off by more than 30% on 2017 H1), so it is not used for recommendations.</p>`}`;
+}
+
+function bRecs(b) {
+  const el = document.getElementById("b-rec"), recs = b.recommendations.slice(0, 3);
+  el.innerHTML = `<h3>Top recommendations</h3>` + (recs.length ? recs.map(r => {
+    const trig = r.triggered_by || [];
+    return `<div class="rec"><div class="head"><b>${esc(r.action)}</b>${tip(`<span class="pill">priority ${nfix(r.priority_score, 2)}</span>`, "priority")}</div>
+      <p class="small" style="margin:6px 0 0">${esc(r.reason)}</p>
+      <ul>${(r.evidence || []).map((ev, i) => `<li><span class="ev">${esc((trig[i] || {}).model || "Evidence")}</span><span>${esc(ev)}</span></li>`).join("")}</ul></div>`;
+  }).join("") + `<p class="caveat">Priority mixes an expert score for the action with the strength of the evidence; no energy savings are claimed.</p>`
+    : `<p class="sub">No recommendation: none of the four models raised a condition for this building.</p>`);
+}
+
+// ================================================================== TAB 2: EFFICIENCY (Model 1)
+TAB.m1 = {
+  tag: "Model 1", title: "Efficiency",
+  intro: ["It compares how much energy a building used per square metre in 2016 with similar buildings: the same type of use, and the same site when a meter's unit is not confirmed across sites.",
+          "Each building gets a percentile (the share of peers that use more) and a band: efficient, typical or inefficient; use above 5× the peer median is flagged “check data” instead."],
+  boxes: ["2016 use ÷ floor area", "Compare with peers", "Percentile + band"],
+  async see(el, { b }) {
+    const d = await once(`m1:${b.building_id}:${state.meter}`, () => api(`/api/site/m1/${encodeURIComponent(b.building_id)}?meter=${state.meter}`));
+    const unit = unitPerM2(d.unit), e = d.building, C = COLOR();
+    el.innerHTML = `<div class="card"><h3>Where this building sits among its peers</h3>
+        ${e && e.check_data_reason === "no_valid_readings" ? `<p class="sub">${esc(b.building_id)} is not ranked for ${esc(state.meter)}: the meter sent no valid readings in 2016 (dead all year or zero use), so it is marked "check data" and left out of the peer groups.</p>`
+          : e ? `<p class="sub">${nf(e.peer_n, 0)} peers: ${esc(e.peer_group)}.</p>${legendHtml([["Peer buildings", C.guess], ["This building", C.model, "line"]])}
+          <div class="chart"><canvas id="c-m1-hist" role="img" aria-label="Histogram of peer energy use per square metre, this building marked"></canvas></div>`
+          : `<p class="sub">${esc(b.building_id)} is not assessed for ${esc(state.meter)}: fewer than half of the 2016 days have a valid daily total, or there are fewer than 10 similar buildings.</p>`}
+        <h3 style="margin-top:16px">${tip("Check data", "checkdata")}: ${plural(d.check_data_total, `${state.meter} building`)}</h3>
+        ${d.check_data.length ? `<ol class="chk">${d.check_data.map(x => `<li><button class="link" onclick="gbaSelect('${esc(x.building_id)}')">${esc(x.building_id)}</button> <span class="muted">${x.reason === "no_valid_readings" ? "no valid readings (no data)" : `too high: ${nf(x.ratio, 1)}× the peer median`}</span></li>`).join("")}</ol>` : `<p class="sub">None.</p>`}</div>`;
+    if (!e || !d.peers.length) return;
+    const vals = d.peers.map(p => p.intensity).filter(isNum).sort((x, y) => x - y);
+    const q97 = vals[Math.floor(0.97 * (vals.length - 1))];
+    const hi = Math.max(q97, Math.min(e.intensity_per_sqm_yr, vals[vals.length - 1]));
+    const nb = 20, w = hi / nb, cnt = Array(nb).fill(0);
+    d.peers.forEach(p => { if (isNum(p.intensity)) cnt[Math.min(nb - 1, Math.floor(p.intensity / w))]++; });
+    const labels = cnt.map((_, i) => i === nb - 1 ? `≥ ${nf(i * w, 0)}` : `${nf(i * w, 0)}–${nf((i + 1) * w, 0)}`);
+    const mark = { id: "mark", afterDatasetsDraw(c) {
+      const { ctx, chartArea: a, scales: { x } } = c, step = x.getPixelForValue(1) - x.getPixelForValue(0);
+      const v = Math.min(e.intensity_per_sqm_yr, hi * 0.999), px = x.getPixelForValue(0) + (v / w - 0.5) * step;
+      ctx.save(); ctx.strokeStyle = C.model; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(px, a.top + 14); ctx.lineTo(px, a.bottom); ctx.stroke();
+      ctx.fillStyle = css("--ink"); ctx.font = "600 11px Inter, system-ui, sans-serif"; ctx.textAlign = px > a.right - 120 ? "right" : "left";
+      ctx.fillText(`this building: ${nf(e.intensity_per_sqm_yr, 0)}${e.intensity_per_sqm_yr > hi ? " (off the scale) →" : ""}`, px + (ctx.textAlign === "right" ? -5 : 5), a.top + 10); ctx.restore(); } };
+    chart("c-m1-hist", { type: "bar", plugins: [mark],
+      data: { labels, datasets: [{ label: "Peers", data: cnt, backgroundColor: C.guess, barPercentage: 1, categoryPercentage: .94 }] },
+      options: { plugins: { tooltip: { callbacks: { title: c => `${c[0].label} ${unit}`, label: c => plural(c.raw, "peer building") } } },
+        scales: { x: { title: { display: true, text: `${state.meter} use per m² in 2016 (${unit})` }, grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 6 } },
+                  y: { beginAtZero: true, title: { display: true, text: "Peer buildings" }, ticks: { precision: 0 } } } } });
+  },
+  good(el, t) {
+    const M = t.metrics.meters || {}, ext = t.metrics.external_validity_electricity || {}, C = COLOR();
+    const ms = METERS.filter(m => M[m] && isNum(M[m].band_agreement_2017));
+    const sel = ms.includes(state.meter) ? state.meter : "electricity", es = ext.energystar_score_hog, lr = ext.rating_letter_uk_ie;
+    el.innerHTML = headline("c-m1-g1", `${tip(`<b>${pct((M[sel] || {}).band_agreement_2017, 0)}</b> of ${esc(sel)} buildings`, "bandagree")} are in the same band (efficient, typical or inefficient) in 2017 as in 2016.`,
+        legendHtml([["Model 1", C.model]]))
+      + (es ? headline("c-m1-g2", `On ${nf(es.n, 0)} buildings with an ENERGY STAR score (electricity, one site), the peer ranking ${tip(`agrees with the score at <b>${nfix(es.spearman_peer_percentile, 2)}</b>`, "energystar")}, against ${nfix(es.spearman_global_baseline, 2)} for one ranking of all buildings without peers.`,
+        legendHtml([["Model 1: compared with peers", C.model], ["Simple guess: one ranking without peers", C.guess]])) : "");
+    hbar("c-m1-g1", { labels: ms, sets: [{ label: "Same band in 2017", data: ms.map(m => M[m].band_agreement_2017) }], fmt: v => pct(v, 0), axis: "Buildings in the same band in 2017", max: 1 });
+    if (es) hbar("c-m1-g2", { labels: ["ENERGY STAR score"], sets: [{ label: "Compared with peers", data: [es.spearman_peer_percentile] }, { label: "Without peers", data: [es.spearman_global_baseline], kind: "guess" }],
+      axis: "Agreement with ENERGY STAR (rank correlation)", max: 1, weak: [!(es.spearman_peer_percentile > es.spearman_global_baseline)] });
+    const letterWeak = lr && !(-lr.spearman_peer_percentile > -lr.spearman_global_baseline);
+    return `band agreement has no simple guess to compare with, so no meter is marked weak there.${letterWeak ? " On UK/IE letter ratings (electricity) the peer ranking does not beat ranking without peers (a documented known exception)." : ""}`;
+  },
+};
+
+// ================================================================== TAB 3: PREDICTION (Model 2)
+const DEMO_WEEK = "2017-10-09";   // a Monday in the 2017 H2 test period
+TAB.m2 = {
+  tag: "Model 2", title: "Prediction",
+  intro: ["It forecasts how much each meter will use in the next hour and at the same hour tomorrow, from the building's recent readings, its other meters, the weather and the calendar.",
+          "Every forecast is compared with the simplest guess, “use will be the same as the last reading”, which a useful model has to beat."],
+  boxes: ["Readings, weather, calendar", "XGBoost per meter", "Forecast, t+1 h / t+24 h"],
+  async see(el, { b, mi }) {
+    const u = mi.unit || "native units", C = COLOR(), h = state.horizon, start = state.start || DEMO_WEEK;
+    el.innerHTML = `<div class="card">
+      <div class="controls">
+        <div><div class="muted small">Forecast made</div><div class="seg" role="group" aria-label="Horizon">
+          <button data-h="1" aria-pressed="${h === 1}">t+1 h</button><button data-h="24" aria-pressed="${h === 24}">t+24 h</button></div></div>
+        <label>Week starting<input type="date" id="m2-start" min="2016-01-08" max="2017-12-25" value="${esc(start.slice(0, 10))}"></label>
+        <button class="act" id="m2-go">Show week</button></div>
+      ${legendHtml([[`Actual (${u})`, C.ink, "line"], [`Model 2 forecast, t+${h} h`, C.model, "line"], [h === 1 ? "Repeat last hour" : "Repeat the reading 24 h earlier", C.guess, "dash"]])}
+      <div class="chart"><canvas id="c-m2-week" role="img" aria-label="Hourly actual use, forecast and repeat-last-hour guess for one week"></canvas></div>
+      <div class="controls" style="margin-top:12px"><label>Hour to forecast<input type="datetime-local" id="m2-t" step="3600"></label><button class="act" id="m2-run">Run live forecast</button></div>
+      <div class="result" id="m2-out"></div>
+      <p class="caveat">Forecasts use the weather observed at the target hour, so they are a little more accurate than with a real weather forecast.</p></div>`;
+    el.querySelectorAll(".seg button").forEach(x => x.addEventListener("click", () => { state.horizon = Number(x.dataset.h); show(); }));
+    document.getElementById("m2-go").onclick = () => { state.start = document.getElementById("m2-start").value || null; TAB.m2.see(el, { b, mi }); };
+    const s = await api(`/api/site/series/${encodeURIComponent(b.building_id)}?${new URLSearchParams({ meter: state.meter, horizon: h, days: 7, start })}`);
+    const labels = s.rows.map(r => r.timestamp), has = s.prediction_available && s.rows.some(r => isNum(r.xgboost));
+    chart("c-m2-week", { type: "line",
+      data: { labels, datasets: [
+        { label: "Actual", data: s.rows.map(r => r.actual), borderColor: C.ink, borderWidth: 1.6, pointRadius: 0 },
+        ...(has ? [{ label: "Forecast", data: s.rows.map(r => r.xgboost), borderColor: C.model, borderWidth: 2.2, pointRadius: 0 },
+                   { label: "Repeat last hour", data: s.rows.map(r => r.persistence), borderColor: C.guess, borderWidth: 1.4, borderDash: [5, 4], pointRadius: 0 }] : [])] },
+      options: { interaction: { mode: "index", intersect: false },
+        plugins: { tooltip: { callbacks: { title: c => hourLabel(c[0].label), label: c => `${c.dataset.label}: ${nf(c.raw, 1)} ${u}` } } },
+        scales: { x: { ticks: tickHours(labels), grid: { display: false } }, y: { beginAtZero: true, title: { display: true, text: `${state.meter} per hour (${u})` } } } } });
+    const t0 = new Date(s.start.slice(0, 10) + "T13:00"); t0.setDate(t0.getDate() + 2);
+    const pad = n => String(n).padStart(2, "0");
+    const tIn = document.getElementById("m2-t"), out = document.getElementById("m2-out"), btn = document.getElementById("m2-run");
+    tIn.value = `${t0.getFullYear()}-${pad(t0.getMonth() + 1)}-${pad(t0.getDate())}T13:00`;
+    if (state.meter !== "electricity") { btn.disabled = true; out.innerHTML = `<p class="notice">The live forecast here runs the electricity model; pick electricity in the meter picker.</p>`; return; }
+    btn.onclick = async () => {
+      const t = tIn.value.replace("T", " ");
+      btn.disabled = true; out.innerHTML = `<span class="muted">Running…</span>`;
+      try {
+        const fi = await api(`/api/site/forecast-input/${encodeURIComponent(b.building_id)}?target=${encodeURIComponent(t)}&horizon=${h}`);
+        const r = await api("/api/v1/predict/energy", post(fi.predict));
+        const st = fi.stored, diff = st ? Math.abs(r.prediction_kwh - st.prediction_kwh) : null;
+        out.innerHTML = `<p class="hl-s" style="margin:0">${esc(hourLabel(t))}, t+${h} h: live forecast <b>${nf(r.prediction_kwh, 1)} kWh</b> · stored forecast ${st ? `<b>${nf(st.prediction_kwh, 1)} kWh</b> (${diff < 0.05 ? "the same" : `${nf(diff, 2)} kWh apart`})` : "not available for that hour"}.</p>`;
+      } catch (e) { out.innerHTML = `<p class="notice err">The live service could not answer (${esc(e.message)}).</p>`; }
+      finally { btn.disabled = false; }
+    };
+  },
+  good(el, t) {
+    const h = String(state.horizon), C = COLOR(), M = t.metrics, A = t.ablation || {};
+    const ms = METERS.filter(m => M[m] && M[m][h] && M[m][h].test);
+    const nm = (m, k) => (((M[m][h].test.per_building || {}).median_nmae) || {})[k];
+    const weak = ms.map(m => !(nm(m, "xgboost") < nm(m, "persistence")));
+    const sel = ms.includes(state.meter) ? state.meter : "electricity", T = M[sel][h].test;
+    const kwh = sel === "electricity" ? T : (T.kwh_confirmed && T.kwh_confirmed.xgboost ? T.kwh_confirmed : null);
+    const s1 = kwh
+      ? `${cap(esc(sel))} forecasts t+${h} h are off by ${tip(`<b>${nf(kwh.xgboost.mae, 1)} kWh</b>`, "mae")} an hour on average${sel === "electricity" ? "" : ` (the ${nf(kwh.series, 0)} series at the sites checked as kWh)`}; ${tip("repeating the last hour", "persistence")} is off by ${nf(kwh.persistence.mae, 1)} kWh. Across meters, as a share of normal use:`
+      : `${cap(esc(sel))} forecasts t+${h} h are off by ${tip(`<b>${pct(nm(sel, "xgboost"), 1)}</b> of normal use`, "nmae")} for a typical building; ${tip("repeating the last hour", "persistence")} is off by ${pct(nm(sel, "persistence"), 1)}.`;
+    const abm = METERS.filter(m => A[m] && A[m][h] && isNum(A[m][h].test_median_nmae_base));
+    const gain = abm.map(m => A[m][h].relative_change < 0), asel = abm.includes(state.meter) ? state.meter : "electricity", a = (A[asel] || {})[h];
+    el.innerHTML = headline("c-m2-g1", s1, legendHtml([["Model 2", C.model], ["Simple guess: repeat last hour", C.guess]]))
+      + (abm.length ? headline("c-m2-g2", `${tip("Adding the building's other meters, more weather and building details", "ablation")} ${a ? `changed the ${esc(asel)} error from ${pct(a.test_median_nmae_base, 2)} to <b>${pct(a.test_median_nmae_full, 2)}</b> of normal use` : "changed the error"}; it helped for ${gain.filter(Boolean).length} of ${abm.length} meters.`,
+        legendHtml([["With all meters, weather and metadata", C.model], ["Without them", C.guess]])) : "")
+      + `<p class="caveat">${UNIT_NOTE} Bars are % of each building's normal use (nMAE) so the meters can be compared.</p>`;
+    hbar("c-m2-g1", { labels: ms, sets: [{ label: "Model 2", data: ms.map(m => nm(m, "xgboost")) }, { label: "Repeat last hour", data: ms.map(m => nm(m, "persistence")), kind: "guess" }],
+      fmt: v => pct(v, 0), axis: "Typical error, % of normal use (lower is better)", weak });
+    if (abm.length) hbar("c-m2-g2", { labels: abm.map(m => m === "electricity" && A[m].sample_buildings ? `electricity (${A[m].sample_buildings} bldgs)` : m),
+      sets: [{ label: "With them", data: abm.map(m => A[m][h].test_median_nmae_full) }, { label: "Without them", data: abm.map(m => A[m][h].test_median_nmae_base), kind: "guess" }],
+      fmt: v => pct(v, 0), axis: "Typical error, % of normal use (lower is better)", weak: gain.map(g => !g) });
+    const noGain = abm.filter((m, i) => !gain[i]);
+    return `${weakList(ms, weak, "repeating the last hour")}${noGain.length ? ` The extra inputs did not help for ${noGain.map(esc).join(", ")}.` : ""}`;
+  },
+};
+
+// ================================================================== TAB 4: ANOMALIES (Model 3)
+const INJECT = {   // what models/anomaly/train.py inject() plants (scale = the building's 2016 mean hourly use)
+  spike: ["Spike", "use raised by 1.5 × the 2016 average hour for 2 hours"],
+  level_shift: ["Level shift", "use multiplied by 1.4 for 3 days"],
+  elevated_baseload: ["Night baseload", "0.6 × the 2016 average hour added to every night hour (00–06) for 5 nights"],
+  weekend_operation: ["Weekend operation", "Saturday 08:00–18:00 replaced by Friday's daytime use"],
+};
+const M3 = "iforest_residual (Model 3)", RULES = [["time_of_week (baseline)", "unusual for this hour of the week"], ["zscore_raw (baseline)", "unusually high or low reading"]];
+
+TAB.m3 = {
+  tag: "Model 3", title: "Anomalies",
+  intro: ["It flags hours where a meter's use departs from what Model 2 expected and groups them into episodes such as a spike, a drop, a level shift or weekend operation.",
+          "The dataset has no labelled anomalies, so it is tested by planting known anomalies into real readings and checking which ones it finds."],
+  boxes: ["Actual − Model 2 forecast", "Isolation Forest + z-score", "Episodes with a type"],
+  async see(el, { b, mi }) {
+    const u = mi.unit || "native units", C = COLOR();
+    el.innerHTML = `<div class="card"><h3>${tip("Episodes", "episodes")} found on this building</h3>
+        <div class="controls"><label>Week starting<input type="date" id="m3-start" min="2016-01-08" max="2017-12-25"></label><button class="act" id="m3-go">Show week</button>
+          <button class="act" id="m3-run">Run live check</button></div>
+        ${legendHtml([[`Actual (${u})`, C.ink, "line"], ["Episode found by Model 3", alpha(C.model, .28)], ["Live check: flagged hour", C.model]])}
+        <div class="chart"><canvas id="c-m3-week" role="img" aria-label="Hourly use with anomaly episodes shaded and labelled"></canvas></div>
+        <div class="result" id="m3-out"></div></div>
+      <div class="card"><h3>Example: a planted anomaly</h3>
+        <div class="seg typesel" role="group" aria-label="Anomaly type">${Object.entries(INJECT).map(([k, [l]]) => `<button data-k="${k}" aria-pressed="${k === state.inject}">${l}</button>`).join("")}</div>
+        <p class="hl-s" id="m3-inj-sum">Planting…</p>
+        ${legendHtml([["Real reading", C.guess, "line"], ["With the planted anomaly", C.ink, "line"], ["Planted hours", alpha(css("--warning"), .3)], ["Flagged by Model 3", C.model]])}
+        <div class="chart"><canvas id="c-m3-inj" role="img" aria-label="Readings before and after planting an anomaly, with the hours Model 3 flagged"></canvas></div></div>
+      <p class="caveat">Genuine anomalies already in the readings count as false alarms in these tests, so the measured precision is a lower bound.</p>`;
+    const q = new URLSearchParams({ meter: state.meter, horizon: 1, days: 7 });
+    if (state.start) q.set("start", state.start);
+    const s = await api(`/api/site/series/${encodeURIComponent(b.building_id)}?${q}`);
+    document.getElementById("m3-start").value = s.start.slice(0, 10);
+    document.getElementById("m3-go").onclick = () => { state.start = document.getElementById("m3-start").value || null; TAB.m3.see(el, { b, mi }); };
+    const labels = s.rows.map(r => r.timestamp), live = Array(labels.length).fill(null);
+    const draw = () => chart("c-m3-week", { type: "line", plugins: [spanPlugin],
+      data: { labels, datasets: [
+        { label: "Actual", data: s.rows.map(r => r.actual), borderColor: C.ink, borderWidth: 1.6, pointRadius: 0 },
+        { label: "Live check: flagged", data: live, backgroundColor: C.model, borderColor: css("--panel"), pointRadius: live.map(v => isNum(v) ? 4.5 : 0), showLine: false }] },
+      options: { interaction: { mode: "index", intersect: false }, layout: { padding: { top: 30 } },
+        plugins: { spans: { items: episodeSpans(s.episodes, true) }, tooltip: { filter: c => isNum(c.raw), callbacks: { title: c => hourLabel(c[0].label), label: c => `${c.dataset.label}: ${nf(c.raw, 1)} ${u}` } } },
+        scales: { x: { ticks: tickHours(labels), grid: { display: false } }, y: { beginAtZero: true, title: { display: true, text: `${state.meter} per hour (${u})` } } } } });
+    draw();
+    const run = document.getElementById("m3-run"), out = document.getElementById("m3-out");
+    if (!s.episodes_total && !mi.anomaly) out.innerHTML = `<p class="sub">No Model 3 detector for ${esc(state.meter)} in this building.</p>`;
+    if (state.meter !== "electricity") { run.disabled = true; out.innerHTML += `<p class="notice">The live check here runs the electricity detector; pick electricity in the meter picker.</p>`; }
+    else run.onclick = async () => {
+      run.disabled = true; out.innerHTML = `<span class="muted">Scoring ${labels.length} hours…</span>`;
+      try {
+        const fi = await api(`/api/site/forecast-input/${encodeURIComponent(b.building_id)}?target=${encodeURIComponent(labels[labels.length - 1])}&horizon=1&window_hours=${labels.length}`);
+        const r = await api("/api/v1/score/anomaly", post(fi.anomaly));
+        live.fill(null);
+        r.hours.forEach(x => { const i = labels.indexOf(hourKey(x.timestamp)); if (i >= 0 && x.is_anomaly) live[i] = x.actual_kwh; });
+        draw();
+        const key = e => `${hourKey(e.start)}|${hourKey(e.end)}|${e.type}`, stored = new Set(s.episodes.map(key));
+        const same = r.episodes.filter(e => stored.has(key(e))).length;
+        out.innerHTML = `<p class="hl-s" style="margin:0">Live check: ${plural(r.flagged_hours, "flagged hour")} in ${plural(r.episodes.length, "episode")}; ${same} of ${r.episodes.length} identical to the stored episodes.</p>`;
+      } catch (e) { out.innerHTML = `<p class="notice err">The live service could not answer (${esc(e.message)}).</p>`; }
+      finally { run.disabled = false; }
+    };
+    const showInj = async kind => {
+      state.inject = kind;
+      el.querySelectorAll(".typesel button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.k === kind)));
+      const sum = document.getElementById("m3-inj-sum");
+      sum.textContent = "Planting and scoring…";
+      let d;
+      try { d = await once(`inj:${b.building_id}:${state.meter}:${kind}`, () => api(`/api/site/m3/injection/${encodeURIComponent(b.building_id)}?meter=${state.meter}&type=${kind}`)); }
+      catch (e) { sum.innerHTML = `${esc(e.message)}.`; chart("c-m3-inj", { type: "line", data: { labels: [], datasets: [] } }); return; }
+      const L = d.rows.map(r => r.timestamp), fa = new Set(d.after.hours.filter(x => x.flag).map(x => x.timestamp));
+      sum.innerHTML = `Planted: ${esc(INJECT[kind][0].toLowerCase())}, ${esc(INJECT[kind][1])}. Model 3 flagged <b>${d.caught_hours} of the ${d.planted_hours} planted hours</b>.`;
+      const runs = []; let r0 = null;
+      L.forEach((x, i) => { const p = d.rows[i].planted; if (p && r0 === null) r0 = x; if ((!p || i === L.length - 1) && r0 !== null) { runs.push({ start: r0, end: p ? x : L[i - 1], color: alpha(css("--warning"), .18) }); r0 = null; } });
+      chart("c-m3-inj", { type: "line", plugins: [spanPlugin],
+        data: { labels: L, datasets: [
+          { label: "Real reading", data: d.rows.map(r => r.original), borderColor: C.guess, borderWidth: 1.4, pointRadius: 0 },
+          { label: "With the planted anomaly", data: d.rows.map(r => r.injected), borderColor: C.ink, borderWidth: 1.6, pointRadius: 0 },
+          { label: "Flagged by Model 3", data: d.rows.map(r => fa.has(r.timestamp) ? r.injected : null), backgroundColor: C.model, borderColor: css("--panel"), pointRadius: 4.5, showLine: false }] },
+        options: { interaction: { mode: "index", intersect: false },
+          plugins: { spans: { items: runs }, tooltip: { filter: c => isNum(c.raw), callbacks: { title: c => hourLabel(c[0].label), label: c => `${c.dataset.label}: ${nf(c.raw, 1)} ${d.unit}` } } },
+          scales: { x: { ticks: tickHours(L), grid: { display: false } }, y: { beginAtZero: true, title: { display: true, text: `${state.meter} per hour (${d.unit})` } } } } });
+    };
+    el.querySelectorAll(".typesel button").forEach(x => x.addEventListener("click", () => showInj(x.dataset.k)));
+    showInj(state.inject);
+  },
+  good(el, t) {
+    const M = t.metrics, C = COLOR();
+    const ms = METERS.filter(m => M[m] && M[m].injection && M[m].injection.window_detection_rate);
+    // share of planted windows caught = the per-type rates weighted by the number of windows of each type
+    const caught = (m, d) => { const inj = M[m].injection, r = inj.window_detection_rate[d] || {}, n = inj.windows_by_type || {};
+      let num = 0, den = 0; Object.keys(INJECT).forEach(k => { if (isNum(r[k])) { const w = isNum(n[k]) ? n[k] : 1; num += r[k] * w; den += w; } }); return den ? num / den : null; };
+    const fa = (m, d) => ((M[m].injection.hour_level || {})[d] || {}).flag_rate_clean_hours;
+    const best = m => RULES.reduce((a, r) => (caught(m, r[0]) ?? -1) > (caught(m, a[0]) ?? -1) ? r : a);   // the simple rule that catches most
+    const sel = ms.includes(state.meter) ? state.meter : "electricity", br = best(sel);
+    const w1 = ms.map(m => !(caught(m, M3) > caught(m, best(m)[0]))), w2 = ms.map(m => !(fa(m, M3) < fa(m, best(m)[0])));
+    el.innerHTML = headline("c-m3-g1", `Of the anomalies planted into ${esc(sel)} readings, Model 3 ${tip(`caught <b>${pct(caught(sel, M3), 0)}</b>`, "caught")}; the best simple rule (${esc(br[1])}) caught ${pct(caught(sel, br[0]), 0)}.`,
+        legendHtml([["Model 3", C.model], ["Best simple rule for that meter", C.guess]]))
+      + headline("c-m3-g2", `On normal ${esc(sel)} hours Model 3 raises a ${tip(`false alarm on <b>${pct(fa(sel, M3), 1)}</b> of hours`, "falarm")}; the same simple rule does on ${pct(fa(sel, br[0]), 1)}.`,
+        legendHtml([["Model 3", C.model], ["Best simple rule for that meter", C.guess]]));
+    hbar("c-m3-g1", { labels: ms, sets: [{ label: "Model 3", data: ms.map(m => caught(m, M3)) }, { label: "Best simple rule", data: ms.map(m => caught(m, best(m)[0])), kind: "guess" }],
+      fmt: v => pct(v, 0), axis: "Planted anomalies caught", max: 1, weak: w1 });
+    hbar("c-m3-g2", { labels: ms, sets: [{ label: "Model 3", data: ms.map(m => fa(m, M3)) }, { label: "Best simple rule", data: ms.map(m => fa(m, best(m)[0])), kind: "guess" }],
+      fmt: v => pct(v, 1), axis: "Normal hours flagged (lower is better)", weak: w2 });
+    const a = ms.filter((m, i) => w1[i]), b2 = ms.filter((m, i) => w2[i]);
+    return `${a.length ? `${a.map(esc).join(", ")} ${a.length === 1 ? "does" : "do"} not catch more planted anomalies than the best simple rule` : "every meter catches more planted anomalies than the best simple rule"}${b2.length ? `; ${b2.map(esc).join(", ")} ${b2.length === 1 ? "raises" : "raise"} more false alarms than it` : ""}.`;
+  },
+};
+
+// ================================================================== TAB 5: PERFORMANCE (Model 4)
+TAB.m4 = {
+  tag: "Model 4", title: "Performance",
+  intro: ["It learns how each meter's daily use depends on the outdoor temperature: a flat part that is always there (baseload), plus heating below a switch-on temperature and cooling above one.",
+          "That separates weather-driven use from everything else, so night, weekend and baseload habits can be compared fairly with similar buildings."],
+  boxes: ["Daily use + outdoor °C", "Change-point fit", "Baseload, heating, cooling"],
+  async see(el, { b, mi }) {
+    const p = b.performance.find(r => r.meter_type === state.meter), u = mi.unit || "native units", C = COLOR();
+    if (!p) { el.innerHTML = `<div class="card"><p class="sub">No temperature model for ${esc(state.meter)} in this building: it needs at least 180 valid days in 2016${state.meter === "solar" ? ", and solar is generation" : ""}.</p></div>`; return; }
+    el.innerHTML = `<div class="card"><h3>Daily use against outdoor temperature</h3>
+      ${legendHtml([[`One day (${u}/day)`, C.guess], ["Model 4, weekdays", C.model, "line"], ...(p.weekend_offset_daily ? [["Model 4, weekends", C.model, "dash"]] : []), ["Switch-on temperature", C.ink, "dash"]])}
+      <div class="chart"><canvas id="c-m4-cp" role="img" aria-label="Daily use against daily mean outdoor temperature with the fitted change-point line"></canvas></div>
+      ${p.model_reliable ? "" : `<p class="caveat">This model is not reliable for this building and meter (off by more than 30% on 2017 H1), so it is not used for recommendations.</p>`}</div>`;
+    const d = await once(`daily:${b.building_id}`, () => api(`/api/building/${encodeURIComponent(b.building_id)}/daily`));
+    const col = `${state.meter}_total`, rows = d.rows.filter(r => isNum(r[col]) && isNum(r.temp_mean_c));
+    const Ts = rows.map(r => r.temp_mean_c), t0 = Math.floor(Math.min(...Ts)), t1 = Math.ceil(Math.max(...Ts));
+    const line = wk => { const out = []; for (let T = t0; T <= t1; T += 0.5) {
+      let y = p.baseload_daily + (wk ? p.weekend_offset_daily || 0 : 0);
+      if (isNum(p.heating_balance_c)) y += p.heating_slope_per_c_day * Math.max(0, p.heating_balance_c - T);
+      if (isNum(p.cooling_balance_c)) y += p.cooling_slope_per_c_day * Math.max(0, T - p.cooling_balance_c);
+      out.push({ x: T, y }); } return out; };
+    const bal = { id: "bal", afterDatasetsDraw(c) {
+      const { ctx, chartArea: a, scales: { x } } = c;
+      [[p.heating_balance_c, "heating below"], [p.cooling_balance_c, "cooling above"]].forEach(([v, l]) => { if (!isNum(v)) return;
+        const px = x.getPixelForValue(v); ctx.save(); ctx.strokeStyle = css("--ink"); ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(px, a.top); ctx.lineTo(px, a.bottom); ctx.stroke();
+        ctx.setLineDash([]); ctx.fillStyle = css("--ink"); ctx.font = "600 11px Inter, system-ui, sans-serif"; ctx.textAlign = px > a.right - 110 ? "right" : "left";
+        ctx.fillText(`${l} ${nf(v, 0)} °C`, px + (ctx.textAlign === "right" ? -4 : 4), a.top + 11); ctx.restore(); }); } };
+    chart("c-m4-cp", { type: "scatter", plugins: [bal],
+      data: { datasets: [
+        { label: "Day", data: rows.map(r => ({ x: r.temp_mean_c, y: r[col] })), backgroundColor: alpha(C.guess, .75), pointRadius: 2.2, order: 3 },
+        { type: "line", label: "Model 4, weekdays", data: line(false), borderColor: C.model, borderWidth: 2.6, pointRadius: 0, order: 1 },
+        ...(p.weekend_offset_daily ? [{ type: "line", label: "Model 4, weekends", data: line(true), borderColor: C.model, borderWidth: 1.8, borderDash: [6, 4], pointRadius: 0, order: 2 }] : [])] },
+      options: { plugins: { tooltip: { callbacks: { label: c => `${c.dataset.label}: ${nf(c.raw.y, 0)} ${u}/day at ${nf(c.raw.x, 1)} °C` } } },
+        scales: { x: { type: "linear", title: { display: true, text: "Daily mean outdoor temperature (°C)" } }, y: { beginAtZero: true, title: { display: true, text: `${state.meter} per day (${u})` } } } } });
+  },
+  good(el, t) {
+    const Cp = t.metrics.changepoint || {}, C = COLOR();
+    const ms = METERS.filter(m => Cp[m] && isNum(Cp[m].median_test_cvrmse));
+    const sel = ms.includes(state.meter) ? state.meter : "electricity", e = Cp[sel] || {};
+    const weak = ms.map(m => !(Cp[m].median_test_cvrmse < Cp[m].median_test_baseline_cvrmse));
+    el.innerHTML = headline("c-m4-g1", `Knowing the outdoor temperature, Model 4 predicts a typical ${esc(sel)} day to within ${tip(`<b>${pct(e.median_test_cvrmse, 0)}</b>`, "cvrmse")} on 2017 H2 days it never saw; a flat average (with a weekend adjustment) is off by ${pct(e.median_test_baseline_cvrmse, 0)}.`,
+        legendHtml([["Model 4", C.model], ["Simple guess: flat average", C.guess]]))
+      + headline("c-m4-g2", `For ${tip(`<b>${pct(e["share_reliable_val_cvrmse_le_0.30"], 0)}</b> of ${esc(sel)} buildings`, "reliable")} the outdoor temperature explains daily use reliably (error at most 30% on 2017 H1 days).`,
+        legendHtml([["Model 4", C.model]]))
+      + `<p class="caveat">${UNIT_NOTE} Errors are % of normal use, so the meters can be compared.</p>`;
+    hbar("c-m4-g1", { labels: ms, sets: [{ label: "Model 4", data: ms.map(m => Cp[m].median_test_cvrmse) }, { label: "Flat average", data: ms.map(m => Cp[m].median_test_baseline_cvrmse), kind: "guess" }],
+      fmt: v => pct(v, 0), axis: "Typical daily error, % of normal use (lower is better)", weak });
+    hbar("c-m4-g2", { labels: ms, sets: [{ label: "Reliable buildings", data: ms.map(m => Cp[m]["share_reliable_val_cvrmse_le_0.30"]) }],
+      fmt: v => pct(v, 0), axis: "Buildings where temperature explains use reliably", max: 1 });
+    const w = ms.filter((m, i) => weak[i]), known = w.length && w.every(m => m === "water" || m === "irrigation");
+    return `${weakList(ms, weak, "a flat average")}${known ? " Their use hardly depends on the weather (documented known exceptions)." : ""}`;
+  },
+};
+
+
+registerTab("building", "Building", 10);
+registerTab("m1", "Efficiency", 20);
+registerTab("m2", "Prediction", 30);
+registerTab("m3", "Anomalies", 40);
+registerTab("m4", "Performance", 50);
+registerView("building", viewBuilding);
+["m1", "m2", "m3", "m4"].forEach(k => registerView(k, (el, ctx) => viewModel(el, k, ctx)));

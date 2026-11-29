@@ -74,6 +74,11 @@ def main() -> None:
     with open(L.DETECTORS / "index.json", "w", encoding="utf-8", newline="\n") as fh:
         json.dump(reduced, fh, indent=1)
         fh.write("\n")
+    rule = json.loads((MODELS / "anomaly" / "transition_hours.json").read_text(encoding="utf-8"))
+    sources["anomaly/transition_hours.json"] = L.md5((MODELS / "anomaly" / "transition_hours.json").read_bytes())
+    with open(L.DIR / "transition_hours.json", "w", encoding="utf-8", newline="\n") as fh:  # the rule, reduced to this building
+        json.dump({**rule, "hours": {bid: rule["hours"][bid]}}, fh)
+        fh.write("\n")
     for p in ("data/processed/unified/buildings.parquet", "data/processed/unified/weather_hourly.parquet",
               "data/outputs/prediction/predictions_h1.parquet", "data/outputs/prediction/predictions_h24.parquet",
               "data/outputs/anomaly/anomaly_scores.parquet"):

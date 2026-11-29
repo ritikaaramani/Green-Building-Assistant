@@ -113,6 +113,36 @@ def test_gate_status_reports_unavailable_when_metrics_missing(monkeypatch, tmp_p
 
 def test_alias_override_and_unknown_component(monkeypatch):
     monkeypatch.setenv("GBA_MODEL_ALIAS", "staging")
+    with pytest.raises(registry.AliasNotAllowedError):          # refused without the explicit opt-in
+        registry.alias()
+    monkeypatch.setenv(registry.ALLOW_ALIAS_ENV, "1")
     assert registry.alias() == "staging"
     with pytest.raises(ValueError, match="unknown component"):
         registry.source("efficiencyy")
+
+
+def test_per_meter_components_are_separate_registry_entries(monkeypatch, tmp_path):
+    """Electricity keeps gba-prediction / gba-anomaly and models/<component>; other meters get their own entries."""
+    assert registry.component("prediction") == "prediction" and registry.component("anomaly", "electricity") == "anomaly"
+    assert registry.component("prediction", "steam") == "prediction_steam"
+    assert registry.registry_name("prediction") == "gba-prediction"
+    assert registry.registry_name("prediction_steam") == "gba-prediction-steam"
+    assert registry.registry_name("anomaly_chilledwater") == "gba-anomaly-chilledwater"
+    with pytest.raises(ValueError, match="unknown component"):
+        registry.registry_name("prediction_electricity")  # electricity is the Phase 1 component, never a second entry
+    with pytest.raises(ValueError, match="unknown component"):
+        registry.registry_name("prediction_plutonium")
+    root = registry._local_root("prediction_steam")
+    assert root.parts[-2:] == ("prediction_meters", "steam")
+    assert registry._local_root("anomaly").name == "anomaly"
+    calls = []
+    monkeypatch.setenv("WANDB_MODE", "online")
+    monkeypatch.delenv("GBA_MODEL_SOURCE", raising=False)
+
+    def fetch(component):
+        calls.append(component)
+        raise ConnectionError("offline test")
+
+    monkeypatch.setattr(registry, "_fetch_artifact", fetch)
+    assert registry.source("prediction_steam").source == "local"
+    assert calls == ["prediction_steam"]

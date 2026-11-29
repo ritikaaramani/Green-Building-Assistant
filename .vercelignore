@@ -9,7 +9,16 @@
 __pycache__/
 *.egg-info/
 /data/
-/artifacts/
+# artifacts/ is not uploaded, except the small DVC pointer files of the Model 2 versions: the build reads the production
+# one (deployment/vercel/fetch_data.py) so the runtime downloads that version from DagsHub.
+/artifacts/*
+!/artifacts/models/
+/artifacts/models/*
+!/artifacts/models/phase3/
+/artifacts/models/phase3/*
+!/artifacts/models/phase3/prediction/
+/artifacts/models/phase3/prediction/*
+!/artifacts/models/phase3/prediction/*.dvc
 /mlruns/
 /wandb/
 /dvclive/
@@ -17,6 +26,11 @@ __pycache__/
 /notebooks/
 /legacy/
 /tests/
-/frontend/
+/legacy/frontend/
 /examples/
 /data pipeline/
+# slide images (Phase 3 drift); not served by the API or site
+/reports/phase3/figures/
+# legacy Model 2 API (/model2-legacy): its 6.2 MB model is never loaded on Vercel, because its feature table
+# (data/processed/bdg2/features) is not deployed, so the mount is skipped (api/app.py)
+/models/

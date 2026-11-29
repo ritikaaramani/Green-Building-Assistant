@@ -40,6 +40,32 @@ Tracking never fails the pipeline: an error is written into the run's status ins
 | Metrics | the component's `reports/phase1/<component>/metrics.json`, flattened into the run summary |
 | Reports | report files as a `<component>-<job_type>-reports` evaluation artifact; figures as images |
 | Model directory | `artifacts/models/phase1/<component>/` as a `<component>-model` artifact (aliases `latest`, `candidate`) |
+| Charts | `charts/*` panels from `src/green_building/tracking/charts.py` (see below) |
+
+### Charts
+
+The run summary appears only in the Runs table, so every run also logs charts: `plots/*` images (matplotlib, shown as
+media panels in the run and project workspace) and the same charts as interactive `wandb.plot` charts under `charts/`.
+On runs that were resumed later (all runs logged before 2026-11-13) W&B keeps only the `charts/*` tables, not the
+custom-chart panel settings, so there the `plots/*` images are what you see. They are built from
+the committed metrics plus row selections from the stored outputs; nothing is recomputed or retrained.
+
+| Run | Charts |
+|---|---|
+| prediction (and `prediction-<meter>`) | MAE/RMSE vs persistence, seasonal-naive and dummy per split and horizon; median per-building nMAE; top features (gain); feature ablation (per meter); test nMAE per building histogram; actual vs predicted lines for 3 test buildings (25th/50th/75th percentile of nMAE, 2017-10-02 to 2017-10-15; per meter: the 3 buildings with the most rows in a fixed sample); predicted-vs-actual scatter and residual histogram from 3,000 sampled test hours (seed 0) |
+| anomaly (and `anomaly-<meter>`) | injected-anomaly hour-level F1/precision/recall vs the baselines; window detection rate by injected type; monthly flag rate; test episodes by type and severity; flag rates vs baselines; the test episode with the highest high-severity peak score: actual vs forecast, anomaly score, flagged-hours table |
+| performance | median test CV(RMSE) vs 1P baseline, share beating it and cards per meter; electricity change-point forms; RF driver importance |
+| efficiency | Spearman 2016 vs 2017, band agreement and series assessed per meter; band counts per meter |
+| recommendations | counts by action, severity, model cited, meter, models per building |
+
+New runs get the charts from `track()`. To add them to runs that already exist (resumes each run id from `tracking.json`
+and `tracking_meters.json`; summary, artifacts and Registry links are unchanged):
+
+```bash
+python -m src.green_building.tracking.log_charts [--only prediction] [--dry-run] [--images-only]
+```
+
+Running it again logs the charts again (the panel shows the latest values; it adds table artifacts).
 
 ## Model registry
 
@@ -72,7 +98,7 @@ Both are kept unchanged as history. Nothing writes to them any more.
 ## Serving from the Registry (Phase 2, Part 2)
 
 The inference service (`/api/v1`, `src/green_building/serving/registry.py`) loads models from the Registry
-alias `gba-<component>:production` (`GBA_MODEL_ALIAS` overrides). Only the files a request needs are
+alias `gba-<component>:production` (`GBA_MODEL_ALIAS` may name another alias only together with `GBA_ALLOW_NON_PRODUCTION_ALIAS=1`; otherwise serving refuses with `AliasNotAllowedError`). Only the files a request needs are
 downloaded, into the git-ignored `artifacts/models/registry/<component>/<version>/`, and reused afterwards.
 When W&B cannot be used (`WANDB_MODE=disabled|offline`, `GBA_MODEL_SOURCE=local`, no credentials, network
 or API errors, no artifact behind the alias) the local files under `artifacts/models/phase1/` are used; the reason
@@ -92,6 +118,30 @@ partition check for that model. Any failing gate, unreadable metrics file or mod
 `refused: …` and exits 2 before W&B is touched. When all gates pass the table is printed and the alias is moved
 (`--dry-run` only reports the current and target versions). Checked live 2026-11-10: `--model gba-prediction
 --version v0 --dry-run` → 2/2 gates PASS, `from_version v0 → to_version v0`, nothing changed.
+
+## Model versions and W&B status (Phase 3, model versioning)
+
+Every version of every Registry collection is recorded in `reports/phase3/model_versions.json` (contract and
+commands: `docs/MODEL_VERSIONING.md`; served by `GET /api/v1/versions`). `gba-prediction` (electricity Model 2):
+
+| Label | W&B version | Status | What it is |
+|---|---|---|---|
+| v0 | v0 (`production`, run `6wmyo776`) | production | Phase 1 model (`reports/phase1/tracking.json`) |
+| v1 | not logged | candidate | all-meter "full" features, same recipe; not better than v0 (MODEL_VERSIONING §7) |
+| v2 | not logged | candidate | v0's recipe retrained on the synthetic `new_equipment` drift; gains nothing over v0 (§8) |
+
+**Real W&B run pending:** Saakshi's W&B sign-up is blocked on W&B's side; to be run by Ritika with her own login
+(`docs/MODEL_VERSIONING.md` §9 "Real run": `scripts/log_version_to_wandb.py` for v1 and v2, promote v2, check the API,
+roll back; production must end on v0). Dry-run evidence: §9. Nothing was read from or written to W&B on this branch.
+
+* `scripts/log_version_to_wandb.py --model gba-prediction --label v1|v2` logs the version folder the same way the Phase
+  1 models were logged (`track()`, `prediction-model` artifact), links it into `wandb-registry-model/gba-prediction`
+  with **no alias**, reads its W&B version back (read-only) and writes it into the history. Refuses an already logged
+  version.
+* `scripts/promote.py` now also takes `--label` (and then `--version` may be left out), records every promotion in the
+  history, and applies the retrain gate (`configs/retrain_gates.yaml`, rule C) to versions trained on a drift scenario.
+  `scripts/rollback.py --model … --reason …` moves `production` back to the previous version with one command.
+* W&B puts `latest` on the newest linked version (v2 after logging): never set `GBA_MODEL_ALIAS=latest`.
 
 ## Phase 2 parts (status)
 

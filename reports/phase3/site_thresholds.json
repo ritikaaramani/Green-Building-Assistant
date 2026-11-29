@@ -1,0 +1,234 @@
+{
+ "A": {
+  "Bear": {
+   "airTemperature": 0.4588,
+   "dewTemperature": 0.9775,
+   "windSpeed": 0.3325,
+   "cloudCoverage": 0.4129
+  },
+  "Bobcat": {
+   "airTemperature": 0.5375,
+   "dewTemperature": 0.5838,
+   "windSpeed": 0.3732,
+   "cloudCoverage": 0.2167
+  },
+  "Bull": {
+   "airTemperature": 0.5173,
+   "dewTemperature": 0.7681,
+   "windSpeed": 0.4651,
+   "cloudCoverage": 0.3846
+  },
+  "Cockatoo": {
+   "airTemperature": 0.6151,
+   "dewTemperature": 0.6902,
+   "windSpeed": 0.4434,
+   "cloudCoverage": 0.6219
+  },
+  "Crow": {
+   "airTemperature": 0.7119,
+   "dewTemperature": 0.7288,
+   "windSpeed": 0.3594,
+   "cloudCoverage": null
+  },
+  "Eagle": {
+   "airTemperature": 0.6937,
+   "dewTemperature": 0.58,
+   "windSpeed": 0.4147,
+   "cloudCoverage": 0.2923
+  },
+  "Fox": {
+   "airTemperature": 0.4387,
+   "dewTemperature": 1.0163,
+   "windSpeed": 0.3226,
+   "cloudCoverage": 0.6088
+  },
+  "Gator": {
+   "airTemperature": 0.5038,
+   "dewTemperature": 0.6073,
+   "windSpeed": 0.3263,
+   "cloudCoverage": 0.3833
+  },
+  "Hog": {
+   "airTemperature": 0.6713,
+   "dewTemperature": 0.6661,
+   "windSpeed": 0.345,
+   "cloudCoverage": 0.6179
+  },
+  "Lamb": {
+   "airTemperature": 0.6505,
+   "dewTemperature": 0.7749,
+   "windSpeed": 0.4776,
+   "cloudCoverage": 0.7386
+  },
+  "Moose": {
+   "airTemperature": 0.7119,
+   "dewTemperature": 0.7288,
+   "windSpeed": 0.3594,
+   "cloudCoverage": null
+  },
+  "Mouse": {
+   "airTemperature": 0.6823,
+   "dewTemperature": 0.6536,
+   "windSpeed": 0.7713,
+   "cloudCoverage": 0.2211
+  },
+  "Panther": {
+   "airTemperature": 0.5038,
+   "dewTemperature": 0.6073,
+   "windSpeed": 0.3263,
+   "cloudCoverage": 0.3833
+  },
+  "Peacock": {
+   "airTemperature": 0.6243,
+   "dewTemperature": 0.8074,
+   "windSpeed": 0.3337,
+   "cloudCoverage": 0.3548
+  },
+  "Rat": {
+   "airTemperature": 0.6275,
+   "dewTemperature": 0.6938,
+   "windSpeed": 0.42,
+   "cloudCoverage": 0.6319
+  },
+  "Robin": {
+   "airTemperature": 0.6823,
+   "dewTemperature": 0.6536,
+   "windSpeed": 0.7713,
+   "cloudCoverage": 0.2211
+  },
+  "Shrew": {
+   "airTemperature": 0.6823,
+   "dewTemperature": 0.6536,
+   "windSpeed": 0.7713,
+   "cloudCoverage": 0.2211
+  },
+  "Swan": {
+   "airTemperature": 0.5038,
+   "dewTemperature": 0.8951,
+   "windSpeed": 0.2758,
+   "cloudCoverage": 0.2093
+  },
+  "Wolf": {
+   "airTemperature": 0.6127,
+   "dewTemperature": 0.7052,
+   "windSpeed": 0.7049,
+   "cloudCoverage": 0.4289
+  }
+ },
+ "B": {
+  "Bear": {
+   "airTemperature": 0.4438,
+   "dewTemperature": 0.6388,
+   "windSpeed": 0.3164,
+   "cloudCoverage": 0.3317
+  },
+  "Bobcat": {
+   "airTemperature": 0.5262,
+   "dewTemperature": 0.5575,
+   "windSpeed": 0.2915,
+   "cloudCoverage": 0.1766
+  },
+  "Bull": {
+   "airTemperature": 0.4384,
+   "dewTemperature": 0.6284,
+   "windSpeed": 0.3338,
+   "cloudCoverage": 0.3421
+  },
+  "Cockatoo": {
+   "airTemperature": 0.5994,
+   "dewTemperature": 0.608,
+   "windSpeed": 0.3675,
+   "cloudCoverage": 0.4625
+  },
+  "Crow": {
+   "airTemperature": 0.6903,
+   "dewTemperature": 0.6933,
+   "windSpeed": 0.3181,
+   "cloudCoverage": null
+  },
+  "Eagle": {
+   "airTemperature": 0.5387,
+   "dewTemperature": 0.5363,
+   "windSpeed": 0.3213,
+   "cloudCoverage": 0.2592
+  },
+  "Fox": {
+   "airTemperature": 0.3287,
+   "dewTemperature": 0.7938,
+   "windSpeed": 0.2545,
+   "cloudCoverage": 0.5318
+  },
+  "Gator": {
+   "airTemperature": 0.4455,
+   "dewTemperature": 0.5975,
+   "windSpeed": 0.2413,
+   "cloudCoverage": 0.3223
+  },
+  "Hog": {
+   "airTemperature": 0.5763,
+   "dewTemperature": 0.6362,
+   "windSpeed": 0.3257,
+   "cloudCoverage": 0.5621
+  },
+  "Lamb": {
+   "airTemperature": 0.56,
+   "dewTemperature": 0.6609,
+   "windSpeed": 0.426,
+   "cloudCoverage": 0.6833
+  },
+  "Moose": {
+   "airTemperature": 0.6903,
+   "dewTemperature": 0.6933,
+   "windSpeed": 0.3181,
+   "cloudCoverage": null
+  },
+  "Mouse": {
+   "airTemperature": 0.5828,
+   "dewTemperature": 0.6407,
+   "windSpeed": 0.6763,
+   "cloudCoverage": 0.0
+  },
+  "Panther": {
+   "airTemperature": 0.4455,
+   "dewTemperature": 0.5975,
+   "windSpeed": 0.2413,
+   "cloudCoverage": 0.3223
+  },
+  "Peacock": {
+   "airTemperature": 0.6062,
+   "dewTemperature": 0.6437,
+   "windSpeed": 0.3182,
+   "cloudCoverage": 0.292
+  },
+  "Rat": {
+   "airTemperature": 0.59,
+   "dewTemperature": 0.6825,
+   "windSpeed": 0.2938,
+   "cloudCoverage": 0.4704
+  },
+  "Robin": {
+   "airTemperature": 0.5828,
+   "dewTemperature": 0.6407,
+   "windSpeed": 0.6763,
+   "cloudCoverage": 0.0
+  },
+  "Shrew": {
+   "airTemperature": 0.5828,
+   "dewTemperature": 0.6407,
+   "windSpeed": 0.6763,
+   "cloudCoverage": 0.0
+  },
+  "Swan": {
+   "airTemperature": 0.4875,
+   "dewTemperature": 0.775,
+   "windSpeed": 0.2359,
+   "cloudCoverage": 0.1943
+  },
+  "Wolf": {
+   "airTemperature": 0.5933,
+   "dewTemperature": 0.6853,
+   "windSpeed": 0.5125,
+   "cloudCoverage": 0.3471
+  }
+ }
+}

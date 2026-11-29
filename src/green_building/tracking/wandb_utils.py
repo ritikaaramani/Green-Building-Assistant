@@ -4,6 +4,8 @@
 * WANDB_MODE=disabled (tests/CI) or offline is honoured; tracking failures never break a pipeline.
 * Lineage: every run records the DVC md5 of its input data, read from dvc.lock, plus the git SHA.
 * Models: logged as `model` artifacts and linked to the W&B Registry collection of the component.
+* Charts: bar/line/scatter/histogram plots from the metrics and stored outputs (`charts.py`), so the run's
+  workspace shows them; summaries alone appear only in the Runs table.
 """
 from __future__ import annotations
 
@@ -19,6 +21,17 @@ from src.green_building.config import ROOT, load_config
 
 REGISTRY = {"efficiency": "gba-efficiency", "prediction": "gba-prediction",
             "anomaly": "gba-anomaly", "performance": "gba-performance"}
+
+
+def registry_collection(component: str) -> str:
+    """Registry collection of a component: the Phase 1 names, or gba-<kind>-<meter> for prediction_<meter> /
+    anomaly_<meter> (the per-meter models; electricity keeps gba-prediction / gba-anomaly)."""
+    if component in REGISTRY:
+        return REGISTRY[component]
+    kind, _, meter = component.partition("_")
+    if kind in ("prediction", "anomaly") and meter:
+        return f"gba-{kind}-{meter}"
+    raise KeyError(component)
 
 
 def wandb_settings(cfg: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -65,11 +78,36 @@ def _flatten(d: dict[str, Any], prefix: str = "") -> dict[str, Any]:
     return out
 
 
+def log_charts(run, component: str, metrics: dict[str, Any], interactive: bool = True) -> dict[str, Any]:
+    """Log the charts of `component` (tracking/charts.py) into an open run. Never raises.
+
+    `plots/*` images are always logged (they show as panels in every workspace). `interactive` also logs the
+    `charts/*` wandb.plot charts; their panel settings are kept only for runs created in this process, not for
+    runs resumed later."""
+    from src.green_building.tracking import charts
+    try:
+        built = charts.build(component, metrics, Path(os.environ.get("GBA_ROOT", ROOT)))
+        images = charts.as_images(built)
+        if interactive and built:
+            run.log(built)
+        if images:
+            run.log(images)
+        return {"charts": len(built), "plots": len(images)}
+    except Exception as exc:
+        return {"charts": f"failed: {type(exc).__name__}: {exc}"[:300]}
+
+
 def track(component: str, job_type: str, config: dict[str, Any], metrics: dict[str, Any],
           data_paths: Iterable[str] = (), tables: dict[str, pd.DataFrame] | None = None,
           files: Iterable[Path] = (), model_files: Iterable[Path] = (), images: Iterable[Path] = (),
-          tags: Iterable[str] = (), name: str | None = None) -> dict[str, Any]:
-    """Log one run. Returns a status dict that the caller writes into its report."""
+          tags: Iterable[str] = (), name: str | None = None,
+          registry_aliases: Iterable[str] = ("production",), charts: bool = True) -> dict[str, Any]:
+    """Log one run. Returns a status dict that the caller writes into its report.
+
+    ``registry_aliases``: aliases set when the model is linked into its Registry collection. The Phase 1
+    models were linked as ``production``; the per-meter models are linked without it, and
+    ``scripts/promote.py`` moves ``production`` only to versions whose quality gates pass.
+    ``charts=False`` skips tracking/charts.py (used for variants, whose predictions are not the published outputs)."""
     if os.environ.get("WANDB_MODE") == "disabled":
         return {"status": "disabled"}
     try:
@@ -88,6 +126,8 @@ def track(component: str, job_type: str, config: dict[str, Any], metrics: dict[s
             run.log({tname: wandb.Table(dataframe=df.head(10_000).reset_index(drop=True))})
         for img in images:
             run.log({f"figures/{Path(img).stem}": wandb.Image(str(img))})
+        # charts read the component's published outputs, so a variant (charts=False) must not log them
+        chart_status = log_charts(run, component, metrics) if charts else {}
         import json
         import tempfile
         data_art = wandb.Artifact(f"{component}-data-lineage", type="dataset", metadata={"dvc_md5": lineage})
@@ -101,7 +141,7 @@ def track(component: str, job_type: str, config: dict[str, Any], metrics: dict[s
             for f in files:
                 rep.add_file(str(f))
             run.log_artifact(rep)
-        status: dict[str, Any] = {"status": "logged", "run_id": run.id, "url": run.url}
+        status: dict[str, Any] = {"status": "logged", "run_id": run.id, "url": run.url, **chart_status}
         model_files = list(model_files)
         if model_files:
             art = wandb.Artifact(f"{component}-model", type="model",
@@ -112,8 +152,10 @@ def track(component: str, job_type: str, config: dict[str, Any], metrics: dict[s
             run.log_artifact(art, aliases=["latest", "candidate"])
             art.wait()
             try:
-                run.link_artifact(art, f"wandb-registry-model/{REGISTRY[component]}", aliases=["production"])
-                status["registry"] = f"wandb-registry-model/{REGISTRY[component]}:production"
+                coll = registry_collection(component)
+                aliases = list(registry_aliases)
+                run.link_artifact(art, f"wandb-registry-model/{coll}", aliases=aliases)
+                status["registry"] = f"wandb-registry-model/{coll}" + (f":{aliases[0]}" if aliases else "")
             except Exception as exc:  # registry may be unavailable on some accounts
                 status["registry"] = f"not linked: {type(exc).__name__}: {exc}"[:300]
             status["model_artifact"] = f"{art.name}"

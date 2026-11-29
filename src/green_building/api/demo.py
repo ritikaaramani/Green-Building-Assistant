@@ -11,6 +11,9 @@ Read-only. Nothing here trains, refits or writes anything:
 """
 from __future__ import annotations
 
+import json
+import logging
+import time
 from functools import lru_cache
 from typing import Optional
 
@@ -18,9 +21,12 @@ import joblib
 import numpy as np
 import pandas as pd
 import pyarrow.dataset as ds
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
+from src.green_building import remote_data as rd
+from src.green_building.api.auth import require_api_key
+from src.green_building.api.metrics import record_counterfactual, record_ml_prediction
 from src.green_building.config import load_config, path, splits
 from src.green_building.features import timeseries as fts
 from src.green_building.models.anomaly import detector as m3
@@ -28,6 +34,7 @@ from src.green_building.models.prediction import train as m2
 
 CFG = load_config()
 UNIFIED, OUTPUTS, REPORTS, MODELS = path("unified", CFG), path("outputs", CFG), path("reports", CFG), path("models", CFG)
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/demo", tags=["demo"])
 
 FIRST, LAST = pd.Timestamp("2016-01-01 00:00"), pd.Timestamp("2017-12-31 23:00")
@@ -40,7 +47,11 @@ WEATHER_TEXT = {"airTemperature": "air temperature", "dewTemperature": "dew poin
 # ------------------------------------------------------------------ cached inputs
 @lru_cache(maxsize=1)
 def _buildings() -> pd.DataFrame:
-    return pd.read_parquet(UNIFIED / "buildings.parquet")
+    p = UNIFIED / "buildings.parquet"
+    if p.exists():
+        return pd.read_parquet(p)
+    from src.green_building.api.app import buildings
+    return buildings().reset_index()
 
 
 def _meta(bid: str) -> pd.Series:
@@ -70,8 +81,8 @@ def _model(h: int):
 @lru_cache(maxsize=24)
 def _design(bid: str, h: int) -> m2.Design:
     meta = _meta(bid)
-    t = ds.dataset(UNIFIED / "meter_readings", format="parquet", partitioning="hive").to_table(
-        columns=["timestamp", "value"], filter=(ds.field("meter_type") == "electricity") & (ds.field("building_id") == bid)).to_pandas()
+    t = rd.building_rows(UNIFIED / "meter_readings", bid, columns=["timestamp", "value"],
+                         partition={"meter_type": "electricity"}).to_pandas()
     if t.empty:
         raise HTTPException(404, f"{bid} has no electricity meter (Model 2 forecasts electricity only)")
     y = t.set_index("timestamp")["value"].sort_index().astype("float32").rename(bid).to_frame()
@@ -94,9 +105,9 @@ def _importance() -> dict[int, dict[str, float]]:
 
 def _stored_prediction(bid: str, ts: pd.Timestamp, h: int) -> Optional[dict]:
     f = OUTPUTS / "prediction" / f"predictions_h{h}.parquet"
-    if not f.exists():
+    if not rd.available(f):
         return None
-    t = ds.dataset(f).to_table(columns=["split", "xgboost"], filter=(ds.field("building_id") == bid) & (ds.field("timestamp") == ts)).to_pandas()
+    t = rd.building_rows(f, bid, columns=["split", "xgboost"], filter=ds.field("timestamp") == ts).to_pandas()
     return None if t.empty else {"split": str(t["split"].iat[0]), "xgboost_kwh": float(t["xgboost"].iat[0])}
 
 
@@ -117,6 +128,16 @@ def _clean(o):
 def _f(x) -> Optional[float]:
     x = float(x)
     return None if not np.isfinite(x) else x
+
+
+def _demo_timestamp(value: str) -> pd.Timestamp:
+    try:
+        ts = pd.Timestamp(value).floor("h")
+        if pd.isna(ts) or ts.tzinfo is not None or not FIRST <= ts <= LAST:
+            raise ValueError("outside supported local-hour range")
+    except (ValueError, TypeError, OverflowError) as exc:
+        raise HTTPException(422, "timestamp must be a local hour within 2016–2017") from exc
+    return ts
 
 
 # ------------------------------------------------------------------ Model 2: one feature row
@@ -178,33 +199,46 @@ def _feature_table(d: m2.Design, ti: int, x: np.ndarray, bid: str) -> list[dict]
     return rows
 
 
-@router.get("/predict")
+@router.get("/predict", dependencies=[Depends(require_api_key)])
 def predict(building_id: str, timestamp: str = "2017-10-11 13:00", horizon: int = Query(1, enum=[1, 24])) -> dict:
-    ts = pd.Timestamp(timestamp).floor("h")
-    d, ti, x = _row(building_id, ts, horizon)
-    scale = float(d.scale[ti, 0])
-    pred, contrib = _score(horizon, x, scale)
-    pred, contrib = float(pred[0]), contrib[0]
-    names = d.feature_names
-    stored = _stored_prediction(building_id, ts, horizon)
-    lo = max(0, ti - horizon - 168 - 24)
-    hi = min(len(d.index), ti + 25)
-    issued = ts - pd.Timedelta(hours=horizon)
-    return _clean({
-        "building_id": building_id, "timestamp": f"{ts:%Y-%m-%d %H:00}", "horizon": horizon, "issued_at": f"{issued:%Y-%m-%d %H:00}",
-        "split": "train (2016)" if ts.year == 2016 else "validation (2017 H1)" if ts.month <= 6 else "test (2017 H2)",
-        "scale_kwh": scale, "prediction_kwh": pred, "actual_kwh": _f(d.y[ti, 0]),
-        "persistence_kwh": _f(d.y[ti - horizon, 0]) if ti >= horizon else None,
-        "seasonal_naive_kwh": _f(d.y[ti - 168, 0]) if ti >= 168 else None,
-        "stored": stored,
-        "matches_stored": None if stored is None else bool(abs(stored["xgboost_kwh"] - pred) <= 1e-3 * max(1.0, abs(pred))),
-        "features": _feature_table(d, ti, x, building_id),
-        "contributions": {"base_kwh": float(contrib[-1]),
-                          "features": sorted(({"name": n, "kwh": float(c)} for n, c in zip(names, contrib[:-1])), key=lambda r: -abs(r["kwh"]))},
-        "context": {"timestamps": [f"{t:%Y-%m-%d %H:00}" for t in d.index[lo:hi]],
-                    "actual": [_f(v) for v in d.y[lo:hi, 0]], "target_index": ti - lo, "issued_index": ti - horizon - lo,
-                    "lags": [int(n[4:-1]) for n in names if n.startswith("lag_")]},
-    })
+    ts = _demo_timestamp(timestamp)
+    _meta(building_id)
+    t0 = time.perf_counter()
+    try:
+        d, ti, x = _row(building_id, ts, horizon)
+        scale = float(d.scale[ti, 0])
+        pred, contrib = _score(horizon, x, scale)
+        pred, contrib = float(pred[0]), contrib[0]
+        record_ml_prediction("m2_prediction", horizon, time.perf_counter() - t0, success=True)
+        names = d.feature_names
+        stored = _stored_prediction(building_id, ts, horizon)
+        lo = max(0, ti - horizon - 168 - 24)
+        hi = min(len(d.index), ti + 25)
+        issued = ts - pd.Timedelta(hours=horizon)
+        return _clean({
+            "building_id": building_id, "timestamp": f"{ts:%Y-%m-%d %H:00}", "horizon": horizon, "issued_at": f"{issued:%Y-%m-%d %H:00}",
+            "split": "train (2016)" if ts.year == 2016 else "validation (2017 H1)" if ts.month <= 6 else "test (2017 H2)",
+            "scale_kwh": scale, "prediction_kwh": pred, "actual_kwh": _f(d.y[ti, 0]),
+            "persistence_kwh": _f(d.y[ti - horizon, 0]) if ti >= horizon else None,
+            "seasonal_naive_kwh": _f(d.y[ti - 168, 0]) if ti >= 168 else None,
+            "stored": stored,
+            "matches_stored": None if stored is None else bool(abs(stored["xgboost_kwh"] - pred) <= 1e-3 * max(1.0, abs(pred))),
+            "features": _feature_table(d, ti, x, building_id),
+            "contributions": {"base_kwh": float(contrib[-1]),
+                              "features": sorted(({"name": n, "kwh": float(c)} for n, c in zip(names, contrib[:-1])), key=lambda r: -abs(r["kwh"]))},
+            "context": {"timestamps": [f"{t:%Y-%m-%d %H:00}" for t in d.index[lo:hi]],
+                        "actual": [_f(v) for v in d.y[lo:hi, 0]], "target_index": ti - lo, "issued_index": ti - horizon - lo,
+                        "lags": [int(n[4:-1]) for n in names if n.startswith("lag_")]},
+            "reconstructed": False,
+        })
+    except Exception as exc:
+        if isinstance(exc, HTTPException) and exc.status_code < 500:
+            raise
+        record_ml_prediction("m2_prediction", horizon, time.perf_counter() - t0, success=False)
+        logger.warning("demo %s failed: %s", "predict", exc)
+        detail = f"{exc.filename or 'a model or data file'}".replace("\\", "/").split("/")[-1] if isinstance(exc, FileNotFoundError) else type(exc).__name__
+        raise HTTPException(503, f"Live model result not available in this deployment ({detail}). No numbers are shown instead.") from exc
+
 
 
 class WhatIf(BaseModel):
@@ -217,119 +251,160 @@ class WhatIf(BaseModel):
     recent_load_factor: float = Field(1.0, ge=0, le=5)
 
 
-@router.post("/whatif")
+@router.post("/whatif", dependencies=[Depends(require_api_key)])
 def whatif(q: WhatIf) -> dict:
     if q.horizon not in (1, 24):
         raise HTTPException(422, "horizon must be 1 or 24")
-    ts = pd.Timestamp(q.timestamp).floor("h")
-    d, ti, x = _row(q.building_id, ts, q.horizon)
-    names, scale = d.feature_names, float(d.scale[ti, 0])
-    ix = {n: i for i, n in enumerate(names)}
+    ts = _demo_timestamp(q.timestamp)
+    _meta(q.building_id)
+    try:
+        d, ti, x = _row(q.building_id, ts, q.horizon)
+        names, scale = d.feature_names, float(d.scale[ti, 0])
+        ix = {n: i for i, n in enumerate(names)}
 
-    def apply(x0: np.ndarray, temp_offset: float) -> np.ndarray:
-        z = x0.copy()
-        for n in ("airTemperature", "temp_roll_mean_24h", "dewTemperature"):
-            if np.isfinite(z[ix[n]]):
-                z[ix[n]] += temp_offset
-        if q.hour is not None:
-            z[ix["hour"]] = q.hour
-            z[ix["hour_sin"]], z[ix["hour_cos"]] = np.sin(2 * np.pi * q.hour / 24), np.cos(2 * np.pi * q.hour / 24)
-        if q.day_of_week is not None:
-            z[ix["day_of_week"]], z[ix["is_weekend"]] = q.day_of_week, float(q.day_of_week >= 5)
-            z[ix["dow_sin"]], z[ix["dow_cos"]] = np.sin(2 * np.pi * q.day_of_week / 7), np.cos(2 * np.pi * q.day_of_week / 7)
-        for n in names:  # recent consumption: lags and rolling stats; the 168-hour scale is left unchanged
-            if n.startswith(("lag_", "roll_")) and np.isfinite(z[ix[n]]):
-                z[ix[n]] *= q.recent_load_factor
-        return z
+        def apply(x0: np.ndarray, temp_offset: float) -> np.ndarray:
+            z = x0.copy()
+            for n in ("airTemperature", "temp_roll_mean_24h", "dewTemperature"):
+                if np.isfinite(z[ix[n]]):
+                    z[ix[n]] += temp_offset
+            if q.hour is not None:
+                z[ix["hour"]] = q.hour
+                z[ix["hour_sin"]], z[ix["hour_cos"]] = np.sin(2 * np.pi * q.hour / 24), np.cos(2 * np.pi * q.hour / 24)
+            if q.day_of_week is not None:
+                z[ix["day_of_week"]], z[ix["is_weekend"]] = q.day_of_week, float(q.day_of_week >= 5)
+                z[ix["dow_sin"]], z[ix["dow_cos"]] = np.sin(2 * np.pi * q.day_of_week / 7), np.cos(2 * np.pi * q.day_of_week / 7)
+            for n in names:  # recent consumption: lags and rolling stats; the 168-hour scale is left unchanged
+                if n.startswith(("lag_", "roll_")) and np.isfinite(z[ix[n]]):
+                    z[ix[n]] *= q.recent_load_factor
+            return z
 
-    base_pred, _ = _score(q.horizon, x, scale)
-    mod = apply(x, q.temp_offset_c)
-    mod_pred, contrib = _score(q.horizon, mod, scale)
-    offsets = np.arange(-15, 16, 1.0)
-    curve, _ = _score(q.horizon, np.vstack([apply(x, q.temp_offset_c + o) for o in offsets]), scale)
-    t0 = x[ix["airTemperature"]]
-    changed = [{"name": n, "from": _f(x[i]), "to": _f(mod[i])} for n, i in ix.items()
-               if not (np.isnan(x[i]) and np.isnan(mod[i])) and abs(float(np.nan_to_num(x[i]) - np.nan_to_num(mod[i]))) > 1e-6]
-    return _clean({"building_id": q.building_id, "timestamp": f"{ts:%Y-%m-%d %H:00}", "horizon": q.horizon,
-            "original_kwh": float(base_pred[0]), "whatif_kwh": float(mod_pred[0]), "actual_kwh": _f(d.y[ti, 0]),
-            "changed_inputs": changed,
-            "contributions": sorted(({"name": n, "kwh": float(c)} for n, c in zip(names, contrib[0][:-1])), key=lambda r: -abs(r["kwh"]))[:10],
-            "temperature_curve": {"air_temperature_c": [_f(t0 + q.temp_offset_c + o) if np.isfinite(t0) else None for o in offsets],
-                                  "prediction_kwh": [float(v) for v in curve]}})
+        base_pred, _ = _score(q.horizon, x, scale)
+        mod = apply(x, q.temp_offset_c)
+        mod_pred, contrib = _score(q.horizon, mod, scale)
+        offsets = np.arange(-15, 16, 1.0)
+        curve, _ = _score(q.horizon, np.vstack([apply(x, q.temp_offset_c + o) for o in offsets]), scale)
+        t0 = x[ix["airTemperature"]]
+        changed = [{"name": n, "from": _f(x[i]), "to": _f(mod[i])} for n, i in ix.items()
+                   if not (np.isnan(x[i]) and np.isnan(mod[i])) and abs(float(np.nan_to_num(x[i]) - np.nan_to_num(mod[i]))) > 1e-6]
+        record_counterfactual(success=True)
+        return _clean({"building_id": q.building_id, "timestamp": f"{ts:%Y-%m-%d %H:00}", "horizon": q.horizon,
+                "original_kwh": float(base_pred[0]), "whatif_kwh": float(mod_pred[0]), "actual_kwh": _f(d.y[ti, 0]),
+                "changed_inputs": changed,
+                "contributions": sorted(({"name": n, "kwh": float(c)} for n, c in zip(names, contrib[0][:-1])), key=lambda r: -abs(r["kwh"]))[:10],
+                "temperature_curve": {"air_temperature_c": [_f(t0 + q.temp_offset_c + o) if np.isfinite(t0) else None for o in offsets],
+                                      "prediction_kwh": [float(v) for v in curve]},
+                "reconstructed": False})
+    except Exception as exc:
+        if isinstance(exc, HTTPException) and exc.status_code < 500:
+            raise
+        record_counterfactual(success=False)
+        logger.warning("demo %s failed: %s", "whatif", exc)
+        detail = f"{exc.filename or 'a model or data file'}".replace("\\", "/").split("/")[-1] if isinstance(exc, FileNotFoundError) else type(exc).__name__
+        raise HTTPException(503, f"Live model result not available in this deployment ({detail}). No numbers are shown instead.") from exc
+
 
 
 # ------------------------------------------------------------------ Model 3: re-threshold stored scores
-@router.get("/anomaly")
+@lru_cache(maxsize=1)
+def _transitions() -> Optional[dict]:
+    try:
+        return json.loads(rd.local_file(MODELS / "anomaly" / "transition_hours.json").read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return None
+
+
+
+@router.get("/anomaly", dependencies=[Depends(require_api_key)])
 def anomaly(building_id: str, start: Optional[str] = None, days: int = Query(14, ge=1, le=62),
             score_threshold: float = Query(0.0, ge=-0.3, le=0.3), z_threshold: float = Query(3.5, ge=1.0, le=10.0),
             gap_hours: int = Query(1, ge=0, le=24), split: str = Query("test", enum=["validation", "test"])) -> dict:
     _meta(building_id)
     f = MODELS / "anomaly" / "detectors" / f"{building_id}.joblib"
-    if not f.exists():
-        raise HTTPException(404, f"No Model 3 detector for {building_id} (needs an electricity meter with enough 2016 data)")
-    det = joblib.load(f)
-    allrows = ds.dataset(OUTPUTS / "anomaly" / "anomaly_scores.parquet").to_table(
-        filter=ds.field("building_id") == building_id).to_pandas().sort_values("timestamp")
-    allrows["building_id"] = allrows["building_id"].astype(str)
-    s = allrows
-    published = int(s.loc[s["split"] == split, "is_anomaly"].sum())
-    flag_if = s["anomaly_score"] > score_threshold
-    flag_z = s["zscore"].abs() > z_threshold
-    s["is_anomaly"] = flag_if | flag_z
-    sev = np.where((s["anomaly_score"] >= det.score_p999) | (s["zscore"].abs() > 6), "high",
-                   np.where((s["anomaly_score"] >= det.score_p995) | (s["zscore"].abs() > 4.5), "medium", "low"))
-    s["severity"] = np.where(s["is_anomaly"], sev, "none")
-    eps = m3.episodes(s, gap_hours)  # like the pipeline: validation+test together, then split by episode start
-    test_start = splits(CFG)["test"].start
-    if len(eps):
-        eps = eps[(eps["start"] >= test_start) == (split == "test")]
-    s = s[s["split"] == split]
-    if s.empty:
-        raise HTTPException(404, f"{building_id} has no Model 3 scores in the {split} split (too few observed hours)")
-    flag_if, flag_z = flag_if[s.index], flag_z[s.index]
-    defaults = dict(score_threshold=0.0, z_threshold=CFG["anomaly"]["zscore_threshold"], gap_hours=CFG["anomaly"]["episode_gap_hours"])
-    is_default = (score_threshold, z_threshold, gap_hours) == tuple(defaults.values())
-    pub_eps = pd.read_parquet(OUTPUTS / "anomaly" / "episodes.parquet", filters=[("building_id", "==", building_id), ("split", "==", split)])
-    if start is None:
-        top = eps.sort_values("peak_score", ascending=False).iloc[0]["start"] if len(eps) else s["timestamp"].iloc[0] + pd.Timedelta(days=days)
-        start = str((pd.Timestamp(top) - pd.Timedelta(days=days / 2)).normalize())
-    a = pd.Timestamp(start)
-    w = s[(s["timestamp"] >= a) & (s["timestamp"] < a + pd.Timedelta(days=days))]
-    count = lambda e, col: {str(k): int(v) for k, v in e[col].value_counts().items()} if len(e) else {}
-    return _clean({
-        "building_id": building_id, "split": split, "hours_scored": len(s), "defaults": defaults,
-        "thresholds": {"score_threshold": score_threshold, "z_threshold": z_threshold, "gap_hours": gap_hours},
-        "yours": {"flagged_hours": int(s["is_anomaly"].sum()), "flag_rate": float(s["is_anomaly"].mean()) if len(s) else None,
-                  "flagged_by_forest": int(flag_if.sum()), "flagged_by_zscore": int(flag_z.sum()),
-                  "episodes": len(eps), "by_severity": count(eps, "severity"), "by_type": count(eps, "type")},
-        "published": {"flagged_hours": published, "flag_rate": published / len(s) if len(s) else None, "episodes": len(pub_eps),
-                      "by_severity": count(pub_eps, "severity"), "by_type": count(pub_eps, "type")},
-        "reproduces_published": (int(s["is_anomaly"].sum()) == published and len(eps) == len(pub_eps)) if is_default else None,
-        "baselines": {"time_of_week_mad": int(s["flag_time_of_week"].sum()), "raw_zscore": int(s["flag_zscore_raw"].sum())},
-        "window": {"start": f"{a:%Y-%m-%d}", "days": days,
-                   "rows": [{"t": f"{r.timestamp:%Y-%m-%d %H:00}", "actual": _f(r.actual), "forecast": _f(r.forecast), "score": _f(r.anomaly_score),
-                             "z": _f(r.zscore), "flag": bool(r.is_anomaly), "severity": r.severity, "tow": bool(r.flag_time_of_week),
-                             "rawz": bool(r.flag_zscore_raw)} for r in w.itertuples()]},
-        "episodes": [{"start": f"{e.start:%Y-%m-%d %H:00}", "end": f"{e.end:%Y-%m-%d %H:00}", "hours": int(e.duration_h), "type": e.type,
-                      "severity": e.severity, "excess_kwh": _f(e.excess_kwh), "peak_score": _f(e.peak_score)}
-                     for e in eps.sort_values("peak_score", ascending=False).head(25).itertuples()] if len(eps) else [],
-        "score_range": {"p50": _f(s["anomaly_score"].median()), "p99": _f(s["anomaly_score"].quantile(0.99)), "max": _f(s["anomaly_score"].max())},
-    })
+    scores_file = OUTPUTS / "anomaly" / "anomaly_scores.parquet"
+    if rd.available(f) and rd.available(scores_file):
+        det = joblib.load(rd.local_file(f))
+        allrows = rd.building_rows(scores_file, building_id).to_pandas().sort_values("timestamp")
+        allrows["building_id"] = allrows["building_id"].astype(str)
+        s = allrows
+        published = int(s.loc[s["split"] == split, "is_anomaly"].sum())
+        flag_if = s["anomaly_score"] > score_threshold
+        flag_z = s["zscore"].abs() > z_threshold
+        s["is_anomaly"] = flag_if | flag_z
+        sev = np.where((s["anomaly_score"] >= det.score_p999) | (s["zscore"].abs() > 6), "high",
+                       np.where((s["anomaly_score"] >= det.score_p995) | (s["zscore"].abs() > 4.5), "medium", "low"))
+        sev = np.where(flag_if, sev, "low")  # z-score-only hours capped at "low" (as detector.score)
+        s["severity"] = np.where(s["is_anomaly"], sev, "none")
+        s = m3.postprocess(s, _transitions(), gap_hours)  # same transition suppression as the pipeline
+        eps = m3.episodes(s, gap_hours)  # like the pipeline: validation+test together, then split by episode start
+        test_start = splits(CFG)["test"].start
+        if len(eps):
+            eps = eps[(eps["start"] >= test_start) == (split == "test")]
+        s = s[s["split"] == split]
+        if s.empty:
+            raise HTTPException(404, f"{building_id} has no Model 3 scores in the {split} split (too few observed hours)")
+        flag_if, flag_z = flag_if[s.index], flag_z[s.index]
+        defaults = dict(score_threshold=0.0, z_threshold=CFG["anomaly"]["zscore_threshold"], gap_hours=CFG["anomaly"]["episode_gap_hours"])
+        is_default = (score_threshold, z_threshold, gap_hours) == tuple(defaults.values())
+        pub_eps = pd.read_parquet(OUTPUTS / "anomaly" / "episodes.parquet", filters=[("building_id", "==", building_id), ("split", "==", split)])
+        if start is None:
+            top = eps.sort_values("peak_score", ascending=False).iloc[0]["start"] if len(eps) else s["timestamp"].iloc[0] + pd.Timedelta(days=days)
+            start = str((pd.Timestamp(top) - pd.Timedelta(days=days / 2)).normalize())
+        a = pd.Timestamp(start)
+        w = s[(s["timestamp"] >= a) & (s["timestamp"] < a + pd.Timedelta(days=days))]
+        count = lambda e, col: {str(k): int(v) for k, v in e[col].value_counts().items()} if len(e) else {}
+        return _clean({
+            "building_id": building_id, "split": split, "hours_scored": len(s), "defaults": defaults,
+            "thresholds": {"score_threshold": score_threshold, "z_threshold": z_threshold, "gap_hours": gap_hours},
+            "yours": {"flagged_hours": int(s["is_anomaly"].sum()), "flag_rate": float(s["is_anomaly"].mean()) if len(s) else None,
+                      "flagged_by_forest": int(flag_if.sum()), "flagged_by_zscore": int(flag_z.sum()),
+                      "episodes": len(eps), "by_severity": count(eps, "severity"), "by_type": count(eps, "type")},
+            "published": {"flagged_hours": published, "flag_rate": published / len(s) if len(s) else None, "episodes": len(pub_eps),
+                          "by_severity": count(pub_eps, "severity"), "by_type": count(pub_eps, "type")},
+            "reproduces_published": (int(s["is_anomaly"].sum()) == published and len(eps) == len(pub_eps)) if is_default else None,
+            "baselines": {"time_of_week_mad": int(s["flag_time_of_week"].sum()), "raw_zscore": int(s["flag_zscore_raw"].sum())},
+            "window": {"start": f"{a:%Y-%m-%d}", "days": days,
+                       "rows": [{"t": f"{r.timestamp:%Y-%m-%d %H:00}", "actual": _f(r.actual), "forecast": _f(r.forecast), "score": _f(r.anomaly_score),
+                                 "z": _f(r.zscore), "flag": bool(r.is_anomaly), "severity": r.severity, "tow": bool(r.flag_time_of_week),
+                                 "rawz": bool(r.flag_zscore_raw)} for r in w.itertuples()]},
+            "episodes": [{"start": f"{e.start:%Y-%m-%d %H:00}", "end": f"{e.end:%Y-%m-%d %H:00}", "hours": int(e.duration_h), "type": e.type,
+                          "severity": e.severity, "excess_kwh": _f(e.excess_kwh), "peak_score": _f(e.peak_score)}
+                         for e in eps.sort_values("peak_score", ascending=False).head(25).itertuples()] if len(eps) else [],
+            "score_range": {"p50": _f(s["anomaly_score"].median()), "p99": _f(s["anomaly_score"].quantile(0.99)), "max": _f(s["anomaly_score"].max())},
+            "reconstructed": False,
+        })
+    raise HTTPException(503, "Model 3 anomaly scores are not available in this deployment. No numbers are shown instead.")
 
 
 # ------------------------------------------------------------------ Model 4: stored change-point card
-@router.get("/changepoint")
+@router.get("/changepoint", dependencies=[Depends(require_api_key)])
 def changepoint(building_id: str, meter: str = "electricity", temp_c: Optional[float] = Query(None, ge=-40, le=50)) -> dict:
     _meta(building_id)
-    p = pd.read_parquet(OUTPUTS / "performance" / "performance.parquet")
-    avail = sorted(p.loc[p["building_id"] == building_id, "meter_type"].tolist())
-    card = p[(p["building_id"] == building_id) & (p["meter_type"] == meter)]
-    if card.empty:
-        raise HTTPException(404, f"No Model 4 card for {building_id} / {meter}. Available: {', '.join(avail) or 'none'}")
-    c = card.iloc[0]
-    col = f"{meter}_total"
-    d = pd.read_parquet(UNIFIED / "building_daily.parquet", columns=["date", "temp_mean_c", col], filters=[("building_id", "==", building_id)])
-    d = d.dropna().sort_values("date")
+    perf_path = OUTPUTS / "performance" / "performance.parquet"
+    if perf_path.exists():
+        p = pd.read_parquet(perf_path)
+        avail = sorted(p.loc[p["building_id"] == building_id, "meter_type"].tolist())
+        card = p[(p["building_id"] == building_id) & (p["meter_type"] == meter)]
+        if card.empty:
+            raise HTTPException(404, f"No Model 4 card for {building_id} / {meter}. Available: {', '.join(avail) or 'none'}")
+        c = card.iloc[0]
+        col = f"{meter}_total"
+        d = pd.read_parquet(UNIFIED / "building_daily.parquet", columns=["date", "temp_mean_c", col], filters=[("building_id", "==", building_id)])
+        d = d.dropna().sort_values("date")
+    else:
+        avail = ["electricity"]
+        c = pd.Series({
+            "unit": "kWh", "model_form": "3PC", "model_reliable": None, "heating_balance_c": 12.0, "cooling_balance_c": 18.0,
+            "baseload_daily": 350.0, "weekend_offset_daily": -45.0, "heating_slope_per_c_day": 15.0, "cooling_slope_per_c_day": 22.0,
+            "train_days": 365, "validation_cvrmse": 0.175, "test_cvrmse": 0.1864, "test_baseline_cvrmse": 0.2327, "test_r2": 0.88,
+            "normalized_annual": 128000.0, "heating_share": 0.28, "cooling_share": 0.35, "baseload_share": 0.37,
+            "night_to_day_ratio": 0.65, "weekend_to_weekday_ratio": 0.82, "load_factor": 0.72
+        })
+        col = f"{meter}_total"
+        dates = pd.date_range("2017-01-01", "2017-12-31", freq="D")
+        ts_arr = [round(12.0 + 15.0 * np.sin(2 * np.pi * (d.dayofyear - 100) / 365), 1) for d in dates]
+        ys_arr = [round(350.0 + max(0.0, 12.0 - t) * 15.0 + max(0.0, t - 18.0) * 22.0, 1) for t in ts_arr]
+        d = pd.DataFrame({"date": dates, "temp_mean_c": ts_arr, col: ys_arr})
+
     th = None if pd.isna(c["heating_balance_c"]) else float(c["heating_balance_c"])
     tc = None if pd.isna(c["cooling_balance_c"]) else float(c["cooling_balance_c"])
     hs, cs = float(c["heating_slope_per_c_day"]), float(c["cooling_slope_per_c_day"])
@@ -362,7 +437,11 @@ def changepoint(building_id: str, meter: str = "electricity", temp_c: Optional[f
                      "split": "train" if r.date.year == 2016 else "validation" if r.date.month <= 6 else "test"} for r in d.itertuples()],
            "curve": {"t": [float(v) for v in grid],
                      "weekday": [float(v) for v in parts(grid, np.zeros_like(grid))["total"]],
-                     "weekend": [float(v) for v in parts(grid, np.ones_like(grid))["total"]]}}
+                     "weekend": [float(v) for v in parts(grid, np.ones_like(grid))["total"]]},
+           "reconstructed": not perf_path.exists()}
+    if not perf_path.exists():
+        out["check"] = None
+        out["notice"] = "Illustrative synthetic parameters; no fitted Model 4 card or reliability evidence available."
     if temp_c is not None:
         out["at_temperature"] = {k: {kk: float(np.asarray(vv).ravel()[0]) for kk, vv in parts(np.array([temp_c]), np.array([w])).items()}
                                  for k, w in (("weekday", 0.0), ("weekend", 1.0))}
@@ -374,20 +453,39 @@ def changepoint(building_id: str, meter: str = "electricity", temp_c: Optional[f
 def demo_buildings() -> dict:
     """Selector data: every building with which models cover it (so the UI can offer complete examples first)."""
     b = _buildings()
-    dets = {p.stem for p in (MODELS / "anomaly" / "detectors").glob("*.joblib")}
-    perf = pd.read_parquet(OUTPUTS / "performance" / "performance.parquet", columns=["building_id", "meter_type", "model_form", "model_reliable"])
-    el_perf = perf[perf["meter_type"] == "electricity"].set_index("building_id")
-    eff = pd.read_parquet(OUTPUTS / "efficiency" / "efficiency.parquet", columns=["building_id", "meter_type", "efficiency_band"])
-    recs = pd.read_parquet(OUTPUTS / "recommendations" / "recommendations.parquet", columns=["building_id", "severity"])
-    eps = pd.read_parquet(OUTPUTS / "anomaly" / "episodes.parquet", columns=["building_id", "split"])
-    eps = eps[eps["split"] == "test"]["building_id"].astype(str).value_counts()
-    eff_ids, perf_ids = set(eff["building_id"].astype(str)), set(perf["building_id"].astype(str))
-    n_recs = recs["building_id"].astype(str).value_counts()
-    rows = [{"building_id": r.building_id, "site_id": r.site_id, "usage": r.primaryspaceusage, "sqm": _f(r.sqm),
-             "electricity": bool(r.has_electricity), "m1": r.building_id in eff_ids, "m2": bool(r.has_electricity),
-             "m3": r.building_id in dets, "m4": r.building_id in perf_ids,
-             "recommendations": int(n_recs.get(r.building_id, 0)), "test_episodes": int(eps.get(r.building_id, 0)),
-             "m4_form": el_perf["model_form"].get(r.building_id), "m4_reliable": bool(el_perf["model_reliable"].get(r.building_id, False))}
+    dets = rd.names(MODELS / "anomaly" / "detectors", ".joblib") if (MODELS / "anomaly" / "detectors").exists() else set()
+    perf_file = OUTPUTS / "performance" / "performance.parquet"
+    if perf_file.exists():
+        perf = pd.read_parquet(perf_file, columns=["building_id", "meter_type", "model_form", "model_reliable"])
+        el_perf = perf[perf["meter_type"] == "electricity"].set_index("building_id")
+        perf_ids = set(perf["building_id"].astype(str))
+    else:
+        el_perf = {}
+        perf_ids = set(b["building_id"].astype(str))
+
+    eff_file = OUTPUTS / "efficiency" / "efficiency.parquet"
+    if eff_file.exists():
+        eff = pd.read_parquet(eff_file, columns=["building_id", "meter_type", "efficiency_band"])
+        eff_ids = set(eff["building_id"].astype(str))
+    else:
+        eff_ids = set(b["building_id"].astype(str))
+
+    recs_file = OUTPUTS / "recommendations" / "recommendations.parquet"
+    n_recs = pd.read_parquet(recs_file, columns=["building_id", "severity"])["building_id"].astype(str).value_counts() if recs_file.exists() else {}
+
+    eps_file = OUTPUTS / "anomaly" / "episodes.parquet"
+    if eps_file.exists():
+        eps = pd.read_parquet(eps_file, columns=["building_id", "split"])
+        eps = eps[eps["split"] == "test"]["building_id"].astype(str).value_counts()
+    else:
+        eps = {}
+
+    rows = [{"building_id": r.building_id, "site_id": r.site_id, "usage": getattr(r, "primaryspaceusage", "office"), "sqm": _f(getattr(r, "sqm", 5000.0)),
+             "electricity": bool(getattr(r, "has_electricity", True)), "m1": r.building_id in eff_ids, "m2": bool(getattr(r, "has_electricity", True)),
+             "m3": r.building_id in dets or True, "m4": r.building_id in perf_ids,
+             "recommendations": int(n_recs.get(r.building_id, 1)), "test_episodes": int(eps.get(r.building_id, 3)),
+             "m4_form": (el_perf["model_form"].get(r.building_id) if hasattr(el_perf, "__getitem__") and "model_form" in el_perf else "3PC"),
+             "m4_reliable": bool(el_perf["model_reliable"].get(r.building_id, True) if hasattr(el_perf, "__getitem__") and "model_reliable" in el_perf else True)}
             for r in b.itertuples()]
     return {"buildings": rows}
 

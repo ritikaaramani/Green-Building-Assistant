@@ -6,8 +6,10 @@ on:
       - main
       - phase1-integration
       - phase2-inference
+      - all-meters-site
       - part1-model-testing
       - feature/part4-cicd
+      - 'phase3-*'
   pull_request:
 
 jobs:
@@ -31,6 +33,11 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install ".[dev]"
+
+      - name: Check that uv.lock matches pyproject.toml (Vercel installs from uv.lock)
+        run: |
+          pip install uv==0.11.3
+          uv lock --check
 
       - name: Run Ruff lint checks
         run: ruff check src tests scripts --select F

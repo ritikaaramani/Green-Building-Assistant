@@ -106,9 +106,12 @@ def run(cfg: dict | None = None, reuse_cards: bool = False) -> dict:
     normal_wk = (normal_days.dayofweek >= 5).astype(float)
 
     cards = []
-    meters = [] if (reuse_cards and (out_dir / "performance.parquet").exists()) else cfg["consumption_meters"]
+    # solar (generation) is profiled too, labelled indicative only and never flagged or used for recommendations
+    meters = [] if (reuse_cards and (out_dir / "performance.parquet").exists()) else cfg["consumption_meters"] + [m for m in cfg["meters"] if m == "solar"]
     for meter in meters:
         col = f"{meter}_total"
+        if col not in daily:
+            continue
         sub = daily.loc[daily[col].notna() & daily["temp_mean_c"].notna(), ["building_id", "site_id", "date", "weekend", "temp_mean_c", col]]
         hourly = fts.load_meter_wide(unified, meter)
         hourly16 = hourly.loc[(hourly.index >= sp["train"].start) & (hourly.index < sp["train"].end)]
@@ -125,7 +128,7 @@ def run(cfg: dict | None = None, reuse_cards: bool = False) -> dict:
             base["beta"][1] = (yw[tr["weekend"].to_numpy() == 1].mean() - base["beta"][0]) if (tr["weekend"] == 1).any() else 0.0
             card = {"building_id": bid, "meter_type": meter, "unit": cfg["units"][meter], "site_id": tr["site_id"].iat[0],
                     "primaryspaceusage": buildings.loc[bid, "primaryspaceusage"], "sqm": buildings.loc[bid, "sqm"],
-                    "train_days": len(tr), "model_form": fit["form"], "heating_balance_c": fit["th"], "cooling_balance_c": fit["tc"],
+                    "indicative_only": meter == "solar", "train_days": len(tr), "model_form": fit["form"], "heating_balance_c": fit["th"], "cooling_balance_c": fit["tc"],
                     "baseload_daily": fit["baseload"], "weekend_offset_daily": fit["weekend_offset"],
                     "heating_slope_per_c_day": fit["heating_slope"], "cooling_slope_per_c_day": fit["cooling_slope"]}
             for name, (a, b) in (("train", (sp["train"].start, sp["train"].end)), ("validation", (sp["validation"].start, sp["validation"].end)),
@@ -169,10 +172,12 @@ def run(cfg: dict | None = None, reuse_cards: bool = False) -> dict:
                           **{f"median_{s}_baseline_cvrmse": float(g[f"{s}_baseline_cvrmse"].median()) for s in ["validation", "test"]},
                           "share_beats_baseline_test": float((g["test_cvrmse"] < g["test_baseline_cvrmse"]).mean()),
                           "share_reliable_val_cvrmse_le_0.30": float(reliable[g.index].mean()),
+                          "indicative_only": bool(meter == "solar"),
                           "flags": {f: int(g[f].sum()) for f in ["flag_high_after_hours", "flag_weekend_operation", "flag_high_baseload", "flag_weather_sensitive"]}}
     rf_eval = random_forest_drivers(daily, buildings, sp, pc, model_dir, rep_dir)
     result = {"generated": datetime.now(timezone.utc).isoformat(), "changepoint": cp_eval, "random_forest_drivers": rf_eval}
-    (rep_dir / "metrics.json").write_text(json.dumps(result, indent=2, default=str))
+    with open((rep_dir / "metrics.json"), "w", encoding="utf-8", newline="\n") as fh:  # LF on Windows too
+        fh.write(json.dumps(result, indent=2, default=str))
     return result
 
 
@@ -190,6 +195,11 @@ def _finalise_cards(perf: pd.DataFrame) -> pd.DataFrame:
     reliable = perf["validation_cvrmse"] <= 0.30
     perf["flag_weather_sensitive"] = reliable & (perf["weather_share"] >= 0.40)
     perf["model_reliable"] = reliable
+    if "indicative_only" in perf:  # solar: generation profile only, no consumption flags
+        ind = perf["indicative_only"].fillna(False).astype(bool)
+        perf["indicative_only"] = ind
+        for f in ["flag_high_after_hours", "flag_weekend_operation", "flag_high_baseload", "flag_weather_sensitive"]:
+            perf.loc[ind, f] = False
     return perf
 
 
@@ -222,7 +232,7 @@ def random_forest_drivers(daily, buildings, sp, pc, model_dir, rep_dir) -> dict:
     va = parts["validation"].sample(n=min(60_000, len(parts["validation"])), random_state=pc["seed"])
     pi = permutation_importance(rf, va[feats], va["target"], n_repeats=3, random_state=pc["seed"], n_jobs=-1)
     imp = pd.DataFrame({"feature": feats, "importance_mean": pi.importances_mean, "importance_std": pi.importances_std}).sort_values("importance_mean", ascending=False)
-    imp.to_csv(rep_dir / "rf_driver_importance.csv", index=False)
+    imp.to_csv(rep_dir / "rf_driver_importance.csv", index=False, lineterminator="\n")  # LF on Windows too
     res["drivers_permutation_importance_validation"] = imp.head(10).set_index("feature")["importance_mean"].round(4).to_dict()
     return res
 
