@@ -600,6 +600,9 @@ each section. Each working branch appends under its own heading to avoid merge c
 
 ## platform-live
 
+- 2026-11-29 — `.gitignore`: Model 3 version detector folders (`artifacts/models/phase3/anomaly/`) are really ignored (the
+  pattern had a trailing comment, which git treats as part of the pattern). Real Model 3 full-retrain rehearsal: v1
+  promoted over v0 (F1 0.3111 vs 0.3035, same 622,855 hours), W&B gba-anomaly v1 (1,516 files, 1,119 MB), 929 s in total.
 - 2026-11-29 — Model 3 full retrain: Anomalies tab card (`POST /api/v1/live/full-retrain` with `model: m3`) runs
   `scripts/full_retrain_m3.py`: `train_m3_version.py` refits every v0 building's detector (Phase 1 recipe) on real
   Model 2 residuals of 2016 + 2017 H1, scores v0 and the new version on the same Phase 1 injected 2017 H2 hours,
