@@ -1,0 +1,10 @@
+# Monitoring stack only (Prometheus, node-exporter, Grafana) for the API you run yourself on the laptop:
+#   .venv/Scripts/python.exe -m uvicorn src.green_building.api.app:app --host 0.0.0.0 --port 8000 --env-file .env
+#   docker compose -f docker-compose.yml -f deployment/monitoring/docker-compose.host-api.yml up -d prometheus node-exporter grafana
+# prometheus.yml already scrapes host.docker.internal:8000 (job green-building-api); this file only stops Prometheus
+# waiting for the api container, whose image (deployment/docker/Dockerfile.api) does not build at the moment.
+services:
+  prometheus:
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on: !reset {}

@@ -103,11 +103,100 @@ ML_ACTIVE_MODELS = Gauge(
     ["model", "alias", "version"],
 )
 
-# Initialize model gauges
-ML_ACTIVE_MODELS.labels(model="m1_efficiency", alias="production", version="v0").set(1)
-ML_ACTIVE_MODELS.labels(model="m2_prediction", alias="production", version="v0").set(1)
-ML_ACTIVE_MODELS.labels(model="m3_anomaly", alias="production", version="v0").set(1)
-ML_ACTIVE_MODELS.labels(model="m4_performance", alias="production", version="v0").set(1)
+# The production version of each model's electricity collection, read from the version history
+# (reports/phase3/model_versions.json) at each scrape, so a promotion or rollback shows without a restart.
+ACTIVE_MODEL_COLLECTIONS = {
+    "m1_efficiency": "gba-efficiency",
+    "m2_prediction": "gba-prediction",
+    "m3_anomaly": "gba-anomaly",
+    "m4_performance": "gba-performance",
+}
+_active_models_seen = {"key": None}
+
+
+def refresh_active_models(history: dict | None = None) -> None:
+    """Set ml_active_models{model, alias="production", version} from the history; keep the last values on any error."""
+    if not HAS_PROMETHEUS:
+        return
+    try:
+        from src.green_building import versioning
+
+        if history is None:
+            path = versioning.history_file()
+            key = (str(path), path.stat().st_mtime_ns)
+            if key == _active_models_seen["key"]:
+                return
+            history = versioning.load(path)
+        else:
+            key = None
+        labels = {}
+        for name, collection in ACTIVE_MODEL_COLLECTIONS.items():
+            rec = versioning.production(history, collection)
+            if rec:
+                labels[name] = rec["label"]
+    except Exception:  # noqa: BLE001 - /metrics must keep answering when the history cannot be read
+        return
+    ML_ACTIVE_MODELS.clear()
+    for name, label in labels.items():
+        ML_ACTIVE_MODELS.labels(model=name, alias="production", version=label).set(1)
+    _active_models_seen["key"] = key
+
+
+# -----------------------------------------------------------------------------
+# Process metrics on Windows
+# -----------------------------------------------------------------------------
+# prometheus_client's built-in process collector reads /proc, so it exports nothing on Windows (the local
+# uvicorn); the "Docker Containers & Process Health" Grafana board then shows "No data". This collector
+# exports the same process_* names from psutil, and is registered only where the built-in one is empty.
+class PsutilProcessCollector:
+    """process_* metrics (memory, CPU, start time, open handles) of one process, read through psutil."""
+
+    def __init__(self, process) -> None:
+        self._process = process
+
+    def collect(self):
+        from prometheus_client.core import CounterMetricFamily, GaugeMetricFamily
+
+        p = self._process
+        with p.oneshot():
+            mem, cpu, started = p.memory_info(), p.cpu_times(), p.create_time()
+            handles = p.num_handles() if hasattr(p, "num_handles") else p.num_fds()
+        yield GaugeMetricFamily("process_virtual_memory_bytes", "Virtual memory size in bytes.", value=mem.vms)
+        yield GaugeMetricFamily("process_resident_memory_bytes", "Resident memory size in bytes.", value=mem.rss)
+        yield GaugeMetricFamily("process_start_time_seconds",
+                                "Start time of the process since unix epoch in seconds.", value=started)
+        yield CounterMetricFamily("process_cpu_seconds_total", "Total user and system CPU time spent in seconds.",
+                                  value=cpu.user + cpu.system)
+        yield GaugeMetricFamily("process_open_fds", "Number of open file descriptors (open handles on Windows).",
+                                value=handles)
+
+
+_PSUTIL_COLLECTOR = None
+
+
+def register_process_metrics_fallback():
+    """Register PsutilProcessCollector when the built-in process collector exports nothing (Windows).
+
+    Returns the registered collector, or None when it is not needed or psutil is not installed.
+    """
+    global _PSUTIL_COLLECTOR
+    if not HAS_PROMETHEUS or _PSUTIL_COLLECTOR is not None:
+        return _PSUTIL_COLLECTOR
+    from prometheus_client import PROCESS_COLLECTOR, REGISTRY
+
+    if list(PROCESS_COLLECTOR.collect()):
+        return None  # Linux: the built-in collector already exports process_*
+    try:
+        import psutil
+    except ImportError:
+        return None
+    collector = PsutilProcessCollector(psutil.Process())
+    REGISTRY.register(collector)
+    _PSUTIL_COLLECTOR = collector
+    return collector
+
+
+register_process_metrics_fallback()
 
 
 # -----------------------------------------------------------------------------
@@ -172,6 +261,7 @@ metrics_router = APIRouter(tags=["metrics"])
 @metrics_router.get("/metrics", include_in_schema=False)
 def metrics() -> Response:
     """Exposes Prometheus scrapable metrics."""
+    refresh_active_models()
     return Response(content=generate_latest(), media_type=CONTENT_TYPE_LATEST)
 
 

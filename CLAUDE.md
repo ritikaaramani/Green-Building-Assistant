@@ -37,6 +37,8 @@ recommendations, all 8 meters. One site (`dashboard/`) served by the FastAPI app
   Lint as CI: `.venv/Scripts/python.exe -m ruff check src tests scripts --select F`. Test counts live in
   `reports/phase1/tests/junit.xml` and CI logs, never hardcoded here.
 - Data: `dvc pull dvc.yaml data/raw/bdg2.dvc data/processed/bdg2_integrated.parquet.dvc` (DagsHub remote `dagshub`).
+- Monitoring (local): uvicorn with `--host 0.0.0.0`, then `docker compose -f docker-compose.yml -f
+  deployment/monitoring/docker-compose.host-api.yml up -d prometheus node-exporter grafana` (Grafana :3000, Prometheus :9090).
 - Vercel: `vercel.json` build = `deployment/vercel/fetch_data.py`; data/models/reports are downloaded at cold start
   (`runtime_files.py`, `remote_data.py`); bundle 427 MB of 500 MB: nothing new goes into the function bundle.
 
