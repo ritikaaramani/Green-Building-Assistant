@@ -600,6 +600,8 @@ each section. Each working branch appends under its own heading to avoid merge c
 
 ## platform-live
 
+- 2026-11-29 — Anomalies tab: the replay resumes after a quick refit (it was paused for the refit and never restarted);
+  the result card says the replay keeps the production detector and the refit is only compared.
 - 2026-11-29 — gba-prediction production rolled back v4 -> v0 (W&B alias and history, `scripts/rollback.py`) at the
   owner's request, so the live tab's Full retrain can show a promotion in the demo; v4 stays registered (rolled_back).
 - 2026-11-29 — gba-prediction v4 committed as production: the live tab's Full retrain (W&B v4) passed both gates and

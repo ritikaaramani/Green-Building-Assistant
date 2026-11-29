@@ -400,7 +400,11 @@ async function quickRetrain(btn) {
     if (j.status !== "done") throw new Error(j.error || "the retrain did not finish");
     box.querySelector("h2 .pill").textContent = "done";
     const r = j.result, out = document.getElementById("lv-rt-result");
-    if (model === "m3") { renderM3Retrain(out, r); return; }
+    if (model === "m3") {                         // the refit is compared on held-out hours; the replay keeps the production detector
+      renderM3Retrain(out, r);
+      playLive();                                 // continue the replay (it was paused for the refit)
+      return;
+    }
     renderM2Retrain(out, r);
     // the replay continues with the retrained model from the current hour (hours already fetched ahead are refetched)
     live.candidate = { id: r.candidate_id, from: live.cursor };
@@ -495,7 +499,8 @@ function renderM3Retrain(box, r) {
     <h3>Planted spikes still caught</h3>
     <div class="gauges">${bar("Refitted detector", `${sp.caught_by_candidate} of ${sp.planted}`, C.model, 100 * sp.caught_by_candidate / Math.max(1, sp.planted))}${bar("Production detector", `${sp.caught_by_production} of ${sp.planted}`, css("--s2"), 100 * sp.caught_by_production / Math.max(1, sp.planted))}</div>
     <p class="small muted">${esc(r.method)}. Fitted on ${nf(r.trained_on.hours, 0)} hours up to ${esc(hourLabel(hourKey(r.trained_on.to)))}. Saved as <code>${esc(r.candidate_id)}</code> in ${esc(r.stored)}.</p>
-    <p class="small"><b>Not production.</b> ${esc(r.promotion)}</p>`;
+    <p class="small"><b>Not production.</b> ${esc(r.promotion)}</p>
+    <p class="small muted">The replay continues with the production detector; the refitted one is only compared above.</p>`;
 }
 
 // ------------------------------------------------------------------ drift panel
