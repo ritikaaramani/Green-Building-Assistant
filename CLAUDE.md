@@ -42,7 +42,9 @@ recommendations, all 8 meters. One site (`dashboard/`) served by the FastAPI app
 - Monitoring (local): uvicorn with `--host 0.0.0.0`, then `docker compose -f docker-compose.yml -f
   deployment/monitoring/docker-compose.host-api.yml up -d prometheus node-exporter grafana` (Grafana :3000, Prometheus :9090).
 - Vercel: `vercel.json` build = `deployment/vercel/fetch_data.py`; data/models/reports are downloaded at cold start
-  (`runtime_files.py`, `remote_data.py`); bundle 427 MB of 500 MB: nothing new goes into the function bundle.
+  (`runtime_files.py`, `remote_data.py`); bundle 427 MB of 500 MB: nothing new goes into the function bundle. /tmp is the hard limit: Vercel installs the
+  dependencies into /tmp/_vc_deps (529 of 537 MB, 2026-11-29); `runtime_files` deletes the libraries' test suites there
+  first (~79 MB), which is what the 85 MB of runtime files fit into. Adding runtime files or dependencies can break cold start.
 
 ## Data facts (measured)
 
