@@ -37,13 +37,20 @@ async function viewPredictionLive(el, ctx, model = "m2") {
   const modelLabel = ({ m1: "Efficiency", m2: "Prediction", m3: "Anomaly detection", m4: "Building performance" })[model] || "Model";
   const cat = live.catalog = await liveCatalog();
   const key = `${ctx.b.building_id}|${state.meter}|${model}`;
-  if (live.key !== key) {                       // new building or meter: start the replay again
+  if (live.key !== key) {                       // another tab, building or meter
     stopLive();
+    if (live.key) SAVED.set(live.key, Object.fromEntries(KEEP.map(k => [k, live[k]])));   // keep the tab we leave
     live.key = key;
-    live.start = live.start || cat.default.start;
-    if (!live.scenario) live.scenario = scenarioFor("default");   // chosen, not applied: the replay starts clean
-    live.factors = [];
-    resetLive();
+    const saved = SAVED.get(key);
+    if (saved) {                                 // back to a replay seen before: continue where it was
+      Object.assign(live, saved);
+      live.gen++; live.fetching = null;          // answers still in flight for the other tab are ignored
+    } else {                                     // first visit: start the replay
+      live.start = live.start || cat.default.start;
+      if (!live.scenario) live.scenario = scenarioFor("default");   // chosen, not applied: the replay starts clean
+      live.factors = [];
+      resetLive();
+    }
   }
   // the four live tabs share element ids (lv-chart, lv-panel, …); hidden sections stay in the page, so clear the other
   // live tabs first or getElementById would find their (hidden) elements instead of this tab's
@@ -180,6 +187,10 @@ function playLive() {
   clearInterval(live.timer);
   live.timer = setInterval(() => advance(1), 1000 / live.speed);
 }
+// each tab / building / meter keeps its replay (data, drift, verdicts, retrain) while the page is open
+const SAVED = new Map();
+const KEEP = ["start", "cursor", "buffer", "verdicts", "factors", "scenario", "preset", "seed", "playFrom", "candidate",
+              "lastVerdict", "unit", "info", "retrain", "shown", "speed"];
 function stopLive() {
   live.playing = false; clearInterval(live.timer);
   const b = document.getElementById("lv-play"); if (b) b.textContent = "Play";
