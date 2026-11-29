@@ -208,15 +208,27 @@ def free_dependency_space(base: Optional[Path] = None) -> int:
     if not deps.is_dir():
         return 0
     freed = 0
-    targets = [d for pkg in PRUNE_PACKAGES if (deps / pkg).is_dir() for d in (deps / pkg).rglob("tests") if d.is_dir()]
-    targets += [deps / "pyarrow" / "include"]
+    roots = []                            # each package's folder, wherever the installer nests it (site-packages ...)
+    for dirpath, dirnames, filenames in os.walk(deps):
+        name = os.path.basename(dirpath)
+        if name in PRUNE_PACKAGES and "__init__.py" in filenames:
+            roots.append(Path(dirpath))
+            dirnames[:] = []              # do not descend: tests folders are collected below
+        elif dirpath.count(os.sep) - str(deps).count(os.sep) >= 6:
+            dirnames[:] = []
+    targets = [d for r in roots for d in r.rglob("tests") if d.is_dir()]
+    targets += [r / "include" for r in roots if r.name == "pyarrow"]
+    if not roots:
+        layout = sorted(str(x.relative_to(deps)) for x in deps.glob("*/*"))[:15] + sorted(x.name for x in deps.iterdir())[:15]
+        log.warning("no %s package folders found in %s; layout: %s", PRUNE_PACKAGES, deps, layout)
     for d in targets:
         if not d.is_dir():
             continue
         n = sum(f.stat().st_size for f in d.rglob("*") if f.is_file())
         shutil.rmtree(d, ignore_errors=True)
         freed += n if not d.exists() else 0
-    log.warning("freed %.0f MB of library test suites in %s for the runtime files", freed / 1e6, deps)
+    log.warning("freed %.0f MB of library test suites in %s for the runtime files (%d packages found)", freed / 1e6, deps,
+                len(roots))
     return freed
 
 

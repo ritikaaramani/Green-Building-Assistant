@@ -15,12 +15,14 @@ def _file(p, n=1000):
 
 
 def test_only_library_test_suites_and_headers_are_removed(tmp_path):
-    deps = tmp_path / RF.VC_DEPS
+    deps = tmp_path / RF.VC_DEPS / "lib" / "python3.12" / "site-packages"   # nested, as the installer may do
     keep = [deps / "pandas" / "core" / "frame.py", deps / "numpy" / "testing" / "x.py", deps / "pandas" / "_testing" / "y.py",
             deps / "xgboost" / "tests" / "z.py", deps / "pyarrow" / "lib.so"]
     gone = [deps / "pandas" / "tests" / "a.py", deps / "scipy" / "linalg" / "tests" / "b.py", deps / "pyarrow" / "include" / "c.h"]
     for f in keep + gone:
         _file(f)
+    for pkg in ("pandas", "numpy", "scipy", "pyarrow", "xgboost"):
+        _file(deps / pkg / "__init__.py", 0)
     assert RF.free_dependency_space(tmp_path) == 3000
     assert all(f.exists() for f in keep) and not any(f.exists() for f in gone)
     assert RF.free_dependency_space(tmp_path / "elsewhere") == 0          # not on Vercel: nothing happens
