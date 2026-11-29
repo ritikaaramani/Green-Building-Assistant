@@ -600,6 +600,12 @@ each section. Each working branch appends under its own heading to avoid merge c
 
 ## platform-live
 
+- 2026-11-29 — Model 3 full retrain: Anomalies tab card (`POST /api/v1/live/full-retrain` with `model: m3`) runs
+  `scripts/full_retrain_m3.py`: `train_m3_version.py` refits every v0 building's detector (Phase 1 recipe) on real
+  Model 2 residuals of 2016 + 2017 H1, scores v0 and the new version on the same Phase 1 injected 2017 H2 hours,
+  registers the candidate (reports/phase3/versions/gba-anomaly/vN), logs it to W&B and promotes through the gates and
+  a same-hours champion check (`promote.champion_challenger` reads `m3_electricity.json`). Dry run measured 814 s:
+  F1 0.3111 vs v0 0.3035 on 622,855 hours (v0 reproduces its committed 0.3035), gates pass, promoted in the demo copy.
 - 2026-11-29 — Anomalies tab: the replay resumes after a quick refit (it was paused for the refit and never restarted);
   the result card says the replay keeps the production detector and the refit is only compared.
 - 2026-11-29 — gba-prediction production rolled back v4 -> v0 (W&B alias and history, `scripts/rollback.py`) at the

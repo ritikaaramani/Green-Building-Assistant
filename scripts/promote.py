@@ -133,6 +133,16 @@ def champion_challenger(history: dict, target: dict, results: list, metrics_root
     direction = {g["id"]: g["direction"] for g in qg.load_config()["gates"]}
     checks = []
     for r in results:
+        f3 = folder / "m3_electricity.json" if (folder is not None and target["model"] == "gba-anomaly") else None
+        if f3 is not None and f3.exists():      # Model 3: both versions scored on the same injected hours
+            r3 = json.loads(f3.read_text(encoding="utf-8"))
+            same = r3.get("comparison_same_rows", {})
+            if target["label"] in same and champ["label"] in same:
+                checks.append({"gate": r.id, "metric": "injected-anomaly hour F1",
+                               "rows": f"same hours ({f3.name}, {r3['scored_hours']} hours)",
+                               "challenger": same[target["label"]]["f1"], "champion": same[champ["label"]]["f1"],
+                               "direction": direction[r.id]})
+                continue
         m = M2_GATE.match(r.id)
         f = folder / f"m2_electricity_h{m.group(1)}.json" if (m and folder is not None and target["model"] == "gba-prediction") else None
         if f is not None and f.exists():

@@ -12,7 +12,7 @@ import threading
 import time
 import uuid
 from pathlib import Path
-from typing import Optional
+from typing import Optional, Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -65,6 +65,7 @@ class RetrainIn(BaseModel):
 
 
 class FullRetrainIn(BaseModel):
+    model: Literal["m2", "m3"] = Field("m2", description="m2: scripts/full_retrain.py (Prediction); m3: scripts/full_retrain_m3.py (Anomalies)")
     until: str = Field("2017-06-01", pattern=r"^2017-0[1-6]-\d{2}$", description="last day boundary included in the real-data training window")
     by: str = Field("live Prediction tab", min_length=1, max_length=120)
 
@@ -236,7 +237,7 @@ def live_retrain_job(job_id: str, since: int = 0) -> dict:
 
 @router.post("/full-retrain", dependencies=[Depends(require_api_key)])
 def live_full_retrain(body: FullRetrainIn) -> dict:
-    """Train Model 2 on real recent data, log a candidate to W&B, and promote only after gates pass."""
+    """Retrain Model 2 or Model 3 on real recent data, log a candidate to W&B, and promote only after gates pass."""
     if os.environ.get("VERCEL"):
         raise HTTPException(501, "Full retraining needs a persistent local worker; it is not available on Vercel.")
     with FULL_JOB_LOCK:
@@ -244,7 +245,8 @@ def live_full_retrain(body: FullRetrainIn) -> dict:
             raise HTTPException(409, "A full retrain is already running on this server.")
         tmp = Path(tempfile.mkdtemp(prefix="gba_full_retrain_"))
         out_file = tmp / "result.json"
-        cmd = [sys.executable, "-u", "scripts/full_retrain.py", "--until", body.until, "--by", body.by, "--out", str(out_file)]
+        cmd = ([sys.executable, "-u", "scripts/full_retrain_m3.py", "--by", body.by, "--out", str(out_file)] if body.model == "m3" else
+               [sys.executable, "-u", "scripts/full_retrain.py", "--until", body.until, "--by", body.by, "--out", str(out_file)])
         shown = _shown(cmd)
         print(f"\n$ {shown}", flush=True)
         env = {**os.environ, "PYTHONUNBUFFERED": "1", "PYTHONIOENCODING": "utf-8"}

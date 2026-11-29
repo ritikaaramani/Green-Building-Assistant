@@ -71,7 +71,7 @@ async function viewPredictionLive(el, ctx, model = "m2") {
         </div>
         <div class="card" id="lv-verdict"><h2>Drift check</h2><p class="muted">Starts once the replay has run for a moment.</p></div>
         <div class="card" id="lv-retrain" hidden></div>
-        ${model === "m2" ? `<div class="card" id="lv-full">${fullRetrainCard()}</div>` : ""}
+        ${FULL_TEXT[model] ? `<div class="card" id="lv-full">${fullRetrainCard(model)}</div>` : ""}
       </div>
       <div class="lv-side">
         <div class="card lv-panel" id="lv-panel"><h2>What the model says now</h2><p class="muted">Press Play: the model starts forecasting each next hour.</p></div>
@@ -438,8 +438,11 @@ function renderM2Retrain(box, r) {
 }
 
 // Always on the Prediction tab: the full retrain does not depend on one building's drift (scripts/full_retrain.py)
-const fullRetrainCard = () => `<section class="lv-full-retrain"><h2>Full retrain of Model 2 (all buildings)</h2>
-    <p class="small">Trains both electricity forecast horizons on real recorded data, logs the version to W&amp;B, and moves the production alias only if the existing quality gates and same-test-row comparison pass. Simulated drift is never used for this run.</p>
+const FULL_TEXT = {
+  m2: ["Full retrain of Model 2 (all buildings)", "Trains both electricity forecast horizons on real recorded data, logs the version to W&amp;B, and moves the production alias only if the existing quality gates and same-test-row comparison pass. Simulated drift is never used for this run."],
+  m3: ["Full retrain of Model 3 (all buildings)", "Refits every building's anomaly detector on real data (2016 + the first half of 2017), scores it and the production detectors on the same planted anomalies in 2017 H2, logs the version to W&amp;B, and moves the production alias only if the quality gates pass and it finds the planted anomalies at least as well. Simulated drift is never used for this run."] };
+const fullRetrainCard = (model = "m2") => `<section class="lv-full-retrain"><h2>${FULL_TEXT[model][0]}</h2>
+    <p class="small">${FULL_TEXT[model][1]}</p>
     <button class="act" type="button" id="lv-full-retrain">Start full retrain</button>
     <pre class="lv-term" id="lv-full-term" aria-live="polite" hidden></pre><div id="lv-full-result"></div></section>`;
 
@@ -447,10 +450,11 @@ async function fullRetrain(btn) {
   const term = document.getElementById("lv-full-term"), result = document.getElementById("lv-full-result");
   const lines = [];
   const show = (command, more) => { lines.push(...more); term.hidden = false; term.textContent = `$ ${command}\n${lines.join("\n")}`; term.scrollTop = term.scrollHeight; };
+  const model = live.currentModel === "m3" ? "m3" : "m2";
   stopLive(); btn.disabled = true; btn.textContent = "Training and checking gates…";
-  result.innerHTML = `<p class="small muted">This takes about 7–10 minutes on this laptop (longer when little memory is free). The 2017 H2 test period stays out of training; the run checks W&amp;B access before it starts.</p>`;
+  result.innerHTML = `<p class="small muted">${model === "m3" ? "This takes about 10–20 minutes on this laptop, most of it uploading about 1 GB of detector files to W&amp;B." : "This takes about 7–10 minutes on this laptop (longer when little memory is free)."} The 2017 H2 test period stays out of training; the run checks W&amp;B access before it starts.</p>`;
   try {
-    let job = await api("/api/v1/live/full-retrain", post({ until: "2017-06-01", by: "live Prediction tab" }));
+    let job = await api("/api/v1/live/full-retrain", post({ model, until: "2017-06-01", by: model === "m3" ? "live Anomalies tab" : "live Prediction tab" }));
     show(job.command, job.log || []);
     while (job.status === "running") {
       await new Promise(r => setTimeout(r, 1000));
@@ -459,8 +463,9 @@ async function fullRetrain(btn) {
       job = { ...job, ...update };
     }
     if (job.status !== "done") throw new Error(job.error || "The full retrain did not finish.");
-    result.innerHTML = fullRetrainSummary(job.result, job);
-    if (job.result?.promoted && !job.result?.dry_run) {
+    result.innerHTML = model === "m3" ? fullRetrainSummaryM3(job.result) : fullRetrainSummary(job.result, job);
+    if (model === "m3") playLive();                // the replay continues (it was paused for the run)
+    else if (job.result?.promoted && !job.result?.dry_run) {
       live.candidate = null;
       dropAfter(addH(live.cursor, -1));
       buildChart(); redrawAll(); refill(); playLive();
@@ -468,6 +473,24 @@ async function fullRetrain(btn) {
   } catch (error) {
     result.innerHTML = `<div class="alert-box fail" role="alert"><b>Full retrain did not complete.</b><p>${esc(error.message || error)}</p><p class="small">The production alias moves only after W&amp;B logging, all quality gates, and the champion comparison pass.</p></div>`;
   } finally { btn.disabled = false; btn.textContent = "Start full retrain"; }
+}
+
+function fullRetrainSummaryM3(r) {
+  if (!r) return `<p class="notice">The worker finished without a result record. Check the run log above.</p>`;
+  const champ = r.champion || "v0", same = r.injection_same_rows || {};
+  const row = (name, x) => `<tr><td>${esc(name)}</td><td class="num">${nf(x?.f1, 3)}</td><td class="num">${nf(100 * (x?.precision ?? NaN), 0)}%</td><td class="num">${nf(100 * (x?.recall ?? NaN), 0)}%</td></tr>`;
+  const base = Object.entries(r.baselines || {}).map(([k, f1]) => `<tr><td>${esc(k)}</td><td class="num">${nf(f1, 3)}</td><td></td><td></td></tr>`).join("");
+  const gates = (r.gate_results || []).map(g => `<tr><td>${esc(g.gate)}</td><td>${g.passed ? pipeStatus(true, "passed") : pipeStatus(false, "failed")}</td><td class="num">${g.value == null ? "pending" : nf(g.value, 3)}</td></tr>`).join("");
+  const cc = r.champion_challenger || {};
+  const outcome = r.promoted && !r.dry_run
+    ? `<div class="alert-box ok"><b>Production of Model 3 moved to ${esc(r.label)}.</b> It found the planted anomalies at least as well as ${esc(champ)} on the same hours, and every gate passed.</div>`
+    : `<div class="alert-box ${r.dry_run ? "watch" : "medium"}"><b>${r.dry_run ? "Dry run only" : `Production stays on ${esc(champ)}`}.</b> ${r.dry_run ? "No W&amp;B run or real alias change was made." : "The new version is recorded as a candidate; the gates and the same-hours comparison decide promotion."}</div>`;
+  return `<h3>Full retrain result · Model 3 ${esc(r.label || "candidate")}</h3>${outcome}
+    <p class="small">W&amp;B version: ${esc(r.wandb_version || "not logged")}. ${nf(r.detectors, 0)} detectors refitted; tested on ${nf(r.hours, 0)} hours of ${nf(r.buildings, 0)} buildings with planted anomalies (2017 H2, never used for training). Took ${nf(r.seconds, 0)} seconds.</p>
+    <h4>Finding the planted anomalies, same hours (F1: higher is better)</h4>${pipeTable(["Detector", "Hour F1", "Precision", "Recall"], row(`New version ${r.label}`, same[r.label]) + row(`Current production ${champ}`, same[champ]) + base)}
+    <h4>Promotion gates</h4>${pipeTable(["Gate", "Result", "Measured value"], gates)}
+    <p class="small">Champion comparison: <b>${esc(cc.status || "pending")}</b>${cc.reason ? ` · ${esc(cc.reason)}` : ""}. The replay on this tab keeps using the detector files on this server.</p>
+    <p class="small">Rollback command: <code>${esc(r.rollback)}</code></p>`;
 }
 
 function fullRetrainSummary(r, job) {

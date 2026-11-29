@@ -22,6 +22,7 @@ mlruns/
 
 # Model 3 generated artifacts
 artifacts/models/anomaly/
+artifacts/models/phase3/anomaly/        # Model 3 versions (about 1 GB each; files on W&B)
 data/processed/anomaly/
 reports/figures/model3/
 

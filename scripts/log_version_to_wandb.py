@@ -34,7 +34,8 @@ from src.green_building import versioning as V  # noqa: E402
 from src.green_building.tracking import wandb_utils as wu  # noqa: E402
 
 COMPONENT = {"gba-prediction": "prediction",                # electricity Model 2 versions (scripts/train_m2_version.py)
-             "gba-efficiency": "efficiency"}                # Model 1 versions (scripts/register_m1_version.py)
+             "gba-efficiency": "efficiency",                # Model 1 versions (scripts/register_m1_version.py)
+             "gba-anomaly": "anomaly"}                      # electricity Model 3 versions (scripts/train_m3_version.py)
 M1_FILE = "phase1/efficiency/metrics.json"
 PENDING = "not logged yet: W&B access pending"
 
@@ -42,11 +43,13 @@ PENDING = "not logged yet: W&B access pending"
 def model_dir(label: str, model: str = "gba-prediction") -> Path:
     if model == "gba-efficiency":   # Model 1's version is the committed state of the efficiency stage
         return ROOT / "artifacts" / "models" / "phase1" / "efficiency"
+    if model == "gba-anomaly":
+        return ROOT / "artifacts" / "models" / "phase3" / "anomaly" / label
     return ROOT / "artifacts" / "models" / "phase3" / "prediction" / label
 
 
 def report_dir(label: str, model: str = "gba-prediction") -> Path:
-    if model == "gba-efficiency":
+    if model in ("gba-efficiency", "gba-anomaly"):
         return ROOT / "reports" / "phase3" / "versions" / model / label
     return ROOT / "reports" / "phase3" / "versions" / label
 
@@ -82,6 +85,11 @@ def linked_version(model: str, run_id: str) -> str:
     return hits[0]
 
 
+def _m3_metrics(label: str) -> dict[str, Any]:
+    r = json.loads((report_dir(label, "gba-anomaly") / "m3_electricity.json").read_text(encoding="utf-8"))
+    return {"injection_hour_level_same_rows": r["comparison_same_rows"], "hours": r["scored_hours"], "detectors": r["detectors"]}
+
+
 def _metrics(label: str) -> dict[str, Any]:
     out = {}
     for h in ("1", "24"):
@@ -115,6 +123,11 @@ def main(argv: Optional[list[str]] = None) -> int:
             print(f"refused: {folder.relative_to(ROOT)} is not {a.model} {a.label}'s model files (md5 {want}); "
                   "run: dvc pull efficiency", file=sys.stderr)
             return 2
+    elif a.model == "gba-anomaly":
+        want = (rec.get("data_md5") or {}).get("model_files")
+        if not (folder / "detectors" / "index.json").exists() or dir_md5(folder) != want:
+            print(f"refused: {folder.relative_to(ROOT)} is not {a.model} {a.label}'s detector files (md5 {want})", file=sys.stderr)
+            return 2
     elif not (folder / "xgb_h1.json").exists():
         print(f"refused: model folder of {a.label} not on disk; run: dvc pull artifacts/models/phase3/prediction/{a.label}.dvc",
               file=sys.stderr)
@@ -128,6 +141,10 @@ def main(argv: Optional[list[str]] = None) -> int:
                       "data/processed/unified/meter_readings"]
         metrics, files, name = _m1_metrics(a.label), [report_dir(a.label, a.model) / M1_FILE,
                                                        report_dir(a.label, a.model) / "series.json"], f"efficiency-{a.label}"
+    elif a.model == "gba-anomaly":
+        data_paths = ["data/outputs/prediction/predictions_h1.parquet", "data/processed/unified/meter_readings"]
+        metrics, files = _m3_metrics(a.label), [report_dir(a.label, a.model) / "m3_electricity.json"]
+        name = f"anomaly-electricity-{a.label}"
     else:
         data_paths = ["data/processed/unified/meter_readings", "data/processed/unified/weather_hourly.parquet",
                       "data/processed/unified/buildings.parquet"] + (["data/monitoring/scenarios"] if scenario else [])
