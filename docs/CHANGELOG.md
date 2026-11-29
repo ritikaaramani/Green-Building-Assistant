@@ -600,6 +600,9 @@ each section. Each working branch appends under its own heading to avoid merge c
 
 ## platform-live
 
+- 2026-11-30 — At the owner's request, gba-prediction v4 and its upload prediction-model:v4 were deleted from W&B (it was not
+  production), its files moved to `legacy/prediction_v4_deleted_2026-11-30/`, and the history marks it (`delete` event,
+  no W&B version), so the next Full retrain creates a new version.
 - 2026-11-30 — Laptop Full retrain of Model 2 failed at "W&B log" (v5 and v6 on 2026-11-29): the laptop's retrain is
   byte-identical to v4, so W&B linked the run to the existing gba-prediction v4 and created no version. `full_retrain.py`
   now detects an identical registered version and sends that version through the gates and champion comparison.

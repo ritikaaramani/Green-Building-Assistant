@@ -24,7 +24,7 @@ DEFAULT_FILE = ROOT / "reports" / "phase3" / "model_versions.json"
 SCHEMA_VERSION = 1
 
 STATUSES = ("production", "candidate", "archived", "rolled_back")
-ACTIONS = ("backfill", "register", "promote", "rollback", "log")   # log: scripts/log_version_to_wandb.py
+ACTIONS = ("backfill", "register", "promote", "rollback", "log", "delete")   # log: scripts/log_version_to_wandb.py; delete: removed from W&B by the owner
 FIELDS = ("model", "component", "meter", "label", "wandb_version", "aliases", "status", "trained_on", "data_md5",
           "git_sha", "wandb_run_id", "created_at", "promoted_at", "promoted_by", "promotion_reason", "rollback_reason",
           "previous_version", "metrics", "metrics_test_set", "gates", "dry_run", "notes")

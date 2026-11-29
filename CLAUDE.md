@@ -21,7 +21,7 @@ recommendations, all 8 meters. One site (`dashboard/`) served by the FastAPI app
   confirms.
 - Never print or write the DagsHub token, W&B key or `GBA_API_KEY` (only in the git-ignored `.env`, `~/_netrc`,
   `.dvc/config.local`). Never set `GBA_MODEL_ALIAS=latest`. Tests never touch real W&B (`tests/conftest.py` guard).
-  gba-prediction production may move only when all configured quality gates pass and the same-row champion comparison is not worse; simulated-drift candidates never promote. Production is v0 (v4, the Full retrain that beat it, rolled back 2026-11-29 so the demo retrain can promote); a Full retrain (`scripts/full_retrain.py`, 7-10 min) promotes only if it beats it. gba-anomaly: v0 in production; the
+  gba-prediction production may move only when all configured quality gates pass and the same-row champion comparison is not worse; simulated-drift candidates never promote. Production is v0 (v4, the Full retrain that beat it, was deleted from W&B on 2026-11-30 at the owner's request; files in `legacy/prediction_v4_deleted_2026-11-30/`); a Full retrain (`scripts/full_retrain.py`, 7-10 min) promotes only if it beats it. gba-anomaly: v0 in production; the
   Anomalies tab's Full retrain (`scripts/full_retrain_m3.py`, about 14 min + about 1 GB W&B upload) promotes only if the gates pass and
   its injected-anomaly F1 is not worse on the same hours; detector files in git-ignored `artifacts/models/phase3/anomaly/`.
   On Vercel both Full retrain buttons run on GitHub Actions (`.github/workflows/full-retrain.yml`, started by a

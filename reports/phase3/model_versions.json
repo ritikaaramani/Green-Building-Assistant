@@ -1158,7 +1158,7 @@
    "component": "prediction",
    "meter": "electricity",
    "label": "v4",
-   "wandb_version": "v4",
+   "wandb_version": null,
    "aliases": [],
    "status": "rolled_back",
    "trained_on": {
@@ -1229,7 +1229,9 @@
    "dry_run": false,
    "notes": "Full retrain from the live Prediction tab: v0's recipe and features on real data 2016 + 2017-01-01 .. 2017-06-01 (early stopping on 2017-06-01 .. 2017-07-01); tested on the unchanged 2017 H2 test split",
    "origin": "train_m2_version",
-   "nulls": {},
+   "nulls": {
+    "wandb_version": "deleted from W&B on 2026-11-30 at the owner's request (gba-prediction v4 and prediction-model:v4); files moved to legacy/prediction_v4_deleted_2026-11-30/"
+   },
    "sources": {
     "metrics": "reports/phase3/versions/v4/m2_electricity_h*.json",
     "data_md5": "dvc.lock + model files",
@@ -2756,6 +2758,16 @@
     "dry_run": false
    },
    "git_sha": "d286b7c083d33134fc3de57d4f2d949b8236bada"
+  },
+  {
+   "at": "2026-11-29T18:42:15+00:00",
+   "action": "delete",
+   "model": "gba-prediction",
+   "label": "v4",
+   "wandb_version": "v4",
+   "by": "owner",
+   "reason": "deleted from W&B at the owner's request so the next full retrain creates a new version",
+   "dry_run": false
   }
  ]
 }
