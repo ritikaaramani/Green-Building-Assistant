@@ -79,7 +79,7 @@ jobs:
             prod=$(python -c "from src.green_building import versioning as V; print(V.production(V.load(), 'gba-prediction')['label'])")
             [ -f "artifacts/models/phase3/prediction/$prod.dvc" ] && targets="$targets artifacts/models/phase3/prediction/$prod.dvc"
           else
-            targets="$targets data/processed/unified/buildings.parquet data/processed/unified/weather_hourly.parquet artifacts/models/phase1/anomaly"
+            targets="$targets data/processed/unified/buildings.parquet data/processed/unified/weather_hourly.parquet artifacts/models/phase1/anomaly artifacts/models/phase1/prediction"   # injection test: Model 2 v0 forecasts
           fi
           dvc pull -r dagshub -j 8 $targets
           df -h . | tail -1
