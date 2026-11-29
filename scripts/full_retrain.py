@@ -176,7 +176,7 @@ def main(argv: Optional[list[str]] = None) -> int:
             + (" [dry run: demo copy of the history]" if a.no_wandb else ""))
     else:
         log(f"NOT PROMOTED: production stays {champ['label'] if champ else 'none'}; {label} remains a candidate")
-    out = {"label": label, "wandb_version": rec.get("wandb_version"), "promoted": promoted, "dry_run": a.no_wandb,
+    out = {"model": MODEL, "label": label, "wandb_version": rec.get("wandb_version"), "promoted": promoted, "dry_run": a.no_wandb,
            "champion": champ["label"] if champ else None, "status": rec.get("status"), "gates": rec.get("gates"),
            "test_mae_kwh_same_rows": cmp, "trained_on": rec.get("trained_on"),
            "test_rows": {f"t+{h} h": per_h[h]["test_set"]["rows"] for h in per_h},

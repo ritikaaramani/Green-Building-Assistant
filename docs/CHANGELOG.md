@@ -600,6 +600,10 @@ each section. Each working branch appends under its own heading to avoid merge c
 
 ## platform-live
 
+- 2026-11-29 — First real Full retrain from the site (Model 2, GitHub Actions run 46289413196): trained, W&B gba-prediction v5
+  logged, not promoted (t+24 h 11.9076 vs v0 11.8792 kWh), files on DagsHub; the commit step then failed (`KeyError: 'model'`,
+  the Model 2 result has no `model` field), so v5 has no history record. Fixed: the message takes the model from the tag, and
+  the run's artifact now also keeps the history and version reports.
 - 2026-11-29 — Prometheus also scrapes the deployed site (job `green-building-api-vercel`, https://green-building-assistant-ten.vercel.app,
   public); the API-down alert is per job. Caveat: Vercel may run several function copies with separate counters.
 - 2026-11-29 — Merged into `main` (PR #31, CI green); Vercel production deployed from `main`. Docker image (CD) fixed:
