@@ -600,6 +600,9 @@ each section. Each working branch appends under its own heading to avoid merge c
 
 ## platform-live
 
+- 2026-11-30 — Laptop Full retrain of Model 2 failed at "W&B log" (v5 and v6 on 2026-11-29): the laptop's retrain is
+  byte-identical to v4, so W&B linked the run to the existing gba-prediction v4 and created no version. `full_retrain.py`
+  now detects an identical registered version and sends that version through the gates and champion comparison.
 - 2026-11-29 — First real Full retrain from the site (Model 2, GitHub Actions run 46289413196): trained, W&B gba-prediction v5
   logged, not promoted (t+24 h 11.9076 vs v0 11.8792 kWh), files on DagsHub; the commit step then failed (`KeyError: 'model'`,
   the Model 2 result has no `model` field), so v5 has no history record. Fixed: the message takes the model from the tag, and

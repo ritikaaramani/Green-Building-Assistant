@@ -62,6 +62,22 @@ def next_label(history: dict) -> str:
     return f"v{n}"
 
 
+def _files(folder: Path) -> dict[str, bytes]:
+    return {f.name: f.read_bytes() for f in sorted(folder.glob("*")) if f.is_file()} if folder.is_dir() else {}
+
+
+def identical_version(history: dict, label: str):
+    from scripts import train_m2_version as T
+    """The registered, W&B-logged Model 2 version whose model files are byte-identical to the new `label`'s, or None."""
+    new = _files(T.dirs(label)[0])
+    if not new:
+        return None
+    for r in history["versions"]:
+        if r["model"] == MODEL and r["label"] != label and r.get("wandb_version") and _files(T.dirs(r["label"])[0]) == new:
+            return r
+    return None
+
+
 def main(argv: Optional[list[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--until", default="2017-06-01", help="training uses 2016 + 2017-01-01 .. UNTIL (early stopping on UNTIL .. 2017-07-01)")
@@ -128,15 +144,30 @@ def main(argv: Optional[list[str]] = None) -> int:
                                       learning_rate=LEARNING_RATE[h], champion=champ["label"] if champ else None)
         except Exception as exc:   # noqa: BLE001 - reported to the page
             return fail("train", f"{type(exc).__name__}: {exc}")
+    same = identical_version(history, label)
+    if same is not None:
+        # XGBoost is deterministic: the same data and settings give the same files. W&B stores identical files once (it
+        # links the run to the existing version and creates no new one), so the existing version is checked instead.
+        log(f"the retrain reproduced {same['label']} exactly (same data, settings and files); W&B keeps one copy, "
+            f"gba-prediction {same['wandb_version']}: {same['label']} goes through the gates and the champion comparison")
+        label = same["label"]
+        a.no_wandb_reuse = True
+    else:
+        a.no_wandb_reuse = False
     log("step 2/4  register the candidate and run its quality gates")
     notes = (f"Full retrain from the live Prediction tab: v0's recipe and features on real data 2016 + 2017-01-01 .. {a.until} "
              f"(early stopping on {a.until} .. 2017-07-01); tested on the unchanged 2017 H2 test split")
     try:
-        T.finalize(label, notes)
+        if not a.no_wandb_reuse:
+            T.finalize(label, notes)
     except Exception as exc:   # noqa: BLE001
         return fail("register", f"{type(exc).__name__}: {exc}")
     wandb_version = None
-    if not a.no_wandb:
+    if a.no_wandb_reuse:
+        rec0 = V.get(V.load(V.read_file(a.no_wandb)), MODEL, label)
+        wandb_version = rec0.get("wandb_version")
+        log(f"step 3/4  already in W&B as gba-prediction {wandb_version} (run {rec0.get('wandb_run_id')}): not logged again")
+    elif not a.no_wandb:
         log("step 3/4  log to W&B and link into wandb-registry-model/gba-prediction (no alias yet)")
         if os.environ.get("WANDB_MODE", "").lower() in ("disabled", "offline"):
             os.environ.pop("WANDB_MODE")          # this process only: the button asked for a real W&B run
