@@ -349,7 +349,7 @@ function renderVerdict(v) {
   const over = g && isNum(g.share_of_threshold) ? ` ${esc(g.label)} is at ${nf(g.share_of_threshold, 1)}× its alert line.` : "";
   if (live.candidate && live.currentModel === "m2") {
     alertBanner = `<div class="alert-box ok" role="status"><strong>Retrained model in use</strong>
-      <p class="small">Forecasts since ${esc(hourLabel(hourKey(live.candidate.from)))} come from the quick-retrain candidate <code>${esc(live.candidate.id)}</code> (this replay only; production is unchanged). The drift checks look back 7 days, so they still include the hours before the retrain.</p></div>`;
+      <p class="small">Forecasts since ${esc(hourLabel(hourKey(live.candidate.from)))} come from the quick-retrain candidate <code>${esc(live.candidate.id)}</code> (this replay only; production is unchanged). The urgency verdict is hidden while it runs: the drift checks look back 7 days, so they still include the hours before the retrain.</p></div>`;
   } else if (meterFault && level >= 2) {
     alertBanner = `<div class="alert-box ${cls}" role="status"><strong>Meter fault</strong><p class="small">${over} Fix the meter first: retraining on faulty readings would teach the model the fault.</p></div>`;
   } else if (confirmed) {
@@ -364,7 +364,7 @@ function renderVerdict(v) {
 
   el.innerHTML = `<h2>Data & Concept Drift Monitor <span class="muted small">· rolling 7 days up to ${esc(hourLabel(hourKey(addH(live.lastVerdict, 1))))}</span></h2>
     ${alertBanner}
-    <div class="verdict ${cls}"><span class="urg">${esc(x.urgency)} Urgency</span><p>${esc(live.candidate && live.currentModel === "m2" ? x.headline.replace(/ Retraining (is recommended|may be needed if it lasts)\./, " (already retrained: see above).") : x.headline)}</p></div>
+    ${live.candidate && live.currentModel === "m2" ? "" : `<div class="verdict ${cls}"><span class="urg">${esc(x.urgency)} Urgency</span><p>${esc(x.headline)}</p></div>`}
     ${causes}
     <div class="gauges">${gauges}</div>
     <p class="small muted">Alert lines come from this building's own real data, never from the drifted copy. ${x.normal_basis ? `Normal is measured on ${esc(x.normal_basis)}.` : ""}
