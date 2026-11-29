@@ -127,9 +127,31 @@ def _one(entry: dict, refs: list[str], root: Path, get_dvc: Callable, get_git: C
             raise OSError(f"sha256 mismatch for {entry['path']} (the mirror does not have the deployed version yet)")
     target.parent.mkdir(parents=True, exist_ok=True)
     tmp = target.with_name(f"{target.name}.{os.getpid()}.{threading.get_ident()}.part")
-    tmp.write_bytes(body)
-    tmp.replace(target)
+    try:
+        tmp.write_bytes(body)
+        tmp.replace(target)
+    finally:
+        tmp.unlink(missing_ok=True)       # a failed write (e.g. a full disk) leaves no partial file behind
     return len(body)
+
+
+def disk_report(base: Optional[Path] = None) -> str:
+    """Free space of the temp disk and its largest top-level entries (logged when a download fails)."""
+    import shutil
+    base = base or Path(tempfile.gettempdir())
+    try:
+        u = shutil.disk_usage(base)
+        sizes = []
+        for e in base.iterdir():
+            try:
+                n = e.stat().st_size if e.is_file() else sum(f.stat().st_size for f in e.rglob("*") if f.is_file())
+            except OSError:
+                n = -1
+            sizes.append((n, e.name))
+        top = ", ".join(f"{name} {n / 1e6:.0f} MB" for n, name in sorted(sizes, reverse=True)[:8])
+        return f"{base}: {u.free / 1e6:.0f} MB free of {u.total / 1e6:.0f} MB; largest: {top or 'empty'}"
+    except OSError as exc:
+        return f"{base}: disk report failed: {exc}"
 
 
 def download_all(man: Optional[dict] = None, root: Optional[Path] = None, get_dvc: Callable = fetch_dvc,
@@ -178,7 +200,7 @@ def _run() -> None:
         log.info("runtime files ready: %s", _result)
     except BaseException as exc:  # reported to the request that waits; the next one retries
         _error.append(exc)
-        log.error("runtime files failed: %s", exc)
+        log.error("runtime files failed: %s (%s)", exc, disk_report())
     finally:
         _done.set()
 
