@@ -71,6 +71,7 @@ async function viewPredictionLive(el, ctx, model = "m2") {
         </div>
         <div class="card" id="lv-verdict"><h2>Drift check</h2><p class="muted">Starts once the replay has run for a moment.</p></div>
         <div class="card" id="lv-retrain" hidden></div>
+        ${model === "m2" ? `<div class="card" id="lv-full">${fullRetrainCard()}</div>` : ""}
       </div>
       <div class="lv-side">
         <div class="card lv-panel" id="lv-panel"><h2>What the model says now</h2><p class="muted">Press Play: the model starts forecasting each next hour.</p></div>
@@ -93,6 +94,7 @@ async function viewPredictionLive(el, ctx, model = "m2") {
   });
   document.getElementById("lv-reset").addEventListener("click", () => { stopLive(); live.factors = []; resetLive(); buildChart(); renderDrift(); refill(); });
   document.getElementById("lv-inject").addEventListener("click", () => live.factors.length ? removeDrift() : injectDrift());
+  document.getElementById("lv-full-retrain")?.addEventListener("click", e => fullRetrain(e.currentTarget));
   renderDrift();
   buildChart();
   refill().then(() => { redrawAll(); });
@@ -429,12 +431,13 @@ function renderM2Retrain(box, r) {
     { label: "Retrained", data: r.series.map(x => x.candidate), borderColor: css("--good"), borderWidth: 2, pointRadius: 0 }] },
     options: { interaction: { mode: "index", intersect: false }, plugins: { tooltip: { callbacks: { title: c => hourLabel(c[0].label), label: c => `${c.dataset.label}: ${nf(c.raw, 1)} ${live.unit}` } } },
       scales: { x: { ticks: tickHours(L), grid: { display: false } }, y: { beginAtZero: true } } } });
-  box.insertAdjacentHTML("beforeend", `<section class="lv-full-retrain"><h3>Full portfolio retrain</h3>
+}
+
+// Always on the Prediction tab: the full retrain does not depend on one building's drift (scripts/full_retrain.py)
+const fullRetrainCard = () => `<section class="lv-full-retrain"><h2>Full retrain of Model 2 (all buildings)</h2>
     <p class="small">Trains both electricity forecast horizons on real recorded data, logs the version to W&amp;B, and moves the production alias only if the existing quality gates and same-test-row comparison pass. Simulated drift is never used for this run.</p>
     <button class="act" type="button" id="lv-full-retrain">Start full retrain</button>
-    <pre class="lv-term" id="lv-full-term" aria-live="polite" hidden></pre><div id="lv-full-result"></div></section>`);
-  document.getElementById("lv-full-retrain").addEventListener("click", e => fullRetrain(e.currentTarget));
-}
+    <pre class="lv-term" id="lv-full-term" aria-live="polite" hidden></pre><div id="lv-full-result"></div></section>`;
 
 async function fullRetrain(btn) {
   const term = document.getElementById("lv-full-term"), result = document.getElementById("lv-full-result");

@@ -600,6 +600,8 @@ each section. Each working branch appends under its own heading to avoid merge c
 
 ## platform-live
 
+- 2026-11-29 — Prediction tab: the full retrain has its own card, always visible below the drift check (it was shown only
+  after a quick retrain, so a meter-fault verdict, which offers no quick retrain, hid it).
 - 2026-11-29 — Live-tab model runs count as inference on the Grafana "ML Application & Model Inference" board:
   `POST /api/v1/live/step` records `ml_prediction_requests_total` / `ml_prediction_duration_seconds` (horizon `live`,
   models `m1_efficiency` .. `m4_performance`) and `ml_prediction_errors_total` on failure (requested by the pipeline session).
