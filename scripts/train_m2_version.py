@@ -532,12 +532,13 @@ def finalize(label: str, notes: str) -> int:
     for h in m["horizons"]:
         m["horizons"][h]["feature_names"] = m["horizons"][h].pop("features")
     _write(rep_dir / "phase1" / "prediction" / "metrics.json", m)
-    (rep_dir / "README.md").write_text(
+    with open(rep_dir / "README.md", "w", encoding="utf-8", newline="\n") as fh:   # LF on Windows too
+        fh.write(
         f"# {MODEL} {label} (candidate)\n\nWritten by `scripts/train_m2_version.py`. `m2_electricity_h*.json`: training and "
         "evaluation of this version, with v0 and persistence on the same test rows. `phase1/...` and `model1/...` are laid out "
         "like `reports/` so `scripts/promote.py --metrics-root reports/phase3/versions/" + label + "` runs the unchanged quality "
         "gates: `phase1/prediction/metrics.json` is this version's; every other file is a byte copy of the committed "
-        "`reports/` file (the other models are unchanged).\n", encoding="utf-8")
+        "`reports/` file (the other models are unchanged).\n")
     try:
         results = promote.check_gates(MODEL, rep_dir)
         gates = V.gate_summary(results)
