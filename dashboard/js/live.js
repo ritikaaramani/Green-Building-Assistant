@@ -456,7 +456,7 @@ async function fullRetrain(btn) {
   try {
     let job = await api("/api/v1/live/full-retrain", post({ model, until: "2017-06-01", by: model === "m3" ? "live Anomalies tab" : "live Prediction tab" }));
     show(job.command, job.log || [], job.replace_log);
-    if (job.worker === "github-actions") result.innerHTML = `<p class="small muted">The deployed site cannot train (a Vercel function stops after a few minutes and has no training data), so this run goes to a GitHub Actions runner: it pulls the data from DagsHub, runs the same script as the laptop button, and commits the version record. Expect 20–45 minutes; you can leave this page open.</p>`;
+    if (job.worker === "github-actions") result.innerHTML = `<p class="small muted">The deployed site cannot train (a Vercel function stops after a few minutes and has no training data), so this run goes to a GitHub Actions runner: it pulls the data from DagsHub, runs the same script as the laptop button, and commits the version record. ${model === "m3" ? "Expect about 20 minutes (measured on GitHub: about 11 to download the data and detectors, 4 to refit, 1 to test, plus about 2 to upload 1.1 GB to W&amp;B)" : "Expect about 7–8 minutes (measured on GitHub: about 1 to download the data, 5 to train and test, 1 to log to W&amp;B and commit)"}; you can leave this page open.</p>`;
     while (job.status === "running") {
       await new Promise(r => setTimeout(r, 1000 * (job.poll_seconds || 1)));
       const update = await api(`/api/v1/live/full-retrain/${job.job_id}?since=${lines.length}`);
