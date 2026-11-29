@@ -69,6 +69,7 @@ Split: train 2016 / validation 2017 H1 / test 2017 H2 (`configs/phase1.yaml` `sp
 | Tracking | `tracking/`, W&B Registry `gba-*` | `docs/TRACKING.md` |
 | Governance | | `docs/GOVERNANCE.md`, `docs/INCIDENTS.md` |
 | Site | see "Site modules" below; `/present` = Phase 1 page (`dashboard/present.*`, `demo.js`) | |
+| Assistant (chatbot) | `assistant/{router,data,facts,llm,service}.py`, `api/v1/assistant.py`, `dashboard/js/assistant.js`; env `GROQ_API_KEY` (never logged/returned), `GROQ_MODEL` | `tests/unit/test_assistant.py` |
 | Legacy | `legacy/` (React MLOps app in `legacy/frontend/`, old tests, old dashboard) | |
 
 ## Site modules (two sessions work in parallel; stay inside your files)

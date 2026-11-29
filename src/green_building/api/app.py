@@ -582,6 +582,9 @@ from src.green_building.api.v1.platform import router as platform_router  # noqa
 
 app.include_router(live_router)       # /api/v1/live/*: live model tabs (platform-live)
 app.include_router(platform_router)   # /api/v1/platform/*: pipeline tabs (platform-pipeline)
+from src.green_building.api.v1.assistant import router as assistant_router  # noqa: E402
+
+app.include_router(assistant_router)  # /api/v1/assistant/*: "Ask the assistant" chatbot (dashboard/js/assistant.js)
 
 # restructured site (dashboard/index.html): Building view + one tab per model, per meter
 from src.green_building.api.site import cards_router, router as site_router  # noqa: E402

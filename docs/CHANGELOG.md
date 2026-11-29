@@ -733,3 +733,7 @@ each section. Each working branch appends under its own heading to avoid merge c
   719 passed, ALL CHECKS PASSED (`reports/phase1/tests/junit.xml` regenerated). Still building stand-in data when a file is
   missing, not changed (not approved): `buildings()`, `availability()`, the hourly prediction and anomaly views ("reconstructed").
 - 2026-11-28 — Model testing page: live-tab tests (`tests/unit/test_live*`, `tests/smoke/test_live*`, 67 in the committed run) in their own "Live tabs" group with a description from their docstrings (were under "Drift monitoring"). Grouping text only; no test changed.
+
+## platform-live-features
+
+- 2026-11-29 — "Ask the assistant" chatbot: `src/green_building/assistant/` (deterministic intent router + building resolution, facts read only from the real M1–M4 / recommendations / daily / version-history files, Groq `openai/gpt-oss-20b` over urllib writes the answer, numbers checked against the facts), `POST /api/v1/assistant/chat`, floating panel `dashboard/js/assistant.js` + `css/assistant.css`; env `GROQ_API_KEY`, `GROQ_MODEL`; tests `tests/unit/test_assistant.py` (Groq mocked).
