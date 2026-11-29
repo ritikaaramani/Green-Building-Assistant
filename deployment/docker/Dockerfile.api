@@ -10,10 +10,10 @@
 FROM node:20-slim AS frontend-builder
 WORKDIR /app/frontend
 
-COPY frontend/package*.json ./
+COPY legacy/frontend/package*.json ./
 RUN npm ci
 
-COPY frontend/ ./
+COPY legacy/frontend/ ./
 RUN npm run build
 
 # ------------------------------------------------------------------------------
@@ -60,9 +60,9 @@ COPY --chown=appuser:appgroup pyproject.toml /app/
 RUN pip install --upgrade pip && \
     pip install --no-cache-dir ".[dev]"
 
-# Copy built frontend assets and frontend directory
-COPY --from=frontend-builder --chown=appuser:appgroup /app/frontend/dist /app/frontend/dist
-COPY --chown=appuser:appgroup frontend/ /app/frontend/
+# Legacy React MLOps app (moved to legacy/frontend 2026-11-28); app.py serves legacy/frontend/dist
+COPY --from=frontend-builder --chown=appuser:appgroup /app/frontend/dist /app/legacy/frontend/dist
+COPY --chown=appuser:appgroup legacy/frontend/ /app/legacy/frontend/
 
 # Copy application source code, configurations, dashboard assets, and reports
 COPY --chown=appuser:appgroup src/ /app/src/
