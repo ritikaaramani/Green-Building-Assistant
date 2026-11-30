@@ -102,6 +102,7 @@ async function viewPredictionLive(el, ctx, model = "m2") {
   document.getElementById("lv-reset").addEventListener("click", () => { stopLive(); live.factors = []; resetLive(); buildChart(); renderDrift(); refill(); });
   document.getElementById("lv-inject").addEventListener("click", () => live.factors.length ? removeDrift() : injectDrift());
   document.getElementById("lv-full-retrain")?.addEventListener("click", e => fullRetrain(e.currentTarget));
+  if (FULL_TEXT[model]) fullRestore(model);       // a Full retrain started earlier: its log and result come back
   renderDrift();
   buildChart();
   refill().then(() => { redrawAll(); });
@@ -457,34 +458,81 @@ const fullRetrainCard = (model = "m2") => `<section class="lv-full-retrain"><h2>
     <button class="act" type="button" id="lv-full-retrain">Start full retrain</button>
     <pre class="lv-term" id="lv-full-term" aria-live="polite" hidden></pre><div id="lv-full-result"></div></section>`;
 
-async function fullRetrain(btn) {
-  const term = document.getElementById("lv-full-term"), result = document.getElementById("lv-full-result");
-  const lines = [];
-  const show = (command, more, replace) => { if (replace) lines.length = 0; lines.push(...more); term.hidden = false; term.textContent = `$ ${command}\n${lines.join("\n")}`; term.scrollTop = term.scrollHeight; };
-  const model = live.currentModel === "m3" ? "m3" : "m2";
-  stopLive(); btn.disabled = true; btn.textContent = "Training and checking gates…";
-  result.innerHTML = `<p class="small muted">${model === "m3" ? "This takes about 10–20 minutes on this laptop, most of it uploading about 1 GB of detector files to W&amp;B." : "This takes about 7–10 minutes on this laptop (longer when little memory is free)."} The 2017 H2 test period stays out of training; the run checks W&amp;B access before it starts.</p>`;
+// One Full retrain per model, kept outside the page elements: switching tab (or reloading the page) shows its log and
+// result again, and a run still going is followed again. sessionStorage holds the job id for a reload.
+const FULL = {};
+const FULL_KEY = "gba-full-retrain";
+const fullNote = (model, job) => job && job.worker === "github-actions"
+  ? `<p class="small muted">The deployed site cannot train (a Vercel function stops after a few minutes and has no training data), so this run goes to a GitHub Actions runner: it pulls the data from DagsHub, runs the same script as the laptop button, and commits the version record. ${model === "m3" ? "Expect about 20 minutes (measured on GitHub: about 11 to download the data and detectors, 4 to refit, 1 to test, plus about 2 to upload 1.1 GB to W&amp;B)" : "Expect about 7–8 minutes (measured on GitHub: about 1 to download the data, 5 to train and test, 1 to log to W&amp;B and commit)"}; you can switch tabs, the run continues.</p>`
+  : `<p class="small muted">${model === "m3" ? "This takes about 10–20 minutes on this laptop, most of it uploading about 1 GB of detector files to W&amp;B." : "This takes about 7–10 minutes on this laptop (longer when little memory is free)."} The 2017 H2 test period stays out of training; the run checks W&amp;B access before it starts. You can switch tabs, the run continues.</p>`;
+function fullSave() {
+  try { sessionStorage.setItem(FULL_KEY, JSON.stringify(Object.fromEntries(Object.entries(FULL).map(([m, f]) =>
+    [m, { job_id: f.job?.job_id, command: f.command, status: f.status, lines: f.lines, html: f.html }])))); } catch { /* private mode */ }
+}
+function fullRender(model) {                    // draw this model's run into the card, if its tab is the one shown
+  const f = FULL[model];
+  if (!f || live.currentModel !== model) return;
+  const term = document.getElementById("lv-full-term"), result = document.getElementById("lv-full-result"), btn = document.getElementById("lv-full-retrain");
+  if (!term || !result) return;
+  if (f.lines.length || f.command) { term.hidden = false; term.textContent = `$ ${f.command}\n${f.lines.join("\n")}`; term.scrollTop = term.scrollHeight; }
+  result.innerHTML = f.html || "";
+  if (btn) { const busy = f.status === "running"; btn.disabled = busy; btn.textContent = busy ? "Training and checking gates…" : "Start full retrain"; }
+}
+async function fullFollow(model) {              // poll until the run ends; safe to call again (one loop per model)
+  const f = FULL[model];
+  if (!f || f.polling || f.status !== "running" || !f.job?.job_id) return;
+  f.polling = true;
   try {
-    let job = await api("/api/v1/live/full-retrain", post({ model, until: "2017-06-01", by: model === "m3" ? "live Anomalies tab" : "live Prediction tab" }));
-    show(job.command, job.log || [], job.replace_log);
-    if (job.worker === "github-actions") result.innerHTML = `<p class="small muted">The deployed site cannot train (a Vercel function stops after a few minutes and has no training data), so this run goes to a GitHub Actions runner: it pulls the data from DagsHub, runs the same script as the laptop button, and commits the version record. ${model === "m3" ? "Expect about 20 minutes (measured on GitHub: about 11 to download the data and detectors, 4 to refit, 1 to test, plus about 2 to upload 1.1 GB to W&amp;B)" : "Expect about 7–8 minutes (measured on GitHub: about 1 to download the data, 5 to train and test, 1 to log to W&amp;B and commit)"}; you can leave this page open.</p>`;
-    while (job.status === "running") {
-      await new Promise(r => setTimeout(r, 1000 * (job.poll_seconds || 1)));
-      const update = await api(`/api/v1/live/full-retrain/${job.job_id}?since=${lines.length}`);
-      show(job.command, update.log || [], update.replace_log);
-      job = { ...job, ...update };
+    while (f.job.status === "running") {
+      await new Promise(r => setTimeout(r, 1000 * (f.job.poll_seconds || 1)));
+      const update = await api(`/api/v1/live/full-retrain/${f.job.job_id}?since=${f.lines.length}`);
+      if (update.replace_log) f.lines.length = 0;
+      f.lines.push(...(update.log || []));
+      f.job = { ...f.job, ...update };
+      fullSave(); fullRender(model);
     }
-    if (job.status !== "done") throw new Error(job.error || "The full retrain did not finish.");
-    result.innerHTML = model === "m3" ? fullRetrainSummaryM3(job.result) : fullRetrainSummary(job.result, job);
-    if (model === "m3") playLive();                // the replay continues (it was paused for the run)
-    else if (job.result?.promoted && !job.result?.dry_run) {
-      live.candidate = null;
-      dropAfter(addH(live.cursor, -1));
-      buildChart(); redrawAll(); refill(); playLive();
+    if (f.job.status !== "done") throw new Error(f.job.error || "The full retrain did not finish.");
+    f.status = "done";
+    f.html = model === "m3" ? fullRetrainSummaryM3(f.job.result) : fullRetrainSummary(f.job.result, f.job);
+    if (live.currentModel === model && document.getElementById("lv-chart")) {
+      if (model === "m3") playLive();            // the replay continues (it was paused for the run)
+      else if (f.job.result?.promoted && !f.job.result?.dry_run) {
+        live.candidate = null;
+        dropAfter(addH(live.cursor, -1));
+        buildChart(); redrawAll(); refill(); playLive();
+      }
     }
   } catch (error) {
-    result.innerHTML = `<div class="alert-box fail" role="alert"><b>Full retrain did not complete.</b><p>${esc(error.message || error)}</p><p class="small">The production alias moves only after W&amp;B logging, all quality gates, and the champion comparison pass.</p></div>`;
-  } finally { btn.disabled = false; btn.textContent = "Start full retrain"; }
+    f.status = "failed";
+    f.html = `<div class="alert-box fail" role="alert"><b>Full retrain did not complete.</b><p>${esc(error.message || error)}</p><p class="small">The production alias moves only after W&amp;B logging, all quality gates, and the champion comparison pass.</p></div>`;
+  } finally { f.polling = false; fullSave(); fullRender(model); }
+}
+function fullRestore(model) {                   // called when a live tab is drawn
+  if (!FULL[model]) {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(FULL_KEY) || "{}")[model];
+      if (saved?.job_id) FULL[model] = { job: { job_id: saved.job_id, status: saved.status, poll_seconds: 2 }, command: saved.command,
+                                         status: saved.status, lines: saved.lines || [], html: saved.html || "" };
+    } catch { /* nothing saved */ }
+  }
+  fullRender(model); fullFollow(model);
+}
+async function fullRetrain(btn) {
+  const model = live.currentModel === "m3" ? "m3" : "m2";
+  if (FULL[model]?.status === "running") return;
+  const f = FULL[model] = { job: null, command: "", status: "running", lines: [], html: fullNote(model, null) };
+  stopLive(); fullRender(model);
+  try {
+    const job = await api("/api/v1/live/full-retrain", post({ model, until: "2017-06-01", by: model === "m3" ? "live Anomalies tab" : "live Prediction tab" }));
+    f.job = job; f.command = job.command; f.lines.push(...(job.log || [])); f.html = fullNote(model, job);
+    fullSave(); fullRender(model);
+    if (job.status !== "running") f.job.status = job.status;
+  } catch (error) {
+    f.status = "failed";
+    f.html = `<div class="alert-box fail" role="alert"><b>Full retrain did not complete.</b><p>${esc(error.message || error)}</p><p class="small">The production alias moves only after W&amp;B logging, all quality gates, and the champion comparison pass.</p></div>`;
+    fullSave(); fullRender(model); return;
+  }
+  fullFollow(model);
 }
 
 function fullRetrainSummaryM3(r) {
