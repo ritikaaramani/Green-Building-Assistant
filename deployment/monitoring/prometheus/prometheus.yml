@@ -10,13 +10,8 @@ scrape_configs:
   - job_name: "green-building-api"
     metrics_path: "/metrics"
     static_configs:
-      # the API container of docker-compose.yml (`docker compose up api`); down unless that container is started.
-      # The deployed site is the job green-building-api-vercel below.
-      - targets: ["api:8000"]
-        labels:
-          service: "fastapi-backend"
-          environment: "docker-container"
-      # the same API run on the laptop with uvicorn (port 8000), seen from the containers; one of the two is up
+      # the API on port 8000 of this machine, seen from the containers: uvicorn on the laptop, or the API container of
+      # docker-compose.yml (it publishes the same port). The deployed site is the job green-building-api-vercel below.
       - targets: ["host.docker.internal:8000"]
         labels:
           service: "fastapi-backend"
