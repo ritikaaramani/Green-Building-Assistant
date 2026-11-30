@@ -600,6 +600,8 @@ each section. Each working branch appends under its own heading to avoid merge c
 
 ## platform-live
 
+- 2026-11-30 — Registry page (Phase 3) shows Model 3 (gba-anomaly): versions, events, promotion and each retrain's
+  injection test (precision, recall, F1, false alarms; same hours for every version). Only Models 2 and 1 were listed.
 - 2026-11-30 — At the owner's request, gba-prediction v4 and its upload prediction-model:v4 were deleted from W&B (it was not
   production), its files moved to `legacy/prediction_v4_deleted_2026-11-30/`, and the history marks it (`delete` event,
   no W&B version), so the next Full retrain creates a new version.

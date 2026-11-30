@@ -248,13 +248,26 @@ def tracking() -> dict:
 
 
 # ------------------------------------------------------------------ registry and versioning (the real retrains)
-FOCUS = ("gba-prediction", "gba-efficiency")
+FOCUS = ("gba-prediction", "gba-anomaly", "gba-efficiency")
 VERSION_FIELDS = ("label", "wandb_version", "aliases", "status", "trained_on", "wandb_run_id", "created_at", "promoted_at",
                   "promoted_by", "promotion_reason", "rollback_reason", "previous_version", "metrics")
 
 
 def _fix(s: Any) -> Any:   # the history file carries one double-encoded section sign
     return s.replace("Â§", "§") if isinstance(s, str) else s
+
+
+def _m3_tests() -> list[dict]:
+    out = []
+    base = repo_path("reports/phase3/versions/gba-anomaly")     # on Vercel: the runtime download, if it holds them
+    for f in sorted(base.glob("v*/m3_electricity.json")):
+        r = json.loads(f.read_text(encoding="utf-8"))
+        same = r.get("comparison_same_rows") or {}
+        out.append({"label": r.get("label"), "hours": r.get("scored_hours"),
+                    "rows": [{"version": k, **{x: v.get(x) for x in ("precision", "recall", "f1", "flag_rate_clean_hours")}}
+                             for k, v in same.items()],
+                    "source": f"reports/phase3/versions/gba-anomaly/{f.parent.name}/m3_electricity.json"})
+    return out
 
 
 @router.get("/registry")
@@ -270,6 +283,8 @@ def registry() -> dict:
         ev = [{k: _fix(x) for k, x in e.items() if k != "git_sha"} for e in h["events"]
               if e.get("model") == m and e.get("action") != "backfill"]
         models[m] = {"versions": vs, "events": ev}
+        if m == "gba-anomaly":   # injection test of each retrain: the version and v0 scored on the same hours
+            models[m]["injection_tests"] = _m3_tests()
     prod = {v["model"]: v["label"] for v in h["versions"] if v.get("status") == "production"}
     return {"models": models, "production": prod, "collections": len({v["model"] for v in h["versions"]}),
             "records": len(h["versions"]), "wandb_project_url": base, "source": "reports/phase3/model_versions.json"}

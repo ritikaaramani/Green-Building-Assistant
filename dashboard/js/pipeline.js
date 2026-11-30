@@ -193,9 +193,13 @@ pipeView("registry", async el => {
       const metric = m.versions.filter(v => v.metrics && v.metrics["1"]).map(v => `<tr><td><b>${esc(v.label)}</b></td><td class="num">${pipeNum(v.metrics["1"].mae)}</td><td class="num">${pipeNum(v.metrics["24"]?.mae)}</td><td class="num">${pipeNum(v.metrics["1"].persistence_mae)}</td><td class="num">${pipeNum(v.metrics["24"]?.persistence_mae)}</td></tr>`);
       const events = m.events.map(e => `<li><b>${esc(cap(e.action || "event"))}</b> ${esc(e.label || "")}${e.from_label ? ` (from ${esc(e.from_label)})` : ""} · ${when(e.at)} · ${esc(e.by || "")}<div class="small muted">${esc(e.reason || "Reason not recorded")}</div></li>`).join("");
       const promos = m.events.filter(e => e.action === "promote").map(pipePromotion).join("");
-      const title = id === "gba-prediction" ? "Model 2 · prediction (gba-prediction)" : id === "gba-efficiency" ? "Model 1 · efficiency (gba-efficiency)" : id;
+      const title = id === "gba-prediction" ? "Model 2 · prediction (gba-prediction)" : id === "gba-efficiency" ? "Model 1 · efficiency (gba-efficiency)" : id === "gba-anomaly" ? "Model 3 · anomaly detection (gba-anomaly)" : id;
+      const m3 = (m.injection_tests || []).map(t => `<p class="small"><b>Retrain ${esc(t.label)}</b>: anomalies planted into real 2017 H2 readings, ${nf(t.hours, 0)} hours, every version scored on the same hours.</p>`
+        + pipeTable(["Version", "#Precision", "#Recall", "#F1", "#False alarms on normal hours"], t.rows.map(r => `<tr><td><b>${esc(r.version)}</b></td><td class="num">${pipeNum(r.precision)}</td><td class="num">${pipeNum(r.recall)}</td><td class="num">${pipeNum(r.f1)}</td><td class="num">${isNum(r.flag_rate_clean_hours) ? nfix(100 * r.flag_rate_clean_hours, 2) + "%" : "—"}</td></tr>`).join(""))
+        + `<p class="small muted">Source: ${esc(t.source)}. Promotion needs F1 not worse than production on these hours, plus the quality gates.</p>`).join("");
       return pipeCard(esc(title), `${pipeTable(["Version", "Status", "Trained on", "Created", "Run"], versions)}
         ${metric.length ? `<h3>Test results recorded for each version</h3>${pipeTable(["Version", "#t+1 h MAE (kWh)", "#t+24 h MAE (kWh)", "#t+1 h persistence", "#t+24 h persistence"], metric)}<p class="small muted">${pipeTerm("MAE", PIPE_TERMS.mae)} = average miss in kWh; ${pipeTerm("persistence", PIPE_TERMS.persistence)} = repeat the last reading. v0 and v1 are scored on the 2017 H2 test rows; v2 on held-out weeks of its drifted copy, so its row is not directly comparable. The fair comparison on the same rows is in the promotion below.</p>` : ""}
+        ${m3 ? `<h3>Injection test recorded for each retrain</h3>${m3}` : ""}
         ${promos ? `<h3>How the promotion was decided</h3>${promos}` : ""}
         <h3>Every recorded event</h3>${events ? `<ul class="kpi-list">${events}</ul>` : `<p>No version events are recorded.</p>`}`);
     }).join("");
