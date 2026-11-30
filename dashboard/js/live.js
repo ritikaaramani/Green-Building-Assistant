@@ -466,9 +466,35 @@ const fullNote = (model, job) => job && job.worker === "github-actions"
   ? `<p class="small muted">The deployed site cannot train (a Vercel function stops after a few minutes and has no training data), so this run goes to a GitHub Actions runner: it pulls the data from DagsHub, runs the same script as the laptop button, and commits the version record. ${model === "m3" ? "Expect about 20 minutes (measured on GitHub: about 11 to download the data and detectors, 4 to refit, 1 to test, plus about 2 to upload 1.1 GB to W&amp;B)" : "Expect about 7–8 minutes (measured on GitHub: about 1 to download the data, 5 to train and test, 1 to log to W&amp;B and commit)"}; you can switch tabs, the run continues.</p>`
   : `<p class="small muted">${model === "m3" ? "This takes about 10–20 minutes on this laptop, most of it uploading about 1 GB of detector files to W&amp;B." : "This takes about 7–10 minutes on this laptop (longer when little memory is free)."} The 2017 H2 test period stays out of training; the run checks W&amp;B access before it starts. You can switch tabs, the run continues.</p>`;
 function fullSave() {
-  try { sessionStorage.setItem(FULL_KEY, JSON.stringify(Object.fromEntries(Object.entries(FULL).map(([m, f]) =>
-    [m, { job_id: f.job?.job_id, command: f.command, status: f.status, lines: f.lines, html: f.html }])))); } catch { /* private mode */ }
+  const snapshot = fullSaved();
+  for (const [model, f] of Object.entries(FULL)) snapshot[model] =
+    { job_id: f.job?.job_id, command: f.command, status: f.status, lines: f.lines, html: f.html };
+  const saved = JSON.stringify(snapshot);
+  try { localStorage.setItem(FULL_KEY, saved); } catch { /* storage blocked */ }
+  try { sessionStorage.setItem(FULL_KEY, saved); } catch { /* storage blocked */ }
 }
+function fullSaved() {
+  try { const saved = window.localStorage.getItem(FULL_KEY); if (saved) return JSON.parse(saved); } catch { /* try session storage */ }
+  try { const saved = window.sessionStorage.getItem(FULL_KEY); if (saved) return JSON.parse(saved); } catch { /* nothing saved */ }
+  return {};
+}
+window.addEventListener("storage", e => {          // another browser tab started or updated a full retrain
+  if (e.key !== FULL_KEY || !e.newValue) return;
+  let saved;
+  try { saved = JSON.parse(e.newValue); } catch { return; }
+  for (const [model, state] of Object.entries(saved)) {
+    if (!FULL_TEXT[model] || !state?.status) continue;
+    const current = FULL[model];
+    const sameJob = current?.job?.job_id && current.job.job_id === state.job_id;
+    if (sameJob) {
+      Object.assign(current, { command: state.command || "", status: state.status,
+        lines: state.lines || [], html: state.html || "" });
+      current.job.status = state.status;
+    } else FULL[model] = { job: state.job_id ? { job_id: state.job_id, status: state.status, poll_seconds: 2 } : null,
+      command: state.command || "", status: state.status, lines: state.lines || [], html: state.html || "", polling: false };
+    fullRender(model); fullFollow(model);
+  }
+});
 function fullRender(model) {                    // draw this model's run into the card, if its tab is the one shown
   const f = FULL[model];
   if (!f || live.currentModel !== model) return;
@@ -476,7 +502,7 @@ function fullRender(model) {                    // draw this model's run into th
   if (!term || !result) return;
   if (f.lines.length || f.command) { term.hidden = false; term.textContent = `$ ${f.command}\n${f.lines.join("\n")}`; term.scrollTop = term.scrollHeight; }
   result.innerHTML = f.html || "";
-  if (btn) { const busy = f.status === "running"; btn.disabled = busy; btn.textContent = busy ? "Training and checking gates…" : "Start full retrain"; }
+  if (btn) { const busy = f.status === "running"; btn.disabled = busy; btn.textContent = busy ? (f.job ? "Training and checking gates…" : "Starting full retrain…") : "Start full retrain"; }
 }
 async function fullFollow(model) {              // poll until the run ends; safe to call again (one loop per model)
   const f = FULL[model];
@@ -509,11 +535,9 @@ async function fullFollow(model) {              // poll until the run ends; safe
 }
 function fullRestore(model) {                   // called when a live tab is drawn
   if (!FULL[model]) {
-    try {
-      const saved = JSON.parse(sessionStorage.getItem(FULL_KEY) || "{}")[model];
-      if (saved?.job_id) FULL[model] = { job: { job_id: saved.job_id, status: saved.status, poll_seconds: 2 }, command: saved.command,
-                                         status: saved.status, lines: saved.lines || [], html: saved.html || "" };
-    } catch { /* nothing saved */ }
+    const saved = fullSaved()[model];
+    if (saved?.status) FULL[model] = { job: saved.job_id ? { job_id: saved.job_id, status: saved.status, poll_seconds: 2 } : null,
+      command: saved.command || "", status: saved.status, lines: saved.lines || [], html: saved.html || "", polling: false };
   }
   fullRender(model); fullFollow(model);
 }
@@ -521,7 +545,7 @@ async function fullRetrain(btn) {
   const model = live.currentModel === "m3" ? "m3" : "m2";
   if (FULL[model]?.status === "running") return;
   const f = FULL[model] = { job: null, command: "", status: "running", lines: [], html: fullNote(model, null) };
-  stopLive(); fullRender(model);
+  stopLive(); fullSave(); fullRender(model);
   try {
     const job = await api("/api/v1/live/full-retrain", post({ model, until: "2017-06-01", by: model === "m3" ? "live Anomalies tab" : "live Prediction tab" }));
     f.job = job; f.command = job.command; f.lines.push(...(job.log || [])); f.html = fullNote(model, job);

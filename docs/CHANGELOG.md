@@ -756,3 +756,7 @@ each section. Each working branch appends under its own heading to avoid merge c
 ## platform-live-features
 
 - 2026-11-29 — "Ask the assistant" chatbot: `src/green_building/assistant/` (deterministic intent router + building resolution, facts read only from the real M1–M4 / recommendations / daily / version-history files, Groq `openai/gpt-oss-20b` over urllib writes the answer, numbers checked against the facts), `POST /api/v1/assistant/chat`, floating panel `dashboard/js/assistant.js` + `css/assistant.css`; env `GROQ_API_KEY`, `GROQ_MODEL`; tests `tests/unit/test_assistant.py` (Groq mocked).
+
+## platform-live
+
+- 2026-11-30 — Full-retrain progress now syncs through local browser storage as well as the original tab session. Switching between browser tabs keeps the running state, log, and result visible; a second tab follows the same server job instead of enabling another retrain button.
