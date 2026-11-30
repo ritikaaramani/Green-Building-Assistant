@@ -600,6 +600,8 @@ each section. Each working branch appends under its own heading to avoid merge c
 
 ## platform-live
 
+- 2026-11-30 — Prometheus: the docker-compose API container target (`api:8000`, never started in the monitoring setup)
+  was labelled `environment="production"`; now `docker-container`. Production is the job `green-building-api-vercel`.
 - 2026-11-30 — W&B runs get bar charts of their results (`compare/<horizon> <metric>`, one bar per version or baseline;
   `wandb_utils.summary_bar_charts`); the numbers are also logged once so the line panels are not empty. Added to the 10
   existing version runs by resuming them (efficiency-v1 has no grouped numbers, so no charts).
