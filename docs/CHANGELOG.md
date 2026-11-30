@@ -600,6 +600,8 @@ each section. Each working branch appends under its own heading to avoid merge c
 
 ## platform-live
 
+- 2026-11-30 — Grafana API dashboard: request counts (selected range, since start, failed), requests by endpoint and
+  requests per minute per job (laptop vs Vercel); the rate panels use 5-minute windows (1 minute showed 0 between clicks).
 - 2026-11-30 — Prometheus: the docker-compose API container target (`api:8000`, never started in the monitoring setup)
   was labelled `environment="production"` and was always down; removed (the container publishes port 8000, which the
   `host.docker.internal:8000` target already scrapes). Production is the job `green-building-api-vercel`.
