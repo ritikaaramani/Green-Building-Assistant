@@ -78,6 +78,30 @@ def _flatten(d: dict[str, Any], prefix: str = "") -> dict[str, Any]:
     return out
 
 
+def summary_bar_charts(run, flat: dict[str, Any]) -> int:
+    """Bar charts of the run's own results: every group of numbers named <group>/<what>/<metric> (e.g. h24/v2/mae,
+    h24/v0/mae, h24/persistence/mae) becomes one chart `compare/<group> <metric>` with one bar per <what>. The same
+    numbers are also logged once as a step, so W&B's automatic line panels show them. Returns the number of charts."""
+    import wandb
+    groups: dict[tuple[str, str], list[tuple[str, float]]] = {}
+    for k, v in flat.items():
+        parts = k.split("/")
+        if len(parts) == 3 and isinstance(v, (int, float)) and not isinstance(v, bool):
+            groups.setdefault((parts[0], parts[2]), []).append((parts[1], float(v)))
+    logged = {k: v for k, v in flat.items() if isinstance(v, (int, float)) and not isinstance(v, bool)}
+    n = 0
+    for (group, metric), bars in sorted(groups.items()):
+        if len(bars) < 2:
+            continue
+        table = wandb.Table(data=[[w, v] for w, v in bars], columns=["version", metric])
+        logged[f"compare/{group} {metric}"] = wandb.plot.bar(table, "version", metric, title=f"{group} {metric} (lower is better)"
+                                                             if metric in ("mae", "mean_nmae", "median_nmae", "cvrmse") else f"{group} {metric}")
+        n += 1
+    if logged:
+        run.log(logged)
+    return n
+
+
 def log_charts(run, component: str, metrics: dict[str, Any], interactive: bool = True) -> dict[str, Any]:
     """Log the charts of `component` (tracking/charts.py) into an open run. Never raises.
 
@@ -122,6 +146,10 @@ def track(component: str, job_type: str, config: dict[str, Any], metrics: dict[s
                          tags=[component, *tags], config={**config, "git_sha": git_sha(), "data_lineage": lineage},
                          reinit=True)
         run.summary.update(_flatten(metrics))
+        try:
+            summary_bar_charts(run, _flatten(metrics))   # charts of the results, not only numbers
+        except Exception:  # noqa: BLE001 - charts never block logging
+            pass
         for tname, df in (tables or {}).items():
             run.log({tname: wandb.Table(dataframe=df.head(10_000).reset_index(drop=True))})
         for img in images:
