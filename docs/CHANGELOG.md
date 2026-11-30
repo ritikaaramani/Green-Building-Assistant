@@ -600,6 +600,9 @@ each section. Each working branch appends under its own heading to avoid merge c
 
 ## platform-live
 
+- 2026-11-30 — W&B runs get bar charts of their results (`compare/<horizon> <metric>`, one bar per version or baseline;
+  `wandb_utils.summary_bar_charts`); the numbers are also logged once so the line panels are not empty. Added to the 10
+  existing version runs by resuming them (efficiency-v1 has no grouped numbers, so no charts).
 - 2026-11-30 — Registry page (Phase 3) shows Model 3 (gba-anomaly): versions, events, promotion and each retrain's
   injection test (precision, recall, F1, false alarms; same hours for every version). Only Models 2 and 1 were listed.
 - 2026-11-30 — At the owner's request, gba-prediction v4 and its upload prediction-model:v4 were deleted from W&B (it was not
